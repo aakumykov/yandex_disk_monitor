@@ -1,0 +1,78 @@
+package com.github.aakumykov.yandex_disk_monitor.main_activity;
+
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.annotation.IdRes;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.page_view_state.PageState;
+
+public class BasicActivity extends AppCompatActivity {
+
+    protected void onNewPageState(PageState pageState) {
+        switch (pageState.mode) {
+            case IDLE:
+                showIdlePageState();
+                break;
+            case PROGRESS:
+                showProgressPageState();
+                break;
+            case ERROR:
+                showErrorPageState((ErrorPageState) pageState);
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестное значение: "+pageState.mode);
+        }
+    }
+
+
+    private void showIdlePageState() {
+        hideProgressBar();
+        hideError();
+    }
+
+    private void showProgressPageState() {
+        showProgressBar();
+        hideError();
+    }
+
+    private void showErrorPageState(ErrorPageState errorPageState) {
+        hideProgressBar();
+        showError(errorPageState.getMessage());
+    }
+
+
+    private void showProgressBar() {
+        showView(R.id.progressBar);
+    }
+
+    private void hideProgressBar() {
+        hideView(R.id.progressBar);
+    }
+
+    private void showError(String errorMsg) {
+        TextView errorView = (TextView) findViewById(R.id.errorView);
+        errorView.setText(errorMsg);
+        errorView.setVisibility(View.VISIBLE);
+    }
+
+    private void hideError() {
+        hideView(R.id.errorView);
+    }
+
+
+    private void showView(@IdRes int viewId) {
+        View view = findViewById(viewId);
+        if (null != view)
+            view.setVisibility(View.VISIBLE);
+    }
+
+    private void hideView(@IdRes int viewId) {
+        View view = findViewById(viewId);
+        if (null != view)
+            view.setVisibility(View.GONE);
+    }
+}
