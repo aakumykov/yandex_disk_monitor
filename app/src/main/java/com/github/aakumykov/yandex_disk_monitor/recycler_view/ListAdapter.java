@@ -7,8 +7,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.DiskItem;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.model.DiskItem;
 
 import java.util.ArrayList;
 import java.util.List;

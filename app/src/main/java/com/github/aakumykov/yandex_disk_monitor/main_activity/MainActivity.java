@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
 import android.os.Bundle;
 
@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
+import com.github.aakumykov.yandex_disk_monitor.model.DiskItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 
 import java.util.List;

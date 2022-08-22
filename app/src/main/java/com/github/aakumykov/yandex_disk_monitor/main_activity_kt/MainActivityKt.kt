@@ -1,10 +1,11 @@
-package com.github.aakumykov.yandex_disk_monitor
+package com.github.aakumykov.yandex_disk_monitor.main_activity_kt
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding
+import com.github.aakumykov.yandex_disk_monitor.model.DiskItem
 
 class MainActivityKt : AppCompatActivity() {
 
