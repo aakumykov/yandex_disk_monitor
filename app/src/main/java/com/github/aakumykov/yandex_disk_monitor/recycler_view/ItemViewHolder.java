@@ -1,0 +1,22 @@
+package com.github.aakumykov.yandex_disk_monitor.recycler_view;
+
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+
+
+public class ItemViewHolder extends RecyclerView.ViewHolder {
+
+    public final TextView textView;
+
+    public ItemViewHolder(@NonNull View itemView) {
+        super(itemView);
+        this.textView = itemView.findViewById(R.id.titleView);
+    }
+
+
+}
