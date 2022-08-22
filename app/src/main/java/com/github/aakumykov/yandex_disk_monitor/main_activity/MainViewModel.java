@@ -1,28 +1,33 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
-import android.util.Log;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.yandex_api.WebApi;
+import com.yandex.disk.rest.json.Resource;
 
-import java.util.Random;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import io.reactivex.Single;
-import io.reactivex.SingleEmitter;
-import io.reactivex.SingleOnSubscribe;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.functions.Consumer;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import retrofit2.Retrofit;
+import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
+import retrofit2.converter.gson.GsonConverterFactory;
 
 public class MainViewModel extends BasicViewModel {
 
     private static final String TAG = MainViewModel.class.getSimpleName();
-
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private final MutableLiveData<List<ListItem>> mListMutableLiveData = new MutableLiveData<>();
 
 
     @Override
@@ -32,45 +37,68 @@ public class MainViewModel extends BasicViewModel {
     }
 
 
+    public LiveData<List<ListItem>> getList() {
+        return mListMutableLiveData;
+    }
+
     public void startWork() {
+        loadList();
+    }
 
+    private void loadList() {
         mCompositeDisposable.add(
-                Single.create(new SingleOnSubscribe<Boolean>() {
-                            @Override
-                            public void subscribe(SingleEmitter<Boolean> emitter) throws Exception {
-                                if (new Random().nextBoolean()) {
-                                    emitter.onSuccess(true);
-                                }
-                                else
-                                    emitter.onError(new RuntimeException());
-                            }
-                        })
-                        .delay(3000, TimeUnit.MILLISECONDS)
+            getWebApi().getPublicResourceInfo("https://disk.yandex.ru/d/4OohquFasKZBE")
 
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
 
-                        .doOnSubscribe(new Consumer<Disposable>() {
-                            @Override
-                            public void accept(Disposable disposable) throws Exception {
-                                setProgressPageState();
-                            }
-                        })
+                    .doOnSubscribe(disposable -> setProgressPageState())
+                    .doOnSuccess(resource -> setIdlePageState())
 
-                        .subscribeWith(new DisposableSingleObserver<Boolean>() {
-                            @Override
-                            public void onSuccess(Boolean aBoolean) {
-                                setIdlePageState();
-                            }
+                    .subscribeWith(new DisposableSingleObserver<Resource>() {
+                        @Override
+                        public void onSuccess(Resource resource) {
+                            List<ListItem> list = resource.getResourceList().getItems()
+                                            .stream()
+                                            .map(new Function<Resource, ListItem>() {
+                                                @Override
+                                                public ListItem apply(Resource resource) {
+                                                    return new ListItem(resource.getType() + ": " + resource.getName());
+                                                }
+                                            })
+                                            .collect(Collectors.toList());
+                            mListMutableLiveData.postValue(list);
+                        }
 
-                            @Override
-                            public void onError(Throwable e) {
-                                setErrorPageState(e);
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
+                        @Override
+                        public void onError(Throwable e) {
+                            setErrorPageState(e);
+                        }
+                    })
         );
     }
 
+    private WebApi getWebApi() {
 
+        OkHttpClient.Builder okHttpClientBuilder = new OkHttpClient.Builder()
+                .addInterceptor(getInterceptor());
+
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("https://cloud-api.yandex.net/v1/disk/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
+                .client(okHttpClientBuilder.build())
+                .build();
+
+        return retrofit.create(WebApi.class);
+    }
+
+    private Interceptor getInterceptor() {
+        return chain -> {
+            Request request = chain.request().newBuilder()
+                    .addHeader("Content-Type", "application/json")
+                    .build();
+            return chain.proceed(request);
+        };
+    }
 }
