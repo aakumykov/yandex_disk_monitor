@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.main_activity;
+package com.github.aakumykov.yandex_disk_monitor.basics;
 
 import android.view.View;
 import android.widget.TextView;
@@ -7,8 +7,8 @@ import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.ErrorPageState;
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 
 public class BasicActivity extends AppCompatActivity {
 

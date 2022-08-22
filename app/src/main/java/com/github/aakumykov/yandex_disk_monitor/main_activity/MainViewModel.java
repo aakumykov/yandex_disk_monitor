@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
 import android.util.Log;
 
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.Random;

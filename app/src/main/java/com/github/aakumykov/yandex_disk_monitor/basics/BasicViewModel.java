@@ -1,13 +1,13 @@
-package com.github.aakumykov.yandex_disk_monitor.main_activity;
+package com.github.aakumykov.yandex_disk_monitor.basics;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.ErrorPageState;
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.IdlePageState;
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.PageState;
-import com.github.aakumykov.yandex_disk_monitor.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.IdlePageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 
 public class BasicViewModel extends ViewModel {
 

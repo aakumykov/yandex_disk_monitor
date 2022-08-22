@@ -4,14 +4,13 @@ import android.os.Bundle;
 
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 
 public class MainActivity extends BasicActivity {
 
     private ActivityMainBinding mViewBinding;
     private MainViewModel mViewModel;
-    private final ListAdapter mListAdapter = new ListAdapter();
 
 
     @Override

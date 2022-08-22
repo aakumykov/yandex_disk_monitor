@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.page_view_state;
+package com.github.aakumykov.yandex_disk_monitor.basics.page_view_state;
 
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
