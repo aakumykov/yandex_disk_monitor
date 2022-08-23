@@ -63,7 +63,7 @@ public class MainActivity extends BasicActivity {
     }
 
     private void prepareRecyclerView() {
-        mListAdapter = new ListAdapter();
+        mListAdapter = new ListAdapter(this);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
 
         mViewBinding.recyclerView.setAdapter(mListAdapter);

@@ -94,9 +94,16 @@ public class YandexDiskAdapter {
 
             String name = oneResource.getName();
 
-            ListItem item = (oneResource.isDir()) ?
-                    new DirItem(name) :
-                    new FileItem(name);
+            ListItem item;
+
+            if (oneResource.isDir())
+                item = new DirItem(name);
+            else {
+                if ("image".equals(oneResource.getMediaType()))
+                    item = new ImageItem(name, oneResource.getPreview());
+                else
+                    item = new FileItem(name);
+            }
 
             String path = oneResource.getPath().getPath();
 

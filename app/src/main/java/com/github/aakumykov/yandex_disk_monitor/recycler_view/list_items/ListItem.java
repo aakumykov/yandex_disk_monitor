@@ -7,22 +7,23 @@ public abstract class ListItem {
     public enum Type {
         DIR,
         PARENT_DIR,
+        IMAGE,
         FILE
     }
 
 
     private final Type mType;
-    private final String mTitle;
+    private final String mName;
     private String mPath;
 
-    public ListItem(Type type, String title) {
+    public ListItem(Type type, String name) {
         mType = type;
-        mTitle = title;
+        mName = name;
     }
 
 
-    public String getTitle() {
-        return mTitle;
+    public String getName() {
+        return mName;
     }
 
     public Type getType() {
@@ -46,6 +47,6 @@ public abstract class ListItem {
 
     @NonNull @Override
     public String toString() {
-        return "( title: " + mTitle + ", path: " + mPath + ")";
+        return "( title: " + mName + ", path: " + mPath + ")";
     }
 }
