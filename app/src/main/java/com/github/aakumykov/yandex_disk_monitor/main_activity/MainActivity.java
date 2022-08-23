@@ -3,12 +3,10 @@ package com.github.aakumykov.yandex_disk_monitor.main_activity;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.core.content.res.ResourcesCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
@@ -22,8 +20,8 @@ public class MainActivity extends BasicActivity {
 
     private ActivityMainBinding mViewBinding;
     private MainViewModel mViewModel;
-    private final ListAdapter mListAdapter = new ListAdapter();
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private ListAdapter mListAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,18 +30,20 @@ public class MainActivity extends BasicActivity {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
+        mListAdapter = new ListAdapter();
+        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
+
         mViewBinding.recyclerView.setAdapter(mListAdapter);
-        mViewBinding.recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        mViewBinding.recyclerView.setLayoutManager(linearLayoutManager);
 
-        mCompositeDisposable.add(mListAdapter.getClicks().subscribe(this::onItemClicked));
-
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(this, DividerItemDecoration.HORIZONTAL);
-        dividerItemDecoration.setDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.shape_list_divider, getTheme()));
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(this, linearLayoutManager.getOrientation());
         mViewBinding.recyclerView.addItemDecoration(dividerItemDecoration);
 
         mViewModel = new ViewModelProvider(this).get(MainViewModel.class);
         mViewModel.getPageState().observe(this, this::onNewPageState);
         mViewModel.getList().observe(this, this::onListChanged);
+
+        mCompositeDisposable.add(mListAdapter.getClicks().subscribe(this::onItemClicked));
 
         if (null == savedInstanceState)
             mViewModel.startWork();
