@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ParentDirItem;
 import com.github.aakumykov.yandex_disk_monitor.yandex_api.WebApi;
 import com.yandex.disk.rest.json.Resource;
 
@@ -35,8 +34,8 @@ public class YandexDiskAdapter {
     private static final String ROOT_DIR_PATH = "/";
 
 
-    public Single<List<ListItem>> getResourceContents(@NonNull String resourceKey,
-                                                      @Nullable String deeperPath) {
+    public Single<List<ListItem>> getListRemoteDir(@NonNull String resourceKey,
+                                                   @Nullable String deeperPath) {
 
         checkNotNull(resourceKey);
 
@@ -83,12 +82,6 @@ public class YandexDiskAdapter {
     private List<ListItem> resource2itemList(Resource resource) {
 
         final List<ListItem> list = new ArrayList<>();
-
-        if (!ROOT_DIR_PATH.equals(resource.getPath().getPath())) {
-            ParentDirItem parentDirItem = new ParentDirItem();
-            parentDirItem.setPath(ParentDirItem.PARENT_DIR_PATH);
-            list.add(parentDirItem);
-        }
 
         for (Resource oneResource : resource.getResourceList().getItems()) {
 

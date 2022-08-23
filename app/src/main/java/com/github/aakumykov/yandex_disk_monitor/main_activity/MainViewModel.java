@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ParentDirItem;
 
 import java.util.List;
 
@@ -51,7 +52,7 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.add(
 
-            mYandexDiskAdapter.getResourceContents(resourceKey, path)
+            mYandexDiskAdapter.getListRemoteDir(resourceKey, path)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnSubscribe(d -> {
@@ -63,9 +64,11 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeWith(new DisposableSingleObserver<List<ListItem>>() {
                         @Override
                         public void onSuccess(List<ListItem> listItems) {
-                            setIdlePageState();
-                            mListMutableLiveData.postValue(listItems);
                             mCurrentResourceKey = resourceKey;
+                            mCurrentPath = path;
+
+                            setIdlePageState();
+                            processItemList(listItems);
                         }
 
                         @Override
@@ -74,6 +77,15 @@ public class MainViewModel extends BasicViewModel {
                         }
                     })
         );
+    }
+
+    private void processItemList(List<ListItem> listItems) {
+
+        // Если это не начальный каталог, добавляю элемент на родительский.
+        if (null != mCurrentPath)
+            listItems.add(0, new ParentDirItem(mCurrentPath));
+
+        mListMutableLiveData.postValue(listItems);
     }
 
     public void refreshList() {
