@@ -27,9 +27,23 @@ public class MainActivity extends BasicActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        prepareLayout();
+        prepareRecyclerView();
+        prepareViewModel();
+        subscribeToViewModel();
+        subscribeToClicks();
+
+        if (null == savedInstanceState)
+            mViewModel.startWork();
+    }
+
+
+    private void prepareLayout() {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
+    }
 
+    private void prepareRecyclerView() {
         mListAdapter = new ListAdapter();
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
 
@@ -38,16 +52,23 @@ public class MainActivity extends BasicActivity {
 
         DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(this, linearLayoutManager.getOrientation());
         mViewBinding.recyclerView.addItemDecoration(dividerItemDecoration);
+    }
 
+    private void prepareViewModel() {
         mViewModel = new ViewModelProvider(this).get(MainViewModel.class);
+    }
+
+
+    private void subscribeToViewModel() {
         mViewModel.getPageState().observe(this, this::onNewPageState);
         mViewModel.getList().observe(this, this::onListChanged);
-
-        mCompositeDisposable.add(mListAdapter.getClicks().subscribe(this::onItemClicked));
-
-        if (null == savedInstanceState)
-            mViewModel.startWork();
     }
+
+    private void subscribeToClicks() {
+        mCompositeDisposable.add(mListAdapter.getClicks().subscribe(this::onItemClicked));
+    }
+
+
 
     private void onItemClicked(ListItem listItem) {
         Toast.makeText(this, listItem.getTitle(), Toast.LENGTH_SHORT).show();
