@@ -23,8 +23,8 @@ public class BasicViewModel extends ViewModel {
         setPageState(new IdlePageState());
     }
 
-    protected void setProgressPageState() {
-        setPageState(new ProgressPageState());
+    protected void setProgressPageState(int messageRes) {
+        setPageState(new ProgressPageState(messageRes));
     }
 
     protected void setErrorPageState(Throwable throwable) {

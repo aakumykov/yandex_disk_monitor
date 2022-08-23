@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 
 public class BasicActivity extends AppCompatActivity {
 
@@ -18,7 +19,7 @@ public class BasicActivity extends AppCompatActivity {
                 showIdlePageState();
                 break;
             case PROGRESS:
-                showProgressPageState();
+                showProgressPageState((ProgressPageState) pageState);
                 break;
             case ERROR:
                 showErrorPageState((ErrorPageState) pageState);
@@ -31,16 +32,19 @@ public class BasicActivity extends AppCompatActivity {
 
     private void showIdlePageState() {
         hideProgressBar();
+        hideProgressMessage();
         hideError();
     }
 
-    private void showProgressPageState() {
+    private void showProgressPageState(ProgressPageState progressPageState) {
         showProgressBar();
+        showProgressMessage(progressPageState.getMsgId());
         hideError();
     }
 
     private void showErrorPageState(ErrorPageState errorPageState) {
         hideProgressBar();
+        hideProgressMessage();
         showError(errorPageState.getMessage());
     }
 
@@ -51,6 +55,17 @@ public class BasicActivity extends AppCompatActivity {
 
     private void hideProgressBar() {
         hideView(R.id.progressBar);
+    }
+
+    private void showProgressMessage(int msgId) {
+        TextView textView = findViewById(R.id.progressMessage);
+        if (null != textView)
+            textView.setText(msgId);
+        showView(R.id.progressMessage);
+    }
+
+    private void hideProgressMessage() {
+        hideView(R.id.progressMessage);
     }
 
     private void showError(String errorMsg) {

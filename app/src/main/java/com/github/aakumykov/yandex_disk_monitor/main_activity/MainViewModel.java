@@ -4,6 +4,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
@@ -62,7 +63,7 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
 
-                    .doOnSubscribe(disposable -> setProgressPageState())
+                    .doOnSubscribe(disposable -> setProgressPageState(R.string.opening_dir))
                     .doOnSuccess(resource -> setIdlePageState())
 
                     .subscribeWith(new DisposableSingleObserver<Resource>() {
