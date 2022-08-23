@@ -18,7 +18,7 @@ import io.reactivex.subjects.Subject;
 
 public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
 
-    private final List<ListItem> mList = new ArrayList<>();
+    private final List<ListItem> mItemList = new ArrayList<>();
     private final PublishSubject<ListItem> mClickSubject = PublishSubject.create();
 
     @NonNull @Override
@@ -30,37 +30,49 @@ public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
 
-        ListItem listItem = mList.get(position);
+        ListItem currentItem = mItemList.get(position);
 
-        holder.titleView.setText(listItem.getTitle());
+        holder.titleView.setText(currentItem.getTitle());
 
-        holder.imageView.setImageResource(
-                listItem.isDir() ?
-                        R.drawable.ic_folder :
-                        R.drawable.ic_file
-        );
+        switch (currentItem.getType()) {
+            case DIR:
+                holder.imageView.setImageResource(R.drawable.ic_dir);
+                break;
+            case FILE:
+                holder.imageView.setImageResource(R.drawable.ic_file);
+                break;
+            case PARENT_DIR:
+                holder.imageView.setImageResource(R.drawable.ic_parent_dir);
+                break;
+            default:
+                throw new IllegalArgumentException("Неизвестный тип: "+currentItem.getType());
+        }
 
 
-        holder.getClicks()
+        /*holder.getClicks()
                 .map(itemViewHolder -> listItem)
-                .subscribe(mClickSubject);
+                .subscribe(mClickSubject);*/
+
+        holder.itemView.setOnClickListener(v -> {
+            mClickSubject.onNext(currentItem);
+        });
     }
 
     @Override
     public int getItemCount() {
-        return mList.size();
+        return mItemList.size();
     }
 
     @Override
     public int getItemViewType(int position) {
-        return mList.get(position).getType().ordinal();
+        return mItemList.get(position).getType().ordinal();
     }
 
 
 
-    public void setList(List<ListItem> listItems) {
-        mList.clear();
-        mList.addAll(listItems);
+    public void setList(List<ListItem> list) {
+        mItemList.clear();
+        mItemList.addAll(list);
         notifyDataSetChanged();
     }
 

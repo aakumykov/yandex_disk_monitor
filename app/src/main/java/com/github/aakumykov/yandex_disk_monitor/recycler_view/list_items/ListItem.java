@@ -1,6 +1,15 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items;
 
+import androidx.annotation.NonNull;
+
 public abstract class ListItem {
+
+    public enum Type {
+        DIR,
+        PARENT_DIR,
+        FILE
+    }
+
 
     private final Type mType;
     private final String mTitle;
@@ -11,6 +20,7 @@ public abstract class ListItem {
         mTitle = title;
     }
 
+
     public String getTitle() {
         return mTitle;
     }
@@ -19,9 +29,6 @@ public abstract class ListItem {
         return mType;
     }
 
-    public boolean isDir() {
-        return Type.DIR.equals(mType);
-    }
 
     public String getPath() {
         return mPath;
@@ -31,8 +38,14 @@ public abstract class ListItem {
         mPath = path;
     }
 
-    public enum Type {
-        DIR,
-        FILE
+
+    public boolean isDir() {
+        return Type.DIR.equals(mType) || Type.PARENT_DIR.equals(mType);
+    }
+
+
+    @NonNull @Override
+    public String toString() {
+        return "( title: " + mTitle + ", path: " + mPath + ")";
     }
 }

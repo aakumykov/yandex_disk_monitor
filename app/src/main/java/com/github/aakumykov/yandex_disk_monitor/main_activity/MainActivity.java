@@ -74,7 +74,12 @@ public class MainActivity extends BasicActivity {
     }
 
     private void prepareViewModel() {
-        mViewModel = new ViewModelProvider(this).get(MainViewModel.class);
+
+        YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
+
+        MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter);
+
+        mViewModel = new ViewModelProvider(this, factory).get(MainViewModel.class);
     }
 
 

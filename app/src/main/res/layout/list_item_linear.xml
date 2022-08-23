@@ -12,7 +12,7 @@
         android:adjustViewBounds="true"
         android:layout_gravity="center_vertical"
         android:paddingStart="12dp"
-        tools:srcCompat="@drawable/ic_folder"
+        tools:srcCompat="@drawable/ic_dir"
         tools:ignore="ContentDescription" />
 
     <TextView
