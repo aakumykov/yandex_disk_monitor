@@ -69,6 +69,7 @@ public class MainViewModel extends BasicViewModel {
                         else
                             setProgressPageState(R.string.opening_dir, path);
                     })
+
                     .doOnSuccess(resource -> setIdlePageState())
 
                     .subscribeWith(new DisposableSingleObserver<Resource>() {
@@ -93,7 +94,6 @@ public class MainViewModel extends BasicViewModel {
                 .map(new Function<Resource, ListItem>() {
                     @Override
                     public ListItem apply(Resource resource) {
-
                         String name = resource.getName();
 
                         ListItem listItem = (resource.isDir()) ? new DirItem(name) : new FileItem(name);

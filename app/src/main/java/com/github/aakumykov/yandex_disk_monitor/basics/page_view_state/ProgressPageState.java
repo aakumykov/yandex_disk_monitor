@@ -23,12 +23,8 @@ public class ProgressPageState extends PageState {
     }
 
     public String getMessage(Context context) {
-        /*return (null == mMessageArgument) ?
+        return (null == mMessageArgument) ?
                 context.getString(mMessageRes) :
-                context.getString(mMessageRes, mMessageArgument);*/
-        if (null == mMessageArgument)
-            return context.getString(mMessageRes);
-        else
-            return context.getString(mMessageRes, mMessageArgument);
+                context.getString(mMessageRes, mMessageArgument);
     }
 }
