@@ -3,7 +3,6 @@ package com.github.aakumykov.yandex_disk_monitor.main_activity;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
@@ -38,7 +37,7 @@ public class MainActivity extends BasicActivity {
         subscribeToClicks();
 
         if (null == savedInstanceState)
-            mViewModel.startWork();
+            mViewModel.startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
     }
 
     @Override
@@ -90,12 +89,12 @@ public class MainActivity extends BasicActivity {
 
 
 
-    private void onItemClicked(ListItem listItem) {
-        Toast.makeText(this, listItem.getTitle(), Toast.LENGTH_SHORT).show();
-    }
-
     private void onListChanged(List<ListItem> listItems) {
         mListAdapter.setList(listItems);
+    }
+
+    private void onItemClicked(ListItem listItem) {
+        mViewModel.onItemClicked(listItem);
     }
 
 }

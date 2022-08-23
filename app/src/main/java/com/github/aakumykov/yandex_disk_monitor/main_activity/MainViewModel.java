@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -28,8 +29,12 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class MainViewModel extends BasicViewModel {
 
     private static final String TAG = MainViewModel.class.getSimpleName();
+    private static final String BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
+    private static final String DIR_SEPARATOR = "/";
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final MutableLiveData<List<ListItem>> mListMutableLiveData = new MutableLiveData<>();
+    @Nullable private String mCurrentResourceKeyOrURL;
+    @Nullable private String mCurrentPath;
 
 
     @Override
@@ -43,13 +48,15 @@ public class MainViewModel extends BasicViewModel {
         return mListMutableLiveData;
     }
 
-    public void startWork() {
-        loadList();
+    public void startWork(String publicResourceKeyOrURL) {
+        loadList(publicResourceKeyOrURL, null);
     }
 
-    private void loadList() {
+    private void loadList(String publicResourceKeyOrURL, @Nullable String path) {
+
         mCompositeDisposable.add(
-            getWebApi().getPublicResourceInfo("https://disk.yandex.ru/d/4OohquFasKZBE")
+
+            getWebApi().getPublicResourceInfo(publicResourceKeyOrURL, mCurrentPath)
 
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
@@ -60,6 +67,8 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeWith(new DisposableSingleObserver<Resource>() {
                         @Override
                         public void onSuccess(Resource resource) {
+                            mCurrentResourceKeyOrURL = publicResourceKeyOrURL;
+                            mCurrentPath = path;
                             mListMutableLiveData.postValue(resource2listItems(resource));
                         }
 
@@ -77,11 +86,14 @@ public class MainViewModel extends BasicViewModel {
                 .map(new Function<Resource, ListItem>() {
                     @Override
                     public ListItem apply(Resource resource) {
+
                         String name = resource.getName();
-                        if (resource.isDir())
-                            return new DirItem(name);
-                        else
-                            return new FileItem(name);
+
+                        ListItem listItem = (resource.isDir()) ? new DirItem(name) : new FileItem(name);
+
+                        listItem.setPath(resource.getPath().getPath());
+
+                        return listItem;
                     }
                 })
                 .collect(Collectors.toList());
@@ -93,7 +105,7 @@ public class MainViewModel extends BasicViewModel {
                 .addInterceptor(getInterceptor());
 
         Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("https://cloud-api.yandex.net/v1/disk/")
+                .baseUrl(BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create())
                 .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
                 .client(okHttpClientBuilder.build())
@@ -112,6 +124,16 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void refreshList() {
-        loadList();
+        if (null != mCurrentResourceKeyOrURL)
+        loadList(mCurrentResourceKeyOrURL, null);
+    }
+
+    public void onItemClicked(ListItem listItem) {
+        if (listItem.isDir())
+            openDir(listItem.getPath());
+    }
+
+    private void openDir(String path) {
+        loadList(mCurrentResourceKeyOrURL, path);
     }
 }

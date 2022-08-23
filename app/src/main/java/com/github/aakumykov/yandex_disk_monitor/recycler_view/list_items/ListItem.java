@@ -4,6 +4,7 @@ public abstract class ListItem {
 
     private final Type mType;
     private final String mTitle;
+    private String mPath;
 
     public ListItem(Type type, String title) {
         mType = type;
@@ -20,6 +21,14 @@ public abstract class ListItem {
 
     public boolean isDir() {
         return Type.DIR.equals(mType);
+    }
+
+    public String getPath() {
+        return mPath;
+    }
+
+    public void setPath(String path) {
+        mPath = path;
     }
 
     public enum Type {
