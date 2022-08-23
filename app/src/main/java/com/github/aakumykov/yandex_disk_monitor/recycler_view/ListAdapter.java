@@ -48,11 +48,6 @@ public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
                 throw new IllegalArgumentException("Неизвестный тип: "+currentItem.getType());
         }
 
-
-        /*holder.getClicks()
-                .map(itemViewHolder -> listItem)
-                .subscribe(mClickSubject);*/
-
         holder.itemView.setOnClickListener(v -> {
             mClickSubject.onNext(currentItem);
         });
