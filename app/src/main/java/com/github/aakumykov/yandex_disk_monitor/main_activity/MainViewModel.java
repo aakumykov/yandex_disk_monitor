@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileIte
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
 import com.github.aakumykov.yandex_disk_monitor.yandex_api.WebApi;
 import com.yandex.disk.rest.json.Resource;
+import com.yandex.disk.rest.util.ResourcePath;
 
 import java.util.List;
 import java.util.function.Function;
@@ -56,7 +57,7 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.add(
 
-            getWebApi().getPublicResourceInfo(publicResourceKeyOrURL, mCurrentPath)
+            getWebApi().getPublicResourceInfo(publicResourceKeyOrURL, path)
 
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
@@ -90,6 +91,9 @@ public class MainViewModel extends BasicViewModel {
                         String name = resource.getName();
 
                         ListItem listItem = (resource.isDir()) ? new DirItem(name) : new FileItem(name);
+
+                        ResourcePath resourcePath = resource.getPath();
+                        ResourcePath origResPath = resource.getOriginPath();
 
                         listItem.setPath(resource.getPath().getPath());
 
