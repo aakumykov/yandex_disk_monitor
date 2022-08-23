@@ -4,7 +4,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
 import com.github.aakumykov.yandex_disk_monitor.yandex_api.WebApi;
 import com.yandex.disk.rest.json.Resource;
 
@@ -58,16 +60,7 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeWith(new DisposableSingleObserver<Resource>() {
                         @Override
                         public void onSuccess(Resource resource) {
-                            List<ListItem> list = resource.getResourceList().getItems()
-                                            .stream()
-                                            .map(new Function<Resource, ListItem>() {
-                                                @Override
-                                                public ListItem apply(Resource resource) {
-                                                    return new ListItem(resource.getType() + ": " + resource.getName());
-                                                }
-                                            })
-                                            .collect(Collectors.toList());
-                            mListMutableLiveData.postValue(list);
+                            mListMutableLiveData.postValue(resource2listItems(resource));
                         }
 
                         @Override
@@ -76,6 +69,22 @@ public class MainViewModel extends BasicViewModel {
                         }
                     })
         );
+    }
+
+    private List<ListItem> resource2listItems(Resource resource) {
+        return resource.getResourceList().getItems()
+                .stream()
+                .map(new Function<Resource, ListItem>() {
+                    @Override
+                    public ListItem apply(Resource resource) {
+                        String name = resource.getName();
+                        if (resource.isDir())
+                            return new DirItem(name);
+                        else
+                            return new FileItem(name);
+                    }
+                })
+                .collect(Collectors.toList());
     }
 
     private WebApi getWebApi() {
@@ -100,5 +109,9 @@ public class MainViewModel extends BasicViewModel {
                     .build();
             return chain.proceed(request);
         };
+    }
+
+    public void refreshList() {
+        loadList();
     }
 }

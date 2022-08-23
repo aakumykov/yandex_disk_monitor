@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
 
     @NonNull @Override
     public ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_linear, parent, false);
         return new ItemViewHolder(view);
     }
 
@@ -32,6 +33,13 @@ public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
         ListItem listItem = mList.get(position);
 
         holder.titleView.setText(listItem.getTitle());
+
+        holder.imageView.setImageResource(
+                listItem.isDir() ?
+                        R.drawable.ic_folder :
+                        R.drawable.ic_file
+        );
+
 
         holder.getClicks()
                 .map(itemViewHolder -> listItem)
@@ -45,8 +53,10 @@ public class ListAdapter extends RecyclerView.Adapter<ItemViewHolder> {
 
     @Override
     public int getItemViewType(int position) {
-        return super.getItemViewType(position);
+        return mList.get(position).getType().ordinal();
     }
+
+
 
     public void setList(List<ListItem> listItems) {
         mList.clear();

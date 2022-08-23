@@ -1,16 +1,20 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
 
 import java.util.List;
 
@@ -37,6 +41,22 @@ public class MainActivity extends BasicActivity {
             mViewModel.startWork();
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        super.onCreateOptionsMenu(menu);
+        getMenuInflater().inflate(R.menu.refresh, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (R.id.actionRefresh == item.getItemId()) {
+            mViewModel.refreshList();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
+    }
 
     private void prepareLayout() {
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
