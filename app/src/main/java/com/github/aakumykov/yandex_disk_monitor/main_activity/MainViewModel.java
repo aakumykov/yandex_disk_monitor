@@ -63,7 +63,12 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
 
-                    .doOnSubscribe(disposable -> setProgressPageState(R.string.opening_dir))
+                    .doOnSubscribe(disposable -> {
+                        if (null == path)
+                            setProgressPageState(R.string.opening_initial_dir);
+                        else
+                            setProgressPageState(R.string.opening_dir, path);
+                    })
                     .doOnSuccess(resource -> setIdlePageState())
 
                     .subscribeWith(new DisposableSingleObserver<Resource>() {

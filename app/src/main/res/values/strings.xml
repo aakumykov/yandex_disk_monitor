@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">API Яндекс.Диска</string>
-    <string name="opening_dir">Открывается каталог</string>
+    <string name="opening_dir">Открывается каталог «%1$s»</string>
+    <string name="opening_initial_dir">Открывается начальный каталог</string>
 </resources>

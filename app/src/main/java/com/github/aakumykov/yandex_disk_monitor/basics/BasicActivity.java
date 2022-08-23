@@ -38,7 +38,7 @@ public class BasicActivity extends AppCompatActivity {
 
     private void showProgressPageState(ProgressPageState progressPageState) {
         showProgressBar();
-        showProgressMessage(progressPageState.getMsgId());
+        showProgressMessage(progressPageState);
         hideError();
     }
 
@@ -57,10 +57,10 @@ public class BasicActivity extends AppCompatActivity {
         hideView(R.id.progressBar);
     }
 
-    private void showProgressMessage(int msgId) {
+    private void showProgressMessage(ProgressPageState progressPageState) {
         TextView textView = findViewById(R.id.progressMessage);
         if (null != textView)
-            textView.setText(msgId);
+            textView.setText(progressPageState.getMessage(this));
         showView(R.id.progressMessage);
     }
 

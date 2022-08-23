@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.basics;
 
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -23,8 +24,12 @@ public class BasicViewModel extends ViewModel {
         setPageState(new IdlePageState());
     }
 
-    protected void setProgressPageState(int messageRes) {
+    protected void setProgressPageState(@StringRes int messageRes) {
         setPageState(new ProgressPageState(messageRes));
+    }
+
+    protected void setProgressPageState(@StringRes int messageRes, String messageArgument) {
+        setPageState(new ProgressPageState(messageRes, messageArgument));
     }
 
     protected void setErrorPageState(Throwable throwable) {
