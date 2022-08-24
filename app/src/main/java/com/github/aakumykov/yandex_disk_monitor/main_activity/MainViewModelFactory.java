@@ -16,7 +16,7 @@ public class MainViewModelFactory extends AbstractSavedStateViewModelFactory {
     @NonNull @Override
     protected <T extends ViewModel> T create(@NonNull String key,
                                              @NonNull Class<T> modelClass,
-                                             @NonNull SavedStateHandle handle) {
-        return (T) new MainViewModel(mYandexDiskAdapter);
+                                             @NonNull SavedStateHandle savedStateHandle) {
+        return (T) new MainViewModel(mYandexDiskAdapter, savedStateHandle);
     }
 }

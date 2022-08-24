@@ -36,8 +36,18 @@ public class MainActivity extends BasicActivity {
         subscribeToViewModel();
         subscribeToClicks();
 
+//        if (null == savedInstanceState)
+//            mViewModel.startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
+//        else
+//            Log.d("TAG", "onCreate: ");
+
         if (null == savedInstanceState)
-            mViewModel.startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
+            mViewModel.startOrContinueWork();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
     }
 
     @Override

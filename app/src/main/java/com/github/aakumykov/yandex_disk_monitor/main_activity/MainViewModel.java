@@ -1,8 +1,14 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
+import android.util.Log;
+
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
@@ -18,17 +24,26 @@ import io.reactivex.schedulers.Schedulers;
 
 public class MainViewModel extends BasicViewModel {
 
+    private static final String TAG = MainViewModel.class.getSimpleName();
     private static final String ROOT_DIR_PATH = "/";
+    private static final String KEY_CURRENT_RESOURCE = "CURRENT_RESOURCE";
+    private static final String KEY_CURRENT_PATH = "CURRENT_PATH";
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final MutableLiveData<List<ListItem>> mListMutableLiveData = new MutableLiveData<>();
 
     private final YandexDiskAdapter mYandexDiskAdapter;
-    @Nullable private String mCurrentResourceKey;
+    private final SavedStateHandle mSavedStateHandle;
+
+    @Nullable private String mCurrentResource;
     @Nullable private String mCurrentPath;
 
 
-    public MainViewModel(YandexDiskAdapter yandexDiskAdapter) {
+    public MainViewModel(YandexDiskAdapter yandexDiskAdapter, SavedStateHandle savedStateHandle) {
         mYandexDiskAdapter = yandexDiskAdapter;
+        mSavedStateHandle = savedStateHandle;
+
+        mCurrentResource = mSavedStateHandle.get(KEY_CURRENT_RESOURCE);
+        mCurrentPath = mSavedStateHandle.get(KEY_CURRENT_PATH);
     }
 
 
@@ -65,9 +80,7 @@ public class MainViewModel extends BasicViewModel {
                     .subscribeWith(new DisposableSingleObserver<List<ListItem>>() {
                         @Override
                         public void onSuccess(List<ListItem> listItems) {
-                            mCurrentResourceKey = resourceKey;
-                            mCurrentPath = path;
-
+                            storeCurrentPath(resourceKey, path);
                             setIdlePageState();
                             processItemList(listItems);
                         }
@@ -78,6 +91,17 @@ public class MainViewModel extends BasicViewModel {
                         }
                     })
         );
+    }
+
+    private void storeCurrentPath(@NonNull String resourceKey, @Nullable String path) {
+
+        checkNotNull(resourceKey);
+
+        mCurrentResource = resourceKey;
+        mCurrentPath = path;
+
+        mSavedStateHandle.set(KEY_CURRENT_RESOURCE, resourceKey);
+        mSavedStateHandle.set(KEY_CURRENT_PATH, path);
     }
 
     private void processItemList(List<ListItem> listItems) {
@@ -110,8 +134,8 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void refreshList() {
-        if (null != mCurrentResourceKey)
-        loadList(mCurrentResourceKey, null);
+        if (null != mCurrentResource)
+        loadList(mCurrentResource, null);
     }
 
 
@@ -122,6 +146,17 @@ public class MainViewModel extends BasicViewModel {
 
 
     private void openDirectory(String path) {
-        loadList(mCurrentResourceKey, path);
+        loadList(mCurrentResource, path);
+    }
+
+    public void startOrContinueWork() {
+        if (null == mCurrentResource) {
+            Log.d(TAG, "startOrContinueWork: РАБОТАЮ С НУЛЯ");
+            startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
+        }
+        else {
+            Log.d(TAG, "startOrContinueWork: НАЙДЕНО СОХРАНЁННОЕ СОСТОЯНИЕ");
+            startWork(mCurrentResource);
+        }
     }
 }
