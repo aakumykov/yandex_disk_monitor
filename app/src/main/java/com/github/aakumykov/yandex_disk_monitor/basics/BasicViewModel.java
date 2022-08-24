@@ -24,6 +24,7 @@ public class BasicViewModel extends ViewModel {
         setPageState(new IdlePageState());
     }
 
+
     protected void setProgressPageState(@StringRes int messageRes) {
         setPageState(new ProgressPageState(messageRes));
     }
@@ -32,12 +33,13 @@ public class BasicViewModel extends ViewModel {
         setPageState(new ProgressPageState(messageRes, messageArgument));
     }
 
+
     protected void setErrorPageState(Throwable throwable) {
         setPageState(new ErrorPageState(throwable));
     }
 
+
     private void setPageState(PageState viewState) {
         mPageStateMutableLiveData.postValue(viewState);
     }
-
 }

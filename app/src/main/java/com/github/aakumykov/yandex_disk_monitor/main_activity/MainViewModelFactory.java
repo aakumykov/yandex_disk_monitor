@@ -1,10 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.AbstractSavedStateViewModelFactory;
+import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
-import androidx.lifecycle.ViewModelProvider;
 
-public class MainViewModelFactory implements ViewModelProvider.Factory {
+public class MainViewModelFactory extends AbstractSavedStateViewModelFactory {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
 
@@ -13,7 +14,9 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     }
 
     @NonNull @Override
-    public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+    protected <T extends ViewModel> T create(@NonNull String key,
+                                             @NonNull Class<T> modelClass,
+                                             @NonNull SavedStateHandle handle) {
         return (T) new MainViewModel(mYandexDiskAdapter);
     }
 }
