@@ -18,6 +18,7 @@ import io.reactivex.schedulers.Schedulers;
 
 public class MainViewModel extends BasicViewModel {
 
+    private static final String ROOT_DIR_PATH = "/";
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final MutableLiveData<List<ListItem>> mListMutableLiveData = new MutableLiveData<>();
 
@@ -81,11 +82,31 @@ public class MainViewModel extends BasicViewModel {
 
     private void processItemList(List<ListItem> listItems) {
 
-        // Если это не начальный каталог, добавляю элемент на родительский.
-        if (null != mCurrentPath)
-            listItems.add(0, new ParentDirItem(mCurrentPath));
+        if (!isRootDir(mCurrentPath))
+                listItems.add(0, new ParentDirItem(parentPath(mCurrentPath)));
 
         mListMutableLiveData.postValue(listItems);
+    }
+
+    private boolean isRootDir(@Nullable String path) {
+
+        if (null == path)
+            return true;
+
+        return ROOT_DIR_PATH.equals(path);
+    }
+
+    private String parentPath(@Nullable String path) {
+
+        if (null == path)
+            return ROOT_DIR_PATH;
+
+        String parentPath = path.replaceFirst("[^/]*/?$","");
+
+        if ("".equals(parentPath.trim()))
+            parentPath = ROOT_DIR_PATH;
+
+        return parentPath;
     }
 
     public void refreshList() {
