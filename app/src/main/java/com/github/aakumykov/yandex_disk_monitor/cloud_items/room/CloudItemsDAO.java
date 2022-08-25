@@ -9,16 +9,18 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudI
 
 import java.util.List;
 
+import io.reactivex.Completable;
+
 @Dao
 public abstract class CloudItemsDAO {
 
-    @Query("SELECT * FROM items ORDER BY cTime DESC")
+    @Query("SELECT * FROM cloud_items ORDER BY cTime DESC")
     public abstract LiveData<List<CloudItem>> getAllItems();
 
-    @Query("SELECT * FROM items WHERE cTime > :fromDate")
+    @Query("SELECT * FROM cloud_items WHERE cTime > :fromDate")
     public abstract LiveData<List<CloudItem>> getNewItems(long fromDate);
 
 
     @Insert
-    public abstract void addItem(CloudItem cloudItem);
+    public abstract Completable addItem(CloudItem cloudItem);
 }

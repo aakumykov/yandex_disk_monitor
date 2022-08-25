@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "items")
+@Entity(tableName = "cloud_items")
 public class CloudItem {
 
     @PrimaryKey @NonNull
@@ -14,7 +14,7 @@ public class CloudItem {
     @NonNull
     public final String title;
 
-    @NonNull
+    @Nullable
     public final String remoteURL;
 
     @Nullable
@@ -27,7 +27,7 @@ public class CloudItem {
     public CloudItem(@NonNull String id,
                      @NonNull String title,
                      boolean isDir,
-                     @NonNull String remoteURL,
+                     @Nullable String remoteURL,
                      @Nullable String previewURL,
                      long cTime
     ) {

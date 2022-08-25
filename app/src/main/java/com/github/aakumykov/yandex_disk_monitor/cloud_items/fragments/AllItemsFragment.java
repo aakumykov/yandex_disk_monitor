@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -24,6 +26,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustom
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModelFactory;
@@ -32,14 +35,16 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.util.List;
 
+import io.reactivex.disposables.CompositeDisposable;
+
 public class AllItemsFragment extends Fragment implements
         HasCustomActions, ItemClickListener {
 
     private FragmentWithListBinding mViewBinding;
     private FragmentViewModel mViewModel;
     private CloudItemAdapter mAdapter;
-    private RecyclerView.LayoutManager mLayoutManager;
     private PageTitleManager mPageTitleManager;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     public static AllItemsFragment create() {
         return new AllItemsFragment();
@@ -52,15 +57,15 @@ public class AllItemsFragment extends Fragment implements
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
 
         YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
-        FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter);
+        CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
+        FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID, this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
-        mLayoutManager = new GridLayoutManager(requireContext(), 2);
-//        mLayoutManager = new LinearLayoutManager(requireContext());
-        mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
+        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        mViewBinding.recyclerView.setLayoutManager(layoutManager);
 
         DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.HORIZONTAL);
@@ -95,8 +100,11 @@ public class AllItemsFragment extends Fragment implements
         super.onStart();
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
         mViewModel.getList().observe(this, this::onListChanged);
-    }
 
+        mCompositeDisposable.add(
+                mViewModel.getErrorEvents().subscribe(this::onNewErrorEvent)
+        );
+    }
 
     private void onPageStateChanged(PageState pageState) {
         switch (pageState.mode) {
@@ -117,6 +125,10 @@ public class AllItemsFragment extends Fragment implements
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
         mPageTitleManager.setPageTitle("Эдементов: "+cloudItemList.size());
+    }
+
+    private void onNewErrorEvent(String errorMsg) {
+        Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show();
     }
 
 

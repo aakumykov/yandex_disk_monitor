@@ -1,13 +1,15 @@
 package com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+import android.util.Log;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
+import androidx.lifecycle.LiveData;
+
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
@@ -15,21 +17,24 @@ import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.observers.DisposableCompletableObserver;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
 public class FragmentViewModel extends BasicViewModel {
 
-    private final MutableLiveData<List<CloudItem>> mListMutableLiveData = new MutableLiveData<>();
-    private final YandexDiskAdapter mYandexDiskAdapter;
+    private static final String TAG = FragmentViewModel.class.getSimpleName();
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private final YandexDiskAdapter mYandexDiskAdapter;
+    private final CloudItemsDAO mCloudItemsDAO;
 
-    public FragmentViewModel(YandexDiskAdapter yandexDiskAdapter) {
+    public FragmentViewModel(YandexDiskAdapter yandexDiskAdapter, CloudItemsDAO cloudItemsDAO) {
         mYandexDiskAdapter = yandexDiskAdapter;
+        mCloudItemsDAO = cloudItemsDAO;
     }
 
     public LiveData<List<CloudItem>> getList() {
-        return App.getAppDatabase().getCloudItemsDAO().getAllItems();
+        return mCloudItemsDAO.getAllItems();
     }
 
 
@@ -60,19 +65,41 @@ public class FragmentViewModel extends BasicViewModel {
 
     private void processResourceList(List<Resource> resourceList) {
 
-        mListMutableLiveData.postValue(
+        List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
-                resourceList.stream().map(resource -> {
-                            return new CloudItem(
-                                    resource.getMd5(),
-                                    resource.getName(),
-                                    resource.isDir(),
-                                    resource.getPublicUrl(),
-                                    resource.getPreview(),
-                                    resource.getModified().getTime()
-                            );
+        for (CloudItem oneItem : cloudItemList)
+            saveItemInDb(oneItem);
+    }
+
+    private void saveItemInDb(CloudItem oneItem) {
+        mCompositeDisposable.add(
+                mCloudItemsDAO.addItem(oneItem)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribeWith(new DisposableCompletableObserver() {
+                            @Override
+                            public void onComplete() {
+                                Log.d(TAG, "onComplete() called");
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                sendErrorEvent(e);
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
                         })
-                        .collect(Collectors.toList())
         );
+    }
+
+    private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
+        return resourceList.stream().map(resource -> new CloudItem(
+                        resource.getPublicKey(),
+                        resource.getName(),
+                        resource.isDir(),
+                        resource.getPublicUrl(),
+                        resource.getPreview(),
+                        resource.getModified().getTime()
+                ))
+                .collect(Collectors.toList());
     }
 }
