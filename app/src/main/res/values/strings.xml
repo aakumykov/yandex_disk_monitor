@@ -4,4 +4,5 @@
     <string name="opening_initial_dir">Открывается начальный каталог</string>
     <string name="description_cloud_item_image">Картинка</string>
     <string name="refreshing_list">Обновляем список</string>
+    <string name="MENU_ITEM_refresh">Обновить</string>
 </resources>

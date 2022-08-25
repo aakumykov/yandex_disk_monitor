@@ -9,24 +9,26 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.util.List;
 
-public class AllItemsFragment extends Fragment {
+public class AllItemsFragment extends Fragment implements HasCustomActions {
 
     private FragmentWithListBinding mViewBinding;
     private FragmentViewModel mViewModel;
@@ -50,14 +52,14 @@ public class AllItemsFragment extends Fragment {
         mLayoutManager = new LinearLayoutManager(requireContext());
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
 
-        DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
+        /*DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.HORIZONTAL);
 
         DividerItemDecoration vItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.VERTICAL);
 
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
-        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
+        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);*/
 
         return mViewBinding.getRoot();
     }
@@ -132,5 +134,16 @@ public class AllItemsFragment extends Fragment {
 
     private void hideView(View view) {
         view.setVisibility(View.GONE);
+    }
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        () -> mViewModel.refreshList()
+                )
+        };
     }
 }
