@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.all_items_fragment.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
@@ -21,10 +22,13 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final Context mContext;
     private final LayoutType mLayoutType;
+    private final ItemClickListener mItemClickListener;
 
-    public CloudItemAdapter(Context context, LayoutType layoutType) {
+
+    public CloudItemAdapter(Context context, LayoutType layoutType, ItemClickListener itemClickListener) {
         mContext = context;
         mLayoutType = layoutType;
+        mItemClickListener = itemClickListener;
     }
 
     @NonNull @Override
@@ -50,7 +54,9 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull CloudItemViewHolder viewHolder, int position) {
-        viewHolder.fill(mContext, mItemList.get(position));
+        CloudItem cloudItem = mItemList.get(position);
+        viewHolder.fill(mContext, cloudItem);
+        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
     }
 
     @Override

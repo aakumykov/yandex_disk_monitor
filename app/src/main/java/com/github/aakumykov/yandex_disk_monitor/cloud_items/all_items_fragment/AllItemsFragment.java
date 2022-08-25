@@ -30,7 +30,8 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.util.List;
 
-public class AllItemsFragment extends Fragment implements HasCustomActions {
+public class AllItemsFragment extends Fragment implements
+        HasCustomActions, ItemClickListener {
 
     private FragmentWithListBinding mViewBinding;
     private FragmentViewModel mViewModel;
@@ -51,7 +52,7 @@ public class AllItemsFragment extends Fragment implements HasCustomActions {
         FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
 
-        mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID);
+        mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID, this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
         mLayoutManager = new GridLayoutManager(requireContext(), 2);
@@ -151,5 +152,18 @@ public class AllItemsFragment extends Fragment implements HasCustomActions {
                         () -> mViewModel.refreshList()
                 )
         };
+    }
+
+
+    @Override
+    public void onItemClicked(CloudItem cloudItem) {
+
+        /*String remoteURL = cloudItem.remoteURL;
+        Uri uri = Uri.parse(remoteURL);
+
+        Intent intent = new Intent();
+        intent.setAction(Intent.ACTION_VIEW);
+        intent.setData(uri);
+        startActivity(intent);*/
     }
 }
