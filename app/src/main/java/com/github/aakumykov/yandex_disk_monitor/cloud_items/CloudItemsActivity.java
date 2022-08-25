@@ -17,9 +17,10 @@ import androidx.fragment.app.FragmentManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.all_items_fragment.AllItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 
-public class StartActivity extends AppCompatActivity {
+public class CloudItemsActivity extends AppCompatActivity {
 
     private ActivityStartBinding mViewBinding;
     private FragmentManager mFragmentManager;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.cloud_items;
+package com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;

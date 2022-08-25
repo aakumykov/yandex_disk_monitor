@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.cloud_items;
+package com.github.aakumykov.yandex_disk_monitor.cloud_items.other;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 

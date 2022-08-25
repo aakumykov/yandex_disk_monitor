@@ -11,5 +11,5 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudI
 )
 public abstract class AppDatabase extends RoomDatabase {
 
-
+    public abstract CloudItemsDAO getCloudItemsDAO();
 }

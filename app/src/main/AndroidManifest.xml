@@ -27,7 +27,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".cloud_items.StartActivity" android:exported="true">
+        <activity android:name=".cloud_items.CloudItemsActivity" android:exported="true">
 
         </activity>
     </application>

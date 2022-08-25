@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_items.room;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
+import androidx.room.Insert;
 import androidx.room.Query;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
@@ -18,4 +19,6 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<CloudItem>> getNewItems(long fromDate);
 
 
+    @Insert
+    public abstract void addItem(CloudItem cloudItem);
 }

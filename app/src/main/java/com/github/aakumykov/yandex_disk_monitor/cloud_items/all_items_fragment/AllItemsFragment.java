@@ -18,13 +18,13 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPage
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModel;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.LayoutType;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModel;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
