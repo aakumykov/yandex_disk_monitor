@@ -12,6 +12,7 @@ import androidx.lifecycle.SavedStateHandle;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ParentDirItem;
 
@@ -62,6 +63,28 @@ public class MainViewModel extends BasicViewModel {
     public void startWork(String publicResourceKey) {
         loadList(publicResourceKey, null);
     }
+
+    public void startOrContinueWork() {
+        if (null == mCurrentResource) {
+            Log.d(TAG, "startOrContinueWork: РАБОТАЮ С НУЛЯ");
+            startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
+        }
+        else {
+            Log.d(TAG, "startOrContinueWork: НАЙДЕНО СОХРАНЁННОЕ СОСТОЯНИЕ");
+            startWork(mCurrentResource);
+        }
+    }
+
+    public void refreshList() {
+        if (null != mCurrentResource)
+            loadList(mCurrentResource, null);
+    }
+
+    public void onItemClicked(ListItem listItem) {
+        if (listItem.isDir())
+            openDirectory(listItem.getPath());
+    }
+
 
 
     private void loadList(String resourceKey, @Nullable String path) {
@@ -133,30 +156,8 @@ public class MainViewModel extends BasicViewModel {
         return parentPath;
     }
 
-    public void refreshList() {
-        if (null != mCurrentResource)
-        loadList(mCurrentResource, null);
-    }
-
-
-    public void onItemClicked(ListItem listItem) {
-        if (listItem.isDir())
-            openDirectory(listItem.getPath());
-    }
-
 
     private void openDirectory(String path) {
         loadList(mCurrentResource, path);
-    }
-
-    public void startOrContinueWork() {
-        if (null == mCurrentResource) {
-            Log.d(TAG, "startOrContinueWork: РАБОТАЮ С НУЛЯ");
-            startWork("https://disk.yandex.ru/d/4OohquFasKZBE");
-        }
-        else {
-            Log.d(TAG, "startOrContinueWork: НАЙДЕНО СОХРАНЁННОЕ СОСТОЯНИЕ");
-            startWork(mCurrentResource);
-        }
     }
 }

@@ -5,6 +5,8 @@ import androidx.lifecycle.AbstractSavedStateViewModelFactory;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+
 public class MainViewModelFactory extends AbstractSavedStateViewModelFactory {
 
     private final YandexDiskAdapter mYandexDiskAdapter;

@@ -1,14 +1,14 @@
-package com.github.aakumykov.yandex_disk_monitor.main_activity;
+package com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.github.aakumykov.yandex_disk_monitor.main_activity.ImageItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
-import com.github.aakumykov.yandex_disk_monitor.yandex_api.WebApi;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public class YandexDiskAdapter {
     }
 
 
-    private WebApi getWebApi() {
+    private YandexWebApi getWebApi() {
 
         OkHttpClient.Builder okHttpClientBuilder = new OkHttpClient.Builder()
                 .addInterceptor(getInterceptor());
@@ -67,7 +67,7 @@ public class YandexDiskAdapter {
                 .client(okHttpClientBuilder.build())
                 .build();
 
-        return retrofit.create(WebApi.class);
+        return retrofit.create(YandexWebApi.class);
     }
 
     private Interceptor getInterceptor() {
