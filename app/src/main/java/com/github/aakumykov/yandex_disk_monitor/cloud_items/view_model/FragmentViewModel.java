@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
@@ -28,7 +29,7 @@ public class FragmentViewModel extends BasicViewModel {
     }
 
     public LiveData<List<CloudItem>> getList() {
-        return mListMutableLiveData;
+        return App.getAppDatabase().getCloudItemsDAO().getAllItems();
     }
 
 
@@ -46,20 +47,7 @@ public class FragmentViewModel extends BasicViewModel {
                         @Override
                         public void onSuccess(List<Resource> resourceList) {
                             setIdlePageState();
-
-                            mListMutableLiveData.postValue(
-                                    resourceList.stream().map(resource -> {
-                                        return new CloudItem(
-                                                resource.getMd5(),
-                                                resource.getName(),
-                                                resource.isDir(),
-                                                resource.getPublicUrl(),
-                                                resource.getPreview(),
-                                                resource.getModified().getTime()
-                                        );
-                                    })
-                                    .collect(Collectors.toList())
-                            );
+                            processResourceList(resourceList);
                         }
 
                         @Override
@@ -67,6 +55,24 @@ public class FragmentViewModel extends BasicViewModel {
                             setErrorPageState(e);
                         }
                     })
+        );
+    }
+
+    private void processResourceList(List<Resource> resourceList) {
+
+        mListMutableLiveData.postValue(
+
+                resourceList.stream().map(resource -> {
+                            return new CloudItem(
+                                    resource.getMd5(),
+                                    resource.getName(),
+                                    resource.isDir(),
+                                    resource.getPublicUrl(),
+                                    resource.getPreview(),
+                                    resource.getModified().getTime()
+                            );
+                        })
+                        .collect(Collectors.toList())
         );
     }
 }

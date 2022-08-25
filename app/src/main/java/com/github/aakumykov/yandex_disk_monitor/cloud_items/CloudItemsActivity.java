@@ -15,12 +15,13 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.all_items_fragment.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.fragments.AllItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 
-public class CloudItemsActivity extends AppCompatActivity {
+public class CloudItemsActivity extends AppCompatActivity implements PageTitleManager {
 
     private ActivityStartBinding mViewBinding;
     private FragmentManager mFragmentManager;
@@ -84,5 +85,10 @@ public class CloudItemsActivity extends AppCompatActivity {
             });
             menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         }
+    }
+
+    @Override
+    public void setPageTitle(String title) {
+        mViewBinding.toolbar.setTitle(title);
     }
 }

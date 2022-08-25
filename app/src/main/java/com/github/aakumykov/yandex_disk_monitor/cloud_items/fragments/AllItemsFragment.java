@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.cloud_items.all_items_fragment;
+package com.github.aakumykov.yandex_disk_monitor.cloud_items.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,6 +21,8 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.Yandex
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.LayoutType;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModel;
@@ -37,6 +39,7 @@ public class AllItemsFragment extends Fragment implements
     private FragmentViewModel mViewModel;
     private CloudItemAdapter mAdapter;
     private RecyclerView.LayoutManager mLayoutManager;
+    private PageTitleManager mPageTitleManager;
 
     public static AllItemsFragment create() {
         return new AllItemsFragment();
@@ -67,6 +70,8 @@ public class AllItemsFragment extends Fragment implements
 
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
+
+        mPageTitleManager = (PageTitleManager) requireActivity();
 
         return mViewBinding.getRoot();
     }
@@ -111,6 +116,7 @@ public class AllItemsFragment extends Fragment implements
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
+        mPageTitleManager.setPageTitle("Эдементов: "+cloudItemList.size());
     }
 
 
