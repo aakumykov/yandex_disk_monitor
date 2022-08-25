@@ -2,4 +2,6 @@
 <resources>
     <dimen name="thumbnail_size">48dp</dimen>
     <dimen name="thumbnail_padding_horizontal">10dp</dimen>
+    <dimen name="top_page_message_text_size">16sp</dimen>
+    <dimen name="cloud_item_list_thumbnail_size">48dp</dimen>
 </resources>

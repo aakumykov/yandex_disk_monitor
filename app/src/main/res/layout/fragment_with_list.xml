@@ -13,7 +13,7 @@
         android:paddingHorizontal="8dp"
         android:paddingVertical="4dp"
         android:textAlignment="center"
-        android:textSize="16sp"
+        android:textSize="@dimen/top_page_message_text_size"
         android:visibility="gone"
         tools:text="Сообщение о работе"
         tools:visibility="visible" />
@@ -35,7 +35,7 @@
         android:paddingVertical="4dp"
         android:textAlignment="center"
         android:textColor="#D32F2F"
-        android:textSize="16sp"
+        android:textSize="@dimen/top_page_message_text_size"
         android:visibility="gone"
         tools:text="Сообщение об ошибке"
         tools:visibility="visible" />

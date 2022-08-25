@@ -34,8 +34,8 @@ public class YandexDiskAdapter {
     private static final String ROOT_DIR_PATH = "/";
 
 
-    public Single<List<ListItem>> getListRemoteDir(@NonNull String resourceKey,
-                                                   @Nullable String deeperPath) {
+    public Single<List<ListItem>> listRemoteDir(@NonNull String resourceKey,
+                                                @Nullable String deeperPath) {
 
         checkNotNull(resourceKey);
 
@@ -52,6 +52,19 @@ public class YandexDiskAdapter {
                         ));
                     }
                 });
+    }
+
+
+    public Single<List<Resource>> listRemoteDirNative(@NonNull String resourceKey,
+                                                @Nullable String deeperPath) {
+        checkNotNull(resourceKey);
+
+        Single<Resource> resourceSingle = (null != deeperPath) ?
+                getWebApi().getPublicResourceInfo(resourceKey, deeperPath) :
+                getWebApi().getPublicResourceInfo(resourceKey);
+
+        return resourceSingle
+                .map(resource -> resource.getResourceList().getItems());
     }
 
 

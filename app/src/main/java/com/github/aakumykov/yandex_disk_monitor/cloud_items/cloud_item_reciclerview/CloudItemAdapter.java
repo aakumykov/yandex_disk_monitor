@@ -29,20 +29,24 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
 
     @NonNull @Override
     public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.cloud_grid_item,
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.cloud_item_list,
                 parent, false);
         return new CloudItemViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull CloudItemViewHolder viewHolder, int position) {
+
         CloudItem cloudItem = mItemList.get(position);
 
+        viewHolder.setFileName(cloudItem.fileName);
+
+        // Установка картинки
         Drawable placeholderDrawable = ResourcesCompat.getDrawable(mContext.getResources(),
                 R.drawable.ic_image_placeholder, mContext.getTheme());
 
         Drawable errorDrawable = ResourcesCompat.getDrawable(mContext.getResources(),
-                R.drawable.ic_image_placeholder, mContext.getTheme());
+                R.drawable.ic_image_error, mContext.getTheme());
 
         RequestCreator requestCreator = Picasso.get().load(cloudItem.previewURL);
 

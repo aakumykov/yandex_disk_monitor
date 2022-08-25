@@ -9,12 +9,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModel;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.util.List;
 
@@ -25,19 +33,31 @@ public class AllItemsFragment extends Fragment {
     private CloudItemAdapter mAdapter;
     private RecyclerView.LayoutManager mLayoutManager;
 
+
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
-        mViewModel = new ViewModelProvider(requireActivity()).get(FragmentViewModel.class);
+
+        YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
+        FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter);
+        mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext());
-        mLayoutManager = new GridLayoutManager(requireContext(), 2);
-//        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL);
-
         mViewBinding.recyclerView.setAdapter(mAdapter);
+
+//        mLayoutManager = new GridLayoutManager(requireContext(), 2);
+        mLayoutManager = new LinearLayoutManager(requireContext());
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
-//        mViewBinding.recyclerView.addItemDecoration(dividerItemDecoration);
+
+        DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.HORIZONTAL);
+
+        DividerItemDecoration vItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.VERTICAL);
+
+        mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
+        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
         return mViewBinding.getRoot();
     }
@@ -51,15 +71,66 @@ public class AllItemsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        if (null == savedInstanceState)
+            mViewModel.refreshList();
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        mViewModel.getPageState().observe(this, this::onPageStateChanged);
         mViewModel.getList().observe(this, this::onListChanged);
+    }
+
+
+    private void onPageStateChanged(PageState pageState) {
+        switch (pageState.mode) {
+            case IDLE:
+                setIdlePageState();
+                break;
+            case PROGRESS:
+                setProgressPageState((ProgressPageState) pageState);
+                break;
+            case ERROR:
+                setErrorPageState((ErrorPageState) pageState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(pageState.mode);
+        }
     }
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
+    }
+
+
+    private void setIdlePageState() {
+        hideView(mViewBinding.progressMessage);
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.errorView);
+    }
+
+    private void setProgressPageState(ProgressPageState progressPageState) {
+        showView(mViewBinding.progressBar);
+
+        mViewBinding.progressMessage.setText(progressPageState.getMessage(requireContext()));
+        showView(mViewBinding.progressMessage);
+    }
+
+    private void setErrorPageState(ErrorPageState errorPageState) {
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.progressMessage);
+
+        mViewBinding.errorView.setText(errorPageState.getMessage());
+        showView(mViewBinding.errorView);
+    }
+
+    private void showView(View view) {
+        view.setVisibility(View.VISIBLE);
+    }
+
+    private void hideView(View view) {
+        view.setVisibility(View.GONE);
     }
 }

@@ -91,7 +91,7 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.add(
 
-            mYandexDiskAdapter.getListRemoteDir(resourceKey, path)
+            mYandexDiskAdapter.listRemoteDir(resourceKey, path)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnSubscribe(d -> {
