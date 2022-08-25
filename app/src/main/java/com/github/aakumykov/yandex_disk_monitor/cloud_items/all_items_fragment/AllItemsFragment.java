@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -52,14 +53,14 @@ public class AllItemsFragment extends Fragment implements HasCustomActions {
         mLayoutManager = new LinearLayoutManager(requireContext());
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
 
-        /*DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
+        DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.HORIZONTAL);
 
         DividerItemDecoration vItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.VERTICAL);
 
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
-        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);*/
+        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
         return mViewBinding.getRoot();
     }

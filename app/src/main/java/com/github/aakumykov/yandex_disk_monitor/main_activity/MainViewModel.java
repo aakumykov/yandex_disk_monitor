@@ -13,8 +13,8 @@ import androidx.lifecycle.SavedStateHandle;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ParentDirItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ParentDirItem;
 
 import java.util.List;
 

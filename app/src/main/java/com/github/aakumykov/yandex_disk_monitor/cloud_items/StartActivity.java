@@ -59,6 +59,7 @@ public class StartActivity extends AppCompatActivity {
         mFragmentManager.unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallback);
     }
 
+
     private void updateUIForFragment(Fragment fragment) {
 
         if (fragment instanceof HasCustomActions)

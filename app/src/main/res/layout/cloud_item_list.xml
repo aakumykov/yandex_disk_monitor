@@ -22,15 +22,16 @@
         android:gravity="center_vertical"
         android:padding="8dp"
         android:textSize="18sp"
+        tools:text="Имя файла, очень длинное имя файла, ну просто очень длинное имя.jpg" />
 
-        android:singleLine="true"
+
+    <!--
+    android:singleLine="true"
         android:ellipsize="marquee"
         android:marqueeRepeatLimit="marquee_forever"
         android:scrollHorizontally="true"
 
         android:freezesText="true"
-
-        tools:text="Имя файла, очень длинное имя файла, ну просто очень длинное имя.jpg" />
-
+    -->
 
 </LinearLayout>

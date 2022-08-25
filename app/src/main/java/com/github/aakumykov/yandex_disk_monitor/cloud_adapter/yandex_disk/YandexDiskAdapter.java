@@ -6,9 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.main_activity.ImageItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.DirItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.FileItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ListItem;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.ArrayList;

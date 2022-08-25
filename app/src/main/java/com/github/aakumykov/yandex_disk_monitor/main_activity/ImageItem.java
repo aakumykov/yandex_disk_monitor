@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.main_activity;
 
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ListItem;
 
 public class ImageItem extends ListItem {
 

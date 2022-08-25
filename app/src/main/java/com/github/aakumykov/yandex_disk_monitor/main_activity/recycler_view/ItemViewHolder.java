@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recycler_view;
+package com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view;
 
 import android.view.View;
 import android.widget.ImageView;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recycler_view;
+package com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.main_activity.ImageItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
+import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ListItem;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
