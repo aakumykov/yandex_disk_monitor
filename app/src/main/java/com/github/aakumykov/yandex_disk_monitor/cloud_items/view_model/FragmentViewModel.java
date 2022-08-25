@@ -67,13 +67,8 @@ public class FragmentViewModel extends BasicViewModel {
 
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
-        for (CloudItem oneItem : cloudItemList)
-            saveItemInDb(oneItem);
-    }
-
-    private void saveItemInDb(CloudItem oneItem) {
         mCompositeDisposable.add(
-                mCloudItemsDAO.addItem(oneItem)
+                mCloudItemsDAO.updateOrAddItems(cloudItemList)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribeWith(new DisposableCompletableObserver() {

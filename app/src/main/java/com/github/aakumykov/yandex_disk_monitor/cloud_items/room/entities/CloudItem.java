@@ -39,5 +39,8 @@ public class CloudItem {
         this.cTime = cTime;
     }
 
-
+    @NonNull @Override
+    public String toString() {
+        return CloudItem.class.getSimpleName() + " { (" + (isDir?"dir":"file") + ") " + title + " }";
+    }
 }
