@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -22,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_items.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerview.LayoutType;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
@@ -50,11 +51,11 @@ public class AllItemsFragment extends Fragment implements HasCustomActions {
         FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
 
-        mAdapter = new CloudItemAdapter(requireContext());
+        mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
-//        mLayoutManager = new GridLayoutManager(requireContext(), 2);
-        mLayoutManager = new LinearLayoutManager(requireContext());
+        mLayoutManager = new GridLayoutManager(requireContext(), 2);
+//        mLayoutManager = new LinearLayoutManager(requireContext());
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
 
         DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
