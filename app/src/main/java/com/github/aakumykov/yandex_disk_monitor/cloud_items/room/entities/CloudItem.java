@@ -22,15 +22,18 @@ public class CloudItem {
 
     public final long cTime;
 
+    public final boolean isDir;
 
     public CloudItem(@NonNull String id,
                      @NonNull String title,
+                     boolean isDir,
                      @NonNull String remoteURL,
                      @Nullable String previewURL,
                      long cTime
     ) {
         this.id = id;
         this.title = title;
+        this.isDir = isDir;
         this.remoteURL = remoteURL;
         this.previewURL = previewURL;
         this.cTime = cTime;

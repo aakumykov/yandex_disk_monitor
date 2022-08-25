@@ -52,6 +52,7 @@ public class FragmentViewModel extends BasicViewModel {
                                         return new CloudItem(
                                                 resource.getMd5(),
                                                 resource.getName(),
+                                                resource.isDir(),
                                                 resource.getPublicUrl(),
                                                 resource.getPreview(),
                                                 resource.getModified().getTime()
