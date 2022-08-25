@@ -47,9 +47,7 @@ public class StartActivity extends AppCompatActivity {
 
         if (null == savedInstanceState)
             mFragmentManager.beginTransaction()
-                    .addToBackStack(null) // ?
-                    .setReorderingAllowed(true) // ?
-                    .add(R.id.fragmentContainerView, AllItemsFragment.class, null)
+                    .replace(R.id.fragmentContainerView, AllItemsFragment.create(), null)
                     .commit();
     }
 

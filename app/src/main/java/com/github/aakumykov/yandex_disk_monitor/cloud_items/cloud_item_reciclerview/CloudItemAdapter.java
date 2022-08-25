@@ -39,7 +39,7 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
 
         CloudItem cloudItem = mItemList.get(position);
 
-        viewHolder.setFileName(cloudItem.fileName);
+        viewHolder.setFileName(cloudItem.title);
 
         // Установка картинки
         Drawable placeholderDrawable = ResourcesCompat.getDrawable(mContext.getResources(),

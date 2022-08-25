@@ -36,6 +36,10 @@ public class AllItemsFragment extends Fragment implements HasCustomActions {
     private CloudItemAdapter mAdapter;
     private RecyclerView.LayoutManager mLayoutManager;
 
+    public static AllItemsFragment create() {
+        return new AllItemsFragment();
+    }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {

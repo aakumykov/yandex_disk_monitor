@@ -12,7 +12,7 @@ public class CloudItem {
     public final String id;
 
     @NonNull
-    public final String fileName;
+    public final String title;
 
     @NonNull
     public final String remoteURL;
@@ -24,13 +24,13 @@ public class CloudItem {
 
 
     public CloudItem(@NonNull String id,
-                     @NonNull String fileName,
+                     @NonNull String title,
                      @NonNull String remoteURL,
                      @Nullable String previewURL,
                      long cTime
     ) {
         this.id = id;
-        this.fileName = fileName;
+        this.title = title;
         this.remoteURL = remoteURL;
         this.previewURL = previewURL;
         this.cTime = cTime;
