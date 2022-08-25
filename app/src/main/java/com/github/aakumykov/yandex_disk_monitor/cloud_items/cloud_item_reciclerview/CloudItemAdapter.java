@@ -21,16 +21,10 @@ import java.util.List;
 public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
-    private final Drawable mPlaceholderDrawable;
-    private final Drawable mErrorDrawable;
+    private final Context mContext;
 
     public CloudItemAdapter(Context context) {
-
-        mPlaceholderDrawable = ResourcesCompat.getDrawable(context.getResources(),
-                R.drawable.ic_image_placeholder, context.getTheme());
-
-        mErrorDrawable = ResourcesCompat.getDrawable(context.getResources(),
-                R.drawable.ic_image_error, context.getTheme());
+        mContext = context;
     }
 
     @NonNull @Override
@@ -48,17 +42,25 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
         viewHolder.setFileName(cloudItem.fileName);
 
         // Установка картинки
+        Drawable placeholderDrawable = ResourcesCompat.getDrawable(mContext.getResources(),
+                R.drawable.ic_image_placeholder, mContext.getTheme());
+
+        Drawable errorDrawable = ResourcesCompat.getDrawable(mContext.getResources(),
+                R.drawable.ic_image_error, mContext.getTheme());
+
         RequestCreator requestCreator = Picasso.get().load(cloudItem.previewURL);
 
-        if (null != mPlaceholderDrawable)
-            requestCreator = requestCreator.placeholder(mPlaceholderDrawable);
+        // Картинка-заглушка
+        if (null != placeholderDrawable)
+            requestCreator.placeholder(placeholderDrawable);
         else
-            requestCreator = requestCreator.placeholder(R.drawable.ic_image_placeholder);
+            requestCreator.placeholder(R.drawable.ic_image_placeholder);
 
-        if (null != mErrorDrawable)
-            requestCreator = requestCreator.error(mErrorDrawable);
+        // Картинка для ошибки
+        if (null != errorDrawable)
+            requestCreator.error(errorDrawable);
         else
-            requestCreator = requestCreator.error(R.drawable.ic_image_error);
+            requestCreator.error(R.drawable.ic_image_error);
 
         requestCreator.into(viewHolder.imageView);
     }
