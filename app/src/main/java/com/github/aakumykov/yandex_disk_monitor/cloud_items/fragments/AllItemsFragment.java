@@ -91,8 +91,8 @@ public class AllItemsFragment extends Fragment implements
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        if (null == savedInstanceState)
-            mViewModel.refreshList();
+        /*if (null == savedInstanceState)
+            mViewModel.refreshList();*/
     }
 
     @Override
