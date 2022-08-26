@@ -16,8 +16,8 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItems();
 
-    @Query("SELECT EXISTS(SELECT * FROM cloud_items WHERE id = :id)")
-    public abstract boolean hasItem(String id);
+    @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
+    public abstract boolean hasItem(String name);
 
     // TODO: RxJava
     // TODO: allowMainThreadQueries
@@ -29,9 +29,12 @@ public abstract class CloudItemsDAO {
     public abstract void update(CloudItem cloudItem);
 
     public boolean itemIsChanged(CloudItem cloudItem) {
-        return hasItemWithIdAndMTime(cloudItem.id, cloudItem.mTime);
+        return hasItemWithIdAndMTime(cloudItem.name, cloudItem.mTime);
     }
 
-    @Query("SELECT EXISTS(SELECT * FROM cloud_items WHERE id = :id AND mTime = :mTime)")
-    protected abstract boolean hasItemWithIdAndMTime(String id, long mTime);
+    @Query("SELECT EXISTS(SELECT * FROM cloud_items WHERE name = :name AND mTime = :mTime)")
+    protected abstract boolean hasItemWithIdAndMTime(String name, long mTime);
+
+    @Query("DELETE FROM cloud_items")
+    public abstract void deleteAllItems();
 }

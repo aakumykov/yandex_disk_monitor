@@ -9,9 +9,6 @@ import androidx.room.PrimaryKey;
 public class CloudItem {
 
     @PrimaryKey @NonNull
-    public final String id;
-
-    @NonNull
     public final String name;
 
     @Nullable
@@ -25,15 +22,13 @@ public class CloudItem {
 
     public final boolean isDir;
 
-    public CloudItem(@NonNull String id,
-                     @NonNull String name,
+    public CloudItem(@NonNull String name,
                      boolean isDir,
                      @Nullable String remoteURL,
                      @Nullable String previewURL,
                      long cTime,
                      long mTime
     ) {
-        this.id = id;
         this.name = name;
         this.isDir = isDir;
         this.remoteURL = remoteURL;

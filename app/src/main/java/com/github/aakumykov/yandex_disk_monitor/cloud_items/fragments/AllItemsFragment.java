@@ -168,6 +168,11 @@ public class AllItemsFragment extends Fragment implements
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         () -> mViewModel.refreshList()
+                ),
+                new CustomMenuAction(
+                        R.drawable.ic_delete,
+                        R.string.MENU_ITEM_clear_db,
+                        () -> mViewModel.clearDB()
                 )
         };
     }

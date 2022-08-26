@@ -1,7 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model;
 
-import android.util.Log;
-
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -66,25 +64,19 @@ public class FragmentViewModel extends BasicViewModel {
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
         for (CloudItem cloudItem : cloudItemList) {
-            if (mCloudItemsDAO.hasItem(cloudItem.id)) {
+            if (mCloudItemsDAO.hasItem(cloudItem.name)) {
                 if (mCloudItemsDAO.itemIsChanged(cloudItem)) {
                     mCloudItemsDAO.update(cloudItem);
-                    Log.d(TAG, "ОБНОВЛЕНО: " + cloudItem);
-                }
-                else {
-                    Log.d(TAG, "ПРОПУЩЕНО: " + cloudItem);
                 }
             }
             else {
                 mCloudItemsDAO.addItem(cloudItem);
-                Log.d(TAG, "ДОБАВЛЕНИЕ: "+cloudItem);
             }
         }
     }
 
     private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
         return resourceList.stream().map(resource -> new CloudItem(
-                        resource.getPublicKey(),
                         resource.getName(),
                         resource.isDir(),
                         resource.getPublicUrl(),
@@ -93,5 +85,9 @@ public class FragmentViewModel extends BasicViewModel {
                         resource.getModified().getTime()
                 ))
                 .collect(Collectors.toList());
+    }
+
+    public void clearDB() {
+        mCloudItemsDAO.deleteAllItems();
     }
 }
