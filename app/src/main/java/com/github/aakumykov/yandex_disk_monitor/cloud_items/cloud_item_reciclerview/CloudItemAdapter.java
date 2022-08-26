@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.ItemClickListener;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.util.ArrayList;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities;
+package com.github.aakumykov.yandex_disk_monitor.cloud_items.model;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,7 +12,7 @@ public class CloudItem {
     public final String id;
 
     @NonNull
-    public final String title;
+    public final String name;
 
     @Nullable
     public final String remoteURL;
@@ -21,26 +21,29 @@ public class CloudItem {
     public String previewURL;
 
     public final long cTime;
+    public final long mTime;
 
     public final boolean isDir;
 
     public CloudItem(@NonNull String id,
-                     @NonNull String title,
+                     @NonNull String name,
                      boolean isDir,
                      @Nullable String remoteURL,
                      @Nullable String previewURL,
-                     long cTime
+                     long cTime,
+                     long mTime
     ) {
         this.id = id;
-        this.title = title;
+        this.name = name;
         this.isDir = isDir;
         this.remoteURL = remoteURL;
         this.previewURL = previewURL;
         this.cTime = cTime;
+        this.mTime = mTime;
     }
 
     @NonNull @Override
     public String toString() {
-        return CloudItem.class.getSimpleName() + " { (" + (isDir?"dir":"file") + ") " + title + " }";
+        return CloudItem.class.getSimpleName() + " { (" + (isDir?"dir":"file") + ") " + name + " }";
     }
 }

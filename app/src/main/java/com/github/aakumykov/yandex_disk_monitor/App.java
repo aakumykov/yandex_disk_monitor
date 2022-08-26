@@ -16,6 +16,7 @@ public class App extends Application {
         sAppDatabase = Room
                 .databaseBuilder(this, AppDatabase.class, "books")
                 .fallbackToDestructiveMigration()
+                .allowMainThreadQueries()
                 .build();
     }
 

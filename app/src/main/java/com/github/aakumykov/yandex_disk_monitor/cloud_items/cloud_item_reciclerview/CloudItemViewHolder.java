@@ -13,7 +13,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.model.CloudItem;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
 
@@ -32,7 +32,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     public void fill(Context context, CloudItem cloudItem) {
 
         if (null != titleView)
-            titleView.setText(cloudItem.title);
+            titleView.setText(cloudItem.name);
 
         if (cloudItem.isDir)
             displayAsDir();

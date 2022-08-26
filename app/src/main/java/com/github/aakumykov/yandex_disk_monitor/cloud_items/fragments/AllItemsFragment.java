@@ -25,9 +25,9 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_items.cloud_item_reciclerv
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.CloudItemsDAO;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_items.view_model.FragmentViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;

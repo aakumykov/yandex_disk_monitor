@@ -7,9 +7,8 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.CloudItemsDAO;
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.entities.CloudItem;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.dao.CloudItemsDAO;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
@@ -17,7 +16,6 @@ import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.observers.DisposableCompletableObserver;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -67,23 +65,21 @@ public class FragmentViewModel extends BasicViewModel {
 
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
-        mCompositeDisposable.add(
-                mCloudItemsDAO.updateOrAddItems(cloudItemList)
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .subscribeWith(new DisposableCompletableObserver() {
-                            @Override
-                            public void onComplete() {
-                                Log.d(TAG, "onComplete() called");
-                            }
-
-                            @Override
-                            public void onError(Throwable e) {
-                                sendErrorEvent(e);
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-        );
+        for (CloudItem cloudItem : cloudItemList) {
+            if (mCloudItemsDAO.hasItem(cloudItem.id)) {
+                if (mCloudItemsDAO.itemIsChanged(cloudItem)) {
+                    mCloudItemsDAO.update(cloudItem);
+                    Log.d(TAG, "ОБНОВЛЕНО: " + cloudItem);
+                }
+                else {
+                    Log.d(TAG, "ПРОПУЩЕНО: " + cloudItem);
+                }
+            }
+            else {
+                mCloudItemsDAO.addItem(cloudItem);
+                Log.d(TAG, "ДОБАВЛЕНИЕ: "+cloudItem);
+            }
+        }
     }
 
     private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
@@ -93,6 +89,7 @@ public class FragmentViewModel extends BasicViewModel {
                         resource.isDir(),
                         resource.getPublicUrl(),
                         resource.getPreview(),
+                        resource.getCreated().getTime(),
                         resource.getModified().getTime()
                 ))
                 .collect(Collectors.toList());
