@@ -12,7 +12,7 @@ public class CloudItem {
     public final String name;
 
     @Nullable
-    public final String remoteURL;
+    public final String downloadURL;
 
     @Nullable
     public String previewURL;
@@ -24,14 +24,14 @@ public class CloudItem {
 
     public CloudItem(@NonNull String name,
                      boolean isDir,
-                     @Nullable String remoteURL,
+                     @Nullable String downloadURL,
                      @Nullable String previewURL,
                      long cTime,
                      long mTime
     ) {
         this.name = name;
         this.isDir = isDir;
-        this.remoteURL = remoteURL;
+        this.downloadURL = downloadURL;
         this.previewURL = previewURL;
         this.cTime = cTime;
         this.mTime = mTime;
