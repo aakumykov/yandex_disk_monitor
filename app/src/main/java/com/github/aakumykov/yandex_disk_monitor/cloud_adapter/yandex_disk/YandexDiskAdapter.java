@@ -118,7 +118,7 @@ public class YandexDiskAdapter {
                 item = new DirItem(name);
             else {
                 if ("image".equals(oneResource.getMediaType()))
-                    item = new ImageItem(name, oneResource.getPreview());
+                    item = new ImageItem(name);
                 else
                     item = new FileItem(name);
             }
