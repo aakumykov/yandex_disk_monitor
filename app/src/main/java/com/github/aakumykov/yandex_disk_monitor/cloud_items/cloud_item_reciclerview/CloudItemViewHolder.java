@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.DimenRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,26 +30,36 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
         titleView = itemView.findViewById(R.id.fileNameView);
     }
 
+    public View getItemView() {
+        return itemView;
+    }
+
     public void fill(Context context, CloudItem cloudItem) {
 
         if (null != titleView)
             titleView.setText(cloudItem.name);
 
         if (cloudItem.isDir)
-            displayAsDir();
+            displayAsDir(context);
         else
             displayAsImage(context, cloudItem);
     }
 
 
-    private void displayAsDir() {
+    private void displayAsDir(Context context) {
         imageView.setImageResource(R.drawable.ic_dir);
-        imageView.setScaleType(ImageView.ScaleType.CENTER);
+        imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+
+        int padding = getDimen(context, R.dimen.dir_padding_grid_mode);
+        imageView.setPadding(padding,padding,padding,padding);
     }
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
 
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+
+        int padding = getDimen(context, R.dimen.image_padding_grid_mode);
+        imageView.setPadding(padding,padding,padding,padding);
 
         // Установка картинки
         Drawable placeholderDrawable = getDrawable(context, R.drawable.ic_image_placeholder);
@@ -71,12 +82,12 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
         requestCreator.into(imageView);
     }
 
+    private int getDimen(Context context, @DimenRes int dimenRes) {
+        return (int) context.getResources().getDimension(dimenRes);
+    }
+
     private Drawable getDrawable(Context context, @DrawableRes int drawableRes) {
         return ResourcesCompat.getDrawable(context.getResources(),
                 R.drawable.ic_image_placeholder, context.getTheme());
-    }
-
-    public View getItemView() {
-        return itemView;
     }
 }
