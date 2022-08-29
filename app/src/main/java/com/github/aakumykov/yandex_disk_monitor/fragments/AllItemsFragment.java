@@ -27,11 +27,10 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.LayoutType;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.FragmentViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.FragmentViewModelFactory;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 
 import java.util.List;
 
@@ -41,7 +40,7 @@ public class AllItemsFragment extends Fragment implements
         HasCustomActions, ItemClickListener {
 
     private FragmentWithListBinding mViewBinding;
-    private FragmentViewModel mViewModel;
+    private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter;
     private PageTitleManager mPageTitleManager;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
@@ -58,10 +57,10 @@ public class AllItemsFragment extends Fragment implements
 
         YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
-        FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
-        mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
+        MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
+        mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
-        mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID, this);
+        mAdapter = new CloudItemAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
         RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);

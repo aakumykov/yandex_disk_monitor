@@ -14,15 +14,15 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 
-public class CloudItemsActivity extends AppCompatActivity implements PageTitleManager {
+public class MainActivity extends AppCompatActivity implements PageTitleManager {
 
-    private ActivityStartBinding mViewBinding;
+    private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
 
@@ -30,7 +30,7 @@ public class CloudItemsActivity extends AppCompatActivity implements PageTitleMa
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityStartBinding.inflate(getLayoutInflater());
+        mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
         mFragmentManager = getSupportFragmentManager();

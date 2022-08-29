@@ -21,15 +21,15 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class FragmentViewModel extends BasicViewModel {
+public class MainViewModel extends BasicViewModel {
 
-    private static final String TAG = FragmentViewModel.class.getSimpleName();
+    private static final String TAG = MainViewModel.class.getSimpleName();
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mCloudItemsDAO;
     private final Observer<List<CloudItem>> mCloudItemObserver;
 
-    public FragmentViewModel(YandexDiskAdapter yandexDiskAdapter, CloudItemsDAO cloudItemsDAO) {
+    public MainViewModel(YandexDiskAdapter yandexDiskAdapter, CloudItemsDAO cloudItemsDAO) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mCloudItemsDAO = cloudItemsDAO;
 

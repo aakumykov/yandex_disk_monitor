@@ -7,19 +7,19 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 
-public class FragmentViewModelFactory implements ViewModelProvider.Factory {
+public class MainViewModelFactory implements ViewModelProvider.Factory {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mCloudItemsDAO;
 
-    public FragmentViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
-                                    CloudItemsDAO cloudItemsDAO) {
+    public MainViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
+                                CloudItemsDAO cloudItemsDAO) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mCloudItemsDAO = cloudItemsDAO;
     }
 
     @NonNull @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-        return (T) new FragmentViewModel(mYandexDiskAdapter, mCloudItemsDAO);
+        return (T) new MainViewModel(mYandexDiskAdapter, mCloudItemsDAO);
     }
 }
