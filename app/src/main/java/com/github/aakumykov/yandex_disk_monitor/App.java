@@ -13,10 +13,11 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
         sAppDatabase = Room
                 .databaseBuilder(this, AppDatabase.class, "books")
                 .fallbackToDestructiveMigration()
-                .allowMainThreadQueries()
+                .allowMainThreadQueries() // FIXME: убрать
                 .build();
     }
 

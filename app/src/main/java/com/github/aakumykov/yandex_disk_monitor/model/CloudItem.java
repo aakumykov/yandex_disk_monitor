@@ -1,7 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.model;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -12,32 +15,55 @@ public class CloudItem {
     public final String name;
 
     @NonNull
+    public State state;
+
+    @Nullable
+    @ColumnInfo(name = "session_id")
+    public String sessionId;
+
+    @NonNull
+    @ColumnInfo(name = "resource_key")
     public final String resourceKey;
 
     @Nullable
     public final String path;
 
     @Nullable
+    @ColumnInfo(name = "download_url")
     public final String downloadURL;
 
     @Nullable
+    @ColumnInfo(name = "preview_url")
     public String previewURL;
 
+    @ColumnInfo(name = "c_time")
     public final long cTime;
+
+    @ColumnInfo(name = "m_time")
     public final long mTime;
 
+    @ColumnInfo(name = "id_dir")
     public final boolean isDir;
 
+    @ColumnInfo(name = "error_message")
     public final String errorMessage;
 
+
     public CloudItem(@NonNull String name,
-                     @NonNull String resourceKey, @Nullable String path, boolean isDir,
+                     @NonNull State state,
+                     @Nullable String sessionId,
+                     @NonNull String resourceKey,
+                     @Nullable String path,
+                     boolean isDir,
                      @Nullable String downloadURL,
                      @Nullable String previewURL,
                      long cTime,
                      long mTime,
-                     @Nullable String errorMessage) {
+                     @Nullable String errorMessage
+    ) {
         this.name = name;
+        this.state = state;
+        this.sessionId = sessionId;
         this.resourceKey = resourceKey;
         this.path = path;
         this.isDir = isDir;
@@ -51,5 +77,24 @@ public class CloudItem {
     @NonNull @Override
     public String toString() {
         return CloudItem.class.getSimpleName() + " { (" + (isDir?"dir":"file") + ") " + name + " }";
+    }
+
+
+    public boolean isProcessingNow(@NonNull String sessionId) {
+        checkNotNull(sessionId);
+        return State.PROCESSING.equals(this.state) && sessionId.equals(this.sessionId);
+    }
+
+    public boolean hasDownloadURL() {
+        return null != this.downloadURL;
+    }
+
+
+    public enum State {
+        INITIAL,
+        PROCESSING,
+        HAS_URL,
+        HAS_IMAGE,
+        ERROR
     }
 }

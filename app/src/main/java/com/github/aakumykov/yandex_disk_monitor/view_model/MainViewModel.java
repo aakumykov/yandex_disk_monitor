@@ -14,6 +14,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -24,14 +25,19 @@ import io.reactivex.schedulers.Schedulers;
 public class MainViewModel extends BasicViewModel {
 
     private static final String TAG = MainViewModel.class.getSimpleName();
-    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private final YandexDiskAdapter mYandexDiskAdapter;
-    private final CloudItemsDAO mCloudItemsDAO;
-    private final Observer<List<CloudItem>> mCloudItemObserver;
 
-    public MainViewModel(YandexDiskAdapter yandexDiskAdapter, CloudItemsDAO cloudItemsDAO) {
+    private final YandexDiskAdapter mYandexDiskAdapter;
+    private final CloudItemsDAO mItemsDAO;
+    private final Observer<List<CloudItem>> mCloudItemObserver;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private final String mSessionId = UUID.randomUUID().toString();
+
+
+    public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
+                         CloudItemsDAO itemsDAO
+    ) {
         mYandexDiskAdapter = yandexDiskAdapter;
-        mCloudItemsDAO = cloudItemsDAO;
+        mItemsDAO = itemsDAO;
 
         mCloudItemObserver = new Observer<List<CloudItem>>() {
             @Override
@@ -39,14 +45,15 @@ public class MainViewModel extends BasicViewModel {
                 onItemListChanged(cloudItemList);
             }
         };
-        mCloudItemsDAO.getAllItems().observeForever(mCloudItemObserver);
+        mItemsDAO.getAllItems().observeForever(mCloudItemObserver);
     }
+
 
     private void onItemListChanged(List<CloudItem> cloudItemList) {
 
         // FIXME: специальная ошибка, а не общая
 
-        for (CloudItem cloudItem : cloudItemList)
+        /*for (CloudItem cloudItem : cloudItemList)
             if (null == cloudItem.downloadURL && null == cloudItem.errorMessage) {
 
                 Log.d(TAG, "Получаем downloadURL для: "+cloudItem.downloadURL);
@@ -68,17 +75,72 @@ public class MainViewModel extends BasicViewModel {
                                     }
                                 })
                 );
-            }
+            }*/
+
+        for (CloudItem cloudItem : cloudItemList)
+            processItem(cloudItem);
+    }
+
+    private void processItem(CloudItem item) {
+
+        if (item.isProcessingNow(mSessionId))
+            return;
+
+        if (!item.hasDownloadURL())
+            getDownloadURL(item);
+        else
+            downloadImage(item);
+    }
+
+    private void getDownloadURL(CloudItem item) {
+
+        mItemsDAO.markAsProcessing(item.name, mSessionId);
+
+        mCompositeDisposable.add(
+                mYandexDiskAdapter.getDownloadLink(item.resourceKey, item.path)
+                .subscribeOn(Schedulers.io())
+                        .subscribeWith(new DisposableSingleObserver<String>() {
+                            @Override
+                            public void onSuccess(String url) {
+                                mItemsDAO.markHasDownloadURL(item.name, url);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                mItemsDAO.markHasError(item.name, ExceptionUtils.getErrorMessage(e));
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+        );
+    }
+
+    private void downloadImage(CloudItem item) {
+        /*mCompositeDisposable.add(
+                ImageDownloader.loadImage(item.downloadURL)
+                        .subscribeOn(Schedulers.io())
+                        .subscribeWith(new DisposableSingleObserver<File>() {
+                            @Override
+                            public void onSuccess(File file) {
+                                mItemsDAO.markHasDownloadURL();
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                mItemsDAO.markAsError(item.name, ExceptionUtils.getErrorMessage(e));
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+        );*/
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        mCloudItemsDAO.getAllItems().removeObserver(mCloudItemObserver);
+        mItemsDAO.getAllItems().removeObserver(mCloudItemObserver);
     }
 
     public LiveData<List<CloudItem>> getList() {
-        return mCloudItemsDAO.getAllItems();
+        return mItemsDAO.getAllItems();
     }
 
 
@@ -112,13 +174,13 @@ public class MainViewModel extends BasicViewModel {
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
         for (CloudItem cloudItem : cloudItemList) {
-            if (mCloudItemsDAO.hasItem(cloudItem.name)) {
-                if (mCloudItemsDAO.itemIsChanged(cloudItem)) {
-                    mCloudItemsDAO.update(cloudItem);
+            if (mItemsDAO.hasItem(cloudItem.name)) {
+                if (mItemsDAO.itemIsChanged(cloudItem)) {
+                    mItemsDAO.update(cloudItem);
                 }
             }
             else {
-                mCloudItemsDAO.addItem(cloudItem);
+                mItemsDAO.addItem(cloudItem);
             }
         }
     }
@@ -126,6 +188,8 @@ public class MainViewModel extends BasicViewModel {
     private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
         return resourceList.stream().map(resource -> new CloudItem(
                         resource.getName(),
+                        CloudItem.State.INITIAL,
+                        mSessionId,
                         resource.getPublicKey(),
                         resource.getPath().getPath(),
                         resource.isDir(),
@@ -138,6 +202,6 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void clearDB() {
-        mCloudItemsDAO.deleteAllItems();
+        mItemsDAO.deleteAllItems();
     }
 }

@@ -21,18 +21,22 @@ import com.squareup.picasso.RequestCreator;
 public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private final ImageView imageView;
+    private final ImageView stateImageView;
     @Nullable private final TextView titleView;
 
 
     public CloudItemViewHolder(@NonNull View itemView) {
         super(itemView);
         this.imageView = itemView.findViewById(R.id.imageView);
-        titleView = itemView.findViewById(R.id.fileNameView);
+        this.stateImageView = itemView.findViewById(R.id.stateImageView);
+        this.titleView = itemView.findViewById(R.id.fileNameView);
     }
+
 
     public View getItemView() {
         return itemView;
     }
+
 
     public void fill(Context context, CloudItem cloudItem) {
 
@@ -47,24 +51,50 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
 
     private void displayAsDir(Context context) {
-
-        Picasso.get().cancelRequest(imageView);
-
-        imageView.setImageResource(R.drawable.ic_dir);
-        imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-
-        int padding = getDimen(context, R.dimen.dir_padding_grid_mode);
-        imageView.setPadding(padding,padding,padding,padding);
+        adjustLayoutForDir();
+        hideStateImage();
+        cancelImageLoading();
+        displayDirIcon();
     }
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
+        adjustLayoutForImage();
+        setStateImage(cloudItem);
+        loadMainImage(cloudItem);
+    }
 
+
+    private void setStateImage(CloudItem cloudItem) {
+
+        if (cloudItem.hasDownloadURL())
+            stateImageView.setImageResource(R.drawable.ic_link);
+        else
+            stateImageView.setImageResource(R.drawable.ic_cloud);
+    }
+
+    private void hideStateImage() {
+        stateImageView.setImageResource(0);
+    }
+
+
+    private void adjustLayoutForDir() {
+        imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int padding = getDimen(imageView.getContext(), R.dimen.dir_padding_grid_mode);
+        imageView.setPadding(padding,padding,padding,padding);
+    }
+
+    private void adjustLayoutForImage() {
         imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-        int padding = getDimen(context, R.dimen.image_padding_grid_mode);
+        int padding = getDimen(imageView.getContext(), R.dimen.image_padding_grid_mode);
         imageView.setPadding(padding,padding,padding,padding);
+    }
 
-        // Установка картинки
+
+    private void loadMainImage(CloudItem cloudItem) {
+
+        final Context context = imageView.getContext();
+
         Drawable placeholderDrawable = getDrawable(context, R.drawable.ic_image_placeholder);
         Drawable errorDrawable = getDrawable(context, R.drawable.ic_image_error);
 
@@ -84,6 +114,15 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
         requestCreator.into(imageView);
     }
+
+    private void cancelImageLoading() {
+        Picasso.get().cancelRequest(imageView);
+    }
+
+    private void displayDirIcon() {
+        imageView.setImageResource(R.drawable.ic_dir);
+    }
+
 
     private int getDimen(Context context, @DimenRes int dimenRes) {
         return (int) context.getResources().getDimension(dimenRes);

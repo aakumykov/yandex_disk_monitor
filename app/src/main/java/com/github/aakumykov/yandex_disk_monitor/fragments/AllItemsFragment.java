@@ -57,6 +57,7 @@ public class AllItemsFragment extends Fragment implements
 
         YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
+
         MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
