@@ -25,6 +25,6 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
         android:layout_alignParentEnd="true"
-        app:srcCompat="@drawable/ic_cloud" />
+        app:srcCompat="@drawable/ic_state_cloud" />
 
 </RelativeLayout>

@@ -67,9 +67,9 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     private void setStateImage(CloudItem cloudItem) {
 
         if (cloudItem.hasDownloadURL())
-            stateImageView.setImageResource(R.drawable.ic_link);
+            stateImageView.setImageResource(R.drawable.ic_state_link);
         else
-            stateImageView.setImageResource(R.drawable.ic_cloud);
+            stateImageView.setImageResource(R.drawable.ic_state_cloud);
     }
 
     private void hideStateImage() {

@@ -50,33 +50,6 @@ public class MainViewModel extends BasicViewModel {
 
 
     private void onItemListChanged(List<CloudItem> cloudItemList) {
-
-        // FIXME: специальная ошибка, а не общая
-
-        /*for (CloudItem cloudItem : cloudItemList)
-            if (null == cloudItem.downloadURL && null == cloudItem.errorMessage) {
-
-                Log.d(TAG, "Получаем downloadURL для: "+cloudItem.downloadURL);
-
-                mCompositeDisposable.add(
-                        mYandexDiskAdapter.getDownloadLink(cloudItem.resourceKey, cloudItem.path)
-                                .subscribeOn(Schedulers.io())
-                                .subscribeWith(new DisposableSingleObserver<String>() {
-                                    @Override
-                                    public void onSuccess(String s) {
-                                        mCloudItemsDAO.markAsDownloadURL(cloudItem.name, s);
-                                        Log.d(TAG, "name: " + cloudItem.name + ", downloadURL: " + cloudItem.downloadURL);
-                                    }
-
-                                    @Override
-                                    public void onError(Throwable e) {
-                                        mCloudItemsDAO.markAsError(cloudItem.name, ExceptionUtils.getErrorMessage(e));
-                                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                                    }
-                                })
-                );
-            }*/
-
         for (CloudItem cloudItem : cloudItemList)
             processItem(cloudItem);
     }
@@ -84,6 +57,9 @@ public class MainViewModel extends BasicViewModel {
     private void processItem(CloudItem item) {
 
         if (item.isProcessingNow(mSessionId))
+            return;
+
+        if (item.hasError())
             return;
 
         if (!item.hasDownloadURL())
@@ -115,22 +91,9 @@ public class MainViewModel extends BasicViewModel {
     }
 
     private void downloadImage(CloudItem item) {
-        /*mCompositeDisposable.add(
-                ImageDownloader.loadImage(item.downloadURL)
-                        .subscribeOn(Schedulers.io())
-                        .subscribeWith(new DisposableSingleObserver<File>() {
-                            @Override
-                            public void onSuccess(File file) {
-                                mItemsDAO.markHasDownloadURL();
-                            }
 
-                            @Override
-                            public void onError(Throwable e) {
-                                mItemsDAO.markAsError(item.name, ExceptionUtils.getErrorMessage(e));
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-        );*/
+
+
     }
 
     @Override

@@ -89,6 +89,10 @@ public class CloudItem {
         return null != this.downloadURL;
     }
 
+    public boolean hasError() {
+        return State.ERROR.equals(this.state);
+    }
+
 
     public enum State {
         INITIAL,
