@@ -70,7 +70,7 @@ public class MainViewModel extends BasicViewModel {
 
     private void getDownloadURL(CloudItem item) {
 
-        mItemsDAO.markAsProcessing(item.name, mSessionId);
+        mItemsDAO.markAsProcessing(item, mSessionId);
 
         mCompositeDisposable.add(
                 mYandexDiskAdapter.getDownloadLink(item.resourceKey, item.path)
@@ -78,12 +78,12 @@ public class MainViewModel extends BasicViewModel {
                         .subscribeWith(new DisposableSingleObserver<String>() {
                             @Override
                             public void onSuccess(String url) {
-                                mItemsDAO.markHasDownloadURL(item.name, url);
+                                mItemsDAO.markHasDownloadURL(item, url);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemsDAO.markHasError(item.name, ExceptionUtils.getErrorMessage(e));
+                                mItemsDAO.markHasError(item, ExceptionUtils.getErrorMessage(e));
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })
@@ -92,6 +92,7 @@ public class MainViewModel extends BasicViewModel {
 
     private void downloadImage(CloudItem item) {
 
+        mItemsDAO.markAsProcessing(item, mSessionId);
 
 
     }

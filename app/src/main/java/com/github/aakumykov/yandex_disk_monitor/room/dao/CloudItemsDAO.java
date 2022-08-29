@@ -56,22 +56,22 @@ public abstract class CloudItemsDAO {
 
     @Transaction
     @Update
-    public void markAsProcessing(String name, String sessionId) {
-        setState(name, CloudItem.State.PROCESSING);
-        setSessionId(name, sessionId);
+    public void markAsProcessing(CloudItem item, String sessionId) {
+        setState(item.name, CloudItem.State.PROCESSING);
+        setSessionId(item.name, sessionId);
     }
 
     @Transaction
     @Update
-    public void markHasError(String name, String errorMessage) {
-        setState(name, CloudItem.State.ERROR);
-        setErrorMessage(name, errorMessage);
+    public void markHasError(CloudItem item, String errorMessage) {
+        setState(item.name, CloudItem.State.ERROR);
+        setErrorMessage(item.name, errorMessage);
     }
 
     @Transaction
     @Update
-    public void markHasDownloadURL(String name, String downloadURL) {
-        setState(name, CloudItem.State.HAS_URL);
-        setDownloadURL(name, downloadURL);
+    public void markHasDownloadURL(CloudItem item, String downloadURL) {
+        setState(item.name, CloudItem.State.HAS_URL);
+        setDownloadURL(item.name, downloadURL);
     }
 }
