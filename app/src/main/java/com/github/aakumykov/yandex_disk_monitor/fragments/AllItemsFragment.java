@@ -1,0 +1,192 @@
+package com.github.aakumykov.yandex_disk_monitor.fragments;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.LayoutType;
+import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_model.FragmentViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.FragmentViewModelFactory;
+
+import java.util.List;
+
+import io.reactivex.disposables.CompositeDisposable;
+
+public class AllItemsFragment extends Fragment implements
+        HasCustomActions, ItemClickListener {
+
+    private FragmentWithListBinding mViewBinding;
+    private FragmentViewModel mViewModel;
+    private CloudItemAdapter mAdapter;
+    private PageTitleManager mPageTitleManager;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+
+    public static AllItemsFragment create() {
+        return new AllItemsFragment();
+    }
+
+
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
+        mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
+
+        YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
+        CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
+        FragmentViewModelFactory factory = new FragmentViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
+        mViewModel = new ViewModelProvider(requireActivity(), factory).get(FragmentViewModel.class);
+
+        mAdapter = new CloudItemAdapter(requireContext(), LayoutType.GRID, this);
+        mViewBinding.recyclerView.setAdapter(mAdapter);
+
+        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        mViewBinding.recyclerView.setLayoutManager(layoutManager);
+
+        DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.HORIZONTAL);
+
+        DividerItemDecoration vItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.VERTICAL);
+
+        mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
+        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
+
+        mPageTitleManager = (PageTitleManager) requireActivity();
+
+        return mViewBinding.getRoot();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mViewBinding = null;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        /*if (null == savedInstanceState)
+            mViewModel.refreshList();*/
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        mViewModel.getPageState().observe(this, this::onPageStateChanged);
+        mViewModel.getList().observe(this, this::onListChanged);
+
+        mCompositeDisposable.add(
+                mViewModel.getErrorEvents().subscribe(this::onNewErrorEvent)
+        );
+    }
+
+    private void onPageStateChanged(PageState pageState) {
+        switch (pageState.mode) {
+            case IDLE:
+                setIdlePageState();
+                break;
+            case PROGRESS:
+                setProgressPageState((ProgressPageState) pageState);
+                break;
+            case ERROR:
+                setErrorPageState((ErrorPageState) pageState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(pageState.mode);
+        }
+    }
+
+    private void onListChanged(List<CloudItem> cloudItemList) {
+        mAdapter.setList(cloudItemList);
+        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
+    }
+
+    private void onNewErrorEvent(String errorMsg) {
+        Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show();
+    }
+
+
+    private void setIdlePageState() {
+        hideView(mViewBinding.progressMessage);
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.errorView);
+    }
+
+    private void setProgressPageState(ProgressPageState progressPageState) {
+        showView(mViewBinding.progressBar);
+
+        mViewBinding.progressMessage.setText(progressPageState.getMessage(requireContext()));
+        showView(mViewBinding.progressMessage);
+    }
+
+    private void setErrorPageState(ErrorPageState errorPageState) {
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.progressMessage);
+
+        mViewBinding.errorView.setText(errorPageState.getMessage());
+        showView(mViewBinding.errorView);
+    }
+
+    private void showView(View view) {
+        view.setVisibility(View.VISIBLE);
+    }
+
+    private void hideView(View view) {
+        view.setVisibility(View.GONE);
+    }
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        () -> mViewModel.refreshList()
+                ),
+                new CustomMenuAction(
+                        R.drawable.ic_delete,
+                        R.string.MENU_ITEM_clear_db,
+                        () -> mViewModel.clearDB()
+                )
+        };
+    }
+
+
+    @Override
+    public void onItemClicked(CloudItem cloudItem) {
+
+        /*String remoteURL = cloudItem.remoteURL;
+        Uri uri = Uri.parse(remoteURL);
+
+        Intent intent = new Intent();
+        intent.setAction(Intent.ACTION_VIEW);
+        intent.setData(uri);
+        startActivity(intent);*/
+    }
+}

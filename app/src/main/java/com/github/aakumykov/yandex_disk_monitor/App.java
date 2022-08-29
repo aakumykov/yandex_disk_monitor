@@ -4,7 +4,7 @@ import android.app.Application;
 
 import androidx.room.Room;
 
-import com.github.aakumykov.yandex_disk_monitor.cloud_items.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.room.AppDatabase;
 
 public class App extends Application {
 
