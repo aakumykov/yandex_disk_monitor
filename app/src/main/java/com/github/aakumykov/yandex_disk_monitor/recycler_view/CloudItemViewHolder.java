@@ -47,6 +47,9 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
 
     private void displayAsDir(Context context) {
+
+        Picasso.get().cancelRequest(imageView);
+
         imageView.setImageResource(R.drawable.ic_dir);
         imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
 
