@@ -124,7 +124,7 @@ public class AllItemsFragment extends Fragment implements
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
-        mPageTitleManager.setPageTitle("Эдементов: "+cloudItemList.size());
+        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
     private void onNewErrorEvent(String errorMsg) {
