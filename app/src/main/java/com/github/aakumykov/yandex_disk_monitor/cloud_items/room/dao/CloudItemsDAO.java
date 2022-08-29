@@ -37,4 +37,10 @@ public abstract class CloudItemsDAO {
 
     @Query("DELETE FROM cloud_items")
     public abstract void deleteAllItems();
+
+    @Query("UPDATE cloud_items SET errorMessage = :errorMessage WHERE name = :name")
+    public abstract void markAsError(String name, String errorMessage);
+
+    @Query("UPDATE cloud_items SET downloadURL = :downloadURL, errorMessage = NULL WHERE name = :name")
+    public abstract void markAsDownloadURL(String name, String downloadURL);
 }

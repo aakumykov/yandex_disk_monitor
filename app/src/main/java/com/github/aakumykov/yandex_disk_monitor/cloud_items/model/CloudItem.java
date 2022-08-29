@@ -11,6 +11,12 @@ public class CloudItem {
     @PrimaryKey @NonNull
     public final String name;
 
+    @NonNull
+    public final String resourceKey;
+
+    @Nullable
+    public final String path;
+
     @Nullable
     public final String downloadURL;
 
@@ -22,19 +28,24 @@ public class CloudItem {
 
     public final boolean isDir;
 
+    public final String errorMessage;
+
     public CloudItem(@NonNull String name,
-                     boolean isDir,
+                     @NonNull String resourceKey, @Nullable String path, boolean isDir,
                      @Nullable String downloadURL,
                      @Nullable String previewURL,
                      long cTime,
-                     long mTime
-    ) {
+                     long mTime,
+                     @Nullable String errorMessage) {
         this.name = name;
+        this.resourceKey = resourceKey;
+        this.path = path;
         this.isDir = isDir;
         this.downloadURL = downloadURL;
         this.previewURL = previewURL;
         this.cTime = cTime;
         this.mTime = mTime;
+        this.errorMessage = errorMessage;
     }
 
     @NonNull @Override

@@ -9,6 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.main_activity.ImageItem;
 import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.DirItem;
 import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.FileItem;
 import com.github.aakumykov.yandex_disk_monitor.main_activity.recycler_view.list_items.ListItem;
+import com.yandex.disk.rest.json.Link;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public class YandexDiskAdapter {
     private static final String ROOT_DIR_PATH = "/";
 
 
+    @Deprecated
     public Single<List<ListItem>> listRemoteDir(@NonNull String resourceKey,
                                                 @Nullable String deeperPath) {
 
@@ -65,6 +67,16 @@ public class YandexDiskAdapter {
 
         return resourceSingle
                 .map(resource -> resource.getResourceList().getItems());
+    }
+
+
+    public Single<String> getDownloadLink(@NonNull String resourceKey,
+                                          @Nullable String deeperPath) {
+        checkNotNull(resourceKey);
+
+        return getWebApi()
+                .getPublicResourceDownloadLink(resourceKey, deeperPath)
+                .map(Link::getHref);
     }
 
 
