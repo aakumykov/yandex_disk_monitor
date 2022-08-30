@@ -74,11 +74,6 @@ public class CloudItem {
         this.errorMessage = errorMessage;
     }
 
-    @NonNull @Override
-    public String toString() {
-        return CloudItem.class.getSimpleName() + " { (" + (isDir?"dir":"file") + ") " + name + " }";
-    }
-
 
     public boolean isProcessingNow(@NonNull String sessionId) {
         checkNotNull(sessionId);
@@ -93,6 +88,22 @@ public class CloudItem {
         return State.ERROR.equals(this.state);
     }
 
+    @Override
+    public String toString() {
+        return "CloudItem{" +
+                "name='" + name + '\'' +
+                ", state=" + state +
+                ", sessionId='" + sessionId + '\'' +
+                ", resourceKey='" + resourceKey + '\'' +
+                ", path='" + path + '\'' +
+                ", downloadURL='" + downloadURL + '\'' +
+                ", previewURL='" + previewURL + '\'' +
+                ", cTime=" + cTime +
+                ", mTime=" + mTime +
+                ", isDir=" + isDir +
+                ", errorMessage='" + errorMessage + '\'' +
+                '}';
+    }
 
     public enum State {
         INITIAL,
