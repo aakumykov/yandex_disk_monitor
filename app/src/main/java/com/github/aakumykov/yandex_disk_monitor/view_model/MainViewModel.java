@@ -9,10 +9,12 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
+import java.io.File;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,13 +33,15 @@ public class MainViewModel extends BasicViewModel {
     private final Observer<List<CloudItem>> mCloudItemObserver;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final String mSessionId = UUID.randomUUID().toString();
-
+    private RetrofitRxFileDownloader mRxFileDownloader;
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
-                         CloudItemsDAO itemsDAO
+                         CloudItemsDAO itemsDAO,
+                         RetrofitRxFileDownloader rxFileDownloader
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemsDAO = itemsDAO;
+        mRxFileDownloader = rxFileDownloader;
 
         mCloudItemObserver = new Observer<List<CloudItem>>() {
             @Override
@@ -90,11 +94,35 @@ public class MainViewModel extends BasicViewModel {
         );
     }
 
-    private void downloadImage(CloudItem item) {
+    private void downloadImage(CloudItem cloudItem) {
 
-        mItemsDAO.markAsProcessing(item, mSessionId);
+        // TODO: заменить mRxFileDownloader на интерфейс
 
+        mItemsDAO.markAsProcessing(cloudItem, mSessionId);
 
+        if (null != cloudItem.downloadURL)
+            mCompositeDisposable.add(
+                    mRxFileDownloader.loadFile(cloudItem.downloadURL)
+                            .subscribeOn(Schedulers.io())
+                            .observeOn(AndroidSchedulers.mainThread())
+
+                            .subscribeWith(new DisposableSingleObserver<File>() {
+                                @Override
+                                public void onSuccess(File file) {
+                                    Log.d(TAG, "Файл загружен: "+file);
+                                    mItemsDAO.markHasLocalFile(cloudItem, file.getAbsolutePath());
+                                }
+
+                                @Override
+                                public void onError(Throwable e) {
+                                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                                    mItemsDAO.markHasError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                                }
+                            })
+            );
+        else
+            Log.e(TAG, "downloadImage: item hs no downloadURL: "+cloudItem);
     }
 
     @Override
@@ -159,6 +187,7 @@ public class MainViewModel extends BasicViewModel {
                         resource.isDir(),
                         resource.getPublicUrl(),
                         resource.getPreview(),
+                        null,
                         resource.getCreated().getTime(),
                         resource.getModified().getTime(),
                         null))

@@ -27,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
@@ -57,8 +58,10 @@ public class AllItemsFragment extends Fragment implements
 
         YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
+        RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
-        MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter, cloudItemsDAO);
+        MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter,
+                cloudItemsDAO, rxFileDownloader);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), this);

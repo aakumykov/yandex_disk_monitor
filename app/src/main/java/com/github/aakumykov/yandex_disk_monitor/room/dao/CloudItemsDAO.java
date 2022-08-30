@@ -53,25 +53,32 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET download_url = :downloadURL WHERE name = :name")
     protected abstract void setDownloadURL(String name, String downloadURL);
 
+    @Query("UPDATE cloud_items SET local_file_path = :localFilePath WHERE name = :name")
+    protected abstract void setFilePath(String name, String localFilePath);
 
-    @Transaction
-    @Update
+
+
+    @Transaction @Update
     public void markAsProcessing(CloudItem item, String sessionId) {
         setState(item.name, CloudItem.State.PROCESSING);
         setSessionId(item.name, sessionId);
     }
 
-    @Transaction
-    @Update
+    @Transaction @Update
     public void markHasError(CloudItem item, String errorMessage) {
         setState(item.name, CloudItem.State.ERROR);
         setErrorMessage(item.name, errorMessage);
     }
 
-    @Transaction
-    @Update
+    @Transaction @Update
     public void markHasDownloadURL(CloudItem item, String downloadURL) {
         setState(item.name, CloudItem.State.HAS_URL);
         setDownloadURL(item.name, downloadURL);
+    }
+
+    @Transaction @Update
+    public void markHasLocalFile(CloudItem item, String localFilePath) {
+        setState(item.name, CloudItem.State.HAS_LOCAL_IMAGE);
+        setFilePath(item.name, localFilePath);
     }
 }

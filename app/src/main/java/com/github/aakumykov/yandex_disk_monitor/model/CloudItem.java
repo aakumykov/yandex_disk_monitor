@@ -34,7 +34,11 @@ public class CloudItem {
 
     @Nullable
     @ColumnInfo(name = "preview_url")
-    public String previewURL;
+    public final String previewURL;
+
+    @Nullable
+    @ColumnInfo(name = "local_file_path")
+    public final String localFilePath;
 
     @ColumnInfo(name = "c_time")
     public final long cTime;
@@ -57,6 +61,7 @@ public class CloudItem {
                      boolean isDir,
                      @Nullable String downloadURL,
                      @Nullable String previewURL,
+                     @Nullable String localFilePath,
                      long cTime,
                      long mTime,
                      @Nullable String errorMessage
@@ -69,6 +74,7 @@ public class CloudItem {
         this.isDir = isDir;
         this.downloadURL = downloadURL;
         this.previewURL = previewURL;
+        this.localFilePath = localFilePath;
         this.cTime = cTime;
         this.mTime = mTime;
         this.errorMessage = errorMessage;
@@ -105,11 +111,15 @@ public class CloudItem {
                 '}';
     }
 
+    public boolean hasLocalFile() {
+        return null != localFilePath;
+    }
+
     public enum State {
         INITIAL,
         PROCESSING,
         HAS_URL,
-        HAS_IMAGE,
+        HAS_LOCAL_IMAGE,
         ERROR
     }
 }
