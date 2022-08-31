@@ -8,22 +8,27 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.Yandex
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 
+import java.io.File;
+
 public class MainViewModelFactory implements ViewModelProvider.Factory {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mCloudItemsDAO;
     private final RetrofitRxFileDownloader mRxFileDownloader;
+    private final File mPreviewDir;
 
     public MainViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
                                 CloudItemsDAO cloudItemsDAO,
-                                RetrofitRxFileDownloader rxFileDownloader) {
+                                RetrofitRxFileDownloader rxFileDownloader,
+                                File previewDir) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mCloudItemsDAO = cloudItemsDAO;
         mRxFileDownloader = rxFileDownloader;
+        mPreviewDir = previewDir;
     }
 
     @NonNull @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-        return (T) new MainViewModel(mYandexDiskAdapter, mCloudItemsDAO, mRxFileDownloader);
+        return (T) new MainViewModel(mYandexDiskAdapter, mCloudItemsDAO, mRxFileDownloader, mPreviewDir);
     }
 }

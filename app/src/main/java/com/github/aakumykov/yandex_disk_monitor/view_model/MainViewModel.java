@@ -11,6 +11,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.Yandex
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
@@ -33,15 +34,18 @@ public class MainViewModel extends BasicViewModel {
     private final Observer<List<CloudItem>> mCloudItemObserver;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final String mSessionId = UUID.randomUUID().toString();
-    private RetrofitRxFileDownloader mRxFileDownloader;
+    private final RetrofitRxFileDownloader mRxFileDownloader;
+    private final File mPreviewDir;
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          CloudItemsDAO itemsDAO,
-                         RetrofitRxFileDownloader rxFileDownloader
+                         RetrofitRxFileDownloader rxFileDownloader,
+                         File previewDir
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemsDAO = itemsDAO;
         mRxFileDownloader = rxFileDownloader;
+        mPreviewDir = previewDir;
 
         mCloudItemObserver = new Observer<List<CloudItem>>() {
             @Override
@@ -53,23 +57,34 @@ public class MainViewModel extends BasicViewModel {
     }
 
 
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        mItemsDAO.getAllItems().removeObserver(mCloudItemObserver);
+        mCompositeDisposable.dispose();
+    }
+
+
     private void onItemListChanged(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList)
             processItem(cloudItem);
     }
 
-    private void processItem(CloudItem item) {
 
-        if (item.isProcessingNow(mSessionId))
+    private void processItem(CloudItem cloudItem) {
+
+        if (cloudItem.isProcessingNow(mSessionId))
             return;
 
-        if (item.hasError())
+        if (cloudItem.hasError())
             return;
 
-        if (!item.hasDownloadURL())
-            getDownloadURL(item);
+        /*if (!cloudItem.hasDownloadURL())
+            getDownloadURL(cloudItem);
+        else if (!cloudItem.hasPreview())
+            downloadPreview(cloudItem);
         else
-            downloadImage(item);
+            downloadImage(cloudItem);*/
     }
 
     private void getDownloadURL(CloudItem item) {
@@ -92,6 +107,36 @@ public class MainViewModel extends BasicViewModel {
                             }
                         })
         );
+    }
+
+    private void downloadPreview(CloudItem cloudItem) {
+
+        mItemsDAO.markAsProcessing(cloudItem, mSessionId);
+
+        if (null != cloudItem.downloadURL) {
+
+            String fileName = MD5.hash(cloudItem.downloadURL) + ".jpg";
+            File previewFile = new File(mPreviewDir, fileName);
+
+            mCompositeDisposable.add(
+                    mRxFileDownloader.loadFile(cloudItem.downloadURL, previewFile)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+
+                        .subscribeWith(new DisposableSingleObserver<File>() {
+                            @Override
+                            public void onSuccess(File file) {
+                                mItemsDAO.markHasPreview(cloudItem, file.getAbsolutePath());
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                mItemsDAO.markHasError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+            );
+        }
     }
 
     private void downloadImage(CloudItem cloudItem) {
@@ -125,16 +170,11 @@ public class MainViewModel extends BasicViewModel {
             Log.e(TAG, "downloadImage: item hs no downloadURL: "+cloudItem);
     }
 
-    @Override
-    protected void onCleared() {
-        super.onCleared();
-        mItemsDAO.getAllItems().removeObserver(mCloudItemObserver);
-    }
+
 
     public LiveData<List<CloudItem>> getList() {
         return mItemsDAO.getAllItems();
     }
-
 
     public void refreshList() {
         mCompositeDisposable.add(
@@ -161,6 +201,11 @@ public class MainViewModel extends BasicViewModel {
         );
     }
 
+    public void clearDB() {
+        mItemsDAO.deleteAllItems();
+    }
+
+
     private void processResourceList(List<Resource> resourceList) {
 
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
@@ -180,6 +225,7 @@ public class MainViewModel extends BasicViewModel {
     private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
         return resourceList.stream().map(resource -> new CloudItem(
                         resource.getName(),
+                        null,
                         CloudItem.State.INITIAL,
                         mSessionId,
                         resource.getPublicKey(),
@@ -188,13 +234,11 @@ public class MainViewModel extends BasicViewModel {
                         resource.getPublicUrl(),
                         resource.getPreview(),
                         null,
+                        null,
                         resource.getCreated().getTime(),
                         resource.getModified().getTime(),
                         null))
                 .collect(Collectors.toList());
     }
 
-    public void clearDB() {
-        mItemsDAO.deleteAllItems();
-    }
 }

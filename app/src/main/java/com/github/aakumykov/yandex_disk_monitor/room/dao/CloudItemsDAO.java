@@ -56,29 +56,38 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET local_file_path = :localFilePath WHERE name = :name")
     protected abstract void setFilePath(String name, String localFilePath);
 
+    @Query("UPDATE cloud_items SET preview_file_path = :previewFilePath WHERE name = :name")
+    protected abstract void setPreviewFilePath(String name, String previewFilePath);
+
 
 
     @Transaction @Update
-    public void markAsProcessing(CloudItem item, String sessionId) {
-        setState(item.name, CloudItem.State.PROCESSING);
-        setSessionId(item.name, sessionId);
+    public void markAsProcessing(CloudItem cloudItem, String sessionId) {
+        setState(cloudItem.name, CloudItem.State.PROCESSING);
+        setSessionId(cloudItem.name, sessionId);
     }
 
     @Transaction @Update
-    public void markHasError(CloudItem item, String errorMessage) {
-        setState(item.name, CloudItem.State.ERROR);
-        setErrorMessage(item.name, errorMessage);
+    public void markHasError(CloudItem cloudItem, String errorMessage) {
+        setState(cloudItem.name, CloudItem.State.ERROR);
+        setErrorMessage(cloudItem.name, errorMessage);
     }
 
     @Transaction @Update
-    public void markHasDownloadURL(CloudItem item, String downloadURL) {
-        setState(item.name, CloudItem.State.HAS_URL);
-        setDownloadURL(item.name, downloadURL);
+    public void markHasDownloadURL(CloudItem cloudItem, String downloadURL) {
+        setState(cloudItem.name, CloudItem.State.HAS_URL);
+        setDownloadURL(cloudItem.name, downloadURL);
     }
 
     @Transaction @Update
-    public void markHasLocalFile(CloudItem item, String localFilePath) {
-        setState(item.name, CloudItem.State.HAS_LOCAL_IMAGE);
-        setFilePath(item.name, localFilePath);
+    public void markHasPreview(CloudItem cloudItem, String previewFilePath) {
+        setState(cloudItem.name, CloudItem.State.HAS_PREVIEW);
+        setPreviewFilePath(cloudItem.name, previewFilePath);
+    }
+
+    @Transaction @Update
+    public void markHasLocalFile(CloudItem cloudItem, String localFilePath) {
+        setState(cloudItem.name, CloudItem.State.HAS_LOCAL_IMAGE);
+        setFilePath(cloudItem.name, localFilePath);
     }
 }

@@ -9,7 +9,6 @@ import android.widget.TextView;
 import androidx.annotation.DimenRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -22,14 +21,13 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private final ImageView imageView;
     private final ImageView stateImageView;
-    @Nullable private final TextView titleView;
-
+    private final TextView titleView;
 
     public CloudItemViewHolder(@NonNull View itemView) {
         super(itemView);
         this.imageView = itemView.findViewById(R.id.imageView);
         this.stateImageView = itemView.findViewById(R.id.stateImageView);
-        this.titleView = itemView.findViewById(R.id.fileNameView);
+        this.titleView = itemView.findViewById(R.id.titleView);
     }
 
 
@@ -44,8 +42,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     public void fill(Context context, CloudItem cloudItem) {
 
-        if (null != titleView)
-            titleView.setText(cloudItem.name);
+        titleView.setText(cloudItem.name);
 
         if (cloudItem.isDir)
             displayAsDir(context);
@@ -64,7 +61,8 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     private void displayAsImage(Context context, CloudItem cloudItem) {
         adjustLayoutForImage();
         setStateImage(cloudItem);
-        loadMainImage(cloudItem);
+        displayPreview(cloudItem);
+//        loadMainImage(cloudItem);
     }
 
 
@@ -78,6 +76,13 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
             stateImageView.setImageResource(R.drawable.ic_state_link);
         else
             stateImageView.setImageResource(R.drawable.ic_state_cloud);
+    }
+
+    private void displayPreview(CloudItem cloudItem) {
+        if (cloudItem.hasPreview())
+            Picasso.get().load(cloudItem.previewFilePath).into(imageView);
+        else
+            imageView.setImageResource(R.drawable.ic_image_placeholder);
     }
 
     private void hideStateImage() {

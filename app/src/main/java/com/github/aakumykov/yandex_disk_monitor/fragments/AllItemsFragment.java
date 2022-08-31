@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.AppConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -35,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.io.File;
 import java.util.List;
 
 import io.reactivex.disposables.CompositeDisposable;
@@ -62,8 +64,10 @@ public class AllItemsFragment extends Fragment implements
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
+        File previewDir = new File(requireContext().getCacheDir(), AppConfig.PREVIEW_CACHE_DIR_NAME);
+
         MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter,
-                cloudItemsDAO, rxFileDownloader);
+                cloudItemsDAO, rxFileDownloader, previewDir);
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), this);

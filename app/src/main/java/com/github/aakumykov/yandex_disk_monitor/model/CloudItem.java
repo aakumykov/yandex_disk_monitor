@@ -14,6 +14,10 @@ public class CloudItem {
     @PrimaryKey @NonNull
     public final String name;
 
+    @Nullable
+    @ColumnInfo(name = "file_name")
+    public String fileName;
+
     @NonNull
     public State state;
 
@@ -37,6 +41,10 @@ public class CloudItem {
     public final String previewURL;
 
     @Nullable
+    @ColumnInfo(name = "preview_file_path")
+    public final String previewFilePath;
+
+    @Nullable
     @ColumnInfo(name = "local_file_path")
     public final String localFilePath;
 
@@ -54,6 +62,7 @@ public class CloudItem {
 
 
     public CloudItem(@NonNull String name,
+                     @Nullable String fileName,
                      @NonNull State state,
                      @Nullable String sessionId,
                      @NonNull String resourceKey,
@@ -61,12 +70,14 @@ public class CloudItem {
                      boolean isDir,
                      @Nullable String downloadURL,
                      @Nullable String previewURL,
+                     @Nullable String previewFilePath,
                      @Nullable String localFilePath,
                      long cTime,
                      long mTime,
                      @Nullable String errorMessage
     ) {
         this.name = name;
+        this.fileName = fileName;
         this.state = state;
         this.sessionId = sessionId;
         this.resourceKey = resourceKey;
@@ -74,6 +85,7 @@ public class CloudItem {
         this.isDir = isDir;
         this.downloadURL = downloadURL;
         this.previewURL = previewURL;
+        this.previewFilePath = previewFilePath;
         this.localFilePath = localFilePath;
         this.cTime = cTime;
         this.mTime = mTime;
@@ -104,6 +116,8 @@ public class CloudItem {
                 ", path='" + path + '\'' +
                 ", downloadURL='" + downloadURL + '\'' +
                 ", previewURL='" + previewURL + '\'' +
+                ", previewFilePath='" + previewFilePath + '\'' +
+                ", localFilePath='" + localFilePath + '\'' +
                 ", cTime=" + cTime +
                 ", mTime=" + mTime +
                 ", isDir=" + isDir +
@@ -115,10 +129,26 @@ public class CloudItem {
         return null != localFilePath;
     }
 
+    public boolean hasPreview() {
+        return null != previewFilePath;
+    }
+
+
+    @Nullable
+    public String getFileName() {
+        return fileName;
+    }
+
+    public void setFileName(@Nullable String fileName) {
+        this.fileName = fileName;
+    }
+
+
     public enum State {
         INITIAL,
         PROCESSING,
         HAS_URL,
+        HAS_PREVIEW,
         HAS_LOCAL_IMAGE,
         ERROR
     }
