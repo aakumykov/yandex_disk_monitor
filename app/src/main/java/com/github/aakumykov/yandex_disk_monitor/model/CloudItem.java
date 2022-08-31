@@ -143,6 +143,10 @@ public class CloudItem {
         this.fileName = fileName;
     }
 
+    public boolean isFile() {
+        return !isDir;
+    }
+
 
     public enum State {
         INITIAL,

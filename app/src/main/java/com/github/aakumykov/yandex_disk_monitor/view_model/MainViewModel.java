@@ -79,10 +79,15 @@ public class MainViewModel extends BasicViewModel {
         if (cloudItem.hasError())
             return;
 
-        /*if (!cloudItem.hasDownloadURL())
-            getDownloadURL(cloudItem);
-        else if (!cloudItem.hasPreview())
-            downloadPreview(cloudItem);
+        if (cloudItem.isFile()) {
+            if (!cloudItem.hasDownloadURL())
+                getDownloadURL(cloudItem);
+
+            if (!cloudItem.hasPreview())
+                downloadPreview(cloudItem);
+        }
+
+        /*
         else
             downloadImage(cloudItem);*/
     }
