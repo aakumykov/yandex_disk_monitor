@@ -198,12 +198,15 @@ public class AllItemsFragment extends Fragment implements
     @Override
     public void onItemStateClicked(CloudItem cloudItem) {
 
-        String errorMessage = cloudItem.errorMessage;
+        if (cloudItem.hasError()) {
 
-        if (null == errorMessage)
-            errorMessage = getString(R.string.CLOUD_ITEM_unknown_error);
+            String errorMessage = cloudItem.errorMessage;
 
-        Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
-                .show();
+            if (null == errorMessage)
+                errorMessage = getString(R.string.CLOUD_ITEM_unknown_error);
+
+            Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
+                    .show();
+        }
     }
 }
