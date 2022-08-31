@@ -7,4 +7,5 @@
     <string name="MENU_ITEM_refresh">Обновить</string>
     <string name="MENU_ITEM_clear_db">Очистить БД</string>
     <string name="CLOUD_ITEM_unknown_error">Неизвестная ошибка</string>
+    <string name="APP_cannot_create_cache_dir">Ошибка создания каталога «%1$s»</string>
 </resources>
