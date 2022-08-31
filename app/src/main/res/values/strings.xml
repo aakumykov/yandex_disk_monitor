@@ -6,4 +6,5 @@
     <string name="refreshing_list">Обновляем список</string>
     <string name="MENU_ITEM_refresh">Обновить</string>
     <string name="MENU_ITEM_clear_db">Очистить БД</string>
+    <string name="CLOUD_ITEM_unknown_error">Неизвестная ошибка</string>
 </resources>

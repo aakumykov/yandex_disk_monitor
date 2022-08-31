@@ -37,6 +37,10 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
         return itemView;
     }
 
+    public View getStateView() {
+        return stateImageView;
+    }
+
 
     public void fill(Context context, CloudItem cloudItem) {
 

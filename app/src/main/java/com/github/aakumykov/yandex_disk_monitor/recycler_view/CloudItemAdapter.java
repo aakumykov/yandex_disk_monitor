@@ -35,9 +35,12 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
 
     @Override
     public void onBindViewHolder(@NonNull CloudItemViewHolder viewHolder, int position) {
+
         CloudItem cloudItem = mItemList.get(position);
+
         viewHolder.fill(mContext, cloudItem);
         viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+        viewHolder.getStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
     }
 
     @Override

@@ -32,6 +32,8 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
@@ -191,5 +193,17 @@ public class AllItemsFragment extends Fragment implements
         intent.setAction(Intent.ACTION_VIEW);
         intent.setData(uri);
         startActivity(intent);*/
+    }
+
+    @Override
+    public void onItemStateClicked(CloudItem cloudItem) {
+
+        String errorMessage = cloudItem.errorMessage;
+
+        if (null == errorMessage)
+            errorMessage = getString(R.string.CLOUD_ITEM_unknown_error);
+
+        Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
+                .show();
     }
 }

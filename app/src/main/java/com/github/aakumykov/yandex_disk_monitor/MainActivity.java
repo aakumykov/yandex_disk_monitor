@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -40,7 +42,7 @@ public class MainActivity extends AppCompatActivity implements PageTitleManager 
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
                                               @NonNull View v, @Nullable Bundle savedInstanceState) {
                 super.onFragmentViewCreated(fm, f, v, savedInstanceState);
-                updateUIForFragment(f);
+                updateMenu(f);
             }
         };
 
@@ -58,11 +60,12 @@ public class MainActivity extends AppCompatActivity implements PageTitleManager 
         mFragmentManager.unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallback);
     }
 
-
-    private void updateUIForFragment(Fragment fragment) {
+    private void updateMenu(Fragment fragment) {
 
         if (fragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) fragment);
+
+        addAppPropertiesMenu();
     }
 
     private void updateMenuActions(HasCustomActions customActions) {
@@ -84,6 +87,19 @@ public class MainActivity extends AppCompatActivity implements PageTitleManager 
             });
             menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         }
+    }
+
+    private void addAppPropertiesMenu() {
+        Menu menu = mViewBinding.toolbar.getMenu();
+        getMenuInflater().inflate(R.menu.app_properties, menu);
+
+        menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+            return true;
+        });
     }
 
     @Override
