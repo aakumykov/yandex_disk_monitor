@@ -37,7 +37,7 @@ public class CloudItem {
     /**
      * Генерируется как MD5-хеш комбинации свойств name и mTime.
      */
-    @Nullable
+    @NonNull
     @ColumnInfo(name = "file_name")
     public String fileName;
 
@@ -74,6 +74,8 @@ public class CloudItem {
         this.cTime = cTime;
         this.mTime = mTime;
         this.fileName = fileName;
+
+        mPreviewState = OpState.IDLE;
     }
 
     public boolean hasPreview() {

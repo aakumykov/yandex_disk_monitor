@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -14,8 +15,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.OpState;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 import com.squareup.picasso.RequestCreator;
+
+import java.io.File;
 
 public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
@@ -59,10 +65,47 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
-        adjustLayoutForImage();
-        setStateImage(cloudItem);
-        displayPreview(cloudItem);
+//        adjustLayoutForImage();
+//        setStateImage(cloudItem);
+//        displayPreview(cloudItem);
 //        loadMainImage(cloudItem);
+
+        File file = new File(cloudItem.getPreviewFilePath());
+
+        Picasso.get()
+                .load(file)
+                .into(imageView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+                        Log.e("TAG", "onSuccess: ");
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        Log.e("TAG", ExceptionUtils.getErrorMessage(e), e);
+                    }
+                });
+
+        /*Completable.create(new CompletableOnSubscribe() {
+            @Override
+            public void subscribe(CompletableEmitter emitter) throws Exception {
+
+                Bitmap bitmap = Picasso.get()
+                        .load(cloudItem.getPreviewFilePath()+".jpg")
+                        .get();
+
+            }
+        })
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        () -> {
+                            Log.e("TAG", "displayAsImage: ");
+                        },
+                        e -> {
+                            Log.e("TAG", ExceptionUtils.getErrorMessage(e), e);
+                        }
+                );*/
     }
 
 
@@ -81,6 +124,8 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     private void displayPreview(CloudItem cloudItem) {
         if (cloudItem.hasPreview())
             Picasso.get().load(cloudItem.getPreviewFilePath()).into(imageView);
+        else if (OpState.isBusy(cloudItem.getPreviewState()))
+            imageView.setImageResource(R.drawable.ic_preview_waiting);
         else
             imageView.setImageResource(R.drawable.ic_image_placeholder);
     }

@@ -9,6 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
@@ -72,7 +73,7 @@ public class MainViewModel extends BasicViewModel {
 
 
     private void processItem(CloudItem cloudItem) {
-
+        downloadPreview(cloudItem);
     }
 
     private void getDownloadURL(CloudItem item) {
@@ -125,6 +126,35 @@ public class MainViewModel extends BasicViewModel {
                         })
             );
         }*/
+
+        if (OpState.isIdle(cloudItem.getPreviewState())) {
+
+            if (null != cloudItem.previewURL) {
+
+                mItemsDAO.setPreviewState(cloudItem, OpState.BUSY);
+
+                File targetFile = new File(mPreviewDir, cloudItem.fileName);
+
+                mCompositeDisposable.add(
+                        mRxFileDownloader.loadFile(cloudItem.previewURL, targetFile)
+                                .subscribeOn(Schedulers.io())
+                                .observeOn(AndroidSchedulers.mainThread())
+                                .subscribeWith(new DisposableSingleObserver<File>() {
+                                    @Override
+                                    public void onSuccess(File file) {
+                                        mItemsDAO.setPreviewState(cloudItem, OpState.SUCCESS);
+                                        mItemsDAO.setPreviewFilePath(cloudItem, file.getAbsolutePath());
+                                    }
+
+                                    @Override
+                                    public void onError(Throwable e) {
+                                        mItemsDAO.setPreviewState(cloudItem, OpState.ERROR);
+                                        mItemsDAO.setPreviewFilePath(cloudItem, null);
+                                    }
+                                })
+                );
+            }
+        }
     }
 
     private void downloadImage(CloudItem cloudItem) {
@@ -206,6 +236,7 @@ public class MainViewModel extends BasicViewModel {
                 }
             }
             else {
+                // FIXME: перевести на Rx
                 try {
                     mItemsDAO.addItem(cloudItem);
                 }

@@ -88,6 +88,8 @@ public class AllItemsFragment extends Fragment implements
         return mViewBinding.getRoot();
     }
 
+
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -105,6 +107,7 @@ public class AllItemsFragment extends Fragment implements
     @Override
     public void onStart() {
         super.onStart();
+
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
         mViewModel.getList().observe(this, this::onListChanged);
 
