@@ -3,11 +3,11 @@ package com.github.aakumykov.yandex_disk_monitor.view_model;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.FileRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
@@ -18,7 +18,6 @@ import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -32,36 +31,29 @@ public class MainViewModel extends BasicViewModel {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mItemsDAO;
-    private final Observer<List<CloudItem>> mCloudItemObserver;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private final String mSessionId = UUID.randomUUID().toString();
     private final RetrofitRxFileDownloader mRxFileDownloader;
-    private final File mPreviewDir;
+    private final FileRepository mPreviewRepository;
+
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          CloudItemsDAO itemsDAO,
                          RetrofitRxFileDownloader rxFileDownloader,
-                         File previewDir
+                         FileRepository previewRepository
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemsDAO = itemsDAO;
         mRxFileDownloader = rxFileDownloader;
-        mPreviewDir = previewDir;
+        mPreviewRepository = previewRepository;
 
-        mCloudItemObserver = new Observer<List<CloudItem>>() {
-            @Override
-            public void onChanged(List<CloudItem> cloudItemList) {
-                onItemListChanged(cloudItemList);
-            }
-        };
-        mItemsDAO.getAllItems().observeForever(mCloudItemObserver);
+        mItemsDAO.getAllItems().observeForever(this::onItemListChanged);
     }
 
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        mItemsDAO.getAllItems().removeObserver(mCloudItemObserver);
+        mItemsDAO.getAllItems().removeObserver(this::onItemListChanged);
         mCompositeDisposable.dispose();
     }
 
@@ -100,50 +92,28 @@ public class MainViewModel extends BasicViewModel {
 
     private void downloadPreview(CloudItem cloudItem) {
 
-        /*mItemsDAO.markAsProcessing(cloudItem, mSessionId);
-
-        if (null != cloudItem.downloadURL) {
-
-            String fileName = MD5.hash(cloudItem.downloadURL) + ".jpg";
-            File previewFile = new File(mPreviewDir, fileName);
-
-            mCompositeDisposable.add(
-                    mRxFileDownloader.loadFile(cloudItem.downloadURL, previewFile)
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-
-                        .subscribeWith(new DisposableSingleObserver<File>() {
-                            @Override
-                            public void onSuccess(File file) {
-                                mItemsDAO.markHasPreview(cloudItem, file.getAbsolutePath());
-                            }
-
-                            @Override
-                            public void onError(Throwable e) {
-                                mItemsDAO.markHasError(cloudItem, ExceptionUtils.getErrorMessage(e));
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-            );
-        }*/
-
         if (OpState.isIdle(cloudItem.getPreviewState())) {
 
             if (null != cloudItem.previewURL) {
 
                 mItemsDAO.setPreviewState(cloudItem, OpState.BUSY);
 
-                File targetFile = new File(mPreviewDir, cloudItem.fileName);
-
                 mCompositeDisposable.add(
-                        mRxFileDownloader.loadFile(cloudItem.previewURL, targetFile)
+                        mRxFileDownloader.loadFile(cloudItem.previewURL)
                                 .subscribeOn(Schedulers.io())
                                 .observeOn(AndroidSchedulers.mainThread())
+                                .doOnSuccess(file -> {
+
+                                })
+                                .doOnError(e -> {
+
+                                })
                                 .subscribeWith(new DisposableSingleObserver<File>() {
                                     @Override
                                     public void onSuccess(File file) {
                                         mItemsDAO.setPreviewState(cloudItem, OpState.SUCCESS);
                                         mItemsDAO.setPreviewFilePath(cloudItem, file.getAbsolutePath());
+                                        mPreviewRepository.putFile(file, cloudItem.fileName);
                                     }
 
                                     @Override
