@@ -8,7 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 
 @Database(
         entities = { CloudItem.class },
-        version = 12
+        version = 13
 )
 public abstract class AppDatabase extends RoomDatabase {
 

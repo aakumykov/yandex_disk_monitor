@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -10,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -203,7 +206,12 @@ public class MainViewModel extends BasicViewModel {
                 }
             }
             else {
-                mItemsDAO.addItem(cloudItem);
+                try {
+                    mItemsDAO.addItem(cloudItem);
+                }
+                catch (Exception e) {
+                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                }
             }
         }
     }

@@ -43,32 +43,17 @@ public class CloudItem {
 
 
     // Свойства, получаемые позже (асинхронно).
+    @NonNull
+    @ColumnInfo(name = "preview_state")
+    private OpState mPreviewState;
+
     @Nullable
     @ColumnInfo(name = "preview_file_path")
     private String mPreviewFilePath;
 
-
-    /*@Nullable
-    @ColumnInfo(name = "download_url")
-    public final String downloadURL;
-
-    @Nullable
-    @ColumnInfo(name = "download_url_error")
-    public final String downloadURLError;
-
-
-    @Nullable
-    @ColumnInfo(name = "preview_file_path")
-    public final String previewFilePath;
-
     @Nullable
     @ColumnInfo(name = "preview_error")
-    public final String previewError;
-
-
-    @Nullable
-    @ColumnInfo(name = "local_file_path")
-    public final String localFilePath;*/
+    private String mPreviewError;
 
 
 
@@ -99,7 +84,26 @@ public class CloudItem {
         mPreviewFilePath = path;
     }
 
+    @Nullable
     public String getPreviewFilePath() {
         return mPreviewFilePath;
+    }
+
+    @NonNull
+    public OpState getPreviewState() {
+        return mPreviewState;
+    }
+
+    public void setPreviewState(@NonNull OpState previewState) {
+        mPreviewState = previewState;
+    }
+
+    @Nullable
+    public String getPreviewError() {
+        return mPreviewError;
+    }
+
+    public void setPreviewError(@Nullable String previewError) {
+        mPreviewError = previewError;
     }
 }
