@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
-import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -41,7 +40,7 @@ public abstract class CloudItemsDAO {
 
 
 
-    @Query("UPDATE cloud_items SET state = :state WHERE name = :name")
+    /*@Query("UPDATE cloud_items SET state = :state WHERE name = :name")
     protected abstract void setState(String name, CloudItem.State state);
 
     @Query("UPDATE cloud_items SET session_id = :sessionId WHERE name = :name")
@@ -58,10 +57,10 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET preview_file_path = :previewFilePath WHERE name = :name")
     protected abstract void setPreviewFilePath(String name, String previewFilePath);
+*/
 
 
-
-    @Transaction @Update
+    /*@Transaction @Update
     public void markAsProcessing(CloudItem cloudItem, String sessionId) {
         setState(cloudItem.name, CloudItem.State.PROCESSING);
         setSessionId(cloudItem.name, sessionId);
@@ -89,5 +88,5 @@ public abstract class CloudItemsDAO {
     public void markHasLocalFile(CloudItem cloudItem, String localFilePath) {
         setState(cloudItem.name, CloudItem.State.HAS_LOCAL_IMAGE);
         setFilePath(cloudItem.name, localFilePath);
-    }
+    }*/
 }

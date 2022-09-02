@@ -1,7 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model;
 
-import android.util.Log;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -12,7 +10,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -73,28 +70,11 @@ public class MainViewModel extends BasicViewModel {
 
     private void processItem(CloudItem cloudItem) {
 
-        if (cloudItem.isProcessingNow(mSessionId))
-            return;
-
-        if (cloudItem.hasError())
-            return;
-
-        if (cloudItem.isFile()) {
-            if (!cloudItem.hasDownloadURL())
-                getDownloadURL(cloudItem);
-
-            if (!cloudItem.hasPreview())
-                downloadPreview(cloudItem);
-        }
-
-        /*
-        else
-            downloadImage(cloudItem);*/
     }
 
     private void getDownloadURL(CloudItem item) {
 
-        mItemsDAO.markAsProcessing(item, mSessionId);
+        /*mItemsDAO.markAsProcessing(item, mSessionId);
 
         mCompositeDisposable.add(
                 mYandexDiskAdapter.getDownloadLink(item.resourceKey, item.path)
@@ -111,12 +91,12 @@ public class MainViewModel extends BasicViewModel {
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })
-        );
+        );*/
     }
 
     private void downloadPreview(CloudItem cloudItem) {
 
-        mItemsDAO.markAsProcessing(cloudItem, mSessionId);
+        /*mItemsDAO.markAsProcessing(cloudItem, mSessionId);
 
         if (null != cloudItem.downloadURL) {
 
@@ -141,14 +121,14 @@ public class MainViewModel extends BasicViewModel {
                             }
                         })
             );
-        }
+        }*/
     }
 
     private void downloadImage(CloudItem cloudItem) {
 
         // TODO: заменить mRxFileDownloader на интерфейс
 
-        mItemsDAO.markAsProcessing(cloudItem, mSessionId);
+        /*mItemsDAO.markAsProcessing(cloudItem, mSessionId);
 
         if (null != cloudItem.downloadURL)
             mCompositeDisposable.add(
@@ -172,7 +152,7 @@ public class MainViewModel extends BasicViewModel {
                             })
             );
         else
-            Log.e(TAG, "downloadImage: item hs no downloadURL: "+cloudItem);
+            Log.e(TAG, "downloadImage: item hs no downloadURL: "+cloudItem);*/
     }
 
 
@@ -182,10 +162,11 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void refreshList() {
+
         mCompositeDisposable.add(
 
             mYandexDiskAdapter
-                    .listRemoteDirNative("https://disk.yandex.ru/d/4OohquFasKZBE", null)
+                    .listRemoteDirNative("https://disk.yandex.ru/d/nYrrXKyv9cGUfQ", null)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnSubscribe(d -> {
@@ -228,22 +209,22 @@ public class MainViewModel extends BasicViewModel {
     }
 
     private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
-        return resourceList.stream().map(resource -> new CloudItem(
-                        resource.getName(),
-                        null,
-                        CloudItem.State.INITIAL,
-                        mSessionId,
-                        resource.getPublicKey(),
-                        resource.getPath().getPath(),
-                        resource.isDir(),
-                        resource.getPublicUrl(),
-                        resource.getPreview(),
-                        null,
-                        null,
-                        resource.getCreated().getTime(),
-                        resource.getModified().getTime(),
-                        null))
-                .collect(Collectors.toList());
+
+        return resourceList.stream().map(resource -> {
+
+            String fileName = MD5.hash(resource.getName() + resource.getModified());
+
+            return new CloudItem(resource.getName(),
+                            resource.isDir(),
+                            resource.getPublicKey(),
+                            resource.getPath().getPath(),
+                            resource.getPreview(),
+                            resource.getCreated().getTime(),
+                            resource.getModified().getTime(),
+                            fileName
+                    );
+            })
+            .collect(Collectors.toList());
     }
 
 }

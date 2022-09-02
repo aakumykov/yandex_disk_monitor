@@ -68,19 +68,19 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private void setStateImage(CloudItem cloudItem) {
 
-        if (cloudItem.hasError())
+        /*if (cloudItem.hasError())
             stateImageView.setImageResource(R.drawable.ic_state_error);
         else if (cloudItem.hasLocalFile())
             stateImageView.setImageResource(R.drawable.ic_state_local);
         else if (cloudItem.hasDownloadURL())
             stateImageView.setImageResource(R.drawable.ic_state_link);
         else
-            stateImageView.setImageResource(R.drawable.ic_state_cloud);
+            stateImageView.setImageResource(R.drawable.ic_state_cloud);*/
     }
 
     private void displayPreview(CloudItem cloudItem) {
         if (cloudItem.hasPreview())
-            Picasso.get().load(cloudItem.previewFilePath).into(imageView);
+            Picasso.get().load(cloudItem.getPreviewFilePath()).into(imageView);
         else
             imageView.setImageResource(R.drawable.ic_image_placeholder);
     }

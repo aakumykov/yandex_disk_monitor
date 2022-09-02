@@ -33,8 +33,6 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.google.android.material.snackbar.BaseTransientBottomBar;
-import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
 import java.util.List;
@@ -202,7 +200,7 @@ public class AllItemsFragment extends Fragment implements
     @Override
     public void onItemStateClicked(CloudItem cloudItem) {
 
-        if (cloudItem.hasError()) {
+        /*if (cloudItem.hasError()) {
 
             String errorMessage = cloudItem.errorMessage;
 
@@ -211,6 +209,6 @@ public class AllItemsFragment extends Fragment implements
 
             Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
                     .show();
-        }
+        }*/
     }
 }
