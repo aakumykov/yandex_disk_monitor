@@ -8,7 +8,7 @@ import java.io.IOException;
 
 public interface FileRepository {
 
-    boolean putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception;
+    File putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception;
     @Nullable File getFile(@NonNull String name);
     boolean removeFile(@NonNull String name) throws IOException;
     void removeAllFiles() throws IOException;

@@ -82,7 +82,7 @@ public class CloudItem {
         return null != mPreviewFilePath;
     }
 
-    public void setPreviewFilePath(String path) {
+    public void setPreviewFilePath(@Nullable String path) {
         mPreviewFilePath = path;
     }
 

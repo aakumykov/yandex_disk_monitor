@@ -22,6 +22,8 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.FileRepository;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.LocalFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
@@ -63,9 +65,11 @@ public class AllItemsFragment extends Fragment implements
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
         File previewDir = new File(requireContext().getCacheDir(), AppConfig.PREVIEW_CACHE_DIR_NAME);
+        FileRepository previewRepo = new LocalFileRepository(previewDir);
 
         MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter,
-                cloudItemsDAO, rxFileDownloader, previewDir);
+                cloudItemsDAO, rxFileDownloader, previewRepo);
+
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), this);

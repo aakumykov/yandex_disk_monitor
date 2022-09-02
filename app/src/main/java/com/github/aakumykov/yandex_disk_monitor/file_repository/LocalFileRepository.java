@@ -8,19 +8,20 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 
-public class CacheFileRepository implements FileRepository {
+public class LocalFileRepository implements FileRepository {
 
     @NonNull
     private final File mRootDir;
 
-    public CacheFileRepository(@NonNull File rootDir) {
+    public LocalFileRepository(@NonNull File rootDir) {
         mRootDir = checkNotNull(rootDir);
     }
 
 
-    @Override
-    public boolean putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception {
-        return sourceFile.renameTo(fileInRepo(targetFileName));
+    @Override @Nullable
+    public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception {
+        File targetFile = fileInRepo(targetFileName);
+        return (sourceFile.renameTo(targetFile)) ? targetFile : null;
     }
 
     @Nullable @Override

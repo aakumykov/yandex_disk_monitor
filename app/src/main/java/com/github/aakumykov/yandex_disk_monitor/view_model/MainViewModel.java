@@ -20,8 +20,11 @@ import java.io.File;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import io.reactivex.Single;
+import io.reactivex.SingleSource;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.functions.Function;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -33,18 +36,18 @@ public class MainViewModel extends BasicViewModel {
     private final CloudItemsDAO mItemsDAO;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final RetrofitRxFileDownloader mRxFileDownloader;
-    private final FileRepository mPreviewRepository;
+    private final FileRepository mPreviewFileRepository;
 
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          CloudItemsDAO itemsDAO,
                          RetrofitRxFileDownloader rxFileDownloader,
-                         FileRepository previewRepository
+                         FileRepository previewFileRepository
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemsDAO = itemsDAO;
         mRxFileDownloader = rxFileDownloader;
-        mPreviewRepository = previewRepository;
+        mPreviewFileRepository = previewFileRepository;
 
         mItemsDAO.getAllItems().observeForever(this::onItemListChanged);
     }
@@ -68,6 +71,52 @@ public class MainViewModel extends BasicViewModel {
         downloadPreview(cloudItem);
     }
 
+    private void downloadPreview(CloudItem cloudItem) {
+
+        if (OpState.isIdle(cloudItem.getPreviewState())) {
+
+            if (null != cloudItem.previewURL) {
+
+                mItemsDAO.setPreviewState(cloudItem, OpState.BUSY);
+
+                mCompositeDisposable.add(
+                        mRxFileDownloader.loadFile(cloudItem.previewURL)
+                                .subscribeOn(Schedulers.io())
+                                .observeOn(AndroidSchedulers.mainThread())
+
+                                .flatMap(new Function<File, SingleSource<File>>() {
+                                    @Override
+                                    public SingleSource<File> apply(File file) throws Exception {
+                                        return Single.create(emitter -> {
+                                            File savedFile = mPreviewFileRepository.putFile(file, cloudItem.fileName);
+
+                                            if (null != savedFile)
+                                                emitter.onSuccess(savedFile);
+                                            else
+                                                emitter.onError(new RuntimeException("Файл не был сохранён"));
+                                        });
+                                    }
+                                })
+
+                                .subscribeWith(new DisposableSingleObserver<File>() {
+                                    @Override
+                                    public void onSuccess(File file) {
+                                        mItemsDAO.setPreviewState(cloudItem, OpState.SUCCESS);
+                                        mItemsDAO.setPreviewFilePath(cloudItem, file.getAbsolutePath());
+                                    }
+
+                                    @Override
+                                    public void onError(Throwable e) {
+                                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                                        mItemsDAO.setPreviewState(cloudItem, OpState.ERROR);
+                                        mItemsDAO.setPreviewFilePath(cloudItem, null);
+                                    }
+                                })
+                );
+            }
+        }
+    }
+
     private void getDownloadURL(CloudItem item) {
 
         /*mItemsDAO.markAsProcessing(item, mSessionId);
@@ -88,43 +137,6 @@ public class MainViewModel extends BasicViewModel {
                             }
                         })
         );*/
-    }
-
-    private void downloadPreview(CloudItem cloudItem) {
-
-        if (OpState.isIdle(cloudItem.getPreviewState())) {
-
-            if (null != cloudItem.previewURL) {
-
-                mItemsDAO.setPreviewState(cloudItem, OpState.BUSY);
-
-                mCompositeDisposable.add(
-                        mRxFileDownloader.loadFile(cloudItem.previewURL)
-                                .subscribeOn(Schedulers.io())
-                                .observeOn(AndroidSchedulers.mainThread())
-                                .doOnSuccess(file -> {
-
-                                })
-                                .doOnError(e -> {
-
-                                })
-                                .subscribeWith(new DisposableSingleObserver<File>() {
-                                    @Override
-                                    public void onSuccess(File file) {
-                                        mItemsDAO.setPreviewState(cloudItem, OpState.SUCCESS);
-                                        mItemsDAO.setPreviewFilePath(cloudItem, file.getAbsolutePath());
-                                        mPreviewRepository.putFile(file, cloudItem.fileName);
-                                    }
-
-                                    @Override
-                                    public void onError(Throwable e) {
-                                        mItemsDAO.setPreviewState(cloudItem, OpState.ERROR);
-                                        mItemsDAO.setPreviewFilePath(cloudItem, null);
-                                    }
-                                })
-                );
-            }
-        }
     }
 
     private void downloadImage(CloudItem cloudItem) {
@@ -162,6 +174,20 @@ public class MainViewModel extends BasicViewModel {
 
     public LiveData<List<CloudItem>> getList() {
         return mItemsDAO.getAllItems();
+        /*return Transformations.map(
+                mItemsDAO.getAllItems(),
+                new androidx.arch.core.util.Function<List<CloudItem>, List<CloudItem>>() {
+                    @Override
+                    public List<CloudItem> apply(List<CloudItem> inputList) {
+                        return inputList.stream().peek(cloudItem -> {
+                            File previewFile = mPreviewFileRepository.getFile(cloudItem.fileName);
+                            if (null != previewFile)
+                                cloudItem.setPreviewFilePath(previewFile.getAbsolutePath());
+                        })
+                        .collect(Collectors.toList());
+                    }
+                }
+        );*/
     }
 
     public void refreshList() {
