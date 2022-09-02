@@ -22,7 +22,7 @@ public class App extends Application {
 
     private void prepareRoom() {
         sAppDatabase = Room
-                .databaseBuilder(this, AppDatabase.class, "books")
+                .databaseBuilder(this, AppDatabase.class, AppConfig.DB_NAME)
                 .fallbackToDestructiveMigration()
                 .allowMainThreadQueries() // FIXME: убрать
                 .build();
