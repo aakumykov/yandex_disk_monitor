@@ -33,6 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.PreviewManager;
@@ -67,16 +68,13 @@ public class AllItemsFragment extends Fragment implements
 
         File previewDir = new File(requireContext().getCacheDir(), AppConfig.PREVIEW_CACHE_DIR_NAME);
 
+        ItemRepository itemRepository = new ItemRepository(App.getAppDatabase().getCloudItemsDAO());
         FileRepository previewRepo = new LocalFileRepository(previewDir);
-
-        PreviewManager previewManager = new PreviewManager(
-                cloudItemsDAO,
-                previewRepo,
-                rxFileDownloader);
+        PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
 
         MainViewModelFactory factory = new MainViewModelFactory(
                 yandexDiskAdapter,
-                cloudItemsDAO,
+                itemRepository,
                 previewManager
         );
 

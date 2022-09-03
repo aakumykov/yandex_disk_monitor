@@ -4,27 +4,53 @@ import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
+import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 
 import java.util.List;
 
-public interface ItemRepository {
+public class ItemRepository {
+
+    private final CloudItemsDAO mItemsDAO;
+
+    public ItemRepository(CloudItemsDAO cloudItemsDAO) {
+        mItemsDAO = cloudItemsDAO;
+    }
 
 
-    LiveData<List<CloudItem>> getAllItems();
+    public LiveData<List<CloudItem>> getAllItems() {
+        return mItemsDAO.getAllItems();
+    }
 
-    void deleteAllItems();
 
-    boolean hasItem(String itemName);
+    public void setPreviewState(CloudItem cloudItem, OpState opState) {
+        mItemsDAO.setPreviewState(cloudItem.name, opState);
+    }
 
-    boolean itemIsChanged(CloudItem cloudItem);
+    public void setPreviewFilePath(CloudItem cloudItem, String previewFilePath) {
+        mItemsDAO.setPreviewFilePath(cloudItem.name, previewFilePath);
+    }
 
-    void addItem(CloudItem cloudItem);
-    // TODO: переименовать
-    void update(CloudItem cloudItem);
+    public void clearPreviewFilePath(CloudItem cloudItem) {
+        mItemsDAO.setPreviewFilePath(cloudItem.name, null);
+    }
 
-    void setPreviewState(String itemName, OpState opState);
+    public void deleteAllItems() {
+        mItemsDAO.deleteAllItems();
+    }
 
-    void setPreviewFilePath(String itemName, String path);
+    public boolean hasItem(String itemName) {
+        return mItemsDAO.hasItem(itemName);
+    }
 
-    void clearPreviewFilePath(String itemName);
+    public boolean itemIsChanged(CloudItem cloudItem) {
+        return mItemsDAO.itemIsChanged(cloudItem);
+    }
+
+    public void update(CloudItem cloudItem) {
+        mItemsDAO.update(cloudItem);
+    }
+
+    public void addItem(CloudItem cloudItem) {
+        mItemsDAO.addItem(cloudItem);
+    }
 }

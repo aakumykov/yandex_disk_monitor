@@ -49,20 +49,20 @@ public class PreviewManager {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-                            mItemRepository.setPreviewState(cloudItem.name, OpState.BUSY);
+                            mItemRepository.setPreviewState(cloudItem, OpState.BUSY);
                         })
 
                         .subscribeWith(new DisposableSingleObserver<File>() {
                             @Override
                             public void onSuccess(File file) {
-                                mItemRepository.setPreviewFilePath(cloudItem.name, file.getAbsolutePath());
-                                mItemRepository.setPreviewState(cloudItem.name, OpState.SUCCESS);
+                                mItemRepository.setPreviewFilePath(cloudItem, file.getAbsolutePath());
+                                mItemRepository.setPreviewState(cloudItem, OpState.SUCCESS);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemRepository.setPreviewState(cloudItem.name, OpState.ERROR);
-                                mItemRepository.clearPreviewFilePath(cloudItem.name);
+                                mItemRepository.setPreviewState(cloudItem, OpState.ERROR);
+                                mItemRepository.clearPreviewFilePath(cloudItem);
                             }
                         })
         );

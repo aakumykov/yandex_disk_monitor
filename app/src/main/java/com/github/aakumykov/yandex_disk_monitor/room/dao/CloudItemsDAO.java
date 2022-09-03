@@ -8,12 +8,11 @@ import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ItemRepository;
 
 import java.util.List;
 
 @Dao
-public abstract class CloudItemsDAO implements ItemRepository {
+public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItems();
@@ -48,6 +47,4 @@ public abstract class CloudItemsDAO implements ItemRepository {
     @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
     public abstract void setPreviewFilePath(String cloudItemName, String path);
 
-    @Query("UPDATE cloud_items SET preview_file_path = null WHERE name = :itemName")
-    public abstract void clearPreviewFilePath(String itemName);
 }
