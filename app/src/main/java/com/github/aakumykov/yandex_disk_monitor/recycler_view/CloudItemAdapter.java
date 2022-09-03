@@ -29,7 +29,7 @@ public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> 
 
     @NonNull @Override
     public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_grid, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
         return new CloudItemViewHolder(view);
     }
 

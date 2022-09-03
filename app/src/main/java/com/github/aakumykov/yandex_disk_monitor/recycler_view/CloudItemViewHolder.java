@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -72,23 +73,43 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    private void setStateImage(CloudItem cloudItem) {
-
-        /*if (cloudItem.hasError())
-            stateImageView.setImageResource(R.drawable.ic_state_error);
-        else if (cloudItem.hasLocalFile())
-            stateImageView.setImageResource(R.drawable.ic_state_local);
-        else if (cloudItem.hasDownloadURL())
-            stateImageView.setImageResource(R.drawable.ic_state_link);
-        else
-            stateImageView.setImageResource(R.drawable.ic_state_cloud);*/
-    }
-
+    // Картинка предпросмотра
     private void displayPreview(CloudItem cloudItem) {
 
+        switch (cloudItem.getPreviewState()) {
+            case IDLE:
+                displayPreviewIDLE();
+                break;
+            case BUSY:
+                displayPreviewWaiting();
+                break;
+            case ERROR:
+                displayPreviewError();
+                break;
+            case SUCCESS:
+                displayPreviewImage(cloudItem);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(cloudItem.getPreviewState());
+        }
+    }
+
+    private void displayPreviewIDLE() {
+        imageView.setImageResource(R.drawable.ic_image_placeholder);
+    }
+
+    private void displayPreviewWaiting() {
+        imageView.setImageResource(R.drawable.ic_preview_waiting);
+    }
+
+    private void displayPreviewError() {
+        imageView.setImageResource(R.drawable.ic_image_error);
+    }
+
+    private void displayPreviewImage(CloudItem cloudItem) {
+
         String previewFilePath = cloudItem.getPreviewFilePath();
-        File previewFile = (null != previewFilePath) ?
-                new File(previewFilePath) : null;
+        File previewFile = (null != previewFilePath) ? new File(previewFilePath) : null;
 
         if (null != previewFile)
             Picasso.get()
@@ -101,14 +122,24 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
                         @Override
                         public void onError(Exception e) {
+                            displayPreviewError();
                             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                         }
                     });
+    }
 
-        /*else if (OpState.isBusy(cloudItem.getPreviewState()))
-            imageView.setImageResource(R.drawable.ic_preview_waiting);
+
+
+    private void setStateImage(CloudItem cloudItem) {
+
+        /*if (cloudItem.hasError())
+            stateImageView.setImageResource(R.drawable.ic_state_error);
+        else if (cloudItem.hasLocalFile())
+            stateImageView.setImageResource(R.drawable.ic_state_local);
+        else if (cloudItem.hasDownloadURL())
+            stateImageView.setImageResource(R.drawable.ic_state_link);
         else
-            imageView.setImageResource(R.drawable.ic_image_placeholder);*/
+            stateImageView.setImageResource(R.drawable.ic_state_cloud);*/
     }
 
     private void hideStateImage() {
