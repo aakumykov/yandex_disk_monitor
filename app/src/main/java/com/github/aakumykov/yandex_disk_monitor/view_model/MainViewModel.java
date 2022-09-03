@@ -28,7 +28,7 @@ public class MainViewModel extends BasicViewModel {
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mItemsDAO;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private PreviewManager mPreviewManager;
+    private final PreviewManager mPreviewManager;
 
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
@@ -68,52 +68,6 @@ public class MainViewModel extends BasicViewModel {
         }
     }
 
-
-    private void downloadPreview(CloudItem cloudItem) {
-
-        /*if (OpState.isIdle(cloudItem.getPreviewState())) {
-
-            if (null != cloudItem.previewURL) {
-
-                mItemsDAO.setPreviewState(cloudItem, OpState.BUSY);
-
-                mCompositeDisposable.add(
-                        mRxFileDownloader.loadFile(cloudItem.previewURL)
-                                .subscribeOn(Schedulers.io())
-                                .observeOn(AndroidSchedulers.mainThread())
-
-                                .flatMap(new Function<File, SingleSource<File>>() {
-                                    @Override
-                                    public SingleSource<File> apply(File file) throws Exception {
-                                        return Single.create(emitter -> {
-                                            File savedFile = mPreviewFileRepository.putFile(file, cloudItem.fileName);
-
-                                            if (null != savedFile)
-                                                emitter.onSuccess(savedFile);
-                                            else
-                                                emitter.onError(new RuntimeException("Файл не был сохранён"));
-                                        });
-                                    }
-                                })
-
-                                .subscribeWith(new DisposableSingleObserver<File>() {
-                                    @Override
-                                    public void onSuccess(File file) {
-                                        mItemsDAO.setPreviewState(cloudItem, OpState.SUCCESS);
-                                        mItemsDAO.setPreviewFilePath(cloudItem, file.getAbsolutePath());
-                                    }
-
-                                    @Override
-                                    public void onError(Throwable e) {
-                                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                                        mItemsDAO.setPreviewState(cloudItem, OpState.ERROR);
-                                        mItemsDAO.setPreviewFilePath(cloudItem, null);
-                                    }
-                                })
-                );
-            }
-        }*/
-    }
 
     private void getDownloadURL(CloudItem item) {
 
