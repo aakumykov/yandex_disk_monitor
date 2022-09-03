@@ -16,7 +16,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.AppConfig;
-import com.github.aakumykov.yandex_disk_monitor.DownloadURLManager;
+import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -34,10 +36,8 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.PreviewManager;
 
 import java.io.File;
 import java.util.List;
@@ -73,13 +73,13 @@ public class AllItemsFragment extends Fragment implements
         FileRepository previewRepo = new LocalFileRepository(previewDir);
         PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
 
-        DownloadURLManager downloadURLManager = new DownloadURLManager(yandexDiskAdapter, itemRepository);
+        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, itemRepository);
 
         MainViewModelFactory factory = new MainViewModelFactory(
                 yandexDiskAdapter,
                 itemRepository,
                 previewManager,
-                downloadURLManager
+                downloadLinkManager
         );
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);

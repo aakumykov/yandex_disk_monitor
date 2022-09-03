@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -47,10 +48,28 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
     public abstract void setPreviewFilePath(String cloudItemName, String path);
 
+    @Transaction @Update
+    public void markPreviewAsError(String cloudItemName, String errorMessage) {
+        setPreviewState(cloudItemName, OpState.ERROR);
+        setPreviewError(cloudItemName, errorMessage);
+    }
 
-    @Query("UPDATE cloud_items SET download_url_state = :opState WHERE name = :cloudItemName")
+    @Query("UPDATE cloud_items SET preview_error = :errorMessage WHERE name = :cloudItemName")
+    protected abstract void setPreviewError(String cloudItemName, String errorMessage);
+
+
+    @Query("UPDATE cloud_items SET download_link_state = :opState WHERE name = :cloudItemName")
     public abstract void setDownloadLinkState(String cloudItemName, OpState opState);
 
-    @Query("UPDATE cloud_items SET download_url = :url WHERE name = :cloudItemName")
+    @Query("UPDATE cloud_items SET download_link = :url WHERE name = :cloudItemName")
     public abstract void setDownloadLink(String cloudItemName, String url);
+
+    @Transaction @Update
+    public void markDownloadLinkAsError(String cloudItemName, String errorMessage) {
+        setDownloadLinkState(cloudItemName, OpState.ERROR);
+        setDownloadLinkError(cloudItemName, errorMessage);
+    }
+
+    @Query("UPDATE cloud_items SET download_link_error = :errorMessage WHERE name = :cloudItemName")
+    protected abstract void setDownloadLinkError(String cloudItemName, String errorMessage);
 }

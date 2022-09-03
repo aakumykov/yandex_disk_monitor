@@ -57,16 +57,16 @@ public class CloudItem {
 
 
     @NonNull
-    @ColumnInfo(name = "download_url_state")
-    private OpState mDownloadURLState;
+    @ColumnInfo(name = "download_link_state")
+    private OpState mDownloadLinkState;
 
     @Nullable
-    @ColumnInfo(name = "download_url")
-    private String mDownloadURL;
+    @ColumnInfo(name = "download_link")
+    private String mDownloadLink;
 
     @Nullable
-    @ColumnInfo(name = "download_url_error")
-    private String mDownloadURLError;
+    @ColumnInfo(name = "download_link_error")
+    private String mDownloadLinkError;
 
     public CloudItem(@NonNull String name,
                      boolean isDir,
@@ -87,6 +87,7 @@ public class CloudItem {
         this.fileName = fileName;
 
         mPreviewState = OpState.IDLE;
+        mDownloadLinkState = OpState.IDLE;
     }
 
 
@@ -142,33 +143,33 @@ public class CloudItem {
 
 
     public boolean hasDownloadURL() {
-        return null != mDownloadURL;
+        return null != mDownloadLink;
     }
 
     @NonNull
-    public OpState getDownloadURLState() {
-        return mDownloadURLState;
+    public OpState getDownloadLinkState() {
+        return mDownloadLinkState;
     }
 
-    public void setDownloadURLState(@NonNull OpState downloadURLState) {
-        mDownloadURLState = downloadURLState;
-    }
-
-    @Nullable
-    public String getDownloadURL() {
-        return mDownloadURL;
-    }
-
-    public void setDownloadURL(@Nullable String downloadURL) {
-        mDownloadURL = downloadURL;
+    public void setDownloadLinkState(@NonNull OpState opState) {
+        mDownloadLinkState = opState;
     }
 
     @Nullable
-    public String getDownloadURLError() {
-        return mDownloadURLError;
+    public String getDownloadLink() {
+        return mDownloadLink;
     }
 
-    public void setDownloadURLError(@Nullable String downloadURLError) {
-        mDownloadURLError = downloadURLError;
+    public void setDownloadLink(@Nullable String downloadLink) {
+        mDownloadLink = downloadLink;
+    }
+
+    @Nullable
+    public String getDownloadLinkError() {
+        return mDownloadLinkError;
+    }
+
+    public void setDownloadLinkError(@Nullable String downloadLinkError) {
+        mDownloadLinkError = downloadLinkError;
     }
 }

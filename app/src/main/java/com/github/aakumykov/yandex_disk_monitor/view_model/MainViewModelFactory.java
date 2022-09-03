@@ -4,7 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.yandex_disk_monitor.DownloadURLManager;
+import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 
 public class MainViewModelFactory implements ViewModelProvider.Factory {
@@ -12,16 +14,16 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final ItemRepository mItemRepository;
     private final PreviewManager mPreviewManager;
-    private final DownloadURLManager mDownloadURLManager;
+    private final DownloadLinkManager mDownloadLinkManager;
 
     public MainViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
                                 ItemRepository itemRepository,
                                 PreviewManager previewManager,
-                                DownloadURLManager downloadURLManager) {
+                                DownloadLinkManager downloadLinkManager) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemRepository = itemRepository;
         mPreviewManager = previewManager;
-        mDownloadURLManager = downloadURLManager;
+        mDownloadLinkManager = downloadLinkManager;
     }
 
     @NonNull @Override
@@ -30,7 +32,7 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
                 mYandexDiskAdapter,
                 mItemRepository,
                 mPreviewManager,
-                mDownloadURLManager
+                mDownloadLinkManager
         );
     }
 }

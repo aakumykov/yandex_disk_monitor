@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model;
+package com.github.aakumykov.yandex_disk_monitor;
 
 import android.util.Log;
 
@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.file_repository.FileRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
 
@@ -61,8 +62,7 @@ public class PreviewManager {
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemRepository.setPreviewState(cloudItem, OpState.ERROR);
-                                mItemRepository.clearPreviewFilePath(cloudItem);
+                                mItemRepository.markPreviewAsError(cloudItem, ExceptionUtils.getErrorMessage(e));
                             }
                         })
         );

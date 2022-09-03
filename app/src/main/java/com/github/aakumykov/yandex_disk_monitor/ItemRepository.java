@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model;
+package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.lifecycle.LiveData;
 
@@ -30,9 +30,14 @@ public class ItemRepository {
         mItemsDAO.setPreviewFilePath(cloudItem.name, previewFilePath);
     }
 
+    public void markPreviewAsError(CloudItem cloudItem, String errorMessage) {
+        mItemsDAO.markPreviewAsError(cloudItem.name, errorMessage);
+    }
+
     public void clearPreviewFilePath(CloudItem cloudItem) {
         mItemsDAO.setPreviewFilePath(cloudItem.name, null);
     }
+
 
     public void deleteAllItems() {
         mItemsDAO.deleteAllItems();
@@ -54,11 +59,16 @@ public class ItemRepository {
         mItemsDAO.addItem(cloudItem);
     }
 
+
     public void setDownloadLinkState(CloudItem cloudItem, OpState opState) {
         mItemsDAO.setDownloadLinkState(cloudItem.name, opState);
     }
 
     public void setDownloadLink(CloudItem cloudItem, String url) {
         mItemsDAO.setDownloadLink(cloudItem.name, url);
+    }
+
+    public void setDownloadLinkError(CloudItem cloudItem, String errorMessage) {
+        mItemsDAO.markDownloadLinkAsError(cloudItem.name, errorMessage);
     }
 }

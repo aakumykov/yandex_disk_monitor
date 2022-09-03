@@ -4,7 +4,9 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
-import com.github.aakumykov.yandex_disk_monitor.DownloadURLManager;
+import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
@@ -30,18 +32,17 @@ public class MainViewModel extends BasicViewModel {
     private final ItemRepository mItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final PreviewManager mPreviewManager;
-    // TODO: переименовать
-    private final DownloadURLManager mDownloadURLManager;
+    private final DownloadLinkManager mDownloadLinkManager;
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          ItemRepository itemRepository,
                          PreviewManager previewManager,
-                         DownloadURLManager downloadURLManager
+                         DownloadLinkManager downloadLinkManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemRepository = itemRepository;
         mPreviewManager = previewManager;
-        mDownloadURLManager = downloadURLManager;
+        mDownloadLinkManager = downloadLinkManager;
 
         // FIXME: заменить на репозитоний
         mItemRepository.getAllItems().observeForever(this::onItemListChanged);
@@ -65,7 +66,7 @@ public class MainViewModel extends BasicViewModel {
                 mPreviewManager.loadPreview(cloudItem);
 
             if (!cloudItem.hasDownloadURL())
-                mDownloadURLManager.fetchDownloadURLFor(cloudItem);
+                mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
 
             /*else
                 if (!cloudItem.hasImage())
