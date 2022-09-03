@@ -53,4 +53,12 @@ public class ItemRepository {
     public void addItem(CloudItem cloudItem) {
         mItemsDAO.addItem(cloudItem);
     }
+
+    public void setDownloadLinkState(CloudItem cloudItem, OpState opState) {
+        mItemsDAO.setDownloadLinkState(cloudItem.name, opState);
+    }
+
+    public void setDownloadLink(CloudItem cloudItem, String url) {
+        mItemsDAO.setDownloadLink(cloudItem.name, url);
+    }
 }

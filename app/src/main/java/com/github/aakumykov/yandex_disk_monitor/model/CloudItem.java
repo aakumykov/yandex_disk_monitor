@@ -56,6 +56,17 @@ public class CloudItem {
     private String mPreviewError;
 
 
+    @NonNull
+    @ColumnInfo(name = "download_url_state")
+    private OpState mDownloadURLState;
+
+    @Nullable
+    @ColumnInfo(name = "download_url")
+    private String mDownloadURL;
+
+    @Nullable
+    @ColumnInfo(name = "download_url_error")
+    private String mDownloadURLError;
 
     public CloudItem(@NonNull String name,
                      boolean isDir,
@@ -96,6 +107,8 @@ public class CloudItem {
                 '}';
     }
 
+
+
     public boolean hasPreview() {
         return null != mPreviewFilePath;
     }
@@ -125,5 +138,37 @@ public class CloudItem {
 
     public void setPreviewError(@Nullable String previewError) {
         mPreviewError = previewError;
+    }
+
+
+    public boolean hasDownloadURL() {
+        return null != mDownloadURL;
+    }
+
+    @NonNull
+    public OpState getDownloadURLState() {
+        return mDownloadURLState;
+    }
+
+    public void setDownloadURLState(@NonNull OpState downloadURLState) {
+        mDownloadURLState = downloadURLState;
+    }
+
+    @Nullable
+    public String getDownloadURL() {
+        return mDownloadURL;
+    }
+
+    public void setDownloadURL(@Nullable String downloadURL) {
+        mDownloadURL = downloadURL;
+    }
+
+    @Nullable
+    public String getDownloadURLError() {
+        return mDownloadURLError;
+    }
+
+    public void setDownloadURLError(@Nullable String downloadURLError) {
+        mDownloadURLError = downloadURLError;
     }
 }

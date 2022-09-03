@@ -47,4 +47,10 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
     public abstract void setPreviewFilePath(String cloudItemName, String path);
 
+
+    @Query("UPDATE cloud_items SET download_url_state = :opState WHERE name = :cloudItemName")
+    public abstract void setDownloadLinkState(String cloudItemName, OpState opState);
+
+    @Query("UPDATE cloud_items SET download_url = :url WHERE name = :cloudItemName")
+    public abstract void setDownloadLink(String cloudItemName, String url);
 }

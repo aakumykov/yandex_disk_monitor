@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.AppConfig;
+import com.github.aakumykov.yandex_disk_monitor.DownloadURLManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -72,10 +73,13 @@ public class AllItemsFragment extends Fragment implements
         FileRepository previewRepo = new LocalFileRepository(previewDir);
         PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
 
+        DownloadURLManager downloadURLManager = new DownloadURLManager(yandexDiskAdapter, itemRepository);
+
         MainViewModelFactory factory = new MainViewModelFactory(
                 yandexDiskAdapter,
                 itemRepository,
-                previewManager
+                previewManager,
+                downloadURLManager
         );
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
@@ -99,8 +103,6 @@ public class AllItemsFragment extends Fragment implements
 
         return mViewBinding.getRoot();
     }
-
-
 
     @Override
     public void onDestroyView() {
