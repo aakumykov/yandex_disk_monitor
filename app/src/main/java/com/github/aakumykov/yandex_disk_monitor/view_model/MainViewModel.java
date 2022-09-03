@@ -8,7 +8,6 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
@@ -26,28 +25,28 @@ public class MainViewModel extends BasicViewModel {
     private static final String TAG = MainViewModel.class.getSimpleName();
 
     private final YandexDiskAdapter mYandexDiskAdapter;
-    private final CloudItemsDAO mItemsDAO;
+    private final ItemRepository mItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final PreviewManager mPreviewManager;
 
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
-                         CloudItemsDAO itemsDAO,
+                         ItemRepository itemRepository,
                          PreviewManager previewManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
-        mItemsDAO = itemsDAO;
+        mItemRepository = itemRepository;
         mPreviewManager = previewManager;
 
         // FIXME: заменить на репозитоний
-        mItemsDAO.getAllItems().observeForever(this::onItemListChanged);
+        mItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
 
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        mItemsDAO.getAllItems().removeObserver(this::onItemListChanged);
+        mItemRepository.getAllItems().removeObserver(this::onItemListChanged);
         mCompositeDisposable.dispose();
         mPreviewManager.dispose();
     }
@@ -125,21 +124,7 @@ public class MainViewModel extends BasicViewModel {
 
 
     public LiveData<List<CloudItem>> getList() {
-        return mItemsDAO.getAllItems();
-        /*return Transformations.map(
-                mItemsDAO.getAllItems(),
-                new androidx.arch.core.util.Function<List<CloudItem>, List<CloudItem>>() {
-                    @Override
-                    public List<CloudItem> apply(List<CloudItem> inputList) {
-                        return inputList.stream().peek(cloudItem -> {
-                            File previewFile = mPreviewFileRepository.getFile(cloudItem.fileName);
-                            if (null != previewFile)
-                                cloudItem.setPreviewFilePath(previewFile.getAbsolutePath());
-                        })
-                        .collect(Collectors.toList());
-                    }
-                }
-        );*/
+        return mItemRepository.getAllItems();
     }
 
     public void refreshList() {
@@ -169,7 +154,7 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void clearDB() {
-        mItemsDAO.deleteAllItems();
+        mItemRepository.deleteAllItems();
     }
 
 
@@ -178,15 +163,15 @@ public class MainViewModel extends BasicViewModel {
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
         for (CloudItem cloudItem : cloudItemList) {
-            if (mItemsDAO.hasItem(cloudItem.name)) {
-                if (mItemsDAO.itemIsChanged(cloudItem)) {
-                    mItemsDAO.update(cloudItem);
+            if (mItemRepository.hasItem(cloudItem.name)) {
+                if (mItemRepository.itemIsChanged(cloudItem)) {
+                    mItemRepository.update(cloudItem);
                 }
             }
             else {
                 // FIXME: перевести на Rx
                 try {
-                    mItemsDAO.addItem(cloudItem);
+                    mItemRepository.addItem(cloudItem);
                 }
                 catch (Exception e) {
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);

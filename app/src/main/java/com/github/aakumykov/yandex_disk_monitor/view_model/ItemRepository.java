@@ -1,8 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model;
 
+import androidx.lifecycle.LiveData;
+
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
+
+import java.util.List;
 
 public class ItemRepository {
 
@@ -11,6 +15,12 @@ public class ItemRepository {
     public ItemRepository(CloudItemsDAO cloudItemsDAO) {
         mItemsDAO = cloudItemsDAO;
     }
+
+
+    public LiveData<List<CloudItem>> getAllItems() {
+        return mItemsDAO.getAllItems();
+    }
+
 
     public void setPreviewState(CloudItem cloudItem, OpState opState) {
         mItemsDAO.setPreviewState(cloudItem.name, opState);
@@ -22,5 +32,25 @@ public class ItemRepository {
 
     public void clearPreviewFilePath(CloudItem cloudItem) {
         mItemsDAO.setPreviewFilePath(cloudItem.name, null);
+    }
+
+    public void deleteAllItems() {
+        mItemsDAO.deleteAllItems();
+    }
+
+    public boolean hasItem(String itemName) {
+        return mItemsDAO.hasItem(itemName);
+    }
+
+    public boolean itemIsChanged(CloudItem cloudItem) {
+        return mItemsDAO.itemIsChanged(cloudItem);
+    }
+
+    public void update(CloudItem cloudItem) {
+        mItemsDAO.update(cloudItem);
+    }
+
+    public void addItem(CloudItem cloudItem) {
+        mItemsDAO.addItem(cloudItem);
     }
 }

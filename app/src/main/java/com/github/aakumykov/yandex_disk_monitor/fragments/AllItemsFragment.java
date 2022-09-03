@@ -72,8 +72,11 @@ public class AllItemsFragment extends Fragment implements
         FileRepository previewRepo = new LocalFileRepository(previewDir);
         PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
 
-        MainViewModelFactory factory = new MainViewModelFactory(yandexDiskAdapter,
-                cloudItemsDAO, previewManager);
+        MainViewModelFactory factory = new MainViewModelFactory(
+                yandexDiskAdapter,
+                itemRepository,
+                previewManager
+        );
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 
