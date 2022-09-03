@@ -31,7 +31,7 @@ public abstract class CloudItemsDAO {
     public abstract void update(CloudItem cloudItem);
 
     public boolean itemIsChanged(CloudItem cloudItem) {
-        return hasItemWithIdAndMTime(cloudItem.name, cloudItem.mTime);
+        return ! hasItemWithIdAndMTime(cloudItem.name, cloudItem.mTime);
     }
 
     @Query("SELECT EXISTS(SELECT * FROM cloud_items WHERE name = :name AND m_time = :mTime)")
