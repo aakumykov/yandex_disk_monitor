@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -67,7 +68,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
 //        adjustLayoutForImage();
-//        setStateImage(cloudItem);
+        setDownloadImage(cloudItem);
         displayPreview(cloudItem);
 //        loadMainImage(cloudItem);
     }
@@ -130,16 +131,24 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
 
 
-    private void setStateImage(CloudItem cloudItem) {
-
-        /*if (cloudItem.hasError())
-            stateImageView.setImageResource(R.drawable.ic_state_error);
-        else if (cloudItem.hasLocalFile())
-            stateImageView.setImageResource(R.drawable.ic_state_local);
-        else if (cloudItem.hasDownloadURL())
-            stateImageView.setImageResource(R.drawable.ic_state_link);
-        else
-            stateImageView.setImageResource(R.drawable.ic_state_cloud);*/
+    private void setDownloadImage(CloudItem cloudItem) {
+        OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        switch (downloadLinkState) {
+            case IDLE:
+                stateImageView.setImageResource(R.drawable.ic_state_cloud);
+                break;
+            case BUSY:
+                stateImageView.setImageResource(R.drawable.ic_state_waiting);
+                break;
+            case SUCCESS:
+                stateImageView.setImageResource(R.drawable.ic_state_link);
+                break;
+            case ERROR:
+                stateImageView.setImageResource(R.drawable.ic_state_error);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(downloadLinkState);
+        }
     }
 
     private void hideStateImage() {
