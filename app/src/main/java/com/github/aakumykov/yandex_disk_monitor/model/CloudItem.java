@@ -78,6 +78,24 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
     }
 
+
+    @Override
+    public String toString() {
+        return "CloudItem{" +
+                "name='" + name + '\'' +
+                ", resourceKey='" + resourceKey + '\'' +
+                ", resourcePath='" + resourcePath + '\'' +
+                ", previewURL='" + previewURL + '\'' +
+                ", cTime=" + cTime +
+                ", mTime=" + mTime +
+                ", isDir=" + isDir +
+                ", fileName='" + fileName + '\'' +
+                ", mPreviewState=" + mPreviewState +
+                ", mPreviewFilePath='" + mPreviewFilePath + '\'' +
+                ", mPreviewError='" + mPreviewError + '\'' +
+                '}';
+    }
+
     public boolean hasPreview() {
         return null != mPreviewFilePath;
     }
@@ -96,7 +114,7 @@ public class CloudItem {
         return mPreviewState;
     }
 
-    public void setPreviewState(@NonNull OpState previewState) {
+    public synchronized void setPreviewState(@NonNull OpState previewState) {
         mPreviewState = previewState;
     }
 

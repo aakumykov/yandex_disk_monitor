@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
-import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -42,23 +41,10 @@ public abstract class CloudItemsDAO {
     public abstract void deleteAllItems();
 
 
-    public void setPreviewState(CloudItem cloudItem, OpState opState) {
-        changePreviewState(cloudItem.name, opState);
-    }
+    @Query("UPDATE cloud_items SET preview_state = :opState WHERE name = :cloudItemName")
+    public abstract void setPreviewState(String cloudItemName, OpState opState);
 
-    @Query("UPDATE cloud_items SET preview_state = :opState WHERE name = :name")
-    protected abstract void changePreviewState(String name, OpState opState);
+    @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
+    public abstract void setPreviewFilePath(String cloudItemName, String path);
 
-
-    @Transaction @Update
-    public void setPreviewFilePath(CloudItem cloudItem, String path) {
-        changePreviewFilePath(cloudItem.name, path);
-    }
-
-    @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :name")
-    protected abstract void changePreviewFilePath(String name, String path);
-
-
-    /*@Transaction @Update
-    public void mark*/
 }

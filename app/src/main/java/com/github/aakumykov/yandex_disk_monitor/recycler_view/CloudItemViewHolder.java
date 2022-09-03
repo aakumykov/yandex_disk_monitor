@@ -85,9 +85,14 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void displayPreview(CloudItem cloudItem) {
-        if (cloudItem.hasPreview())
+
+        String previewFilePath = cloudItem.getPreviewFilePath();
+        File previewFile = (null != previewFilePath) ?
+                new File(previewFilePath) : null;
+
+        if (null != previewFile)
             Picasso.get()
-                    .load(new File(cloudItem.getPreviewFilePath()))
+                    .load(previewFile)
                     .into(imageView, new Callback() {
                         @Override
                         public void onSuccess() {

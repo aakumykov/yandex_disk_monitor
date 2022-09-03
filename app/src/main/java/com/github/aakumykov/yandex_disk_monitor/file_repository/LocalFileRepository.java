@@ -43,6 +43,11 @@ public class LocalFileRepository implements FileRepository {
                 oneFile.delete();
     }
 
+    @Override
+    public File fileFor(String fileName) {
+        return new File(mRootDir, fileName);
+    }
+
 
     private File fileInRepo(@NonNull String fileName) {
         checkNotNull(fileName);

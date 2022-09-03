@@ -7,24 +7,17 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
-import com.github.aakumykov.yandex_disk_monitor.file_repository.FileRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.OpState;
-import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
-import java.io.File;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import io.reactivex.Single;
-import io.reactivex.SingleSource;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.functions.Function;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -35,20 +28,18 @@ public class MainViewModel extends BasicViewModel {
     private final YandexDiskAdapter mYandexDiskAdapter;
     private final CloudItemsDAO mItemsDAO;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private final RetrofitRxFileDownloader mRxFileDownloader;
-    private final FileRepository mPreviewFileRepository;
+    private PreviewManager mPreviewManager;
 
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          CloudItemsDAO itemsDAO,
-                         RetrofitRxFileDownloader rxFileDownloader,
-                         FileRepository previewFileRepository
+                         PreviewManager previewManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemsDAO = itemsDAO;
-        mRxFileDownloader = rxFileDownloader;
-        mPreviewFileRepository = previewFileRepository;
+        mPreviewManager = previewManager;
 
+        // FIXME: заменить на репозитоний
         mItemsDAO.getAllItems().observeForever(this::onItemListChanged);
     }
 
@@ -58,22 +49,29 @@ public class MainViewModel extends BasicViewModel {
         super.onCleared();
         mItemsDAO.getAllItems().removeObserver(this::onItemListChanged);
         mCompositeDisposable.dispose();
+        mPreviewManager.dispose();
     }
 
 
     private void onItemListChanged(List<CloudItem> cloudItemList) {
-        for (CloudItem cloudItem : cloudItemList)
-            processItem(cloudItem);
+
+        for (CloudItem cloudItem : cloudItemList) {
+
+            if (!cloudItem.hasPreview())
+                mPreviewManager.loadPreview(cloudItem);
+
+            /*if (!cloudItem.hasDownloadURL())
+                mDownloadURLManager.getDownloadURL(cloudItem);
+            else
+                if (!cloudItem.hasImage())
+                    mImageManager.loadImage(cloudItem);*/
+        }
     }
 
-
-    private void processItem(CloudItem cloudItem) {
-        downloadPreview(cloudItem);
-    }
 
     private void downloadPreview(CloudItem cloudItem) {
 
-        if (OpState.isIdle(cloudItem.getPreviewState())) {
+        /*if (OpState.isIdle(cloudItem.getPreviewState())) {
 
             if (null != cloudItem.previewURL) {
 
@@ -114,7 +112,7 @@ public class MainViewModel extends BasicViewModel {
                                 })
                 );
             }
-        }
+        }*/
     }
 
     private void getDownloadURL(CloudItem item) {

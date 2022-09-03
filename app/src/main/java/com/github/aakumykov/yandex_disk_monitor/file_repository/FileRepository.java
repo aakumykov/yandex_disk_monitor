@@ -13,6 +13,8 @@ public interface FileRepository {
     boolean removeFile(@NonNull String name) throws IOException;
     void removeAllFiles() throws IOException;
 
+    File fileFor(String fileName);
+
     // TODO: RxJava
     /*Completable putFile(@NonNull File file);
     Single<File> getFile(@NonNull String name);
