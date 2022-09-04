@@ -9,4 +9,7 @@
     <string name="CLOUD_ITEM_unknown_error">Неизвестная ошибка</string>
     <string name="APP_cannot_create_cache_dir">Ошибка создания каталога «%1$s»</string>
     <string name="description_cloud_item_image_state">Состояние облачного элемента</string>
+    <string name="description_fragment_view_image_view">Просмотр картинки во весь экран</string>
+    <string name="FRAGMENT_VIEW_no_imag_file_path">Нет пути к файлу</string>
+    <string name="FRAGMENT_VIEW_image_file_not_found">Не найден файл изображения</string>
 </resources>
