@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -24,13 +25,18 @@ import java.io.File;
 public class ViewFragment extends Fragment {
 
     public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
+    public static final String IMAGE_NAME = "IMAGE_FILE_NAME";
     private static final String TAG = ViewFragment.class.getSimpleName();
+
     private FragmentViewBinding mViewBinding;
     private PageTitleManager mPageTitleManager;
+    private Navigator mNavigator;
+
 
     public static ViewFragment create() {
         return new ViewFragment();
     }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -38,6 +44,7 @@ public class ViewFragment extends Fragment {
         mViewBinding = FragmentViewBinding.inflate(inflater, container, false);
 
         mPageTitleManager = (PageTitleManager) requireActivity();
+        mNavigator = (Navigator) requireActivity();
 
         return mViewBinding.getRoot();
     }
@@ -55,15 +62,17 @@ public class ViewFragment extends Fragment {
         Bundle arguments = getArguments();
         if (null != arguments) {
             String filePath = arguments.getString(IMAGE_FILE_PATH, null);
-            displayImageFile(filePath);
+            String imageName = arguments.getString(IMAGE_NAME, null);
+            displayImageFile(filePath, imageName);
         }
     }
 
-    private void displayImageFile(@Nullable String filePath) {
+    private void displayImageFile(@Nullable String filePath, @Nullable String imageName) {
 
         if (null == filePath) {
             displayImageError(R.string.FRAGMENT_VIEW_no_imag_file_path);
             Log.e(TAG, "There is no image file path.");
+            mNavigator.goBack();
             return;
         }
 
@@ -72,6 +81,7 @@ public class ViewFragment extends Fragment {
         if (!imageFile.exists()) {
             displayImageError(R.string.FRAGMENT_VIEW_image_file_not_found);
             Log.e(TAG, "Image file not found at: "+filePath);
+            mNavigator.goBack();
             return;
         }
 
@@ -80,6 +90,8 @@ public class ViewFragment extends Fragment {
                 R.drawable.ic_image_placeholder,
                 requireActivity().getTheme()
         );*/
+
+        mPageTitleManager.setPageTitle(imageName);
 
         Picasso.get().load(imageFile)
                 .into(mViewBinding.imageView, new PicassoLoadImageCallback() {

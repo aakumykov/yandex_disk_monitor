@@ -20,12 +20,13 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 
 public class MainActivity extends AppCompatActivity
-        implements PageTitleManager, ImageDisplayer
+        implements PageTitleManager, ImageDisplayer, Navigator
 {
     private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
@@ -115,14 +116,20 @@ public class MainActivity extends AppCompatActivity
 
         Bundle arguments = new Bundle();
         arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
+        arguments.putString(ViewFragment.IMAGE_NAME, cloudItem.name);
 
         ViewFragment fragment = ViewFragment.create();
         fragment.setArguments(arguments);
 
-        getSupportFragmentManager().beginTransaction()
+        mFragmentManager.beginTransaction()
                 .addToBackStack(null)
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainerView, fragment)
                 .commit();
+    }
+
+    @Override
+    public void goBack() {
+        mFragmentManager.popBackStack();
     }
 }
