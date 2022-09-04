@@ -68,7 +68,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
 //        adjustLayoutForImage();
-        setDownloadImage(cloudItem);
+        showDownloadingState(cloudItem);
         displayPreview(cloudItem);
 //        loadMainImage(cloudItem);
     }
@@ -130,10 +130,11 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
+    private void showDownloadingState(CloudItem cloudItem) {
 
-    private void setDownloadImage(CloudItem cloudItem) {
-        OpState downloadLinkState = cloudItem.getDownloadLinkState();
-        switch (downloadLinkState) {
+        OpState imageState = cloudItem.getImageState();
+
+        switch (imageState) {
             case IDLE:
                 stateImageView.setImageResource(R.drawable.ic_state_cloud);
                 break;
@@ -141,13 +142,13 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
                 stateImageView.setImageResource(R.drawable.ic_state_waiting);
                 break;
             case SUCCESS:
-                stateImageView.setImageResource(R.drawable.ic_state_link);
+                stateImageView.setImageResource(R.drawable.ic_state_local);
                 break;
             case ERROR:
                 stateImageView.setImageResource(R.drawable.ic_state_error);
                 break;
             default:
-                EnumUtils.throwUnknownValue(downloadLinkState);
+                EnumUtils.throwUnknownValue(imageState);
         }
     }
 
