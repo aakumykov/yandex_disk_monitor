@@ -1,8 +1,9 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.downloaders;
 
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.OpState;
+import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;

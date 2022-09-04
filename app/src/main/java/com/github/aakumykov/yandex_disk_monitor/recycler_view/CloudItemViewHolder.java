@@ -14,8 +14,8 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;

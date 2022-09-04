@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.stuff;
+package com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff;
 
 import io.reactivex.Single;
 import okhttp3.ResponseBody;

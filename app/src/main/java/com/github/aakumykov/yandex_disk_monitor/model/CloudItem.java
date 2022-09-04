@@ -6,6 +6,8 @@ import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+
 @Entity(tableName = "cloud_items")
 public class CloudItem {
 

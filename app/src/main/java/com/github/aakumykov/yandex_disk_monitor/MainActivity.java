@@ -21,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;

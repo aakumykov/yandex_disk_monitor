@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.file_repository;
+package com.github.aakumykov.yandex_disk_monitor.repositories.file_repository;
 
 import androidx.annotation.NonNull;
 

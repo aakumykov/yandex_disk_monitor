@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.file_repository;
+package com.github.aakumykov.yandex_disk_monitor.repositories.file_repository;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
@@ -8,34 +8,33 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 
-public abstract class BasicFileRepository implements FileRepository {
+public abstract class BasicFileRepository  {
 
     @NonNull
     private final File mRootDir;
+
 
     public BasicFileRepository(@NonNull File rootDir) {
         mRootDir = rootDir;
     }
 
 
-    @Override @Nullable
+    @Nullable
     public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception {
         File targetFile = fileInRepo(targetFileName);
         return (sourceFile.renameTo(targetFile)) ? targetFile : null;
     }
 
-    @Nullable @Override
+    @Nullable
     public File getFile(@NonNull String fileName) {
         File file = fileInRepo(fileName);
         return file.exists() ? file : null;
     }
 
-    @Override
     public boolean removeFile(@NonNull String fileName) throws IOException {
         return fileInRepo(fileName).delete();
     }
 
-    @Override
     public void removeAllFiles() throws IOException, SecurityException {
         File[] files = mRootDir.listFiles();
         if (null != files)
@@ -43,7 +42,6 @@ public abstract class BasicFileRepository implements FileRepository {
                 oneFile.delete();
     }
 
-    @Override
     public File fileFor(String fileName) {
         return new File(mRootDir, fileName);
     }

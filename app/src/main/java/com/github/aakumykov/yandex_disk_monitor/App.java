@@ -5,6 +5,8 @@ import android.widget.Toast;
 
 import androidx.room.Room;
 
+import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.room.AppDatabase;
 
 import java.io.File;
@@ -22,15 +24,15 @@ public class App extends Application {
 
     private void prepareRoom() {
         sAppDatabase = Room
-                .databaseBuilder(this, AppDatabase.class, AppConfig.DB_NAME)
+                .databaseBuilder(this, AppDatabase.class, DbConfig.DB_NAME)
                 .fallbackToDestructiveMigration()
                 .allowMainThreadQueries() // FIXME: убрать
                 .build();
     }
 
     private void prepareCacheDirs() {
-        createCacheDirIfNotExists(AppConfig.PREVIEW_CACHE_DIR_NAME);
-        createCacheDirIfNotExists(AppConfig.IMAGE_CACHE_DIR_NAME);
+        createCacheDirIfNotExists(CacheConfig.PREVIEW_DIR_NAME);
+        createCacheDirIfNotExists(CacheConfig.IMAGE_DIR_NAME);
     }
 
     private void createCacheDirIfNotExists(String dirName) {

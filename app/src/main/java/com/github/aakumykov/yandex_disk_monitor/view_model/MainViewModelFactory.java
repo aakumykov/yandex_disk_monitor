@@ -4,11 +4,11 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
-import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewManager;
+import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
 
 public class MainViewModelFactory implements ViewModelProvider.Factory {
 

@@ -4,14 +4,14 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
-import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
-import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;

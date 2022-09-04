@@ -1,13 +1,13 @@
-package com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader;
+package com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.stuff.FileDownloaderAPI;
-import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.stuff.ResponseBodyToFileWriter;
-import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.stuff.SimpleFileDownloaderAPI;
-import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.stuff.TempFileCreator;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.FileDownloaderAPI;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.ResponseBodyToFileWriter;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.SimpleFileDownloaderAPI;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.TempFileCreator;
 
 import java.io.File;
 

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.model;
+package com.github.aakumykov.yandex_disk_monitor.enums;
 
 public enum OpState {
     IDLE,
