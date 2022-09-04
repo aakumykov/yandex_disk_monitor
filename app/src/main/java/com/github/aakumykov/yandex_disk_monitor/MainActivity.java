@@ -18,12 +18,15 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 
-public class MainActivity extends AppCompatActivity implements PageTitleManager {
-
+public class MainActivity extends AppCompatActivity
+        implements PageTitleManager, ImageDisplayer
+{
     private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
@@ -105,5 +108,21 @@ public class MainActivity extends AppCompatActivity implements PageTitleManager 
     @Override
     public void setPageTitle(String title) {
         mViewBinding.toolbar.setTitle(title);
+    }
+
+    @Override
+    public void displayImage(CloudItem cloudItem) {
+
+        Bundle arguments = new Bundle();
+        arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
+
+        ViewFragment fragment = ViewFragment.create();
+        fragment.setArguments(arguments);
+
+        getSupportFragmentManager().beginTransaction()
+                .addToBackStack(null)
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, fragment)
+                .commit();
     }
 }

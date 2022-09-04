@@ -23,10 +23,14 @@ import java.io.File;
 
 public class ViewFragment extends Fragment {
 
-    private static final String FILE_PATH = "FILE_PATH";
+    public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
     private static final String TAG = ViewFragment.class.getSimpleName();
     private FragmentViewBinding mViewBinding;
     private PageTitleManager mPageTitleManager;
+
+    public static ViewFragment create() {
+        return new ViewFragment();
+    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -50,7 +54,7 @@ public class ViewFragment extends Fragment {
 
         Bundle arguments = getArguments();
         if (null != arguments) {
-            String filePath = arguments.getString(FILE_PATH, null);
+            String filePath = arguments.getString(IMAGE_FILE_PATH, null);
             displayImageFile(filePath);
         }
     }

@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.AppConfig;
 import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
@@ -52,6 +53,8 @@ public class ListFragment extends Fragment implements
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter;
     private PageTitleManager mPageTitleManager;
+    private ImageDisplayer mImageDisplayer;
+
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     public static ListFragment create() {
@@ -106,6 +109,7 @@ public class ListFragment extends Fragment implements
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
         mPageTitleManager = (PageTitleManager) requireActivity();
+        mImageDisplayer = (ImageDisplayer) requireActivity();
 
         return mViewBinding.getRoot();
     }
@@ -210,14 +214,7 @@ public class ListFragment extends Fragment implements
 
     @Override
     public void onItemClicked(CloudItem cloudItem) {
-
-        /*String remoteURL = cloudItem.remoteURL;
-        Uri uri = Uri.parse(remoteURL);
-
-        Intent intent = new Intent();
-        intent.setAction(Intent.ACTION_VIEW);
-        intent.setData(uri);
-        startActivity(intent);*/
+        mImageDisplayer.displayImage(cloudItem);
     }
 
     @Override
