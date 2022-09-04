@@ -12,4 +12,5 @@
     <string name="description_fragment_view_image_view">Просмотр картинки во весь экран</string>
     <string name="FRAGMENT_VIEW_no_imag_file_path">Нет пути к файлу</string>
     <string name="FRAGMENT_VIEW_image_file_not_found">Не найден файл изображения</string>
+    <string name="LIST_FRAGMENT_image_not_loaded_yet">Картинка ещё не загружена</string>
 </resources>

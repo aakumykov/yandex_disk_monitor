@@ -5,14 +5,13 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.fragment.app.Fragment;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
@@ -22,7 +21,7 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ViewFragment extends Fragment {
+public class ViewFragment extends BasicFragment {
 
     public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
     public static final String IMAGE_NAME = "IMAGE_FILE_NAME";
@@ -106,9 +105,5 @@ public class ViewFragment extends Fragment {
     private void displayImageError(@StringRes int errorMsgRes) {
         mViewBinding.imageView.setImageResource(R.drawable.ic_image_error);
         toast(getString(errorMsgRes));
-    }
-
-    private void toast(String errorMessage) {
-        Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show();
     }
 }

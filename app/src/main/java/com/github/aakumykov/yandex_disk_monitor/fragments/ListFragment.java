@@ -8,7 +8,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -22,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
@@ -46,7 +46,7 @@ import java.util.List;
 
 import io.reactivex.disposables.CompositeDisposable;
 
-public class ListFragment extends Fragment implements
+public class ListFragment extends BasicFragment implements
         HasCustomActions, ItemClickListener {
 
     private FragmentWithListBinding mViewBinding;
@@ -214,7 +214,10 @@ public class ListFragment extends Fragment implements
 
     @Override
     public void onItemClicked(CloudItem cloudItem) {
-        mImageDisplayer.displayImage(cloudItem);
+        if (cloudItem.hasImage())
+            mImageDisplayer.displayImage(cloudItem);
+        else
+            toast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
 
     @Override
