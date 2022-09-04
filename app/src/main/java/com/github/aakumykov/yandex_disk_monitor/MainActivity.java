@@ -11,6 +11,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
@@ -31,6 +32,7 @@ public class MainActivity extends AppCompatActivity
     private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
+    private Fragment mCurrentFragment;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -39,6 +41,8 @@ public class MainActivity extends AppCompatActivity
         mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
+        setSupportActionBar(mViewBinding.toolbar);
+
         mFragmentManager = getSupportFragmentManager();
 
         mFragmentLifecycleCallback = new FragmentManager.FragmentLifecycleCallbacks() {
@@ -46,7 +50,11 @@ public class MainActivity extends AppCompatActivity
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
                                               @NonNull View v, @Nullable Bundle savedInstanceState) {
                 super.onFragmentViewCreated(fm, f, v, savedInstanceState);
-                updateMenu(f);
+
+                mCurrentFragment = f;
+
+                updateMenu();
+                updateBackButton();
             }
         };
 
@@ -64,12 +72,37 @@ public class MainActivity extends AppCompatActivity
         mFragmentManager.unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallback);
     }
 
-    private void updateMenu(Fragment fragment) {
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        updateMenu();
+        return true;
+    }
 
-        if (fragment instanceof HasCustomActions)
-            updateMenuActions((HasCustomActions) fragment);
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
+    }
+
+
+    private void updateMenu() {
+
+        if (mCurrentFragment instanceof HasCustomActions)
+            updateMenuActions((HasCustomActions) mCurrentFragment);
 
         addAppPropertiesMenu();
+    }
+
+    private void updateBackButton() {
+
+        boolean upButtonEnabled = mFragmentManager.getBackStackEntryCount() > 0;
+
+        ActionBar actionBar = getSupportActionBar();
+
+        if (null != actionBar) {
+            actionBar.setDisplayHomeAsUpEnabled(upButtonEnabled);
+            actionBar.setDisplayShowHomeEnabled(upButtonEnabled);
+        }
     }
 
     private void updateMenuActions(HasCustomActions customActions) {
@@ -105,6 +138,7 @@ public class MainActivity extends AppCompatActivity
             return true;
         });
     }
+
 
     @Override
     public void setPageTitle(String title) {
