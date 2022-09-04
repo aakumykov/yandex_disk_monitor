@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="top_page_message_text_size">16sp</dimen>
+
+    <dimen name="dir_padding_grid_mode">32dp</dimen>
+    <dimen name="image_padding_grid_mode">0dp</dimen>
+
+    <dimen name="file_name_h_padding_grid_mode">6dp</dimen>
+    <dimen name="file_name_v_padding_grid_mode">2dp</dimen>
+
+    <dimen name="item_height_grid_mode">200dp</dimen>
+</resources>

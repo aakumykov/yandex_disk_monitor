@@ -1,0 +1,16 @@
+package com.github.aakumykov.yandex_disk_monitor.model;
+
+public enum OpState {
+    IDLE,
+    BUSY,
+    SUCCESS,
+    ERROR;
+
+    public static boolean isBusy(OpState state) {
+        return BUSY.equals(state);
+    }
+
+    public static boolean isIdle(OpState state) {
+        return IDLE.equals(state);
+    }
+}

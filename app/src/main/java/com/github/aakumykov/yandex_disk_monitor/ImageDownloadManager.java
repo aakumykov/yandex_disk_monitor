@@ -1,0 +1,74 @@
+package com.github.aakumykov.yandex_disk_monitor;
+
+import android.util.Log;
+
+import com.github.aakumykov.yandex_disk_monitor.file_repository.ImageFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.OpState;
+import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+
+import java.io.File;
+
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.observers.DisposableSingleObserver;
+import io.reactivex.schedulers.Schedulers;
+
+public class ImageDownloadManager {
+
+    private static final String TAG = ImageDownloadManager.class.getSimpleName();
+    private final ItemRepository mItemRepository;
+    private final ImageFileRepository mImageFileRepository;
+    private final RetrofitRxFileDownloader mFileDownloader;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+
+    public ImageDownloadManager(ItemRepository itemRepository,
+                                ImageFileRepository imageFileRepository,
+                                RetrofitRxFileDownloader fileDownloader
+    ) {
+        mItemRepository = itemRepository;
+        mImageFileRepository = imageFileRepository;
+        mFileDownloader = fileDownloader;
+    }
+
+    public void downloadImageForItem(CloudItem cloudItem) {
+
+        if (!OpState.isIdle(cloudItem.getImageState()))
+            return;
+
+        if (null == cloudItem.getDownloadLink()) {
+            Log.e(TAG, "CloudItem "+cloudItem+" has no image link to download image.");
+            return;
+        }
+
+        File targetFile = mImageFileRepository.fileFor(cloudItem.fileName);
+
+        mCompositeDisposable.add(
+                mFileDownloader.loadFile(cloudItem.getDownloadLink(), targetFile)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+
+                        .doOnSubscribe(d -> {
+                            mItemRepository.markAsImageLoadingBusy(cloudItem);
+                        })
+
+                        .subscribeWith(new DisposableSingleObserver<File>() {
+                            @Override
+                            public void onSuccess(File file) {
+                                mItemRepository.markAsImageLoadingSuccess(cloudItem, file);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                mItemRepository.markAsImageLoadingError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+        );
+    }
+
+    public void dispose() {
+        mCompositeDisposable.dispose();
+    }
+}

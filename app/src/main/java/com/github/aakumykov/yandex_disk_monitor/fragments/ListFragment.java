@@ -1,0 +1,237 @@
+package com.github.aakumykov.yandex_disk_monitor.fragments;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.AppConfig;
+import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.ImageFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.PreviewFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
+
+import java.io.File;
+import java.util.List;
+
+import io.reactivex.disposables.CompositeDisposable;
+
+public class ListFragment extends Fragment implements
+        HasCustomActions, ItemClickListener {
+
+    private FragmentWithListBinding mViewBinding;
+    private MainViewModel mViewModel;
+    private CloudItemAdapter mAdapter;
+    private PageTitleManager mPageTitleManager;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+
+    public static ListFragment create() {
+        return new ListFragment();
+    }
+
+
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
+        mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
+
+        YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
+        CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
+        RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
+
+        File previewDir = new File(requireContext().getCacheDir(), AppConfig.PREVIEW_CACHE_DIR_NAME);
+        File imagesDir = new File(requireContext().getCacheDir(), AppConfig.IMAGE_CACHE_DIR_NAME);
+
+        PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
+        ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
+
+        ItemRepository itemRepository = new ItemRepository(App.getAppDatabase().getCloudItemsDAO());
+
+        PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
+        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, itemRepository);
+        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(itemRepository, imageFileRepository, rxFileDownloader);
+
+        MainViewModelFactory factory = new MainViewModelFactory(
+                yandexDiskAdapter,
+                itemRepository,
+                previewManager,
+                downloadLinkManager,
+                imageDownloadManager
+        );
+
+        mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
+
+        mAdapter = new CloudItemAdapter(requireContext(), this);
+        mViewBinding.recyclerView.setAdapter(mAdapter);
+
+        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        mViewBinding.recyclerView.setLayoutManager(layoutManager);
+
+        DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.HORIZONTAL);
+
+        DividerItemDecoration vItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.VERTICAL);
+
+        mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
+        mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
+
+        mPageTitleManager = (PageTitleManager) requireActivity();
+
+        return mViewBinding.getRoot();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mViewBinding = null;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        /*if (null == savedInstanceState)
+            mViewModel.refreshList();*/
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        mViewModel.getPageState().observe(this, this::onPageStateChanged);
+        mViewModel.getList().observe(this, this::onListChanged);
+
+        mCompositeDisposable.add(
+                mViewModel.getErrorEvents().subscribe(this::onNewErrorEvent)
+        );
+    }
+
+    private void onPageStateChanged(PageState pageState) {
+        switch (pageState.mode) {
+            case IDLE:
+                setIdlePageState();
+                break;
+            case PROGRESS:
+                setProgressPageState((ProgressPageState) pageState);
+                break;
+            case ERROR:
+                setErrorPageState((ErrorPageState) pageState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(pageState.mode);
+        }
+    }
+
+    private void onListChanged(List<CloudItem> cloudItemList) {
+        mAdapter.setList(cloudItemList);
+        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
+    }
+
+    private void onNewErrorEvent(String errorMsg) {
+        Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show();
+    }
+
+
+    private void setIdlePageState() {
+        hideView(mViewBinding.progressMessage);
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.errorView);
+    }
+
+    private void setProgressPageState(ProgressPageState progressPageState) {
+        showView(mViewBinding.progressBar);
+
+        mViewBinding.progressMessage.setText(progressPageState.getMessage(requireContext()));
+        showView(mViewBinding.progressMessage);
+    }
+
+    private void setErrorPageState(ErrorPageState errorPageState) {
+        hideView(mViewBinding.progressBar);
+        hideView(mViewBinding.progressMessage);
+
+        mViewBinding.errorView.setText(errorPageState.getMessage());
+        showView(mViewBinding.errorView);
+    }
+
+    private void showView(View view) {
+        view.setVisibility(View.VISIBLE);
+    }
+
+    private void hideView(View view) {
+        view.setVisibility(View.GONE);
+    }
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        () -> mViewModel.refreshList()
+                ),
+                new CustomMenuAction(
+                        R.drawable.ic_delete,
+                        R.string.MENU_ITEM_clear_db,
+                        () -> mViewModel.clearDB()
+                )
+        };
+    }
+
+
+    @Override
+    public void onItemClicked(CloudItem cloudItem) {
+
+        /*String remoteURL = cloudItem.remoteURL;
+        Uri uri = Uri.parse(remoteURL);
+
+        Intent intent = new Intent();
+        intent.setAction(Intent.ACTION_VIEW);
+        intent.setData(uri);
+        startActivity(intent);*/
+    }
+
+    @Override
+    public void onItemStateClicked(CloudItem cloudItem) {
+
+        /*if (cloudItem.hasError()) {
+
+            String errorMessage = cloudItem.errorMessage;
+
+            if (null == errorMessage)
+                errorMessage = getString(R.string.CLOUD_ITEM_unknown_error);
+
+            Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
+                    .show();
+        }*/
+    }
+}

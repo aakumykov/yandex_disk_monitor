@@ -1,0 +1,56 @@
+package com.github.aakumykov.yandex_disk_monitor.recycler_view;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
+
+    private final List<CloudItem> mItemList = new ArrayList<>();
+    private final Context mContext;
+    private final ItemClickListener mItemClickListener;
+
+
+    public CloudItemAdapter(Context context, ItemClickListener itemClickListener) {
+        mContext = context;
+        mItemClickListener = itemClickListener;
+    }
+
+    @NonNull @Override
+    public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
+        return new CloudItemViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull CloudItemViewHolder viewHolder, int position) {
+
+        CloudItem cloudItem = mItemList.get(position);
+
+        viewHolder.fill(mContext, cloudItem);
+        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+        viewHolder.getStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
+    }
+
+    @Override
+    public int getItemCount() {
+        return mItemList.size();
+    }
+
+    public void setList(List<CloudItem> list) {
+        mItemList.clear();
+        mItemList.addAll(list);
+        notifyDataSetChanged();
+    }
+}
