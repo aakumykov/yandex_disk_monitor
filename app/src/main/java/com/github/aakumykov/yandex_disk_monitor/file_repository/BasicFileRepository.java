@@ -8,13 +8,13 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 
-public class LocalFileRepository implements FileRepository {
+public abstract class BasicFileRepository implements FileRepository {
 
     @NonNull
     private final File mRootDir;
 
-    public LocalFileRepository(@NonNull File rootDir) {
-        mRootDir = checkNotNull(rootDir);
+    public BasicFileRepository(@NonNull File rootDir) {
+        mRootDir = rootDir;
     }
 
 

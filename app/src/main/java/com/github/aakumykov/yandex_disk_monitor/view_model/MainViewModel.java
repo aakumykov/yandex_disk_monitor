@@ -5,6 +5,7 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -33,16 +34,19 @@ public class MainViewModel extends BasicViewModel {
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final PreviewManager mPreviewManager;
     private final DownloadLinkManager mDownloadLinkManager;
+    private final ImageDownloadManager mImageDownloadManager;
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
                          ItemRepository itemRepository,
                          PreviewManager previewManager,
-                         DownloadLinkManager downloadLinkManager
+                         DownloadLinkManager downloadLinkManager,
+                         ImageDownloadManager imageDownloadManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
         mItemRepository = itemRepository;
         mPreviewManager = previewManager;
         mDownloadLinkManager = downloadLinkManager;
+        mImageDownloadManager = imageDownloadManager;
 
         // FIXME: заменить на репозитоний
         mItemRepository.getAllItems().observeForever(this::onItemListChanged);
@@ -52,82 +56,16 @@ public class MainViewModel extends BasicViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
+
         mItemRepository.getAllItems().removeObserver(this::onItemListChanged);
+
         mCompositeDisposable.dispose();
+
+
         mPreviewManager.dispose();
+        mDownloadLinkManager.dispose();
+        mImageDownloadManager.dispose();
     }
-
-
-    private void onItemListChanged(List<CloudItem> cloudItemList) {
-
-        for (CloudItem cloudItem : cloudItemList) {
-
-            if (!cloudItem.hasPreview())
-                mPreviewManager.loadPreview(cloudItem);
-
-            if (!cloudItem.hasDownloadURL())
-                mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
-
-            /*else
-                if (!cloudItem.hasImage())
-                    mImageManager.loadImage(cloudItem);*/
-        }
-    }
-
-
-    private void getDownloadURL(CloudItem item) {
-
-        /*mItemsDAO.markAsProcessing(item, mSessionId);
-
-        mCompositeDisposable.add(
-                mYandexDiskAdapter.getDownloadLink(item.resourceKey, item.path)
-                .subscribeOn(Schedulers.io())
-                        .subscribeWith(new DisposableSingleObserver<String>() {
-                            @Override
-                            public void onSuccess(String url) {
-                                mItemsDAO.markHasDownloadURL(item, url);
-                            }
-
-                            @Override
-                            public void onError(Throwable e) {
-                                mItemsDAO.markHasError(item, ExceptionUtils.getErrorMessage(e));
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-        );*/
-    }
-
-    private void downloadImage(CloudItem cloudItem) {
-
-        // TODO: заменить mRxFileDownloader на интерфейс
-
-        /*mItemsDAO.markAsProcessing(cloudItem, mSessionId);
-
-        if (null != cloudItem.downloadURL)
-            mCompositeDisposable.add(
-                    mRxFileDownloader.loadFile(cloudItem.downloadURL)
-                            .subscribeOn(Schedulers.io())
-                            .observeOn(AndroidSchedulers.mainThread())
-
-                            .subscribeWith(new DisposableSingleObserver<File>() {
-                                @Override
-                                public void onSuccess(File file) {
-                                    Log.d(TAG, "Файл загружен: "+file);
-                                    mItemsDAO.markHasLocalFile(cloudItem, file.getAbsolutePath());
-                                }
-
-                                @Override
-                                public void onError(Throwable e) {
-                                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                                    mItemsDAO.markHasError(cloudItem, ExceptionUtils.getErrorMessage(e));
-                                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                                }
-                            })
-            );
-        else
-            Log.e(TAG, "downloadImage: item hs no downloadURL: "+cloudItem);*/
-    }
-
 
 
     public LiveData<List<CloudItem>> getList() {
@@ -138,30 +76,46 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.add(
 
-            mYandexDiskAdapter
-                    .listRemoteDirNative("https://disk.yandex.ru/d/nYrrXKyv9cGUfQ", null)
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .doOnSubscribe(d -> {
-                        setProgressPageState(R.string.refreshing_list);
-                    })
-                    .subscribeWith(new DisposableSingleObserver<List<Resource>>() {
-                        @Override
-                        public void onSuccess(List<Resource> resourceList) {
-                            setIdlePageState();
-                            processResourceList(resourceList);
-                        }
+                mYandexDiskAdapter
+                        .listRemoteDirNative("https://disk.yandex.ru/d/nYrrXKyv9cGUfQ", null)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .doOnSubscribe(d -> {
+                            setProgressPageState(R.string.refreshing_list);
+                        })
+                        .subscribeWith(new DisposableSingleObserver<List<Resource>>() {
+                            @Override
+                            public void onSuccess(List<Resource> resourceList) {
+                                setIdlePageState();
+                                processResourceList(resourceList);
+                            }
 
-                        @Override
-                        public void onError(Throwable e) {
-                            setErrorPageState(e);
-                        }
-                    })
+                            @Override
+                            public void onError(Throwable e) {
+                                setErrorPageState(e);
+                            }
+                        })
         );
     }
 
     public void clearDB() {
         mItemRepository.deleteAllItems();
+    }
+
+
+    private void onItemListChanged(List<CloudItem> cloudItemList) {
+
+        for (CloudItem cloudItem : cloudItemList) {
+
+            if (!cloudItem.hasPreview())
+                mPreviewManager.loadPreview(cloudItem);
+
+            if (!cloudItem.hasDownloadLink())
+                mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
+
+            if (!cloudItem.hasImage())
+                    mImageDownloadManager.downloadImageForItem(cloudItem);
+        }
     }
 
 

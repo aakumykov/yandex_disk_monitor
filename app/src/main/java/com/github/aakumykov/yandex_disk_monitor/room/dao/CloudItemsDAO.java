@@ -52,6 +52,7 @@ public abstract class CloudItemsDAO {
     public void markPreviewAsError(String cloudItemName, String errorMessage) {
         setPreviewState(cloudItemName, OpState.ERROR);
         setPreviewError(cloudItemName, errorMessage);
+        setPreviewFilePath(cloudItemName, null);
     }
 
     @Query("UPDATE cloud_items SET preview_error = :errorMessage WHERE name = :cloudItemName")
@@ -68,8 +69,37 @@ public abstract class CloudItemsDAO {
     public void markDownloadLinkAsError(String cloudItemName, String errorMessage) {
         setDownloadLinkState(cloudItemName, OpState.ERROR);
         setDownloadLinkError(cloudItemName, errorMessage);
+        setDownloadLink(cloudItemName, null);
     }
 
     @Query("UPDATE cloud_items SET download_link_error = :errorMessage WHERE name = :cloudItemName")
     protected abstract void setDownloadLinkError(String cloudItemName, String errorMessage);
+
+
+    @Transaction @Update
+    public void markAsImageLoadingBusy(CloudItem cloudItem) {
+        setImageState(cloudItem.name, OpState.BUSY);
+    }
+
+    @Query("UPDATE cloud_items SET image_state = :opState WHERE name = :cloudItemName")
+    protected abstract void setImageState(String cloudItemName, OpState opState);
+
+    @Transaction @Update
+    public void markAsImageLoadingSuccess(String cloudItemName, String imageFilePath) {
+        setImageState(cloudItemName, OpState.SUCCESS);
+        setImageFilePath(cloudItemName, imageFilePath);
+    }
+
+    @Query("UPDATE cloud_items SET image_file_path = :imageFilePath WHERE name = :cloudItemName")
+    protected abstract void setImageFilePath(String cloudItemName, String imageFilePath);
+
+    @Transaction @Update
+    public void markAsImageLoadingError(String cloudItemName, String errorMessage) {
+        setImageState(cloudItemName, OpState.ERROR);
+        setImageError(cloudItemName, errorMessage);
+        setImageFilePath(cloudItemName, null);
+    }
+
+    @Query("UPDATE cloud_items SET image_error = :errorMessage WHERE name = :cloudItemName")
+    protected abstract void setImageError(String cloudItemName, String errorMessage);
 }

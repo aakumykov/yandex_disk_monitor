@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.AppConfig;
 import com.github.aakumykov.yandex_disk_monitor.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.ItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.PreviewManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -25,8 +26,8 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
-import com.github.aakumykov.yandex_disk_monitor.file_repository.FileRepository;
-import com.github.aakumykov.yandex_disk_monitor.file_repository.LocalFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.ImageFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
@@ -44,7 +45,7 @@ import java.util.List;
 
 import io.reactivex.disposables.CompositeDisposable;
 
-public class AllItemsFragment extends Fragment implements
+public class ListFragment extends Fragment implements
         HasCustomActions, ItemClickListener {
 
     private FragmentWithListBinding mViewBinding;
@@ -53,8 +54,8 @@ public class AllItemsFragment extends Fragment implements
     private PageTitleManager mPageTitleManager;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
-    public static AllItemsFragment create() {
-        return new AllItemsFragment();
+    public static ListFragment create() {
+        return new ListFragment();
     }
 
 
@@ -68,18 +69,23 @@ public class AllItemsFragment extends Fragment implements
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
         File previewDir = new File(requireContext().getCacheDir(), AppConfig.PREVIEW_CACHE_DIR_NAME);
+        File imagesDir = new File(requireContext().getCacheDir(), AppConfig.IMAGE_CACHE_DIR_NAME);
+
+        PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
+        ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
         ItemRepository itemRepository = new ItemRepository(App.getAppDatabase().getCloudItemsDAO());
-        FileRepository previewRepo = new LocalFileRepository(previewDir);
-        PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
 
+        PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, itemRepository);
+        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(itemRepository, imageFileRepository, rxFileDownloader);
 
         MainViewModelFactory factory = new MainViewModelFactory(
                 yandexDiskAdapter,
                 itemRepository,
                 previewManager,
-                downloadLinkManager
+                downloadLinkManager,
+                imageDownloadManager
         );
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);

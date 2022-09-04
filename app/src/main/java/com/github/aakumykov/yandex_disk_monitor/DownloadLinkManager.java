@@ -53,4 +53,8 @@ public class DownloadLinkManager {
                         })
         );
     }
+
+    public void dispose() {
+        mCompositeDisposable.dispose();
+    }
 }

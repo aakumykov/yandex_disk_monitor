@@ -18,7 +18,7 @@
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainerView"
-        android:name="com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment"
+        android:name="com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         tools:layout="@layout/fragment_with_list" />

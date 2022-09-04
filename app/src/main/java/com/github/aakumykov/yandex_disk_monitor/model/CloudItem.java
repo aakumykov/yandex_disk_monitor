@@ -68,6 +68,20 @@ public class CloudItem {
     @ColumnInfo(name = "download_link_error")
     private String mDownloadLinkError;
 
+
+    @NonNull
+    @ColumnInfo(name = "image_state")
+    private OpState mImageState;
+
+    @Nullable
+    @ColumnInfo(name = "image_file_path")
+    private String mImageFilePath;
+
+    @Nullable
+    @ColumnInfo(name = "image_error")
+    private String mImageError;
+
+
     public CloudItem(@NonNull String name,
                      boolean isDir,
                      @NonNull String resourceKey,
@@ -88,6 +102,7 @@ public class CloudItem {
 
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
+        mImageState = OpState.IDLE;
     }
 
 
@@ -142,7 +157,7 @@ public class CloudItem {
     }
 
 
-    public boolean hasDownloadURL() {
+    public boolean hasDownloadLink() {
         return null != mDownloadLink;
     }
 
@@ -171,5 +186,39 @@ public class CloudItem {
 
     public void setDownloadLinkError(@Nullable String downloadLinkError) {
         mDownloadLinkError = downloadLinkError;
+    }
+
+
+
+    // Для корректной работы метода нужно стирать поле imageFilePath при ошибке его загрузки.
+    public boolean hasImage() {
+        return null != mImageFilePath;
+    }
+
+    @NonNull
+    public OpState getImageState() {
+        return mImageState;
+    }
+
+    public void setImageState(@NonNull OpState imageState) {
+        mImageState = imageState;
+    }
+
+    @Nullable
+    public String getImageFilePath() {
+        return mImageFilePath;
+    }
+
+    public void setImageFilePath(@Nullable String imageFilePath) {
+        mImageFilePath = imageFilePath;
+    }
+
+    @Nullable
+    public String getImageError() {
+        return mImageError;
+    }
+
+    public void setImageError(@Nullable String imageError) {
+        mImageError = imageError;
     }
 }

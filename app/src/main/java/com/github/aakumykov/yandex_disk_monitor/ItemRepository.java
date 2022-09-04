@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.OpState;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 
+import java.io.File;
 import java.util.List;
 
 public class ItemRepository {
@@ -70,5 +71,17 @@ public class ItemRepository {
 
     public void setDownloadLinkError(CloudItem cloudItem, String errorMessage) {
         mItemsDAO.markDownloadLinkAsError(cloudItem.name, errorMessage);
+    }
+
+    public void markAsImageLoadingBusy(CloudItem cloudItem) {
+        mItemsDAO.markAsImageLoadingBusy(cloudItem);
+    }
+
+    public void markAsImageLoadingSuccess(CloudItem cloudItem, File file) {
+        mItemsDAO.markAsImageLoadingSuccess(cloudItem.name, file.getAbsolutePath());
+    }
+
+    public void markAsImageLoadingError(CloudItem cloudItem, String errorMessage) {
+        mItemsDAO.markAsImageLoadingError(cloudItem.name, errorMessage);
     }
 }

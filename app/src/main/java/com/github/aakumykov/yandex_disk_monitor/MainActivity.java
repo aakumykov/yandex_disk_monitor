@@ -17,7 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity implements PageTitleManager 
 
         if (null == savedInstanceState)
             mFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainerView, AllItemsFragment.create(), null)
+                    .replace(R.id.fragmentContainerView, ListFragment.create(), null)
                     .commit();
     }
 
