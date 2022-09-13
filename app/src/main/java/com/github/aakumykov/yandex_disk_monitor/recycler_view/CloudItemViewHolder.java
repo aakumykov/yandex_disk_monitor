@@ -27,14 +27,14 @@ import java.io.File;
 public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = CloudItemViewHolder.class.getSimpleName();
+    private final ImageView stateView;
     private final ImageView imageView;
-    private final ImageView stateImageView;
     private final TextView titleView;
 
     public CloudItemViewHolder(@NonNull View itemView) {
         super(itemView);
+        this.stateView = itemView.findViewById(R.id.stateView);
         this.imageView = itemView.findViewById(R.id.imageView);
-        this.stateImageView = itemView.findViewById(R.id.stateImageView);
         this.titleView = itemView.findViewById(R.id.titleView);
     }
 
@@ -44,7 +44,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     public View getStateView() {
-        return stateImageView;
+        return stateView;
     }
 
 
@@ -68,7 +68,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
     private void displayAsImage(Context context, CloudItem cloudItem) {
 //        adjustLayoutForImage();
-        showDownloadingState(cloudItem);
+        showState(cloudItem);
         displayPreview(cloudItem);
 //        loadMainImage(cloudItem);
     }
@@ -130,30 +130,34 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    private void showDownloadingState(CloudItem cloudItem) {
+    private void showState(CloudItem cloudItem) {
 
+        OpState linkState = cloudItem.getDownloadLinkState();
         OpState imageState = cloudItem.getImageState();
 
-        switch (imageState) {
+        OpState commonItemState = (OpState.isIdle(imageState)) ?
+                linkState : imageState;
+
+        switch (commonItemState) {
             case IDLE:
-                stateImageView.setImageResource(R.drawable.ic_state_cloud);
+                stateView.setImageResource(R.drawable.ic_state_cloud);
                 break;
             case BUSY:
-                stateImageView.setImageResource(R.drawable.ic_state_waiting);
+                stateView.setImageResource(R.drawable.ic_state_waiting);
                 break;
             case SUCCESS:
-                stateImageView.setImageResource(R.drawable.ic_state_local);
+                stateView.setImageResource(R.drawable.ic_state_local);
                 break;
             case ERROR:
-                stateImageView.setImageResource(R.drawable.ic_state_error);
+                stateView.setImageResource(R.drawable.ic_state_error);
                 break;
             default:
-                EnumUtils.throwUnknownValue(imageState);
+                EnumUtils.throwUnknownValue(commonItemState);
         }
     }
 
     private void hideStateImage() {
-        stateImageView.setImageResource(0);
+        stateView.setImageResource(0);
     }
 
 
