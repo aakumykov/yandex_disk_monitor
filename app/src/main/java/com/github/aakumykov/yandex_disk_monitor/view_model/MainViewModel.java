@@ -118,7 +118,6 @@ public class MainViewModel extends BasicViewModel {
         }
     }
 
-
     private void processResourceList(List<Resource> resourceList) {
 
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);

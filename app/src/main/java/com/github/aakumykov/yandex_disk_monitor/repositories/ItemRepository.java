@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.repositories;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
@@ -48,8 +50,20 @@ public class ItemRepository {
         return mItemsDAO.hasItem(itemName);
     }
 
-    public boolean itemIsChanged(CloudItem cloudItem) {
-        return mItemsDAO.itemIsChanged(cloudItem);
+    public boolean itemIsChanged(CloudItem freshCloudItem) {
+
+        @Nullable CloudItem existingItem = mItemsDAO.getItem(freshCloudItem.name);
+
+        if (null == existingItem)
+            throw new RuntimeException("Запись с именем '"+freshCloudItem.name+"' не найдена в БД.");
+
+        DisplayedItem displayedItem = new DisplayedItem(existingItem);
+
+        // Если запись в БД содержит ошибки, сразу обновляю её.
+        if (displayedItem.hasError())
+            return true;
+
+        return existingItem.mTime != freshCloudItem.mTime;
     }
 
     public void update(CloudItem cloudItem) {

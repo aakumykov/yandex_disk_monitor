@@ -13,4 +13,8 @@ public enum OpState {
     public static boolean isIdle(OpState state) {
         return IDLE.equals(state);
     }
+
+    public static boolean isError(OpState state) {
+        return ERROR.equals(state);
+    }
 }

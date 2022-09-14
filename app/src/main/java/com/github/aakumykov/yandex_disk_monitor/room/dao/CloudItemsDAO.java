@@ -21,6 +21,9 @@ public abstract class CloudItemsDAO {
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
     public abstract boolean hasItem(String name);
 
+    @Query("SELECT * FROM cloud_items WHERE name = :name")
+    public abstract CloudItem getItem(String name);
+
     // TODO: RxJava
     // TODO: allowMainThreadQueries
 
@@ -102,4 +105,5 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET image_error = :errorMessage WHERE name = :cloudItemName")
     protected abstract void setImageError(String cloudItemName, String errorMessage);
+
 }
