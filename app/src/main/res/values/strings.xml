@@ -15,4 +15,6 @@
     <string name="LIST_FRAGMENT_image_not_loaded_yet">Картинка ещё не загружена</string>
     <string name="MENU_ITEM_load_list">Получить список</string>
     <string name="loading_list">Получаем список с сервера</string>
+    <string name="is_busy">Занят</string>
+    <string name="new_items_received">Получено %1$s новых элементов</string>
 </resources>

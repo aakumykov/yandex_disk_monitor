@@ -5,6 +5,7 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskGetListRequestParams;
@@ -112,6 +113,11 @@ public class MainViewModel extends BasicViewModel {
 
     public void refreshList() {
 
+        if (mIsBusy) {
+            sendMessageEvent(new TextMessage(R.string.is_busy));
+            return;
+        }
+
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
         YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
@@ -128,13 +134,17 @@ public class MainViewModel extends BasicViewModel {
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
                             setProgressPageState(R.string.refreshing_list);
+                            mIsBusy = true;
+                        })
+                        .doOnTerminate(() -> {
+                            mIsBusy = false;
                         })
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItemList) {
                                 setIdlePageState();
-                                int receivedCount = cloudItemList.size();
-                                processUpdatesList(cloudItemList);
+                                int count = processUpdatesList(cloudItemList);
+                                sendMessageEvent(new TextMessage(R.string.new_items_received, count));
                             }
 
                             @Override
@@ -183,7 +193,8 @@ public class MainViewModel extends BasicViewModel {
         }
     }
 
-    private void processUpdatesList(List<CloudItem> cloudItemList) {
+    private int processUpdatesList(List<CloudItem> cloudItemList) {
         mCloudItemRepository.addList(cloudItemList);
+        return cloudItemList.size();
     }
 }

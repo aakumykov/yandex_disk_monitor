@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -163,8 +164,8 @@ public class ListFragment extends BasicFragment implements
         mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
-    private void onNewMessageEvent(String text) {
-        toast(text);
+    private void onNewMessageEvent(TextMessage textMessage) {
+        toast(textMessage.get(requireContext()));
     }
 
 

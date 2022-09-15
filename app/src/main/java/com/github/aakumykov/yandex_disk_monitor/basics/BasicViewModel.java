@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.IdlePageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -14,14 +15,14 @@ import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 public class BasicViewModel extends ViewModel {
 
     private final MutableLiveData<PageState> mPageStateMutableLiveData = new MutableLiveData<>(new IdlePageState());
-    private final SingleLiveEvent<String> mMessageSingleLiveEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<TextMessage> mMessageSingleLiveEvent = new SingleLiveEvent<>();
 
 
     public LiveData<PageState> getPageState() {
         return mPageStateMutableLiveData;
     }
 
-    public LiveData<String> getMessageEvent() {
+    public LiveData<TextMessage> getMessageEvent() {
         return mMessageSingleLiveEvent;
     }
 
@@ -43,8 +44,8 @@ public class BasicViewModel extends ViewModel {
     }
 
 
-    protected void sendMessageEvent(String text) {
-        mMessageSingleLiveEvent.setValue(text);
+    protected void sendMessageEvent(TextMessage textMessage) {
+        mMessageSingleLiveEvent.setValue(textMessage);
     }
 
 
