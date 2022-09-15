@@ -13,6 +13,8 @@ import java.util.List;
 
 public class CloudItemRepository {
 
+    // FIXME: перевести на Rx
+
     private final CloudItemsDAO mItemsDAO;
 
     public CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
@@ -97,5 +99,13 @@ public class CloudItemRepository {
 
     public void markAsImageLoadingError(CloudItem cloudItem, String errorMessage) {
         mItemsDAO.markAsImageLoadingError(cloudItem.name, errorMessage);
+    }
+
+    public CloudItem getNewestItem() {
+        return mItemsDAO.getNewestItem();
+    }
+
+    public void addList(List<CloudItem> list) {
+        mItemsDAO.addList(list);
     }
 }

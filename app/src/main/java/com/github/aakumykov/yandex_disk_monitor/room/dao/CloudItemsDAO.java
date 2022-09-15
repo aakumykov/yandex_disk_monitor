@@ -15,6 +15,8 @@ import java.util.List;
 @Dao
 public abstract class CloudItemsDAO {
 
+    // FIXME: перевести на Rx
+
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItems();
 
@@ -106,4 +108,10 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET image_error = :errorMessage WHERE name = :cloudItemName")
     protected abstract void setImageError(String cloudItemName, String errorMessage);
 
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
+    public abstract CloudItem getNewestItem();
+
+    @Transaction @Insert
+    public abstract void addList(List<CloudItem> list);
 }

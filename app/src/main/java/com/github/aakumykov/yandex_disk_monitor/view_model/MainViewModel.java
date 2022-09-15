@@ -98,7 +98,7 @@ public class MainViewModel extends BasicViewModel {
                             public void onSuccess(List<CloudItem> cloudItemList) {
                                 setIdlePageState();
                                 clearDB();
-                                processList(cloudItemList);
+                                processInitialList(cloudItemList);
                             }
 
                             @Override
@@ -112,16 +112,18 @@ public class MainViewModel extends BasicViewModel {
 
     public void refreshList() {
 
-        /*final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
+        final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
         YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
                 resourceKey,
                 null);
 
+        CloudItem newestItem = mCloudItemRepository.getNewestItem();
+
         mCompositeDisposable.add(
 
                 mCloudAdapter
-                        .getList(requestParams)
+                        .getListNewerThatTime(requestParams, newestItem.cTime)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
@@ -131,7 +133,8 @@ public class MainViewModel extends BasicViewModel {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItemList) {
                                 setIdlePageState();
-                                processList(cloudItemList);
+                                int receivedCount = cloudItemList.size();
+                                processUpdatesList(cloudItemList);
                             }
 
                             @Override
@@ -139,15 +142,15 @@ public class MainViewModel extends BasicViewModel {
                                 setErrorPageState(e);
                             }
                         })
-        );*/
+        );
     }
 
     public void clearDB() {
         mCloudItemRepository.deleteAllItems();
     }
 
-    // Метод внутренней подписки на List<CloudItem>
 
+    // Метод внутренней подписки на List<CloudItem>
     private void onItemListChanged(List<CloudItem> cloudItemList) {
 
         for (CloudItem cloudItem : cloudItemList) {
@@ -163,15 +166,13 @@ public class MainViewModel extends BasicViewModel {
         }
     }
 
-    private void processList(List<CloudItem> cloudItemList) {
+    private void processInitialList(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
             if (mCloudItemRepository.hasItem(cloudItem.name)) {
-                if (mCloudItemRepository.itemIsChanged(cloudItem)) {
+                if (mCloudItemRepository.itemIsChanged(cloudItem))
                     mCloudItemRepository.update(cloudItem);
-                }
             }
             else {
-                // FIXME: перевести на Rx
                 try {
                     mCloudItemRepository.addItem(cloudItem);
                 }
@@ -180,5 +181,9 @@ public class MainViewModel extends BasicViewModel {
                 }
             }
         }
+    }
+
+    private void processUpdatesList(List<CloudItem> cloudItemList) {
+        mCloudItemRepository.addList(cloudItemList);
     }
 }
