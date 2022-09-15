@@ -9,21 +9,14 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPage
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.IdlePageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
-import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 public class BasicViewModel extends ViewModel {
 
     private final MutableLiveData<PageState> mPageStateMutableLiveData = new MutableLiveData<>(new IdlePageState());
-    private final SingleLiveEvent<String> mErrorSingleLiveEvent = new SingleLiveEvent<>();
 
 
     public LiveData<PageState> getPageState() {
         return mPageStateMutableLiveData;
-    }
-
-    public SingleLiveEvent<String> getErrorEvents() {
-        return mErrorSingleLiveEvent;
     }
 
 
@@ -41,11 +34,6 @@ public class BasicViewModel extends ViewModel {
 
     protected void setErrorPageState(Throwable throwable) {
         setPageState(new ErrorPageState(throwable));
-    }
-
-
-    protected void sendErrorEvent(Throwable e) {
-        mErrorSingleLiveEvent.setValue(ExceptionUtils.getErrorMessage(e));
     }
 
 
