@@ -33,6 +33,7 @@ public class MainViewModel extends BasicViewModel {
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
+    private boolean mIsBusy = false;
 
     public MainViewModel(CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
@@ -69,9 +70,49 @@ public class MainViewModel extends BasicViewModel {
         return mCloudItemRepository.getAllItems();
     }
 
-    public void refreshList() {
+    public void loadInitialList() {
+
+        if (mIsBusy)
+            return;
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
+
+        YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
+                resourceKey,
+                null);
+
+        mCompositeDisposable.add(
+                mCloudAdapter
+                        .getList(requestParams)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .doOnSubscribe(d -> {
+                            mIsBusy = true;
+                            setProgressPageState(R.string.loading_list);
+                        })
+                        .doOnTerminate(() -> {
+                            mIsBusy = false;
+                        })
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                            @Override
+                            public void onSuccess(List<CloudItem> cloudItemList) {
+                                setIdlePageState();
+                                clearDB();
+                                processList(cloudItemList);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                setErrorPageState(e);
+                            }
+                        })
+        );
+
+    }
+
+    public void refreshList() {
+
+        /*final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
         YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
                 resourceKey,
@@ -98,15 +139,15 @@ public class MainViewModel extends BasicViewModel {
                                 setErrorPageState(e);
                             }
                         })
-        );
+        );*/
     }
 
-    public void clearDB() {
+    private void clearDB() {
         mCloudItemRepository.deleteAllItems();
     }
 
-
     // Метод внутренней подписки на List<CloudItem>
+
     private void onItemListChanged(List<CloudItem> cloudItemList) {
 
         for (CloudItem cloudItem : cloudItemList) {

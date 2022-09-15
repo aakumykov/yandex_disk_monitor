@@ -204,15 +204,20 @@ public class ListFragment extends BasicFragment implements
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.drawable.ic_load_list,
+                        R.string.MENU_ITEM_load_list,
+                        () -> mViewModel.loadInitialList()
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         () -> mViewModel.refreshList()
-                ),
-                new CustomMenuAction(
+                )
+                /*, new CustomMenuAction(
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         () -> mViewModel.clearDB()
-                )
+                )*/
         };
     }
 

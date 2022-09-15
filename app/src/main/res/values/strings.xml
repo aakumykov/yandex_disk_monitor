@@ -13,4 +13,6 @@
     <string name="FRAGMENT_VIEW_no_imag_file_path">Нет пути к файлу</string>
     <string name="FRAGMENT_VIEW_image_file_not_found">Не найден файл изображения</string>
     <string name="LIST_FRAGMENT_image_not_loaded_yet">Картинка ещё не загружена</string>
+    <string name="MENU_ITEM_load_list">Получить список</string>
+    <string name="loading_list">Получаем список с сервера</string>
 </resources>
