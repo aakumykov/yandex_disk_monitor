@@ -139,10 +139,7 @@ public class ListFragment extends BasicFragment implements
 
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
         mViewModel.getListLiveData().observe(this, this::onListChanged);
-
-        mCompositeDisposable.add(
-                mViewModel.getErrorEvents().subscribe(this::onNewErrorEvent)
-        );
+        mViewModel.getErrorEvents().observe(this, this::onNewErrorEvent);
     }
 
     private void onPageStateChanged(PageState pageState) {
@@ -179,6 +176,7 @@ public class ListFragment extends BasicFragment implements
 
     private void setProgressPageState(ProgressPageState progressPageState) {
         showView(mViewBinding.progressBar);
+        hideView(mViewBinding.errorView);
 
         mViewBinding.progressMessage.setText(progressPageState.getMessage(requireContext()));
         showView(mViewBinding.progressMessage);
