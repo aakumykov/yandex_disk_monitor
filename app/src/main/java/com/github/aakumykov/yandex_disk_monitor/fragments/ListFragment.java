@@ -213,11 +213,11 @@ public class ListFragment extends BasicFragment implements
                         R.string.MENU_ITEM_refresh,
                         () -> mViewModel.refreshList()
                 )
-                /*, new CustomMenuAction(
+                , new CustomMenuAction(
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         () -> mViewModel.clearDB()
-                )*/
+                )
         };
     }
 

@@ -142,7 +142,7 @@ public class MainViewModel extends BasicViewModel {
         );*/
     }
 
-    private void clearDB() {
+    public void clearDB() {
         mCloudItemRepository.deleteAllItems();
     }
 
