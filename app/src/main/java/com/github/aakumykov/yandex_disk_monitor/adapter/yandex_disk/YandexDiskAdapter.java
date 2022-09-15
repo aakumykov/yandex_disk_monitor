@@ -16,8 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.reactivex.Single;
-import io.reactivex.SingleSource;
-import io.reactivex.functions.Function;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -33,28 +31,6 @@ public class YandexDiskAdapter {
     private static final String BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
 
     private static final String ROOT_DIR_PATH = "/";
-
-
-    @Deprecated
-    public Single<List<ListItem>> listRemoteDir(@NonNull String resourceKey,
-                                                @Nullable String deeperPath) {
-
-        checkNotNull(resourceKey);
-
-        Single<Resource> resourceSingle = (null != deeperPath) ?
-                getWebApi().getPublicResourceInfo(resourceKey, deeperPath) :
-                getWebApi().getPublicResourceInfo(resourceKey);
-
-        return resourceSingle
-                .flatMap(new Function<Resource, SingleSource<List<ListItem>>>() {
-                    @Override
-                    public SingleSource<List<ListItem>> apply(Resource resource) throws Exception {
-                        return Single.create(emitter -> emitter.onSuccess(
-                                resource2itemList(resource)
-                        ));
-                    }
-                });
-    }
 
 
     public Single<List<Resource>> listRemoteDirNative(@NonNull String resourceKey,
