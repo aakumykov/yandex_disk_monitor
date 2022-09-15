@@ -5,14 +5,13 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
@@ -28,21 +27,20 @@ public class MainViewModel extends BasicViewModel {
 
     private static final String TAG = MainViewModel.class.getSimpleName();
 
-    private final YandexDiskAdapter mYandexDiskAdapter;
-    // TODO: переименовать в CloudItemRepository
+    private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
 
-    public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
+    public MainViewModel(CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager
     ) {
-        mYandexDiskAdapter = yandexDiskAdapter;
+        mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
@@ -76,18 +74,18 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.add(
 
-                mYandexDiskAdapter
-                        .listRemoteDir("https://disk.yandex.ru/d/nYrrXKyv9cGUfQ", null)
+                mCloudAdapter
+                        .getList(mCloudAdapter)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
                             setProgressPageState(R.string.refreshing_list);
                         })
-                        .subscribeWith(new DisposableSingleObserver<List<Resource>>() {
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
-                            public void onSuccess(List<Resource> resourceList) {
+                            public void onSuccess(List<CloudItem> resourceList) {
                                 setIdlePageState();
-                                processResourceList(resourceList);
+//                                processResourceList(resourceList);
                             }
 
                             @Override
@@ -144,8 +142,6 @@ public class MainViewModel extends BasicViewModel {
 
         return resourceList.stream().map(resource -> {
 
-            String fileName = MD5.hash(resource.getName() + resource.getModified());
-
             return new CloudItem(resource.getName(),
                             resource.isDir(),
                             resource.getPublicKey(),
@@ -153,7 +149,7 @@ public class MainViewModel extends BasicViewModel {
                             resource.getPreview(),
                             resource.getCreated().getTime(),
                             resource.getModified().getTime(),
-                            fileName
+                            mCloudAdapter.fileNameForResource(resource)
                     );
             })
             .collect(Collectors.toList());

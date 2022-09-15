@@ -20,6 +20,8 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
@@ -40,6 +42,7 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
+import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 import java.util.List;
@@ -68,6 +71,8 @@ public class ListFragment extends BasicFragment implements
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
 
         YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
+        CloudAdapter<Resource> cloudAdapter = YandexDiskCloudAdapter.getInstance(yandexDiskAdapter);
+
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
@@ -84,7 +89,7 @@ public class ListFragment extends BasicFragment implements
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
         MainViewModelFactory factory = new MainViewModelFactory(
-                yandexDiskAdapter,
+                cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,
                 downloadLinkManager,

@@ -4,27 +4,28 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
+import com.yandex.disk.rest.json.Resource;
 
 public class MainViewModelFactory implements ViewModelProvider.Factory {
 
-    private final YandexDiskAdapter mYandexDiskAdapter;
+    private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
 
-    public MainViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
+    public MainViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager
     ) {
-        mYandexDiskAdapter = yandexDiskAdapter;
+        mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
@@ -34,7 +35,7 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     @NonNull @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         return (T) new MainViewModel(
-                mYandexDiskAdapter,
+                mCloudAdapter,
                 mCloudItemRepository,
                 mPreviewDownloadManager,
                 mDownloadLinkManager,
