@@ -33,7 +33,7 @@ public class YandexDiskAdapter {
     private static final String ROOT_DIR_PATH = "/";
 
 
-    public Single<List<Resource>> listRemoteDirNative(@NonNull String resourceKey,
+    public Single<List<Resource>> listRemoteDir(@NonNull String resourceKey,
                                                 @Nullable String deeperPath) {
         checkNotNull(resourceKey);
 
