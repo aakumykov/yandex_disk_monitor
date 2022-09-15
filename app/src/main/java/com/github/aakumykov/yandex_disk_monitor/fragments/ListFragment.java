@@ -138,8 +138,9 @@ public class ListFragment extends BasicFragment implements
 
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
         mViewModel.getListLiveData().observe(this, this::onListChanged);
-
+        mViewModel.getMessageEvent().observe(this, this::onNewMessageEvent);
     }
+
 
     private void onPageStateChanged(PageState pageState) {
         switch (pageState.mode) {
@@ -162,6 +163,9 @@ public class ListFragment extends BasicFragment implements
         mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
+    private void onNewMessageEvent(String text) {
+        toast(text);
+    }
 
 
     private void setIdlePageState() {
