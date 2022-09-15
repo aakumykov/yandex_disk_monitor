@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk;
+package com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 

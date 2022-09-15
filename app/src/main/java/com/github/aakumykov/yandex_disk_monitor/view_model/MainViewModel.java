@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskGetListRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
@@ -16,7 +17,6 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -59,23 +59,28 @@ public class MainViewModel extends BasicViewModel {
 
         mCompositeDisposable.dispose();
 
-
         mPreviewDownloadManager.dispose();
         mDownloadLinkManager.dispose();
         mImageDownloadManager.dispose();
     }
 
 
-    public LiveData<List<CloudItem>> getList() {
+    public LiveData<List<CloudItem>> getListLiveData() {
         return mCloudItemRepository.getAllItems();
     }
 
     public void refreshList() {
 
+        final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
+
+        YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
+                resourceKey,
+                null);
+
         mCompositeDisposable.add(
 
                 mCloudAdapter
-                        .getList(mCloudAdapter)
+                        .getList(requestParams)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
@@ -83,9 +88,9 @@ public class MainViewModel extends BasicViewModel {
                         })
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
-                            public void onSuccess(List<CloudItem> resourceList) {
+                            public void onSuccess(List<CloudItem> cloudItemList) {
                                 setIdlePageState();
-//                                processResourceList(resourceList);
+                                processList(cloudItemList);
                             }
 
                             @Override
@@ -101,6 +106,7 @@ public class MainViewModel extends BasicViewModel {
     }
 
 
+    // Метод внутренней подписки на List<CloudItem>
     private void onItemListChanged(List<CloudItem> cloudItemList) {
 
         for (CloudItem cloudItem : cloudItemList) {
@@ -116,10 +122,7 @@ public class MainViewModel extends BasicViewModel {
         }
     }
 
-    private void processResourceList(List<Resource> resourceList) {
-
-        List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
-
+    private void processList(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
             if (mCloudItemRepository.hasItem(cloudItem.name)) {
                 if (mCloudItemRepository.itemIsChanged(cloudItem)) {
@@ -137,22 +140,4 @@ public class MainViewModel extends BasicViewModel {
             }
         }
     }
-
-    private List<CloudItem> resourceList2cloutItemList(List<Resource> resourceList) {
-
-        return resourceList.stream().map(resource -> {
-
-            return new CloudItem(resource.getName(),
-                            resource.isDir(),
-                            resource.getPublicKey(),
-                            resource.getPath().getPath(),
-                            resource.getPreview(),
-                            resource.getCreated().getTime(),
-                            resource.getModified().getTime(),
-                            mCloudAdapter.fileNameForResource(resource)
-                    );
-            })
-            .collect(Collectors.toList());
-    }
-
 }

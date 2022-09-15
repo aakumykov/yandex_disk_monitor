@@ -12,8 +12,9 @@ public interface CloudAdapter<SourceObjectType> {
 
     // TODO: Сделать CloudItem интерфейсом
 
-    Single<List<CloudItem>> getList();
-    Single<List<CloudItem>> getUpdates(long fromTime);
+    <T> Single<List<CloudItem>> getList(T requestParams);
+
+    <T> Single<List<CloudItem>> getListNewerThatTime(T requestParams, long fromTime);
 
     CloudItem resource2cloudItem(@NonNull SourceObjectType resource);
 
