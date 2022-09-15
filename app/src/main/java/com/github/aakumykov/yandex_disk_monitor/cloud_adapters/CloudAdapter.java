@@ -14,7 +14,10 @@ public interface CloudAdapter<SourceObjectType> {
 
     <T> Single<List<CloudItem>> getList(T requestParams);
 
-    <T> Single<List<CloudItem>> getListNewerThatTime(T requestParams, long fromTime);
+    <T> Single<List<CloudItem>> getListFromOffset(T requestParams, int offset);
+
+    <T> Single<String> getDownloadLink(T requestParams);
+
 
     CloudItem resource2cloudItem(@NonNull SourceObjectType resource);
 

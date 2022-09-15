@@ -16,6 +16,19 @@ public interface YandexWebApi {
     Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey, @Query("path") String path);
 
 
+    @GET("public/resources")
+    Single<Resource> getPublicResourceInfoFromOffset(@Query("public_key") String publicKey,
+                                                     @Query("sort") String sortByField,
+                                                     @Query("offset") int offset);
+
+    @GET("public/resources")
+    Single<Resource> getPublicResourceInfoFromOffset(@Query("public_key") String publicKey,
+                                                     @Query("path") String path,
+                                                     @Query("sort") String sortByField,
+                                                     @Query("offset") int offset);
+
+
+
     @GET("public/resources/download")
     Single<Link> getPublicResourceDownloadLink(@Query("public_key") String publicKey);
 

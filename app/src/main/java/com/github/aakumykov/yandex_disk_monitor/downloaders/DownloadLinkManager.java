@@ -1,10 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.downloaders;
 
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter.YandexDiskAdapter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.yandex.disk.rest.json.Resource;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -13,14 +15,14 @@ import io.reactivex.schedulers.Schedulers;
 
 public class DownloadLinkManager {
 
-    private final YandexDiskAdapter mYandexDiskAdapter;
+    private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
-    public DownloadLinkManager(YandexDiskAdapter yandexDiskAdapter,
+    public DownloadLinkManager(CloudAdapter<Resource> cloudAdapter,
                                CloudItemRepository cloudItemRepository
     ) {
-        mYandexDiskAdapter = yandexDiskAdapter;
+        mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
     }
 
@@ -29,11 +31,12 @@ public class DownloadLinkManager {
         if (!OpState.isIdle(cloudItem.getDownloadLinkState()))
             return;
 
-        mCompositeDisposable.add(
-                mYandexDiskAdapter.getDownloadLink(
+        YandexDiskRequestParams yandexDiskRequestParams = new YandexDiskRequestParams(
                         cloudItem.resourceKey,
-                        cloudItem.resourcePath
-                )
+                        cloudItem.resourcePath);
+
+        mCompositeDisposable.add(
+                mCloudAdapter.getDownloadLink(yandexDiskRequestParams)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
 

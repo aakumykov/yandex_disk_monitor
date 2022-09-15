@@ -108,4 +108,8 @@ public class CloudItemRepository {
     public void addList(List<CloudItem> list) {
         mItemsDAO.addList(list);
     }
+
+    public int getItemsCount() {
+        return mItemsDAO.getItemsCount();
+    }
 }

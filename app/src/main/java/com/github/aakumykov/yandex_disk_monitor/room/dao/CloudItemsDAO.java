@@ -33,6 +33,9 @@ public abstract class CloudItemsDAO {
     @Insert
     public abstract void addItem(CloudItem cloudItem);
 
+    @Transaction @Insert
+    public abstract void addList(List<CloudItem> list);
+
     @Update
     public abstract void update(CloudItem cloudItem);
 
@@ -109,9 +112,10 @@ public abstract class CloudItemsDAO {
     protected abstract void setImageError(String cloudItemName, String errorMessage);
 
 
+    @Deprecated
     @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
     public abstract CloudItem getNewestItem();
 
-    @Transaction @Insert
-    public abstract void addList(List<CloudItem> list);
+    @Query("SELECT count(*) FROM cloud_items")
+    public abstract int getItemsCount();
 }

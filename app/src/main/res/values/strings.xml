@@ -3,7 +3,7 @@
     <string name="opening_dir">Открывается каталог «%1$s»</string>
     <string name="opening_initial_dir">Открывается начальный каталог</string>
     <string name="description_cloud_item_image">Картинка</string>
-    <string name="refreshing_list">Обновляем список</string>
+    <string name="checking_for_new_items">Проверяем, есть ли новенькое…</string>
     <string name="MENU_ITEM_refresh">Обновить</string>
     <string name="MENU_ITEM_clear_db">Очистить БД</string>
     <string name="CLOUD_ITEM_unknown_error">Неизвестная ошибка</string>
@@ -15,6 +15,6 @@
     <string name="LIST_FRAGMENT_image_not_loaded_yet">Картинка ещё не загружена</string>
     <string name="MENU_ITEM_load_list">Получить список</string>
     <string name="loading_list">Получаем список с сервера</string>
-    <string name="is_busy">Занят</string>
+    <string name="is_busy">Уже работаю</string>
     <string name="new_items_received">Получено %1$s новых элементов</string>
 </resources>

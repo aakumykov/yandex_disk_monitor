@@ -1,34 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter;
 
-import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.DirItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.FileItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ImageItem;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.list_items.ListItem;
-import com.yandex.disk.rest.json.Link;
-import com.yandex.disk.rest.json.Resource;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import io.reactivex.Single;
-import okhttp3.Interceptor;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import retrofit2.Retrofit;
-import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory;
-import retrofit2.converter.gson.GsonConverterFactory;
-
 /**
  * Задача адаптера: выдавать список файлов облачного каталога, по его id.
  */
 public class YandexDiskAdapter {
 
-    private static final String BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
+    /*private static final String BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
 
     private static final String ROOT_DIR_PATH = "/";
 
@@ -108,5 +85,5 @@ public class YandexDiskAdapter {
 
         return list;
     }
-
+*/
 }

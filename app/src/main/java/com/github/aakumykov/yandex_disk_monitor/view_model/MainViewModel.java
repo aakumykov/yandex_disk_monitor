@@ -8,7 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskGetListRequestParams;
+import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
@@ -78,7 +78,7 @@ public class MainViewModel extends BasicViewModel {
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
-        YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
+        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
                 resourceKey,
                 null);
 
@@ -120,20 +120,20 @@ public class MainViewModel extends BasicViewModel {
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
-        YandexDiskGetListRequestParams requestParams = new YandexDiskGetListRequestParams(
+        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
                 resourceKey,
                 null);
 
-        CloudItem newestItem = mCloudItemRepository.getNewestItem();
+        int localItemsCount = mCloudItemRepository.getItemsCount();
 
         mCompositeDisposable.add(
 
                 mCloudAdapter
-                        .getListNewerThatTime(requestParams, newestItem.cTime)
+                        .getListFromOffset(requestParams, localItemsCount)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
-                            setProgressPageState(R.string.refreshing_list);
+                            setProgressPageState(R.string.checking_for_new_items);
                             mIsBusy = true;
                         })
                         .doOnTerminate(() -> {

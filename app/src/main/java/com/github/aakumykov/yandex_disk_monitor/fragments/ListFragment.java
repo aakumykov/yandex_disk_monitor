@@ -41,7 +41,6 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter.YandexDiskAdapter;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -70,8 +69,7 @@ public class ListFragment extends BasicFragment implements
 
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
 
-        YandexDiskAdapter yandexDiskAdapter = new YandexDiskAdapter();
-        CloudAdapter<Resource> cloudAdapter = new YandexDiskCloudAdapter(yandexDiskAdapter);
+        CloudAdapter<Resource> cloudAdapter = new YandexDiskCloudAdapter();
 
         CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
@@ -85,7 +83,7 @@ public class ListFragment extends BasicFragment implements
         CloudItemRepository cloudItemRepository = new CloudItemRepository(cloudItemsDAO);
 
         PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
-        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, cloudItemRepository);
+        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
         MainViewModelFactory factory = new MainViewModelFactory(
