@@ -11,11 +11,11 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import java.io.File;
 import java.util.List;
 
-public class ItemRepository {
+public class CloudItemRepository {
 
     private final CloudItemsDAO mItemsDAO;
 
-    public ItemRepository(CloudItemsDAO cloudItemsDAO) {
+    public CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
         mItemsDAO = cloudItemsDAO;
     }
 

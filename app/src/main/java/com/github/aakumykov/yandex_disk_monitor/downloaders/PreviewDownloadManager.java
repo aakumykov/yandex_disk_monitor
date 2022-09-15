@@ -5,7 +5,7 @@ import android.util.Log;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repositories.file_repository.PreviewFileRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -16,19 +16,19 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class PreviewManager {
+public class PreviewDownloadManager {
 
-    private static final String TAG = PreviewManager.class.getSimpleName();
-    private final ItemRepository mItemRepository;
+    private static final String TAG = PreviewDownloadManager.class.getSimpleName();
+    private final CloudItemRepository mCloudItemRepository;
     private final PreviewFileRepository mFileRepository;
     private final RetrofitRxFileDownloader mFileDownloader;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
-    public PreviewManager(ItemRepository itemRepository,
-                          PreviewFileRepository previewFileRepository,
-                          RetrofitRxFileDownloader fileDownloader
+    public PreviewDownloadManager(CloudItemRepository cloudItemRepository,
+                                  PreviewFileRepository previewFileRepository,
+                                  RetrofitRxFileDownloader fileDownloader
     ) {
-        mItemRepository = itemRepository;
+        mCloudItemRepository = cloudItemRepository;
         mFileRepository = previewFileRepository;
         mFileDownloader = fileDownloader;
     }
@@ -51,19 +51,19 @@ public class PreviewManager {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-                            mItemRepository.setPreviewState(cloudItem, OpState.BUSY);
+                            mCloudItemRepository.setPreviewState(cloudItem, OpState.BUSY);
                         })
 
                         .subscribeWith(new DisposableSingleObserver<File>() {
                             @Override
                             public void onSuccess(File file) {
-                                mItemRepository.setPreviewFilePath(cloudItem, file.getAbsolutePath());
-                                mItemRepository.setPreviewState(cloudItem, OpState.SUCCESS);
+                                mCloudItemRepository.setPreviewFilePath(cloudItem, file.getAbsolutePath());
+                                mCloudItemRepository.setPreviewState(cloudItem, OpState.SUCCESS);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemRepository.markPreviewAsError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                mCloudItemRepository.markPreviewAsError(cloudItem, ExceptionUtils.getErrorMessage(e));
                             }
                         })
         );

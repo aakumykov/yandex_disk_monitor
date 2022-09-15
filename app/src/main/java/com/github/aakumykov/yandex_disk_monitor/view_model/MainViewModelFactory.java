@@ -7,26 +7,26 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewManager;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 
 public class MainViewModelFactory implements ViewModelProvider.Factory {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
-    private final ItemRepository mItemRepository;
-    private final PreviewManager mPreviewManager;
+    private final CloudItemRepository mCloudItemRepository;
+    private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
 
     public MainViewModelFactory(YandexDiskAdapter yandexDiskAdapter,
-                                ItemRepository itemRepository,
-                                PreviewManager previewManager,
+                                CloudItemRepository cloudItemRepository,
+                                PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
-        mItemRepository = itemRepository;
-        mPreviewManager = previewManager;
+        mCloudItemRepository = cloudItemRepository;
+        mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
     }
@@ -35,8 +35,8 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         return (T) new MainViewModel(
                 mYandexDiskAdapter,
-                mItemRepository,
-                mPreviewManager,
+                mCloudItemRepository,
+                mPreviewDownloadManager,
                 mDownloadLinkManager,
                 mImageDownloadManager
         );

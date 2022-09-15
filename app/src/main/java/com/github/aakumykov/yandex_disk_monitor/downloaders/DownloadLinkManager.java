@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.downloaders;
 import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAdapter;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -14,14 +14,14 @@ import io.reactivex.schedulers.Schedulers;
 public class DownloadLinkManager {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
-    private final ItemRepository mItemRepository;
+    private final CloudItemRepository mCloudItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     public DownloadLinkManager(YandexDiskAdapter yandexDiskAdapter,
-                               ItemRepository itemRepository
+                               CloudItemRepository cloudItemRepository
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
-        mItemRepository = itemRepository;
+        mCloudItemRepository = cloudItemRepository;
     }
 
     public void fetchDownloadURLFor(CloudItem cloudItem) {
@@ -38,18 +38,18 @@ public class DownloadLinkManager {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-                            mItemRepository.setDownloadLinkState(cloudItem, OpState.BUSY);
+                            mCloudItemRepository.setDownloadLinkState(cloudItem, OpState.BUSY);
                         })
                         .subscribeWith(new DisposableSingleObserver<String>() {
                             @Override
                             public void onSuccess(String url) {
-                                mItemRepository.setDownloadLinkState(cloudItem, OpState.SUCCESS);
-                                mItemRepository.setDownloadLink(cloudItem, url);
+                                mCloudItemRepository.setDownloadLinkState(cloudItem, OpState.SUCCESS);
+                                mCloudItemRepository.setDownloadLink(cloudItem, url);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemRepository.setDownloadLinkError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                mCloudItemRepository.setDownloadLinkError(cloudItem, ExceptionUtils.getErrorMessage(e));
                             }
                         })
         );

@@ -5,7 +5,7 @@ import android.util.Log;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repositories.file_repository.ImageFileRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -19,16 +19,16 @@ import io.reactivex.schedulers.Schedulers;
 public class ImageDownloadManager {
 
     private static final String TAG = ImageDownloadManager.class.getSimpleName();
-    private final ItemRepository mItemRepository;
+    private final CloudItemRepository mCloudItemRepository;
     private final ImageFileRepository mImageFileRepository;
     private final RetrofitRxFileDownloader mFileDownloader;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
-    public ImageDownloadManager(ItemRepository itemRepository,
+    public ImageDownloadManager(CloudItemRepository cloudItemRepository,
                                 ImageFileRepository imageFileRepository,
                                 RetrofitRxFileDownloader fileDownloader
     ) {
-        mItemRepository = itemRepository;
+        mCloudItemRepository = cloudItemRepository;
         mImageFileRepository = imageFileRepository;
         mFileDownloader = fileDownloader;
     }
@@ -51,18 +51,18 @@ public class ImageDownloadManager {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-                            mItemRepository.markAsImageLoadingBusy(cloudItem);
+                            mCloudItemRepository.markAsImageLoadingBusy(cloudItem);
                         })
 
                         .subscribeWith(new DisposableSingleObserver<File>() {
                             @Override
                             public void onSuccess(File file) {
-                                mItemRepository.markAsImageLoadingSuccess(cloudItem, file);
+                                mCloudItemRepository.markAsImageLoadingSuccess(cloudItem, file);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                mItemRepository.markAsImageLoadingError(cloudItem, ExceptionUtils.getErrorMessage(e));
+                                mCloudItemRepository.markAsImageLoadingError(cloudItem, ExceptionUtils.getErrorMessage(e));
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })

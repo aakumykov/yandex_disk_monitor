@@ -9,9 +9,9 @@ import com.github.aakumykov.yandex_disk_monitor.adapter.yandex_disk.YandexDiskAd
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
@@ -30,26 +30,26 @@ public class MainViewModel extends BasicViewModel {
 
     private final YandexDiskAdapter mYandexDiskAdapter;
     // TODO: переименовать в CloudItemRepository
-    private final ItemRepository mItemRepository;
+    private final CloudItemRepository mCloudItemRepository;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-    private final PreviewManager mPreviewManager;
+    private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
 
     public MainViewModel(YandexDiskAdapter yandexDiskAdapter,
-                         ItemRepository itemRepository,
-                         PreviewManager previewManager,
+                         CloudItemRepository cloudItemRepository,
+                         PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager
     ) {
         mYandexDiskAdapter = yandexDiskAdapter;
-        mItemRepository = itemRepository;
-        mPreviewManager = previewManager;
+        mCloudItemRepository = cloudItemRepository;
+        mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
 
         // FIXME: заменить на репозитоний
-        mItemRepository.getAllItems().observeForever(this::onItemListChanged);
+        mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
 
 
@@ -57,19 +57,19 @@ public class MainViewModel extends BasicViewModel {
     protected void onCleared() {
         super.onCleared();
 
-        mItemRepository.getAllItems().removeObserver(this::onItemListChanged);
+        mCloudItemRepository.getAllItems().removeObserver(this::onItemListChanged);
 
         mCompositeDisposable.dispose();
 
 
-        mPreviewManager.dispose();
+        mPreviewDownloadManager.dispose();
         mDownloadLinkManager.dispose();
         mImageDownloadManager.dispose();
     }
 
 
     public LiveData<List<CloudItem>> getList() {
-        return mItemRepository.getAllItems();
+        return mCloudItemRepository.getAllItems();
     }
 
     public void refreshList() {
@@ -99,7 +99,7 @@ public class MainViewModel extends BasicViewModel {
     }
 
     public void clearDB() {
-        mItemRepository.deleteAllItems();
+        mCloudItemRepository.deleteAllItems();
     }
 
 
@@ -108,7 +108,7 @@ public class MainViewModel extends BasicViewModel {
         for (CloudItem cloudItem : cloudItemList) {
 
             if (!cloudItem.hasPreview())
-                mPreviewManager.loadPreview(cloudItem);
+                mPreviewDownloadManager.loadPreview(cloudItem);
 
             if (!cloudItem.hasDownloadLink())
                 mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
@@ -123,15 +123,15 @@ public class MainViewModel extends BasicViewModel {
         List<CloudItem> cloudItemList = resourceList2cloutItemList(resourceList);
 
         for (CloudItem cloudItem : cloudItemList) {
-            if (mItemRepository.hasItem(cloudItem.name)) {
-                if (mItemRepository.itemIsChanged(cloudItem)) {
-                    mItemRepository.update(cloudItem);
+            if (mCloudItemRepository.hasItem(cloudItem.name)) {
+                if (mCloudItemRepository.itemIsChanged(cloudItem)) {
+                    mCloudItemRepository.update(cloudItem);
                 }
             }
             else {
                 // FIXME: перевести на Rx
                 try {
-                    mItemRepository.addItem(cloudItem);
+                    mCloudItemRepository.addItem(cloudItem);
                 }
                 catch (Exception e) {
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);

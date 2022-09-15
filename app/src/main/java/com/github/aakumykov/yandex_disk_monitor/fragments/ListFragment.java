@@ -24,7 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewManager;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
@@ -33,7 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
-import com.github.aakumykov.yandex_disk_monitor.repositories.ItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repositories.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repositories.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
@@ -51,9 +51,9 @@ public class ListFragment extends BasicFragment implements
 
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
-    private CloudItemAdapter mAdapter;
-    private PageTitleManager mPageTitleManager;
-    private ImageDisplayer mImageDisplayer;
+    private CloudItemAdapter mAdapter; // TODO: ListAdapter
+    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
+    private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
 
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
@@ -77,16 +77,16 @@ public class ListFragment extends BasicFragment implements
         PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
         ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
-        ItemRepository itemRepository = new ItemRepository(App.getAppDatabase().getCloudItemsDAO());
+        CloudItemRepository cloudItemRepository = new CloudItemRepository(App.getAppDatabase().getCloudItemsDAO());
 
-        PreviewManager previewManager = new PreviewManager(itemRepository, previewRepo, rxFileDownloader);
-        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, itemRepository);
-        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(itemRepository, imageFileRepository, rxFileDownloader);
+        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
+        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskAdapter, cloudItemRepository);
+        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
         MainViewModelFactory factory = new MainViewModelFactory(
                 yandexDiskAdapter,
-                itemRepository,
-                previewManager,
+                cloudItemRepository,
+                previewDownloadManager,
                 downloadLinkManager,
                 imageDownloadManager
         );
