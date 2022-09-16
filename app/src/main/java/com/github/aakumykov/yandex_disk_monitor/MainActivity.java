@@ -88,10 +88,17 @@ public class MainActivity extends AppCompatActivity
 
     private void updateMenu() {
 
+        clearMenu();
+
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
         addAppPropertiesMenu();
+    }
+
+    private void clearMenu() {
+        Menu menu = mViewBinding.toolbar.getMenu();
+        menu.clear();
     }
 
     private void updateBackButton() {
@@ -109,7 +116,6 @@ public class MainActivity extends AppCompatActivity
     private void updateMenuActions(HasCustomActions customActions) {
 
         Menu menu = mViewBinding.toolbar.getMenu();
-        menu.clear();
 
         for (CustomMenuAction customMenuAction : customActions.getCustomActions()) {
 
