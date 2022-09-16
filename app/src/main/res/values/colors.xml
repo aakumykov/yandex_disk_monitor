@@ -15,4 +15,5 @@
     <color name="image_placeholder">#CFCFCF</color>
     <color name="image_error">#FFCDD2</color>
     <color name="item_state_error">@color/error</color>
+    <color name="image_viewing_screen_background">#353535</color>
 </resources>
