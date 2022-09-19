@@ -1,21 +1,16 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.Operation;
-import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -46,7 +41,6 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorkerRx;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -217,10 +211,7 @@ public class ListFragment extends BasicFragment implements
                 , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
-                        () -> {
-//                            mViewModel.refreshList();
-                            refreshListWithWorkManager();
-                        }
+                        () -> mViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
@@ -228,20 +219,6 @@ public class ListFragment extends BasicFragment implements
                         () -> mViewModel.clearDB()
                 )
         };
-    }
-
-    private void refreshListWithWorkManager() {
-
-        OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(UpdateCheckWorkerRx.class)
-                .build();
-
-        WorkManager.getInstance(requireContext()).enqueue(oneTimeWorkRequest)
-                .getState().observe(this, new Observer<Operation.State>() {
-                    @Override
-                    public void onChanged(Operation.State state) {
-                        Log.d(TAG, "onChanged: "+state);
-                    }
-                });
     }
 
 
