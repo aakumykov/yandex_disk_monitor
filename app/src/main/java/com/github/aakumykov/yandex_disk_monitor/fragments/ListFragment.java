@@ -4,13 +4,19 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkContinuation;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -41,10 +47,12 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
+import com.github.aakumykov.yandex_disk_monitor.workers.GetItemsCountWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 import java.util.List;
+import java.util.UUID;
 
 import io.reactivex.disposables.CompositeDisposable;
 
@@ -211,7 +219,10 @@ public class ListFragment extends BasicFragment implements
                 , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
-                        () -> mViewModel.refreshList()
+                        () -> {
+//                            mViewModel.refreshList();
+                            refreshListWithViaManager();
+                        }
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
@@ -219,6 +230,33 @@ public class ListFragment extends BasicFragment implements
                         () -> mViewModel.clearDB()
                 )
         };
+    }
+
+    private void refreshListWithViaManager() {
+
+        OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetItemsCountWorker.class)
+                .addTag(GetItemsCountWorker.TAG)
+                .build();
+
+        final UUID id = getItemsCount.getId();
+
+        WorkContinuation workContinuation = WorkManager.getInstance(requireContext())
+                .beginWith(getItemsCount);
+
+        workContinuation.getWorkInfosLiveData().observe(this, new Observer<List<WorkInfo>>() {
+            @Override
+            public void onChanged(List<WorkInfo> workInfos) {
+                for (WorkInfo wi : workInfos)
+                    if (WorkInfo.State.SUCCEEDED.equals(wi.getState())) {
+                        if (wi.getId().equals(id)) {
+                            int count = wi.getOutputData().getInt(GetItemsCountWorker.KEY_ITEMS_COUNT, 0);
+                            Toast.makeText(requireContext(), "элементов в списке: " + count, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+            }
+        });
+
+        workContinuation.enqueue();
     }
 
 

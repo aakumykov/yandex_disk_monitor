@@ -16,6 +16,7 @@ import io.reactivex.functions.Function;
 public class GetItemsCountWorker extends RxWorker {
 
     public static final String KEY_ITEMS_COUNT = "ITEMS_COUNT";
+    public static final String TAG = GetItemsCountWorker.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
 
     public GetItemsCountWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
