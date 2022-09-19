@@ -12,6 +12,7 @@ import java.io.File;
 import java.util.List;
 
 import io.reactivex.Completable;
+import io.reactivex.Single;
 
 public class CloudItemRepository {
 
@@ -114,11 +115,16 @@ public class CloudItemRepository {
         // TODO: throw RuntimeException("Пробная ошибка");
     }
 
+    public Completable addListCompletable(List<CloudItem> cloudItemList) {
+        return mItemsDAO.addListCompletable(cloudItemList);
+    }
+
+
     public int getItemsCount() {
         return mItemsDAO.getItemsCount();
     }
 
-    public Completable addListCompletable(List<CloudItem> cloudItemList) {
-        return mItemsDAO.addListCompletable(cloudItemList);
+    public Single<Integer> getItemsCountSingle() {
+        return mItemsDAO.getItemsCountSingle();
     }
 }

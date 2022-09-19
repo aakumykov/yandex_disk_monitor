@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import java.util.List;
 
 import io.reactivex.Completable;
+import io.reactivex.Single;
 
 @Dao
 public abstract class CloudItemsDAO {
@@ -126,4 +127,6 @@ public abstract class CloudItemsDAO {
     @Query("SELECT count(*) FROM cloud_items")
     public abstract int getItemsCount();
 
+    @Query("SELECT count(*) FROM cloud_items")
+    public abstract Single<Integer> getItemsCountSingle();
 }
