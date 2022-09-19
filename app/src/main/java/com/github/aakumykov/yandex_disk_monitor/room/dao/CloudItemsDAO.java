@@ -12,6 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.List;
 
+import io.reactivex.Completable;
+
 @Dao
 public abstract class CloudItemsDAO {
 
@@ -27,14 +29,19 @@ public abstract class CloudItemsDAO {
     public abstract CloudItem getItem(String name);
 
     // TODO: RxJava
-    // TODO: allowMainThreadQueries
+    // TODO: убрать "allowMainThreadQueries"
 
     // FIXME: сделать Rx и обрабатывать ошибки.
     @Insert
     public abstract void addItem(CloudItem cloudItem);
 
+
     @Transaction @Insert
     public abstract void addList(List<CloudItem> list);
+
+    @Transaction @Insert
+    public abstract Completable addListCompletable(List<CloudItem> cloudItemList);
+
 
     @Update
     public abstract void update(CloudItem cloudItem);
@@ -118,4 +125,5 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT count(*) FROM cloud_items")
     public abstract int getItemsCount();
+
 }

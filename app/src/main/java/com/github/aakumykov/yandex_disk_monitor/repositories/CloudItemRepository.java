@@ -11,12 +11,16 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import java.io.File;
 import java.util.List;
 
+import io.reactivex.Completable;
+
 public class CloudItemRepository {
 
     // FIXME: перевести на Rx
 
     private final CloudItemsDAO mItemsDAO;
 
+    // TODO: превратить в Синглтон
+    @Deprecated
     public CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
         mItemsDAO = cloudItemsDAO;
     }
@@ -107,9 +111,14 @@ public class CloudItemRepository {
 
     public void addList(List<CloudItem> list) {
         mItemsDAO.addList(list);
+        // TODO: throw RuntimeException("Пробная ошибка");
     }
 
     public int getItemsCount() {
         return mItemsDAO.getItemsCount();
+    }
+
+    public Completable addListCompletable(List<CloudItem> cloudItemList) {
+        return mItemsDAO.addListCompletable(cloudItemList);
     }
 }

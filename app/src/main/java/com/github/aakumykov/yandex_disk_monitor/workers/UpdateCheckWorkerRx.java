@@ -58,8 +58,9 @@ public class UpdateCheckWorkerRx extends RxWorker {
                 .flatMap(new Function<List<CloudItem>, SingleSource<? extends Result>>() {
                     @Override
                     public SingleSource<? extends Result> apply(List<CloudItem> cloudItemList) throws Exception {
-                        mCloudItemRepository.addList(cloudItemList);
-                        return Single.just(Result.success());
+                        return mCloudItemRepository
+                                .addListCompletable(cloudItemList)
+                                .toSingle(Result::success);
                     }
                 });
     }
