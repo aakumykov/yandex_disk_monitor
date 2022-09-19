@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter;
+package com.github.aakumykov.yandex_disk_monitor.web_apis;
 
 import com.yandex.disk.rest.json.Link;
 import com.yandex.disk.rest.json.Resource;
@@ -7,7 +7,7 @@ import io.reactivex.Single;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-public interface YandexWebApi {
+public interface YandexDiskWebApi {
 
     @GET("public/resources")
     Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey);

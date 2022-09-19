@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
-import com.github.aakumykov.yandex_disk_monitor.yandex_disk_adapter.YandexWebApi;
+import com.github.aakumykov.yandex_disk_monitor.web_apis.YandexDiskWebApi;
 import com.yandex.disk.rest.json.Link;
 import com.yandex.disk.rest.json.Resource;
 
@@ -94,7 +94,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
 
 
-    private YandexWebApi webApi() {
+    private YandexDiskWebApi webApi() {
 
         OkHttpClient.Builder okHttpClientBuilder = new OkHttpClient.Builder()
                 .addInterceptor(interceptor());
@@ -106,7 +106,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
                 .client(okHttpClientBuilder.build())
                 .build();
 
-        return retrofit.create(YandexWebApi.class);
+        return retrofit.create(YandexDiskWebApi.class);
     }
 
     private Interceptor interceptor() {
