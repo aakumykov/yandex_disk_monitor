@@ -60,9 +60,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
                 webApi().getPublicResourceInfoFromOffset(params.resourceKey, "created", offset) :
                 webApi().getPublicResourceInfoFromOffset(params.resourceKey, params.path, "created", offset);
 
-        throw new RuntimeException(".........");
-
-//        return resourceSingle2cloudItemListSingle(resourceSingle);
+        return resourceSingle2cloudItemListSingle(resourceSingle);
     }
 
     @Override

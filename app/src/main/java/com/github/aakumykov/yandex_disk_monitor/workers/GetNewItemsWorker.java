@@ -4,15 +4,14 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.work.Data;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
@@ -22,45 +21,56 @@ import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
-public class UpdateCheckWorkerRx extends RxWorker {
+public class GetNewItemsWorker extends RxWorker {
 
-    private static final String TAG = UpdateCheckWorkerRx.class.getSimpleName();
+    public static final String TAG = GetNewItemsWorker.class.getSimpleName();
 
     // TODO: внедрять эти зависимости
     private final CloudAdapter<Resource> mCloudAdapter;
-    private final CloudItemRepository mCloudItemRepository;
+    private final CloudItemGsonHelper mCloudItemGsonHelper;
 
 
-    /**
-     * @param appContext   The application {@link Context}
-     * @param workerParams Parameters to setup the internal state of this worker
-     */
-    public UpdateCheckWorkerRx(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
+    public GetNewItemsWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
         mCloudAdapter = new YandexDiskCloudAdapter();
-        mCloudItemRepository = new CloudItemRepository(App.getAppDatabase().getCloudItemsDAO());
+        mCloudItemGsonHelper = new CloudItemGsonHelper();
     }
 
     @NonNull @Override
     public Single<Result> createWork() {
 
-        int existingItemCount = mCloudItemRepository.getItemsCount();
+        final int existingItemsCount = getInputData().getInt(RefreshWorkersConstants.KEY_EXISTING_ITEMS_COUNT, 0);
+
+        if (0 == existingItemsCount) {
+            final String errorMsg = "В репозитории отсутствуют элементы, не могу проверять обновления";
+            Log.e(TAG, errorMsg);
+            throw new RuntimeException(errorMsg);
+        }
+
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey, null);
 
         return mCloudAdapter
-                .getListFromOffset(requestParams, existingItemCount)
+                .getListFromOffset(requestParams, existingItemsCount)
                 .doOnError(e -> {
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                 })
                 .flatMap(new Function<List<CloudItem>, SingleSource<? extends Result>>() {
                     @Override
                     public SingleSource<? extends Result> apply(List<CloudItem> cloudItemList) throws Exception {
-                        return mCloudItemRepository
-                                .addListCompletable(cloudItemList)
-                                .toSingle(Result::success);
+
+                        final String[] cloudItemsAsJSON = new String[cloudItemList.size()];
+
+                        for (int i = 0; i < cloudItemList.size(); i++)
+                            cloudItemsAsJSON[i] = mCloudItemGsonHelper.toJson(cloudItemList.get(i));
+
+                        final Data data = new Data.Builder()
+                                .putStringArray(RefreshWorkersConstants.KEY_ITEMS_LIST, cloudItemsAsJSON)
+                                .build();
+
+                        return Single.just(Result.success(data));
                     }
                 });
     }

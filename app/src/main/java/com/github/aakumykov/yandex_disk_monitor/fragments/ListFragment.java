@@ -1,10 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -48,9 +48,11 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.workers.GetExistingItemsCountWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.GetNewItemsWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -234,25 +236,27 @@ public class ListFragment extends BasicFragment implements
 
     private void refreshListWithViaManager() {
 
-        OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
+        final OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
                 .addTag(GetExistingItemsCountWorker.TAG)
                 .build();
 
-        final UUID id = getItemsCount.getId();
+        final OneTimeWorkRequest getNewItems = new OneTimeWorkRequest.Builder(GetNewItemsWorker.class)
+                .addTag(GetNewItemsWorker.TAG)
+                .build();
+
+
+        final UUID getCountWorkId = getNewItems.getId();
+        final UUID getItemsWorkId = getNewItems.getId();
 
         WorkContinuation workContinuation = WorkManager.getInstance(requireContext())
-                .beginWith(getItemsCount);
+                .beginWith(getItemsCount)
+                .then(getNewItems);
 
         workContinuation.getWorkInfosLiveData().observe(this, new Observer<List<WorkInfo>>() {
             @Override
             public void onChanged(List<WorkInfo> workInfos) {
                 for (WorkInfo wi : workInfos)
-                    if (WorkInfo.State.SUCCEEDED.equals(wi.getState())) {
-                        if (wi.getId().equals(id)) {
-                            int count = wi.getOutputData().getInt(GetExistingItemsCountWorker.KEY_EXISTING_ITEMS_COUNT, 0);
-                            Toast.makeText(requireContext(), "элементов в списке: " + count, Toast.LENGTH_SHORT).show();
-                        }
-                    }
+                    Log.d(TAG, new ArrayList<>(wi.getTags()).get(0) +" - "+wi.getState());
             }
         });
 
