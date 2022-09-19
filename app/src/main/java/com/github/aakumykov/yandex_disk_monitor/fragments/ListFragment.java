@@ -47,7 +47,7 @@ import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.workers.GetItemsCountWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.GetExistingItemsCountWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -234,8 +234,8 @@ public class ListFragment extends BasicFragment implements
 
     private void refreshListWithViaManager() {
 
-        OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetItemsCountWorker.class)
-                .addTag(GetItemsCountWorker.TAG)
+        OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
+                .addTag(GetExistingItemsCountWorker.TAG)
                 .build();
 
         final UUID id = getItemsCount.getId();
@@ -249,7 +249,7 @@ public class ListFragment extends BasicFragment implements
                 for (WorkInfo wi : workInfos)
                     if (WorkInfo.State.SUCCEEDED.equals(wi.getState())) {
                         if (wi.getId().equals(id)) {
-                            int count = wi.getOutputData().getInt(GetItemsCountWorker.KEY_ITEMS_COUNT, 0);
+                            int count = wi.getOutputData().getInt(GetExistingItemsCountWorker.KEY_EXISTING_ITEMS_COUNT, 0);
                             Toast.makeText(requireContext(), "элементов в списке: " + count, Toast.LENGTH_SHORT).show();
                         }
                     }
