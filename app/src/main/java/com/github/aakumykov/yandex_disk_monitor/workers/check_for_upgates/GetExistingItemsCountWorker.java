@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.workers;
+package com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates;
 
 import android.content.Context;
 

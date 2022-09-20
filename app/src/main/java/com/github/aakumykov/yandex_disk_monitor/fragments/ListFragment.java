@@ -47,8 +47,8 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.workers.GetExistingItemsCountWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.GetNewItemsWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetExistingItemsCountWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetNewItemsWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;

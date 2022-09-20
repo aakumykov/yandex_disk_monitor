@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.workers;
+package com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates;
 
 import android.content.Context;
 import android.util.Log;
@@ -41,7 +41,7 @@ public class GetNewItemsWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
-        final int existingItemsCount = getInputData().getInt(RefreshWorkersConstants.KEY_EXISTING_ITEMS_COUNT, 0);
+        final int existingItemsCount = getInputData().getInt(Constants.KEY_EXISTING_ITEMS_COUNT, 0);
 
         if (0 == existingItemsCount) {
             final String errorMsg = "В репозитории отсутствуют элементы, не могу проверять обновления";
@@ -68,7 +68,7 @@ public class GetNewItemsWorker extends RxWorker {
                             cloudItemsAsJSON[i] = mCloudItemGsonHelper.toJson(cloudItemList.get(i));
 
                         final Data data = new Data.Builder()
-                                .putStringArray(RefreshWorkersConstants.KEY_ITEMS_LIST, cloudItemsAsJSON)
+                                .putStringArray(Constants.KEY_ITEM_LIST, cloudItemsAsJSON)
                                 .build();
 
                         return Single.just(Result.success(data));
