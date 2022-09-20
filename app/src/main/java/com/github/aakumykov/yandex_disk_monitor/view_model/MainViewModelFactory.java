@@ -8,7 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
 import com.yandex.disk.rest.json.Resource;
 
 public class MainViewModelFactory implements ViewModelProvider.Factory {

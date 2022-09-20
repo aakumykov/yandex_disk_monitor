@@ -1,12 +1,12 @@
-package com.github.aakumykov.yandex_disk_monitor.repositories;
+package com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository;
 
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.room.dao.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.room.CloudItemsDAO;
 
 import java.io.File;
 import java.util.List;

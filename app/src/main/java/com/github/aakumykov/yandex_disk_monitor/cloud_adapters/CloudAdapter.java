@@ -2,7 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 
 import java.util.List;
 

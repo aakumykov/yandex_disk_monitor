@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.room.dao;
+package com.github.aakumykov.yandex_disk_monitor.future_data_module.room;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
@@ -8,7 +8,7 @@ import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 
 import java.util.List;
 

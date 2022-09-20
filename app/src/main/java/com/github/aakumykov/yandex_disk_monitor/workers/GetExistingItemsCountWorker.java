@@ -8,7 +8,7 @@ import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.repositories.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
 
 import io.reactivex.Single;
 import io.reactivex.functions.Function;

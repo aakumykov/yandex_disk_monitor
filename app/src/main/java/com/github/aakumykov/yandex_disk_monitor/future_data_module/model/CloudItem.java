@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.model;
+package com.github.aakumykov.yandex_disk_monitor.future_data_module.model;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
