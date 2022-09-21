@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model_helpers.CloudItemGsonHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -41,6 +42,8 @@ public class GetNewItemsWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
+//        setProgressAsync(makeOpStateData(OpState.IDLE));
+
         final int existingItemsCount = getInputData().getInt(Constants.KEY_EXISTING_ITEMS_COUNT, 0);
 
         if (0 == existingItemsCount) {
@@ -55,8 +58,15 @@ public class GetNewItemsWorker extends RxWorker {
 
         return mCloudAdapter
                 .getListFromOffset(requestParams, existingItemsCount)
+                .doOnSubscribe(d -> {
+                    setProgressAsync(makeOpStateData(OpState.BUSY));
+                })
                 .doOnError(e -> {
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    setProgressAsync(makeOpStateData(OpState.ERROR));
+                })
+                .doOnSuccess(list -> {
+                    setProgressAsync(makeOpStateData(OpState.SUCCESS));
                 })
                 .flatMap(new Function<List<CloudItem>, SingleSource<? extends Result>>() {
                     @Override
@@ -74,5 +84,11 @@ public class GetNewItemsWorker extends RxWorker {
                         return Single.just(Result.success(data));
                     }
                 });
+    }
+
+    private Data makeOpStateData(OpState opState) {
+        return new Data.Builder()
+                .putString(Constants.KEY_OPERATION_STATE, opState.name())
+                .build();
     }
 }
