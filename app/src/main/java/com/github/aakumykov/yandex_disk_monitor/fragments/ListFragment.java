@@ -226,7 +226,7 @@ public class ListFragment extends BasicFragment implements
                         R.string.MENU_ITEM_refresh,
                         () -> {
 //                            mViewModel.refreshList();
-                            refreshListViaManager();
+                            refreshListViaWorkManager();
                         }
                 )
                 , new CustomMenuAction(
@@ -237,7 +237,7 @@ public class ListFragment extends BasicFragment implements
         };
     }
 
-    private void refreshListViaManager() {
+    private void refreshListViaWorkManager() {
 
         final OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
                 .addTag(GetExistingItemsCountWorker.TAG)
