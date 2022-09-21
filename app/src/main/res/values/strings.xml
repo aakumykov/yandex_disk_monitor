@@ -17,4 +17,9 @@
     <string name="loading_list">Получаем список с сервера</string>
     <string name="is_busy">Уже работаю</string>
     <string name="new_items_received">Получено %1$s новых элементов</string>
+    <string name="PREFERENCES_category_updates_checking">Обновления</string>
+    <string name="PREFERENCES_check_for_updates">Проверять, есть ли новые фото</string>
+    <string name="PREFERENCES_updates_check_interval">Интервал проверки</string>
+    <string name="MENU_ITEM_settings">Настройки</string>
+    <string name="description_settings_menu_item">Настройки приложения</string>
 </resources>

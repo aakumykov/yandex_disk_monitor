@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/PREFERENCES_category_updates_checking">
+
+        <SwitchPreference
+            android:key="check_for_updates"
+            android:defaultValue="true"
+            android:title="@string/PREFERENCES_check_for_updates" />
+
+        <SeekBarPreference
+            android:key="updates_checking_interval"
+            android:dependency="check_for_updates"
+            android:title="@string/PREFERENCES_updates_check_interval"
+            app:min="15"
+            android:max="1440"
+            app:defaultValue="@integer/default_updates_check_interval"
+            app:showSeekBarValue="true"
+        />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

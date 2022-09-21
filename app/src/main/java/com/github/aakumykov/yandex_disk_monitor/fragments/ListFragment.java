@@ -214,6 +214,7 @@ public class ListFragment extends BasicFragment implements
 
     @Override
     public CustomMenuAction[] getCustomActions() {
+
         return new CustomMenuAction[] {
                 new CustomMenuAction(
                         R.drawable.ic_load_list,

@@ -19,6 +19,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -93,7 +94,7 @@ public class MainActivity extends AppCompatActivity
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
-        addAppPropertiesMenu();
+        addDefaultMenu();
     }
 
     private void clearMenu() {
@@ -133,17 +134,30 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    private void addAppPropertiesMenu() {
-        Menu menu = mViewBinding.toolbar.getMenu();
-        getMenuInflater().inflate(R.menu.app_properties, menu);
+    private void addDefaultMenu() {
 
-        menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
-            Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.setData(Uri.parse("package:" + getPackageName()));
-            startActivity(intent);
+        Menu menu = mViewBinding.toolbar.getMenu();
+        getMenuInflater().inflate(R.menu.default_menu, menu);
+
+
+        MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
+            openAppProperties();
             return true;
         });
+        colorizeMenuIcon(menuItem1);
+
+
+        MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
+            openSettings();
+            return true;
+        });
+        colorizeMenuIcon(menuItem2);
+    }
+
+    private void colorizeMenuIcon(MenuItem menuItem) {
+        Drawable icon = menuItem.getIcon();
+        icon.setTint(Color.WHITE);
+        menuItem.setIcon(icon);
     }
 
 
@@ -172,5 +186,21 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void goBack() {
         mFragmentManager.popBackStack();
+    }
+
+    @Override
+    public void openSettings() {
+        mFragmentManager.beginTransaction()
+                .addToBackStack(null)
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, SettingsFragment.create())
+                .commit();
+    }
+
+    private void openAppProperties() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.setData(Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
     }
 }
