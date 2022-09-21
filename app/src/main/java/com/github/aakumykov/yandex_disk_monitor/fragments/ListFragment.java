@@ -20,7 +20,6 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -44,6 +43,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.other.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
