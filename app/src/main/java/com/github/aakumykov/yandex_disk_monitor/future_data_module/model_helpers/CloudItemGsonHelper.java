@@ -10,4 +10,8 @@ public class CloudItemGsonHelper {
     public String toJson(CloudItem cloudItem) {
         return mGson.toJson(cloudItem);
     }
+
+    public CloudItem fromJSON(String json) {
+        return mGson.fromJson(json, CloudItem.class);
+    }
 }

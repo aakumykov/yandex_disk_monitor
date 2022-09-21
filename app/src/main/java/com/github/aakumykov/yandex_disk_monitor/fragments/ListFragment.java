@@ -49,6 +49,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetExistingItemsCountWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetNewItemsWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.SaveItemsWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -223,7 +224,7 @@ public class ListFragment extends BasicFragment implements
                         R.string.MENU_ITEM_refresh,
                         () -> {
 //                            mViewModel.refreshList();
-                            refreshListWithViaManager();
+                            refreshListViaManager();
                         }
                 )
                 , new CustomMenuAction(
@@ -234,7 +235,7 @@ public class ListFragment extends BasicFragment implements
         };
     }
 
-    private void refreshListWithViaManager() {
+    private void refreshListViaManager() {
 
         final OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
                 .addTag(GetExistingItemsCountWorker.TAG)
@@ -244,19 +245,25 @@ public class ListFragment extends BasicFragment implements
                 .addTag(GetNewItemsWorker.TAG)
                 .build();
 
+        final OneTimeWorkRequest saveItems = new OneTimeWorkRequest.Builder(SaveItemsWorker.class)
+                .addTag(SaveItemsWorker.TAG)
+                .build();
 
         final UUID getCountWorkId = getNewItems.getId();
         final UUID getItemsWorkId = getNewItems.getId();
+        final UUID saveItemsWorkerId = saveItems.getId();
 
-        WorkContinuation workContinuation = WorkManager.getInstance(requireContext())
+        final WorkManager workManager = WorkManager.getInstance(requireContext());
+
+        WorkContinuation workContinuation = workManager
                 .beginWith(getItemsCount)
-                .then(getNewItems);
+                .then(getNewItems)
+                .then(saveItems);
 
-        workContinuation.getWorkInfosLiveData().observe(this, new Observer<List<WorkInfo>>() {
+        workManager.getWorkInfoByIdLiveData(saveItemsWorkerId).observe(this, new Observer<WorkInfo>() {
             @Override
-            public void onChanged(List<WorkInfo> workInfos) {
-                for (WorkInfo wi : workInfos)
-                    Log.d(TAG, new ArrayList<>(wi.getTags()).get(0) +" - "+wi.getState());
+            public void onChanged(WorkInfo workInfo) {
+                Log.d(TAG, "onChanged: "+workInfo);
             }
         });
 
