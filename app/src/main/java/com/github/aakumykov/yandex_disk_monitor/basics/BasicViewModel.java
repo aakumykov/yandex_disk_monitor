@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.basics;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -10,9 +11,10 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPage
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.IdlePageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.PageStateManager;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 
-public class BasicViewModel extends ViewModel {
+public class BasicViewModel extends ViewModel implements PageStateManager {
 
     private final MutableLiveData<PageState> mPageStateMutableLiveData = new MutableLiveData<>(new IdlePageState());
     private final SingleLiveEvent<TextMessage> mMessageSingleLiveEvent = new SingleLiveEvent<>();
@@ -49,7 +51,8 @@ public class BasicViewModel extends ViewModel {
     }
 
 
-    private void setPageState(PageState viewState) {
+    @Override
+    public void setPageState(@NonNull PageState viewState) {
         mPageStateMutableLiveData.postValue(viewState);
     }
 }

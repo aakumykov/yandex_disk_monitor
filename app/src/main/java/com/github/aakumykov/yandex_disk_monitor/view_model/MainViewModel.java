@@ -197,4 +197,5 @@ public class MainViewModel extends BasicViewModel {
         mCloudItemRepository.addList(cloudItemList);
         return cloudItemList.size();
     }
+
 }
