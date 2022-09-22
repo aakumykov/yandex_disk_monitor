@@ -124,7 +124,7 @@ public class MainViewModel extends BasicViewModel {
                 resourceKey,
                 null);
 
-        int localItemsCount = mCloudItemRepository.getItemsCount();
+        int localItemsCount = mCloudItemRepository.getExistingItemsCount();
 
         mCompositeDisposable.add(
 

@@ -26,7 +26,7 @@ public class GetExistingItemsCountWorker extends RxWorker {
 
     @NonNull @Override
     public Single<Result> createWork() {
-        return mCloudItemRepository.getItemsCountSingle()
+        return mCloudItemRepository.getExistingItemsCountSingle()
                 .map(new Function<Integer, Result>() {
                     @Override
                     public Result apply(Integer integer) throws Exception {

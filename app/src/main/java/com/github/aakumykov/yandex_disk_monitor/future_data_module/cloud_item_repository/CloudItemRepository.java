@@ -120,11 +120,11 @@ public class CloudItemRepository {
     }
 
 
-    public int getItemsCount() {
+    public int getExistingItemsCount() {
         return mItemsDAO.getItemsCount();
     }
 
-    public Single<Integer> getItemsCountSingle() {
+    public Single<Integer> getExistingItemsCountSingle() {
         return mItemsDAO.getItemsCountSingle();
     }
 }
