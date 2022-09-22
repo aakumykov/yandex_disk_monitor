@@ -124,7 +124,7 @@ public class MainViewModel extends BasicViewModel {
         }
 
         mCompositeDisposable.add(
-                mUpdatesChecker.checkForNewPhoto()
+                mUpdatesChecker.fetchNewPhoto()
 
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())

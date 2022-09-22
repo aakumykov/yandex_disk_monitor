@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,8 +11,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.work.Data;
-import androidx.work.WorkInfo;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -30,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_repository.PreviewFileRepository;
@@ -46,7 +42,6 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.Constants;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -87,7 +82,7 @@ public class ListFragment extends BasicFragment implements
         PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
         ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
-        CloudItemRepository cloudItemRepository = new CloudItemRepository(cloudItemsDAO);
+        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();
 
         PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);
@@ -233,35 +228,6 @@ public class ListFragment extends BasicFragment implements
         };
     }
 
-
-    private void onNewWorkInfo(WorkInfo workInfo) {
-
-        Log.d(TAG, "workInfo: "+workInfo);
-
-        final Data progressData = workInfo.getProgress();
-
-        @Nullable final String opStateName = progressData.getString(Constants.KEY_OPERATION_STATE);
-        if (null == opStateName)
-            return;
-
-        final OpState opState = OpState.valueOf(opStateName);
-
-        switch (opState) {
-            case BUSY:
-                setProgressPageState(new ProgressPageState(R.string.checking_for_new_items));
-                break;
-            case IDLE:
-            case SUCCESS:
-                setIdlePageState();
-                break;
-            case ERROR:
-                // TODO: всплывающее сообщение
-                setErrorPageState(new ErrorPageState(new Exception("Ошибка проверки обновлений")));
-                break;
-            default:
-                EnumUtils.throwUnknownValue(opState);
-        }
-    }
 
 
     @Override

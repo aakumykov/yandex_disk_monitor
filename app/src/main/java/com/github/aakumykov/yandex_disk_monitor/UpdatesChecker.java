@@ -13,6 +13,7 @@ import io.reactivex.functions.Function;
 
 public class UpdatesChecker {
 
+    public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
     private final CloudItemRepository mCloudItemRepository;
     // TODO: Заменить на CloudAdapter
     private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
@@ -25,7 +26,7 @@ public class UpdatesChecker {
     /**
      * @return Количество новых элементов, полученных с сервера.
      */
-    public Single<Integer> checkForNewPhoto() {
+    public Single<Integer> fetchNewPhoto() {
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 

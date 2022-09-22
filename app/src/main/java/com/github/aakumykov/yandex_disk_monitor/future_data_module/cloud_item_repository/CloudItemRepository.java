@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_r
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
@@ -16,14 +17,22 @@ import io.reactivex.Single;
 
 public class CloudItemRepository {
 
+    @Nullable
+    private static CloudItemRepository sOurInstance;
+
     // FIXME: перевести на Rx
 
     private final CloudItemsDAO mItemsDAO;
 
     // TODO: превратить в Синглтон
-    @Deprecated
-    public CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
+    private CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
         mItemsDAO = cloudItemsDAO;
+    }
+
+    public static synchronized CloudItemRepository getInstance() {
+        if (null == sOurInstance)
+            sOurInstance = new CloudItemRepository(App.getAppDatabase().getCloudItemsDAO());
+        return sOurInstance;
     }
 
 
