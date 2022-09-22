@@ -20,6 +20,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -36,7 +37,7 @@ public class MainViewModel extends BasicViewModel {
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
-    private boolean mIsBusy = false;
+    private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
     private final UpdatesChecker mUpdatesChecker;
 
     public MainViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -78,7 +79,7 @@ public class MainViewModel extends BasicViewModel {
 
     public void loadInitialList() {
 
-        if (mIsBusy)
+        if (mIsBusy.get())
             return;
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
@@ -93,11 +94,11 @@ public class MainViewModel extends BasicViewModel {
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
-                            mIsBusy = true;
+                            mIsBusy.set(true);
                             setProgressPageState(R.string.loading_list);
                         })
                         .doOnTerminate(() -> {
-                            mIsBusy = false;
+                            mIsBusy.set(false);
                         })
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
@@ -118,7 +119,7 @@ public class MainViewModel extends BasicViewModel {
 
     public void refreshList() {
 
-        if (mIsBusy) {
+        if (mIsBusy.get()) {
             sendMessageEvent(new SimpleTextMessage(R.string.is_busy));
             return;
         }
@@ -131,6 +132,10 @@ public class MainViewModel extends BasicViewModel {
 
                         .doOnSubscribe(d -> {
                             setProgressPageState(R.string.checking_for_new_items);
+                            mIsBusy.set(true);
+                        })
+                        .doOnTerminate(() -> {
+                            mIsBusy.set(false);
                         })
                         .subscribeWith(new DisposableSingleObserver<Integer>() {
                             @Override
