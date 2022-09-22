@@ -24,7 +24,7 @@ public class UpdatesChecker {
     }
 
     /**
-     * @return Количество новых элементов, полученных с сервера.
+     * @return Число новых элементов, полученных с сервера.
      */
     public Single<Integer> fetchNewPhoto() {
 

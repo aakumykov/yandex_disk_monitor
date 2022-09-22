@@ -1,12 +1,13 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
+
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -19,6 +20,9 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
@@ -26,11 +30,15 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
+
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity
         implements PageTitleManager, ImageDisplayer, Navigator
@@ -50,6 +58,8 @@ public class MainActivity extends AppCompatActivity
 
         if (null == savedInstanceState)
             loadFragment(ListFragment.create());
+
+        processPreferences();
     }
 
     @Override
@@ -90,6 +100,7 @@ public class MainActivity extends AppCompatActivity
                 mCurrentFragment = f;
 
                 updateMenu();
+                updateTitle();
                 updateBackButton();
             }
 
@@ -121,6 +132,11 @@ public class MainActivity extends AppCompatActivity
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
         addDefaultMenuItems(menu);
+    }
+
+    private void updateTitle() {
+        if (mCurrentFragment instanceof HasCustomTitle)
+            setTitle(((HasCustomTitle) mCurrentFragment).getTitle());
     }
 
     private void updateBackButton() {
@@ -221,9 +237,66 @@ public class MainActivity extends AppCompatActivity
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 
         boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
-        int updatesCheckInterval = sharedPreferences.getInt("updates_checking_interval", 60);
-        Log.d(TAG, updatesCheckEnabled+" : "+updatesCheckInterval);
 
+        final int defaultUpdatesCheckingInterval = getResources().getInteger(R.integer.default_updates_check_interval);
+        final String key = getString(R.string.PREF_KEY_updates_checking_interval);
+        int updatesCheckInterval = sharedPreferences.getInt(key, defaultUpdatesCheckingInterval);
 
+        if (updatesCheckEnabled) {
+            unScheduleUpdatesCheck();
+            scheduleUpdatesCheck(updatesCheckInterval);
+        }
+        else
+            unScheduleUpdatesCheck();
     }
+
+    private void scheduleUpdatesCheck(int repeatIntervalMinutes) {
+
+        final PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
+                UpdateCheckWorker.class,
+                (long) repeatIntervalMinutes,
+                TimeUnit.MINUTES,
+                MIN_PERIODIC_FLEX_MILLIS,
+                TimeUnit.MILLISECONDS
+        )
+                .build();
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                GlobalConstants.CHECK_UPDATES_WORK_NAME,
+                ExistingPeriodicWorkPolicy.REPLACE,
+                periodicWorkRequest
+        );
+    }
+
+    private void unScheduleUpdatesCheck() {
+        WorkManager.getInstance(this)
+                .cancelUniqueWork(GlobalConstants.CHECK_UPDATES_WORK_NAME);
+    }
+
+
+/*
+    private boolean saveWorkId(@NonNull UUID workId) {
+        try {
+            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+            sharedPreferences.edit().putString(PrefKeys.KEY_UPDATES_CHECKING_WORK_ID, workId.toString()).apply();
+            return true;
+        }
+        catch (Exception e) {
+            return false;
+        }
+    }
+*/
+
+    /*private void subscribeToUpdatesCheckingProgress(@NonNull UUID workId) {
+        WorkManager.getInstance(this).getWorkInfoByIdLiveData(workId)
+                .observe(this, this::onNewUpdatesCheckWorkInfo);
+    }*/
+
+    /*private void unsubscribeFromUpdatesCheckingProgress() {
+
+    }*/
+
+    /*private void onNewUpdatesCheckWorkInfo(@Nullable WorkInfo workInfo) {
+
+    }*/
 }

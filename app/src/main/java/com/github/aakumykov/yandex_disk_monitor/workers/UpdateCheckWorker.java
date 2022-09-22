@@ -38,6 +38,8 @@ public class UpdateCheckWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
+        Log.d(TAG, "createWork()");
+
         return mUpdatesChecker.fetchNewPhoto()
                 .doOnSubscribe(d -> {
                     setProgressAsync(progressData(WorkState.BUSY));
