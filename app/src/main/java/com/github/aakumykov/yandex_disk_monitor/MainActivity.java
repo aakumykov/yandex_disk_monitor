@@ -35,9 +35,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.update_check_settings.CurrentUpdateCheckSettings;
-import com.github.aakumykov.yandex_disk_monitor.update_check_settings.NewUpdateCheckSettings;
-import com.github.aakumykov.yandex_disk_monitor.update_check_settings.UpdateCheckSettings;
 import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 
@@ -237,7 +234,6 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void processPreferences() {
-/*
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 
         boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
@@ -245,33 +241,16 @@ public class MainActivity extends AppCompatActivity
         final int defaultUpdatesCheckingInterval = getResources().getInteger(R.integer.default_updates_check_interval);
         final String key = getString(R.string.PREF_KEY_updates_checking_interval);
         int updatesCheckInterval = sharedPreferences.getInt(key, defaultUpdatesCheckingInterval);
-*/
 
-        if (updatesCheckEnabled() && scheduleParamsWasChanged()) {
+        if (updatesCheckEnabled) {
             unScheduleUpdatesCheck();
-            scheduleUpdatesCheck();
+            scheduleUpdatesCheck(updatesCheckInterval);
         }
         else
             unScheduleUpdatesCheck();
     }
 
-    private boolean scheduleParamsWasChanged() {
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-
-        final UpdateCheckSettings newSettings = new NewUpdateCheckSettings(sharedPreferences);
-        final UpdateCheckSettings currentSettings = new CurrentUpdateCheckSettings(this, sharedPreferences);
-
-        return currentSettings.equals(newSettings);
-    }
-
-    private boolean updatesCheckEnabled() {
-        return false;
-    }
-
-    private void scheduleUpdatesCheck() {
-
-        int repeatIntervalMinutes =
+    private void scheduleUpdatesCheck(int repeatIntervalMinutes) {
 
         final PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
                 UpdateCheckWorker.class,

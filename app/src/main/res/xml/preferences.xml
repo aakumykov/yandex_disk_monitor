@@ -7,12 +7,12 @@
         android:title="@string/PREFERENCES_category_updates_checking">
 
         <SwitchPreference
-            android:key="check_for_updates"
+            android:key="@string/PREF_KEY_check_for_updates"
             android:defaultValue="true"
             android:title="@string/PREFERENCES_check_for_updates" />
 
         <SeekBarPreference
-            android:key="updates_check_interval"
+            android:key="@string/PREF_KEY_updates_checking_interval"
             android:dependency="@string/PREF_KEY_check_for_updates"
             android:title="@string/PREFERENCES_updates_check_interval"
             app:min="@integer/min_updates_check_interval"
