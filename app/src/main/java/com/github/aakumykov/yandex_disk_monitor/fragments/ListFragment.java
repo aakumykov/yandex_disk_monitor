@@ -13,13 +13,11 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.Data;
-import androidx.work.OneTimeWorkRequest;
-import androidx.work.WorkContinuation;
 import androidx.work.WorkInfo;
-import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
@@ -42,21 +40,17 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.other.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.Constants;
-import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetExistingItemsCountWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.GetNewItemsWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.check_for_upgates.SaveItemsWorker;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 import java.util.List;
-import java.util.UUID;
 
 import io.reactivex.disposables.CompositeDisposable;
 
@@ -99,12 +93,17 @@ public class ListFragment extends BasicFragment implements
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
+        YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
+
+        UpdatesChecker updatesChecker = new UpdatesChecker(cloudItemRepository, yandexDiskCloudAdapter);
+
         MainViewModelFactory factory = new MainViewModelFactory(
                 cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,
                 downloadLinkManager,
-                imageDownloadManager
+                imageDownloadManager,
+                updatesChecker
         );
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
@@ -224,10 +223,7 @@ public class ListFragment extends BasicFragment implements
                 , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
-                        () -> {
-//                            mViewModel.refreshList();
-                            refreshListViaWorkManager();
-                        }
+                        () -> mViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
@@ -237,36 +233,6 @@ public class ListFragment extends BasicFragment implements
         };
     }
 
-    private void refreshListViaWorkManager() {
-
-        final OneTimeWorkRequest getItemsCount = new OneTimeWorkRequest.Builder(GetExistingItemsCountWorker.class)
-                .addTag(GetExistingItemsCountWorker.TAG)
-                .build();
-
-        final OneTimeWorkRequest getNewItems = new OneTimeWorkRequest.Builder(GetNewItemsWorker.class)
-                .addTag(GetNewItemsWorker.TAG)
-                .build();
-
-        final OneTimeWorkRequest saveItems = new OneTimeWorkRequest.Builder(SaveItemsWorker.class)
-                .addTag(SaveItemsWorker.TAG)
-                .build();
-
-        final UUID getCountWorkId = getNewItems.getId();
-        final UUID getItemsWorkId = getNewItems.getId();
-        final UUID saveItemsWorkerId = saveItems.getId();
-
-        final WorkManager workManager = WorkManager.getInstance(requireContext());
-
-        WorkContinuation workContinuation = workManager
-                .beginWith(getItemsCount)
-                .then(getNewItems)
-                .then(saveItems);
-
-        workManager.getWorkInfoByIdLiveData(getItemsWorkId)
-                .observe(this, this::onNewWorkInfo);
-
-        workContinuation.enqueue();
-    }
 
     private void onNewWorkInfo(WorkInfo workInfo) {
 

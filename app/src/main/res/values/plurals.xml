@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="new_elements">
+        <item quantity="zero">%1$d новых элементов</item>
+        <item quantity="one">%1$d новый элемент</item>
+        <item quantity="two">%1$d новых элемента</item>
+        <item quantity="few">%1$d новых элемента</item>
+        <item quantity="many">%1$d новых элементов</item>
+    </plurals>
+</resources>

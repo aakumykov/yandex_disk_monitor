@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
@@ -18,18 +19,21 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
+    private final UpdatesChecker mUpdatesChecker;
 
     public MainViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
-                                ImageDownloadManager imageDownloadManager
+                                ImageDownloadManager imageDownloadManager,
+                                UpdatesChecker updatesChecker
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
+        mUpdatesChecker = updatesChecker;
     }
 
     @NonNull @Override
@@ -39,7 +43,8 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
                 mCloudItemRepository,
                 mPreviewDownloadManager,
                 mDownloadLinkManager,
-                mImageDownloadManager
+                mImageDownloadManager,
+                mUpdatesChecker
         );
     }
 }

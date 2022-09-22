@@ -11,8 +11,8 @@ import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.IdlePageS
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageStateManager;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
-import com.github.aakumykov.yandex_disk_monitor.other.TextMessage;
 
 public class BasicViewModel extends ViewModel implements PageStateManager {
 

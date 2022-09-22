@@ -6,36 +6,39 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
-public class TextMessage {
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+
+public class SimpleTextMessage implements TextMessage {
 
     private final int mStringRes;
     @Nullable private final String mString;
-    private final Object[] mFormatArgumetns;
+    private final Object[] mFormatArguments;
 
 
-    public TextMessage(@StringRes int stringRes) {
+    public SimpleTextMessage(@StringRes int stringRes) {
         mStringRes = stringRes;
         mString = null;
-        mFormatArgumetns = null;
+        mFormatArguments = null;
     }
 
-    public TextMessage(@Nullable String string) {
+    public SimpleTextMessage(@Nullable String string) {
         mStringRes = 0;
         mString = string;
-        mFormatArgumetns = null;
+        mFormatArguments = null;
     }
 
-    public TextMessage(@StringRes int stringRes, Object... formatArguments) {
+    public SimpleTextMessage(@StringRes int stringRes, Object... formatArguments) {
         mStringRes = stringRes;
         mString = null;
-        mFormatArgumetns = formatArguments;
+        mFormatArguments = formatArguments;
     }
 
 
+    @Override
     public String get(@NonNull Context context) {
 
-        if (null != mFormatArgumetns && mStringRes > 0)
-            return context.getResources().getString(mStringRes, mFormatArgumetns);
+        if (null != mFormatArguments && mStringRes > 0)
+            return context.getResources().getString(mStringRes, mFormatArguments);
         else if (mStringRes > 0)
             return context.getResources().getString(mStringRes);
         else if (null != mString)

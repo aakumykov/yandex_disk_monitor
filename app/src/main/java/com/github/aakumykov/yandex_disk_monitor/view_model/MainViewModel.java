@@ -5,6 +5,7 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
@@ -13,7 +14,8 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
@@ -35,18 +37,21 @@ public class MainViewModel extends BasicViewModel {
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
     private boolean mIsBusy = false;
+    private final UpdatesChecker mUpdatesChecker;
 
     public MainViewModel(CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
-                         ImageDownloadManager imageDownloadManager
+                         ImageDownloadManager imageDownloadManager,
+                         UpdatesChecker updatesChecker
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
+        mUpdatesChecker = updatesChecker;
 
         // FIXME: заменить на репозитоний
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
@@ -114,37 +119,24 @@ public class MainViewModel extends BasicViewModel {
     public void refreshList() {
 
         if (mIsBusy) {
-            sendMessageEvent(new TextMessage(R.string.is_busy));
+            sendMessageEvent(new SimpleTextMessage(R.string.is_busy));
             return;
         }
 
-        final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
-
-        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
-                resourceKey,
-                null);
-
-        int localItemsCount = mCloudItemRepository.getExistingItemsCount();
-
         mCompositeDisposable.add(
+                mUpdatesChecker.checkForNewPhoto()
 
-                mCloudAdapter
-                        .getListFromOffset(requestParams, localItemsCount)
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
+
                         .doOnSubscribe(d -> {
                             setProgressPageState(R.string.checking_for_new_items);
-                            mIsBusy = true;
                         })
-                        .doOnTerminate(() -> {
-                            mIsBusy = false;
-                        })
-                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                        .subscribeWith(new DisposableSingleObserver<Integer>() {
                             @Override
-                            public void onSuccess(List<CloudItem> cloudItemList) {
+                            public void onSuccess(Integer integer) {
                                 setIdlePageState();
-                                int count = processUpdatesList(cloudItemList);
-                                sendMessageEvent(new TextMessage(R.string.new_items_received, count));
+                                sendMessageEvent(new PluralTextMessage(R.plurals.new_elements, integer));
                             }
 
                             @Override
