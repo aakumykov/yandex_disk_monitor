@@ -65,6 +65,10 @@ public class ListFragment extends BasicFragment implements
         return new ListFragment();
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -128,6 +132,11 @@ public class ListFragment extends BasicFragment implements
     public void onDestroyView() {
         super.onDestroyView();
         mViewBinding = null;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
     }
 
     @Override
@@ -233,7 +242,7 @@ public class ListFragment extends BasicFragment implements
     @Override
     public void onItemClicked(CloudItem cloudItem) {
         if (cloudItem.hasImage())
-            mImageDisplayer.displayImage(cloudItem);
+            mImageDisplayer.goToDisplayImage(cloudItem);
         else
             toast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }

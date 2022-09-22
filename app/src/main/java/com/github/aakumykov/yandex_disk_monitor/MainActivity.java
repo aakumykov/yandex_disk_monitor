@@ -1,10 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -16,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
@@ -27,10 +30,12 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
 
 public class MainActivity extends AppCompatActivity
         implements PageTitleManager, ImageDisplayer, Navigator
 {
+    private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
@@ -40,32 +45,11 @@ public class MainActivity extends AppCompatActivity
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(mViewBinding.getRoot());
-
-        setSupportActionBar(mViewBinding.toolbar);
-
-        mFragmentManager = getSupportFragmentManager();
-
-        mFragmentLifecycleCallback = new FragmentManager.FragmentLifecycleCallbacks() {
-            @Override
-            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
-                                              @NonNull View v, @Nullable Bundle savedInstanceState) {
-                super.onFragmentViewCreated(fm, f, v, savedInstanceState);
-
-                mCurrentFragment = f;
-
-                updateMenu();
-                updateBackButton();
-            }
-        };
-
-        mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+        prepareLayout();
+        prepareFragmentManager();
 
         if (null == savedInstanceState)
-            mFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainerView, ListFragment.create(), null)
-                    .commit();
+            loadFragment(ListFragment.create());
     }
 
     @Override
@@ -87,19 +71,56 @@ public class MainActivity extends AppCompatActivity
     }
 
 
+    private void prepareLayout() {
+        mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(mViewBinding.getRoot());
+
+        setSupportActionBar(mViewBinding.toolbar);
+    }
+
+    private void prepareFragmentManager() {
+        mFragmentManager = getSupportFragmentManager();
+
+        mFragmentLifecycleCallback = new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
+                                              @NonNull View v, @Nullable Bundle savedInstanceState) {
+                super.onFragmentViewCreated(fm, f, v, savedInstanceState);
+
+                mCurrentFragment = f;
+
+                updateMenu();
+                updateBackButton();
+            }
+
+            @Override
+            public void onFragmentDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentDestroyed(fm, f);
+
+                if (f instanceof SettingsFragment)
+                    processPreferences();
+            }
+        };
+
+        mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+    }
+
+    private void loadFragment(Fragment fragment) {
+        mFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainerView, fragment, null)
+                .commit();
+    }
+
+
     private void updateMenu() {
 
-        clearMenu();
+        Menu menu = mViewBinding.toolbar.getMenu();
+        menu.clear();
 
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
-        addDefaultMenu();
-    }
-
-    private void clearMenu() {
-        Menu menu = mViewBinding.toolbar.getMenu();
-        menu.clear();
+        addDefaultMenuItems(menu);
     }
 
     private void updateBackButton() {
@@ -134,30 +155,21 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    private void addDefaultMenu() {
+    private void addDefaultMenuItems(Menu menu) {
 
-        Menu menu = mViewBinding.toolbar.getMenu();
         getMenuInflater().inflate(R.menu.default_menu, menu);
 
-
         MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
-            openAppProperties();
+            openAndroidAppProperties();
             return true;
         });
-        colorizeMenuIcon(menuItem1);
-
+        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);
 
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
-            openSettings();
+            goToPreferences();
             return true;
         });
-        colorizeMenuIcon(menuItem2);
-    }
-
-    private void colorizeMenuIcon(MenuItem menuItem) {
-        Drawable icon = menuItem.getIcon();
-        icon.setTint(Color.WHITE);
-        menuItem.setIcon(icon);
+        IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
     }
 
 
@@ -167,7 +179,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void displayImage(CloudItem cloudItem) {
+    public void goToDisplayImage(CloudItem cloudItem) {
 
         Bundle arguments = new Bundle();
         arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
@@ -189,7 +201,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void openSettings() {
+    public void goToPreferences() {
         mFragmentManager.beginTransaction()
                 .addToBackStack(null)
                 .setReorderingAllowed(true)
@@ -197,10 +209,21 @@ public class MainActivity extends AppCompatActivity
                 .commit();
     }
 
-    private void openAppProperties() {
+
+    private void openAndroidAppProperties() {
         Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.setData(Uri.parse("package:" + getPackageName()));
         startActivity(intent);
+    }
+
+    private void processPreferences() {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+
+        boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
+        int updatesCheckInterval = sharedPreferences.getInt("updates_checking_interval", 60);
+        Log.d(TAG, updatesCheckEnabled+" : "+updatesCheckInterval);
+
+
     }
 }
