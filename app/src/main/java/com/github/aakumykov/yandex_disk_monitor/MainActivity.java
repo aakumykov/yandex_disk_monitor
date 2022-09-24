@@ -238,9 +238,12 @@ public class MainActivity extends AppCompatActivity
 
         boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
 
-        final int defaultUpdatesCheckingInterval = getResources().getInteger(R.integer.default_updates_check_interval);
+        final int defaultInterval = (BuildConfig.DEBUG) ?
+                getResources().getInteger(R.integer.debug_updates_check_interval) :
+                getResources().getInteger(R.integer.default_updates_check_interval);
+
         final String key = getString(R.string.PREF_KEY_updates_checking_interval);
-        int updatesCheckInterval = sharedPreferences.getInt(key, defaultUpdatesCheckingInterval);
+        int updatesCheckInterval = sharedPreferences.getInt(key, defaultInterval);
 
         if (updatesCheckEnabled) {
             unScheduleUpdatesCheck();
