@@ -16,6 +16,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationChannelCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -24,6 +26,7 @@ import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
@@ -60,6 +63,7 @@ public class MainActivity extends AppCompatActivity
             loadFragment(ListFragment.create());
 
         processPreferences();
+        prepareNotificationChannel();
     }
 
     @Override
@@ -302,4 +306,28 @@ public class MainActivity extends AppCompatActivity
     /*private void onNewUpdatesCheckWorkInfo(@Nullable WorkInfo workInfo) {
 
     }*/
+
+
+    private void prepareNotificationChannel() {
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+
+//        if (null != notificationManager.getNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID))
+//        notificationManager.deleteNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID);
+
+        notificationManager.createNotificationChannel(notificationChannel());
+    }
+
+    private NotificationChannelCompat notificationChannel() {
+
+        return new NotificationChannelCompat.Builder(
+                NotificationsConfig.UPDATES_CHECK_CHANNEL_ID,
+                NotificationManagerCompat.IMPORTANCE_LOW
+        )
+                .setName(getString(R.string.NOTIFICATION_CHANNEL_updates_check_channel_name))
+                .setDescription(getString(R.string.NOTIFICATION_CHANNEL_updates_check_channel_description))
+                .build();
+    }
+
+
 }
