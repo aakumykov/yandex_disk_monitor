@@ -179,7 +179,7 @@ public class ListFragment extends BasicFragment implements
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {
-        toast(textMessage.get(requireContext()));
+        toast(textMessage.getText(requireContext()));
     }
 
 

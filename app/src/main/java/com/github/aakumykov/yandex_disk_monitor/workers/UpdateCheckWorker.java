@@ -1,16 +1,25 @@
 package com.github.aakumykov.yandex_disk_monitor.workers;
 
+import android.app.Notification;
 import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.work.Data;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
+import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.utils.MyDateUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import io.reactivex.Single;
@@ -38,8 +47,6 @@ public class UpdateCheckWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
-        Log.d(TAG, "createWork()");
-
         return mUpdatesChecker.fetchNewPhoto()
                 .doOnSubscribe(d -> {
                     setProgressAsync(progressData(WorkState.BUSY));
@@ -50,17 +57,59 @@ public class UpdateCheckWorker extends RxWorker {
                 .doOnError(e -> {
                     setProgressAsync(progressData(WorkState.ERROR));
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
+                            ExceptionUtils.getErrorMessage(e));
                 })
                 .flatMap(new Function<Integer, SingleSource<? extends Result>>() {
                     @Override
-                    public SingleSource<? extends Result> apply(Integer integer) throws Exception {
+                    public SingleSource<? extends Result> apply(Integer count) throws Exception {
                         final Data outputData = new Data.Builder()
-                                .putInt(UpdatesChecker.KEY_NEW_ITEMS_COUNT, integer)
+                                .putInt(UpdatesChecker.KEY_NEW_ITEMS_COUNT, count)
                                 .build();
+
+                        showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
+
                         return Single.just(Result.success(outputData));
                     }
                 });
 
+    }
+
+    private void showSuccessNotification(TextMessage textMessage) {
+        String text = textMessage.getText(getApplicationContext());
+
+        final int id = textMessage.hashCode();
+
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
+                .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
+                .setSmallIcon(R.drawable.ic_updates_check_success)
+                .setUsesChronometer(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build();
+
+        displayNotification(id, notification);
+    }
+
+    private void showErrorNotification(TextMessage textMessage, String errorDetails) {
+
+        String text = textMessage.getText(getApplicationContext());
+
+        final int id = textMessage.hashCode();
+
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
+                .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
+                .setContentText(errorDetails)
+                .setSmallIcon(R.drawable.ic_updates_check_error)
+//                .setStyle(new NotificationCompat.BigTextStyle())
+                .setUsesChronometer(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build();
+
+        displayNotification(id, notification);
+    }
+
+    private void displayNotification(int id, Notification notification) {
+        NotificationManagerCompat.from(getApplicationContext()).notify(id, notification);
     }
 
     private Data progressData(@NonNull WorkState workState) {

@@ -35,7 +35,7 @@ public class SimpleTextMessage implements TextMessage {
 
 
     @Override
-    public String get(@NonNull Context context) {
+    public String getText(@NonNull Context context) {
 
         if (null != mFormatArguments && mStringRes > 0)
             return context.getResources().getString(mStringRes, mFormatArguments);

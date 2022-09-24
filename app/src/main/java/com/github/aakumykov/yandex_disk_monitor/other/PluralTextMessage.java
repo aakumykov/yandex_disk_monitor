@@ -18,7 +18,7 @@ public class PluralTextMessage implements TextMessage {
     }
 
     @Override
-    public String get(@NonNull Context context) {
+    public String getText(@NonNull Context context) {
         return context.getResources().getQuantityString(mPluralRes, mQuantity, mQuantity);
     }
 }
