@@ -215,11 +215,16 @@ public class MainActivity extends BasicActivity
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
 
 
-        menu.add(Menu.NONE, R.id.actionNewItems, Menu.NONE, R.string.MENU_ITEM_new_items);
-        menu.findItem(R.id.actionNewItems).setOnMenuItemClickListener(item -> {
+        final int menuId = View.generateViewId();
+        menu.add(Menu.NONE, menuId, Menu.NONE, R.string.MENU_ITEM_new_items);
+        final MenuItem newItemsMenuItem = menu.findItem(menuId);
+        newItemsMenuItem.setIcon(R.drawable.ic_new_items);
+        newItemsMenuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        newItemsMenuItem.setOnMenuItemClickListener(item -> {
             goToNewItems();
             return true;
         });
+        IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);
     }
 
 
