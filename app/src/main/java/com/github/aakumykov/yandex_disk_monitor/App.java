@@ -18,7 +18,8 @@ import java.util.Date;
 public class App extends Application {
 
     private static final String SHARED_PREFS_NAME = "app_preferences";
-    private static final String KEY_LAST_LAUNCH_TIME = "LAST_LAUNCH_TIME";
+    private static final String KEY_OLD_LAUNCH_TIME = "OLD_LAUNCH_TIME";
+    private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
 
     @Override
@@ -45,6 +46,11 @@ public class App extends Application {
     private void saveLaunchTime() {
         final SharedPreferences sp = getSharedPreferences(SHARED_PREFS_NAME, MODE_PRIVATE);
 
+        final long previousLaunchTime = sp.getLong(KEY_CURRENT_LAUNCH_TIME, 0L);
+        final long currentTime = new Date().getTime();
+
+        sp.edit().putLong(KEY_OLD_LAUNCH_TIME, previousLaunchTime).apply();
+        sp.edit().putLong(KEY_CURRENT_LAUNCH_TIME, currentTime).apply();
     }
 
     private void createCacheDirIfNotExists(String dirName) {
@@ -62,16 +68,7 @@ public class App extends Application {
 
 
     public static long getLastLaunchTime(@NonNull Context context) {
-        return shredPrefs(context).getLong(KEY_LAST_LAUNCH_TIME, 0L);
-    }
-
-    private void saveNewLaunchTime() {
-        shredPrefs().edit()
-                .putLong(KEY_LAST_LAUNCH_TIME, new Date().getTime())
-                .apply();
-    }
-
-    private static SharedPreferences shredPrefs(@NonNull Context context) {
-        return context.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
+        return context.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
+                .getLong(KEY_OLD_LAUNCH_TIME, 0L);
     }
 }
