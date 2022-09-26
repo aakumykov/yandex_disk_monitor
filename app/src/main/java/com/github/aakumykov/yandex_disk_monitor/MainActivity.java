@@ -15,17 +15,19 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationChannelCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Observer;
 import androidx.preference.PreferenceManager;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.Operation;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
@@ -43,7 +45,7 @@ import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 
 import java.util.concurrent.TimeUnit;
 
-public class MainActivity extends AppCompatActivity
+public class MainActivity extends BasicActivity
         implements PageTitleManager, ImageDisplayer, Navigator
 {
     private static final String TAG = MainActivity.class.getSimpleName();
@@ -272,40 +274,30 @@ public class MainActivity extends AppCompatActivity
                 GlobalConstants.CHECK_UPDATES_WORK_NAME,
                 ExistingPeriodicWorkPolicy.REPLACE,
                 periodicWorkRequest
-        );
+        ).getState().observe(this, new Observer<Operation.State>() {
+            @Override
+            public void onChanged(Operation.State state) {
+                if (state instanceof Operation.State.SUCCESS)
+                    showToast(getString(R.string.updates_check_is_scheduled));
+                else if (state instanceof Operation.State.FAILURE)
+                    showToast(getString(R.string.error_scheduling_updates_check));
+            }
+        });
     }
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(this)
-                .cancelUniqueWork(GlobalConstants.CHECK_UPDATES_WORK_NAME);
+                .cancelUniqueWork(GlobalConstants.CHECK_UPDATES_WORK_NAME)
+                .getState().observe(this, new Observer<Operation.State>() {
+                    @Override
+                    public void onChanged(Operation.State state) {
+                        if (state instanceof Operation.State.SUCCESS)
+                            showToast(getString(R.string.updates_check_is_unscheduled));
+                        else if (state instanceof Operation.State.FAILURE)
+                            showToast(getString(R.string.error_unscheduling_updates_check));
+                    }
+                });
     }
-
-
-/*
-    private boolean saveWorkId(@NonNull UUID workId) {
-        try {
-            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-            sharedPreferences.edit().putString(PrefKeys.KEY_UPDATES_CHECKING_WORK_ID, workId.toString()).apply();
-            return true;
-        }
-        catch (Exception e) {
-            return false;
-        }
-    }
-*/
-
-    /*private void subscribeToUpdatesCheckingProgress(@NonNull UUID workId) {
-        WorkManager.getInstance(this).getWorkInfoByIdLiveData(workId)
-                .observe(this, this::onNewUpdatesCheckWorkInfo);
-    }*/
-
-    /*private void unsubscribeFromUpdatesCheckingProgress() {
-
-    }*/
-
-    /*private void onNewUpdatesCheckWorkInfo(@Nullable WorkInfo workInfo) {
-
-    }*/
 
 
     private void prepareNotificationChannel() {

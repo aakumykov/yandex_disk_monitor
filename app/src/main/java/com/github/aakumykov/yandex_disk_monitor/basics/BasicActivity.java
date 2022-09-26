@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.basics;
 
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.IdRes;
 import androidx.appcompat.app.AppCompatActivity;
@@ -89,5 +90,10 @@ public class BasicActivity extends AppCompatActivity {
         View view = findViewById(viewId);
         if (null != view)
             view.setVisibility(View.GONE);
+    }
+
+
+    protected void showToast(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
 }
