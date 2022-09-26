@@ -100,7 +100,7 @@ public class UpdateCheckWorker extends RxWorker {
                 .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
                 .setContentText(errorDetails)
                 .setSmallIcon(R.drawable.ic_updates_check_error)
-//                .setStyle(new NotificationCompat.BigTextStyle())
+                .setStyle(new NotificationCompat.BigTextStyle())
                 .setUsesChronometer(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
