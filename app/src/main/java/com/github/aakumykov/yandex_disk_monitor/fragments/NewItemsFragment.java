@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 
+import java.util.Date;
 import java.util.List;
 
 public class NewItemsFragment extends ListFragment {
@@ -28,8 +30,10 @@ public class NewItemsFragment extends ListFragment {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        super.onCreateView(inflater, container, savedInstanceState);
 
-        mLastLaunchTime = restoreLastLaunchTime();
+        mLastLaunchTime = restoreOldLaunchTime();
+        saveNewLaunchTime();
 
         return inflater.inflate(R.layout.fragment_with_list, container, false);
     }
@@ -44,8 +48,19 @@ public class NewItemsFragment extends ListFragment {
         return getString(R.string.NEW_ITEMS_FRAGMENT_page_title);
     }
 
-    private long restoreLastLaunchTime() {
-        return requireContext().getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
-                .getLong(KEY_LAST_LAUNCH_TIME, 0L);
+
+    private long restoreOldLaunchTime() {
+        return shredPrefs().getLong(KEY_LAST_LAUNCH_TIME, 0L);
+    }
+
+    private void saveNewLaunchTime() {
+        shredPrefs().edit()
+                .putLong(KEY_LAST_LAUNCH_TIME, new Date().getTime())
+                .apply();
+    }
+
+    private SharedPreferences shredPrefs() {
+        return requireContext().getSharedPreferences(SHARED_PREFS_NAME,
+                Context.MODE_PRIVATE);
     }
 }
