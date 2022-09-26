@@ -28,7 +28,7 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity
         prepareFragmentManager();
 
         if (null == savedInstanceState)
-            loadFragment(ListFragment.create());
+            loadFragment(AllItemsFragment.create());
 
         processPreferences();
         prepareNotificationChannel();

@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -33,6 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_reposito
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.room.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
@@ -47,10 +49,8 @@ import com.yandex.disk.rest.json.Resource;
 import java.io.File;
 import java.util.List;
 
-import io.reactivex.disposables.CompositeDisposable;
-
-public class ListFragment extends BasicFragment implements
-        HasCustomActions, ItemClickListener {
+public abstract class ListFragment extends BasicFragment implements
+        HasCustomActions, ItemClickListener, HasCustomTitle {
 
     private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentWithListBinding mViewBinding;
@@ -58,17 +58,6 @@ public class ListFragment extends BasicFragment implements
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
     private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
     private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
-
-    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
-
-    public static ListFragment create() {
-        return new ListFragment();
-    }
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -135,27 +124,19 @@ public class ListFragment extends BasicFragment implements
     }
 
     @Override
-    public void onDestroy() {
-        super.onDestroy();
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        /*if (null == savedInstanceState)
-            mViewModel.refreshList();*/
-    }
-
-    @Override
     public void onStart() {
         super.onStart();
-
+        // FIXME: кажется, из-за этого артефакты при разблокировке экрана
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
-        mViewModel.getListLiveData().observe(this, this::onListChanged);
+        getListLiveData().observe(this, this::onListChanged);
         mViewModel.getMessageEvent().observe(this, this::onNewMessageEvent);
     }
 
+    protected abstract LiveData<List<CloudItem>> getListLiveData();
+
+    protected MainViewModel viewModel() {
+        return mViewModel;
+    }
 
     private void onPageStateChanged(PageState pageState) {
         switch (pageState.mode) {

@@ -1,0 +1,25 @@
+package com.github.aakumykov.yandex_disk_monitor.fragments;
+
+import androidx.lifecycle.LiveData;
+
+import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+
+import java.util.List;
+
+public class AllItemsFragment extends ListFragment {
+
+
+    public static AllItemsFragment create() {
+        return new AllItemsFragment();
+    }
+
+    @Override
+    protected LiveData<List<CloudItem>> getListLiveData() {
+        return viewModel().getListLiveData();
+    }
+
+    @Override
+    public String getTitle() {
+        return requireContext().getString(R.string.ALL_ITEMS_FRAGMENT_page_title);
+    }
+}
