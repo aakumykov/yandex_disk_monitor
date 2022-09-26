@@ -318,7 +318,7 @@ public class MainActivity extends BasicActivity
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(this)
                 .cancelUniqueWork(GlobalConstants.CHECK_UPDATES_WORK_NAME)
-                .getState().observe(this, new Observer<Operation.State>() {
+                /*.getState().observe(this, new Observer<Operation.State>() {
                     @Override
                     public void onChanged(Operation.State state) {
                         if (state instanceof Operation.State.SUCCESS)
@@ -326,7 +326,7 @@ public class MainActivity extends BasicActivity
                         else if (state instanceof Operation.State.FAILURE)
                             showToast(getString(R.string.error_unscheduling_updates_check));
                     }
-                });
+                })*/;
     }
 
 
