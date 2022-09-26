@@ -73,7 +73,7 @@ public class MainViewModel extends BasicViewModel {
     }
 
 
-    public LiveData<List<CloudItem>> getListLiveData() {
+    public LiveData<List<CloudItem>> getAllItemsLiveData() {
         return mCloudItemRepository.getAllItems();
     }
 
@@ -195,4 +195,7 @@ public class MainViewModel extends BasicViewModel {
         return cloudItemList.size();
     }
 
+    public LiveData<List<CloudItem>> getNewItemsLiveData() {
+        return null;
+    }
 }
