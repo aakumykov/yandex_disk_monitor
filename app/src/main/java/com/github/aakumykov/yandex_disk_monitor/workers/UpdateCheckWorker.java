@@ -63,11 +63,13 @@ public class UpdateCheckWorker extends RxWorker {
                 .flatMap(new Function<Integer, SingleSource<? extends Result>>() {
                     @Override
                     public SingleSource<? extends Result> apply(Integer count) throws Exception {
+
+                        if (count > 0)
+                            showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
+
                         final Data outputData = new Data.Builder()
                                 .putInt(UpdatesChecker.KEY_NEW_ITEMS_COUNT, count)
                                 .build();
-
-                        showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
 
                         return Single.just(Result.success(outputData));
                     }
