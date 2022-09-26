@@ -35,4 +35,6 @@
     <string name="updates_check_is_unscheduled">Проверка обновлений выключена</string>
     <string name="error_unscheduling_updates_check">Ошибка выключения проверки обновлений</string>
     <string name="MENU_ITEM_new_items">Новые элементы</string>
+    <string name="TAB_all_items">Все элементы</string>
+    <string name="TAB_new_items">Новые</string>
 </resources>
