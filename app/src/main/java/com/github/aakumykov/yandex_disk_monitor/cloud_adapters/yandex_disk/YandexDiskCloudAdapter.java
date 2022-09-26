@@ -9,6 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.web_apis.YandexDiskWebApi;
 import com.yandex.disk.rest.json.Link;
 import com.yandex.disk.rest.json.Resource;
 
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -75,6 +76,9 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
     @Override
     public CloudItem resource2cloudItem(@NonNull Resource resource) {
+
+        final long fetchTime = new Date().getTime();
+
         return new CloudItem(
                 resource.getName(),
                 resource.isDir(),
@@ -83,6 +87,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
                 resource.getPreview(),
                 resource.getCreated().getTime(),
                 resource.getModified().getTime(),
+                fetchTime,
                 fileNameForResource(resource)
         );
     }

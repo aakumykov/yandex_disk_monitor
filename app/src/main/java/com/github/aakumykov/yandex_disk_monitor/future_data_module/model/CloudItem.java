@@ -33,6 +33,9 @@ public class CloudItem {
     @ColumnInfo(name = "m_time")
     public final long mTime;
 
+    @ColumnInfo(name = "fetch_time")
+    public final long fetchTime;
+
     @ColumnInfo(name = "id_dir")
     public final boolean isDir;
 
@@ -91,6 +94,7 @@ public class CloudItem {
                      @Nullable String previewURL,
                      long cTime,
                      long mTime,
+                     long fetchTime,
                      @NonNull String fileName
     ) {
         this.name = name;
@@ -100,6 +104,7 @@ public class CloudItem {
         this.previewURL = previewURL;
         this.cTime = cTime;
         this.mTime = mTime;
+        this.fetchTime = fetchTime;
         this.fileName = fileName;
 
         mPreviewState = OpState.IDLE;

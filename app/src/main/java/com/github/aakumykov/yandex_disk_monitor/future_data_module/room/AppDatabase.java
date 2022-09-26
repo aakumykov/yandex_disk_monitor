@@ -7,7 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 
 @Database(
         entities = { CloudItem.class },
-        version = 16
+        version = 17
 )
 public abstract class AppDatabase extends RoomDatabase {
 
