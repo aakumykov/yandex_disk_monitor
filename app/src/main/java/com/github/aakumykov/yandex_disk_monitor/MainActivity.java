@@ -300,33 +300,6 @@ public class MainActivity extends BasicActivity
     }
 
 
-/*
-    private boolean saveWorkId(@NonNull UUID workId) {
-        try {
-            SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-            sharedPreferences.edit().putString(PrefKeys.KEY_UPDATES_CHECKING_WORK_ID, workId.toString()).apply();
-            return true;
-        }
-        catch (Exception e) {
-            return false;
-        }
-    }
-*/
-
-    /*private void subscribeToUpdatesCheckingProgress(@NonNull UUID workId) {
-        WorkManager.getInstance(this).getWorkInfoByIdLiveData(workId)
-                .observe(this, this::onNewUpdatesCheckWorkInfo);
-    }*/
-
-    /*private void unsubscribeFromUpdatesCheckingProgress() {
-
-    }*/
-
-    /*private void onNewUpdatesCheckWorkInfo(@Nullable WorkInfo workInfo) {
-
-    }*/
-
-
     private void prepareNotificationChannel() {
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
