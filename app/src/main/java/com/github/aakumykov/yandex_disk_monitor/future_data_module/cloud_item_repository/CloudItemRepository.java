@@ -136,4 +136,8 @@ public class CloudItemRepository {
     public Single<Integer> getExistingItemsCountSingle() {
         return mItemsDAO.getItemsCountSingle();
     }
+
+    public LiveData<List<CloudItem>> getNewItems(long fromTime) {
+        return mItemsDAO.getNewItems(fromTime);
+    }
 }

@@ -23,6 +23,9 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItems();
 
+    @Query("SELECT * FROM cloud_items WHERE c_time > :fromTime")
+    public abstract LiveData<List<CloudItem>> getNewItems(long fromTime);
+
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
     public abstract boolean hasItem(String name);
 
@@ -129,4 +132,7 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT count(*) FROM cloud_items")
     public abstract Single<Integer> getItemsCountSingle();
+
+
+
 }

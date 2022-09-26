@@ -195,7 +195,7 @@ public class MainViewModel extends BasicViewModel {
         return cloudItemList.size();
     }
 
-    public LiveData<List<CloudItem>> getNewItemsLiveData() {
-        return null;
+    public LiveData<List<CloudItem>> getNewItemsLiveData(long lastLaunchTime) {
+        return mCloudItemRepository.getNewItems(lastLaunchTime);
     }
 }

@@ -31,6 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
@@ -62,7 +63,7 @@ public class MainActivity extends BasicActivity
         prepareFragmentManager();
 
         if (null == savedInstanceState)
-            loadFragment(AllItemsFragment.create());
+            setFragment(AllItemsFragment.create());
 
         processPreferences();
         prepareNotificationChannel();
@@ -122,9 +123,28 @@ public class MainActivity extends BasicActivity
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void loadFragment(Fragment fragment) {
+    /**
+     * Отображает фрагмент, очищая стопку фрагментов.
+     * @param fragment
+     */
+    private void setFragment(@NonNull Fragment fragment) {
+
+        mFragmentManager.clearBackStack(null);
+
         mFragmentManager.beginTransaction()
                 .replace(R.id.fragmentContainerView, fragment, null)
+                .commit();
+    }
+
+    /**
+     * Отображает фрагмент, добавляя его в стопку.
+     * @param fragment
+     */
+    private void loadFragment(@NonNull Fragment fragment) {
+        mFragmentManager.beginTransaction()
+                .addToBackStack(null)
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, fragment)
                 .commit();
     }
 
@@ -187,11 +207,19 @@ public class MainActivity extends BasicActivity
         });
         IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);
 
+
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
             goToPreferences();
             return true;
         });
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
+
+
+        menu.add(Menu.NONE, R.id.actionNewItems, Menu.NONE, R.string.MENU_ITEM_new_items);
+        menu.findItem(R.id.actionNewItems).setOnMenuItemClickListener(item -> {
+            goToNewItems();
+            return true;
+        });
     }
 
 
@@ -210,11 +238,7 @@ public class MainActivity extends BasicActivity
         ViewFragment fragment = ViewFragment.create();
         fragment.setArguments(arguments);
 
-        mFragmentManager.beginTransaction()
-                .addToBackStack(null)
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, fragment)
-                .commit();
+        loadFragment(fragment);
     }
 
     @Override
@@ -224,11 +248,12 @@ public class MainActivity extends BasicActivity
 
     @Override
     public void goToPreferences() {
-        mFragmentManager.beginTransaction()
-                .addToBackStack(null)
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainerView, SettingsFragment.create())
-                .commit();
+        loadFragment(SettingsFragment.create());
+    }
+
+    @Override
+    public void goToNewItems() {
+        loadFragment(NewItemsFragment.create());
     }
 
 
