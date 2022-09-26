@@ -61,7 +61,8 @@ dependencies {
 //    implementation "com.yandex.android:authsdk:2.3.1"
     implementation 'com.yandex.android:disk-restapi-sdk:1.03'
 
-    implementation 'com.squareup.picasso:picasso:2.71828'
+    // TODO: не слушать Студию: версия 2.71828 на самом деле устарела (использует support-библиотеки).
+    implementation 'com.squareup.picasso:picasso:2.8'
 
     implementation "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.5.1"
 
