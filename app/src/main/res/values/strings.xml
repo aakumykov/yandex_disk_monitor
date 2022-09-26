@@ -28,4 +28,8 @@
     <string name="NOTIFICATION_CHANNEL_updates_check_channel_name">Проверка обновлений</string>
     <string name="NOTIFICATION_CHANNEL_updates_check_channel_description">Фоновая проверка новых фото</string>
     <string name="error_checking_updates">Ошибка проверки обновлений</string>
+    <string name="updates_check_is_scheduled">Проверка обновлений запланирована</string>
+    <string name="error_scheduling_updates_check">Ошибка планирования проверки обновлений</string>
+    <string name="updates_check_is_unscheduled">Проверка обновлений выключена</string>
+    <string name="error_unscheduling_updates_check">Ошибка выключения проверки обновлений</string>
 </resources>
