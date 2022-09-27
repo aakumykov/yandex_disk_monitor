@@ -82,6 +82,27 @@ public class MainActivity extends BasicActivity
         return true;
     }
 
+    private void updateMenu() {
+        clearMenu();
+        addMenuItemsFromFragment();
+        addDefaultMenuItems();
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        final int id = item.getItemId();
+
+        if (R.id.actionSystemAppProperties == id)
+            openAndroidAppProperties();
+        else if (R.id.actionSettings == id)
+            goToSettings();
+        else {
+            return super.onOptionsItemSelected(item);
+        }
+
+        return true;
+    }
+
     @Override
     public boolean onSupportNavigateUp() {
         onBackPressed();
@@ -150,15 +171,9 @@ public class MainActivity extends BasicActivity
     }
 
 
-    private void updateMenu() {
-
-        Menu menu = mViewBinding.toolbar.getMenu();
-        menu.clear();
-
+    private void addMenuItemsFromFragment() {
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
-
-        addDefaultMenuItems(menu);
     }
 
     private void updateTitle() {
@@ -198,19 +213,25 @@ public class MainActivity extends BasicActivity
         }
     }
 
-    private void addDefaultMenuItems(Menu menu) {
+    private void clearMenu() {
+        mViewBinding.toolbar.getMenu().clear();
+    }
 
-        getMenuInflater().inflate(R.menu.default_menu, menu);
+    private void addDefaultMenuItems() {
 
-        /*MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
+        final Menu menu = mViewBinding.toolbar.getMenu();
+
+        getMenuInflater().inflate(R.menu.app_system_properties, menu);
+        MenuItem menuItem1 = menu.findItem(R.id.actionSystemAppProperties).setOnMenuItemClickListener(item -> {
             openAndroidAppProperties();
             return true;
         });
-        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);*/
+        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);
 
 
+        getMenuInflater().inflate(R.menu.settings, menu);
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
-            goToPreferences();
+            goToSettings();
             return true;
         });
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
@@ -253,7 +274,7 @@ public class MainActivity extends BasicActivity
     }
 
     @Override
-    public void goToPreferences() {
+    public void goToSettings() {
         loadFragment(SettingsFragment.create());
     }
 

@@ -116,7 +116,7 @@ public class TabbedActivity extends BasicActivity
 
     private void addDefaultMenuItems(Menu menu) {
 
-        getMenuInflater().inflate(R.menu.default_menu, menu);
+        getMenuInflater().inflate(R.menu.settings, menu);
 
         /*MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
             openAndroidAppProperties();
@@ -126,7 +126,7 @@ public class TabbedActivity extends BasicActivity
 
 
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
-            goToPreferences();
+            goToSettings();
             return true;
         });
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
@@ -158,7 +158,7 @@ public class TabbedActivity extends BasicActivity
     }
 
     @Override
-    public void goToPreferences() {
+    public void goToSettings() {
 
     }
 
