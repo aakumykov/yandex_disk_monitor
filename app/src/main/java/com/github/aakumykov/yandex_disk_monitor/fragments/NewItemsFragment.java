@@ -41,16 +41,6 @@ public class NewItemsFragment extends ListFragment {
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-    }
-
-    @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
         return viewModel().getNewItemsLiveData(mLastLaunchTime);
     }

@@ -17,7 +17,6 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
@@ -52,21 +51,10 @@ public class TabbedActivity extends BasicActivity
                 new TabLayoutMediator.TabConfigurationStrategy() {
                     @Override
                     public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
-                        updateTabName(tab, pagerAdapter.getCurrentFragment());
-                        updatePageTitle(pagerAdapter.getCurrentFragment());
+                        tab.setText(pagerAdapter.getTabTitle(position));
                     }
                 }
         ).attach();
-    }
-
-    private void updateTabName(TabLayout.Tab tab, Fragment fragment) {
-        if (fragment instanceof HasCustomTitle)
-            tab.setText(((HasCustomTitle) fragment).getTitle());
-    }
-
-    private void updatePageTitle(Fragment fragment) {
-        if (fragment instanceof HasCustomTitle)
-            setTitle(((HasCustomTitle) fragment).getTitle());
     }
 
     @Override
@@ -96,22 +84,21 @@ public class TabbedActivity extends BasicActivity
 
 
     private void updateMenu() {
-        clearMenu();
-        addMenuItemsFromFragment();
-        addDefaultMenuItems();
+
+        Menu menu = mViewBinding.toolbar.getMenu();
+        menu.clear();
+
+        if (mCurrentFragment instanceof HasCustomActions)
+            updateMenuActions((HasCustomActions) mCurrentFragment);
+
+        addDefaultMenuItems(menu);
     }
 
-    private void clearMenu() {
-        mViewBinding.toolbar.getMenu().clear();
-    }
+    private void updateMenuActions(HasCustomActions customActions) {
 
-    private void addMenuItemsFromFragment() {
-        if (!(mCurrentFragment instanceof HasCustomActions))
-            return;
+        Menu menu = mViewBinding.toolbar.getMenu();
 
-        final Menu menu = mViewBinding.toolbar.getMenu();
-
-        for (CustomMenuAction customMenuAction : ((HasCustomActions) mCurrentFragment).getCustomActions()) {
+        for (CustomMenuAction customMenuAction : customActions.getCustomActions()) {
 
             Drawable icon = ResourcesCompat.getDrawable(getResources(), customMenuAction.iconRes, getTheme());
             if (null != icon)
@@ -127,16 +114,34 @@ public class TabbedActivity extends BasicActivity
         }
     }
 
-    private void addDefaultMenuItems() {
-
-        final Menu menu = mViewBinding.toolbar.getMenu();
+    private void addDefaultMenuItems(Menu menu) {
 
         getMenuInflater().inflate(R.menu.settings, menu);
+
+        /*MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
+            openAndroidAppProperties();
+            return true;
+        });
+        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);*/
+
+
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
             goToSettings();
             return true;
         });
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
+
+
+        /*final int menuId = View.generateViewId();
+        menu.add(Menu.NONE, menuId, Menu.NONE, R.string.MENU_ITEM_new_items);
+        final MenuItem newItemsMenuItem = menu.findItem(menuId);
+        newItemsMenuItem.setIcon(R.drawable.ic_new_items);
+        newItemsMenuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        newItemsMenuItem.setOnMenuItemClickListener(item -> {
+            goToNewItems();
+            return true;
+        });
+        IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);*/
     }
 
 
@@ -154,7 +159,7 @@ public class TabbedActivity extends BasicActivity
 
     @Override
     public void goToSettings() {
-        showToast(getString(R.string.not_implemented_yet));
+
     }
 
     @Override

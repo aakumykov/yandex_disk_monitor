@@ -5,6 +5,7 @@ import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
@@ -13,28 +14,19 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
 public class MyPagerAdapter extends FragmentStateAdapter {
 
     private static final int FRAGMENTS_COUNT = 2;
-    private static final String TAG = MyPagerAdapter.class.getSimpleName();
-    private Fragment mCurrentFragment;
 
     public MyPagerAdapter(@NonNull FragmentActivity fragmentActivity) {
         super(fragmentActivity);
+    }
 
-        fragmentActivity.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
-                new FragmentManager.FragmentLifecycleCallbacks() {
-                    @Override
-                    public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-                        super.onFragmentResumed(fm, f);
-                        mCurrentFragment = f;
-                    }
-                },
-                false
-        );
+    public MyPagerAdapter(@NonNull FragmentManager fragmentManager,
+                          @NonNull Lifecycle lifecycle) {
+        super(fragmentManager, lifecycle);
     }
 
 
     @NonNull @Override
     public Fragment createFragment(int position) {
-
         switch (position) {
             case 0:
                 return AllItemsFragment.create();
@@ -46,11 +38,6 @@ public class MyPagerAdapter extends FragmentStateAdapter {
     }
 
     @Override
-    public int getItemViewType(int position) {
-        return super.getItemViewType(position);
-    }
-
-    @Override
     public int getItemCount() {
         return FRAGMENTS_COUNT;
     }
@@ -58,10 +45,5 @@ public class MyPagerAdapter extends FragmentStateAdapter {
     @StringRes
     public int getTabTitle(int position) {
         return (0 == position) ? R.string.TAB_all_items : R.string.TAB_new_items;
-    }
-
-    @NonNull
-    public Fragment getCurrentFragment() {
-        return mCurrentFragment;
     }
 }
