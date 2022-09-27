@@ -7,7 +7,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -133,7 +132,7 @@ public class TabbedActivity extends BasicActivity
         IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
 
 
-        final int menuId = View.generateViewId();
+        /*final int menuId = View.generateViewId();
         menu.add(Menu.NONE, menuId, Menu.NONE, R.string.MENU_ITEM_new_items);
         final MenuItem newItemsMenuItem = menu.findItem(menuId);
         newItemsMenuItem.setIcon(R.drawable.ic_new_items);
@@ -142,7 +141,7 @@ public class TabbedActivity extends BasicActivity
             goToNewItems();
             return true;
         });
-        IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);
+        IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);*/
     }
 
 

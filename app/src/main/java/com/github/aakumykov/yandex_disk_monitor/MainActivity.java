@@ -202,11 +202,11 @@ public class MainActivity extends BasicActivity
 
         getMenuInflater().inflate(R.menu.default_menu, menu);
 
-        MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
+        /*MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
             openAndroidAppProperties();
             return true;
         });
-        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);
+        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);*/
 
 
         MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
