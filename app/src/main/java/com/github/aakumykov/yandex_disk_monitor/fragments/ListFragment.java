@@ -124,12 +124,13 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     @Override
-    public void onStart() {
-        super.onStart();
-        // FIXME: кажется, из-за этого артефакты при разблокировке экрана
+    public void onResume() {
+        super.onResume();
+
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
-        getListLiveData().observe(this, this::onListChanged);
         mViewModel.getMessageEvent().observe(this, this::onNewMessageEvent);
+
+        getListLiveData().observe(this, this::onListChanged);
     }
 
     protected abstract LiveData<List<CloudItem>> getListLiveData();

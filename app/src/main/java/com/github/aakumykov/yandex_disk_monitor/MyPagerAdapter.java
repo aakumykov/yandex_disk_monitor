@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
@@ -39,5 +40,10 @@ public class MyPagerAdapter extends FragmentStateAdapter {
     @Override
     public int getItemCount() {
         return FRAGMENTS_COUNT;
+    }
+
+    @StringRes
+    public int getTabTitle(int position) {
+        return (0 == position) ? R.string.TAB_all_items : R.string.TAB_new_items;
     }
 }

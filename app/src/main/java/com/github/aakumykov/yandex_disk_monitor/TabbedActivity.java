@@ -52,11 +52,7 @@ public class TabbedActivity extends BasicActivity
                 new TabLayoutMediator.TabConfigurationStrategy() {
                     @Override
                     public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
-                        tab.setText(getString(
-                                (0 == position) ?
-                                    R.string.TAB_all_items :
-                                    R.string.TAB_new_items
-                        ));
+                        tab.setText(pagerAdapter.getTabTitle(position));
                     }
                 }
         ).attach();
