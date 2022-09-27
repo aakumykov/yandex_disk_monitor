@@ -25,8 +25,8 @@
     <string name="PREF_KEY_updates_checking_interval">updates_checking_interval</string>
     <string name="ERROR_configure_updates_checking">Ошибка настройки проверки обновлений</string>
     <string name="SETTINGS_FRAGMENT_page_title">Настройки</string>
-    <string name="ALL_ITEMS_FRAGMENT_page_title">Все элементы</string>
-    <string name="NEW_ITEMS_FRAGMENT_page_title">Новые элементы</string>
+    <string name="ALL_ITEMS_FRAGMENT_page_title">Все фото</string>
+    <string name="NEW_ITEMS_FRAGMENT_page_title">Новые фото</string>
     <string name="NOTIFICATION_CHANNEL_updates_check_channel_name">Проверка обновлений</string>
     <string name="NOTIFICATION_CHANNEL_updates_check_channel_description">Фоновая проверка новых фото</string>
     <string name="error_checking_updates">Ошибка проверки обновлений</string>
@@ -34,7 +34,8 @@
     <string name="error_scheduling_updates_check">Ошибка планирования проверки обновлений</string>
     <string name="updates_check_is_unscheduled">Проверка обновлений выключена</string>
     <string name="error_unscheduling_updates_check">Ошибка выключения проверки обновлений</string>
-    <string name="MENU_ITEM_new_items">Новые элементы</string>
-    <string name="TAB_all_items">Все элементы</string>
+    <string name="MENU_ITEM_new_items">Новые фото</string>
+    <string name="TAB_all_items">Все фото</string>
     <string name="TAB_new_items">Новые</string>
+    <string name="tabs_widget_description">Вкладки</string>
 </resources>
