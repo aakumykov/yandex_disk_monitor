@@ -45,6 +45,11 @@ public class TabbedActivity extends BasicActivity
         MyPagerAdapter pagerAdapter = new MyPagerAdapter(this);
         mViewBinding.viewPager.setAdapter(pagerAdapter);
 
+        pagerAdapter.getCurrentFragmentLiveData().observe(this, fragment -> {
+            mCurrentFragment = fragment;
+            updateMenu();
+        });
+
         new TabLayoutMediator(
                 mViewBinding.tabLayout,
                 mViewBinding.viewPager,

@@ -6,6 +6,8 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
@@ -14,9 +16,24 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
 public class MyPagerAdapter extends FragmentStateAdapter {
 
     private static final int FRAGMENTS_COUNT = 2;
+    private final MutableLiveData<Fragment> mCurrentFragmentMutableLiveData = new MutableLiveData<>();
+
+    public LiveData<Fragment> getCurrentFragmentLiveData() {
+        return mCurrentFragmentMutableLiveData;
+    }
 
     public MyPagerAdapter(@NonNull FragmentActivity fragmentActivity) {
         super(fragmentActivity);
+
+        final FragmentManager fragmentManager = fragmentActivity.getSupportFragmentManager();
+
+        fragmentManager.registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentResumed(fm, f);
+                mCurrentFragmentMutableLiveData.setValue(f);
+            }
+        }, false);
     }
 
     public MyPagerAdapter(@NonNull FragmentManager fragmentManager,
