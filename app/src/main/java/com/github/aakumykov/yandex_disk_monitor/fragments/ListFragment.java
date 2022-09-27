@@ -156,8 +156,17 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void onListChanged(List<CloudItem> cloudItemList) {
+
         mAdapter.setList(cloudItemList);
-        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
+
+        final int count = cloudItemList.size();
+        mPageTitleManager.setPageTitle(
+                requireContext().getResources().getQuantityString(
+                        R.plurals.photos_count,
+                        count,
+                        count
+                )
+        );
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {

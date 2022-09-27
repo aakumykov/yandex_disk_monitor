@@ -7,4 +7,11 @@
         <item quantity="few">%1$d новых элемента</item>
         <item quantity="many">%1$d новых элементов</item>
     </plurals>
+
+    <plurals name="photos_count">
+        <item quantity="zero">%1$d фотографий</item>
+        <item quantity="one">%1$d фотография</item>
+        <item quantity="few">%1$d фотографии</item>
+        <item quantity="other">%1$d фотографий</item>
+    </plurals>
 </resources>
