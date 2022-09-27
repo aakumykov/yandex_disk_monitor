@@ -1,0 +1,43 @@
+package com.github.aakumykov.yandex_disk_monitor;
+
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Lifecycle;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+
+import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
+
+public class MyPagerAdapter extends FragmentStateAdapter {
+
+    private static final int FRAGMENTS_COUNT = 2;
+
+    public MyPagerAdapter(@NonNull FragmentActivity fragmentActivity) {
+        super(fragmentActivity);
+    }
+
+    public MyPagerAdapter(@NonNull FragmentManager fragmentManager,
+                          @NonNull Lifecycle lifecycle) {
+        super(fragmentManager, lifecycle);
+    }
+
+
+    @NonNull @Override
+    public Fragment createFragment(int position) {
+        switch (position) {
+            case 0:
+                return AllItemsFragment.create();
+            case 1:
+                return NewItemsFragment.create();
+            default:
+                throw new IllegalArgumentException("Запрошен фрагмент с номером ("+position+"), превышающим их максимальное количество ("+FRAGMENTS_COUNT+")");
+        }
+    }
+
+    @Override
+    public int getItemCount() {
+        return FRAGMENTS_COUNT;
+    }
+}

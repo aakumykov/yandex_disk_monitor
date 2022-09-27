@@ -2,18 +2,34 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!--<item
+        android:id="@+id/actionLoadList"
+        android:icon="@drawable/ic_load_list"
+        android:title="@string/MENU_ITEM_load_list"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionRefresh"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/MENU_ITEM_refresh"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/actionClearDB"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/MENU_ITEM_clear_db"
+        app:showAsAction="always" />-->
+
     <item
         android:id="@+id/actionAppProperties"
         android:icon="@drawable/ic_app_properties"
-        android:title="Свойства приложения"
-        android:contentDescription=""
+        android:title="@string/MENU_ITEM_system_app_properties"
         app:showAsAction="always" />
 
     <item
         android:id="@+id/actionSettings"
         android:icon="@drawable/ic_settings"
         android:title="@string/MENU_ITEM_settings"
-        android:contentDescription="@string/description_settings_menu_item"
         app:showAsAction="always" />
 
 </menu>
