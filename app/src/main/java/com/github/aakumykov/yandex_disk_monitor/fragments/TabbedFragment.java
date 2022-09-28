@@ -26,11 +26,11 @@ public class TabbedFragment extends BasicFragment
     private FragmentTabbedBinding mViewBinding;
     private ViewPager2.OnPageChangeCallback mOnPageChangeCallback;
     private final MutableLiveData<String> mPageTitleMutableLiveData = new MutableLiveData<>();
-    private Fragment mCurrentFragment;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
     }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -38,7 +38,6 @@ public class TabbedFragment extends BasicFragment
         mViewBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         final TabsPagerAdapter pagerAdapter = new TabsPagerAdapter(this);
-//        final TabsPagerAdapter pagerAdapter = new TabsPagerAdapter(getChildFragmentManager());
         mViewBinding.viewPager2.setAdapter(pagerAdapter);
 
         new TabLayoutMediator(
@@ -58,8 +57,7 @@ public class TabbedFragment extends BasicFragment
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
-                mCurrentFragment = pagerAdapter.getCurrentFragment();
-                publishPageTitle();
+                publishPageTitle(pagerAdapter.getCurrentFragment());
             }
         };
 
@@ -80,16 +78,9 @@ public class TabbedFragment extends BasicFragment
         return mPageTitleMutableLiveData;
     }
 
-    private void publishPageTitle() {
-        if (mCurrentFragment instanceof HasCustomTitle)
-            mPageTitleMutableLiveData.setValue(((HasCustomTitle) mCurrentFragment).getTitle());
-    }
 
-/*    @Override
-    public String getTitle() {
-        if (mCurrentFragment instanceof HasCustomTitle)
-            return ((HasCustomTitle) mCurrentFragment).getTitle();
-        else
-            return getString(R.string.app_name);
-    }*/
+    private void publishPageTitle(Fragment fragment) {
+        if (fragment instanceof HasCustomTitle)
+            mPageTitleMutableLiveData.setValue(((HasCustomTitle) fragment).getTitle());
+    }
 }

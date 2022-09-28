@@ -14,6 +14,7 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
     private static final int FRAMES_COUNT = 2;
     private Fragment mCurrentFragment;
 
+
     public TabsPagerAdapter(@NonNull Fragment fragment) {
         super(fragment);
 
@@ -25,6 +26,7 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
             }
         }, false);
     }
+
 
     @NonNull @Override
     public Fragment createFragment(int position) {
@@ -57,11 +59,12 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
         }
     }
 
-    private void throwBadPositionException(int position) throws IllegalArgumentException {
-        throw new IllegalArgumentException("Фрагмент с номером "+position+" неизвестен.");
-    }
-
     public Fragment getCurrentFragment() {
         return mCurrentFragment;
+    }
+
+
+    private void throwBadPositionException(int position) throws IllegalArgumentException {
+        throw new IllegalArgumentException("Фрагмент с номером "+position+" неизвестен.");
     }
 }
