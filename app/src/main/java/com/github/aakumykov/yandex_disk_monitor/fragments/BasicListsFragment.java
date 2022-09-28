@@ -160,7 +160,7 @@ public abstract class BasicListsFragment extends BasicFragment implements
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {
-        toast(textMessage.getText(requireContext()));
+        showToast(textMessage.getText(requireContext()));
     }
 
 
@@ -225,7 +225,7 @@ public abstract class BasicListsFragment extends BasicFragment implements
         if (cloudItem.hasImage())
             mImageDisplayer.goToDisplayImage(cloudItem);
         else
-            toast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
+            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
 
     @Override

@@ -7,11 +7,11 @@ import androidx.fragment.app.Fragment;
 
 public abstract class BasicFragment extends Fragment {
 
-    protected void toast(@StringRes int messageStringRes) {
-        toast(getString(messageStringRes));
+    protected void showToast(@StringRes int messageStringRes) {
+        showToast(getString(messageStringRes));
     }
 
-    protected void toast(String message) {
+    protected void showToast(String message) {
         Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 }

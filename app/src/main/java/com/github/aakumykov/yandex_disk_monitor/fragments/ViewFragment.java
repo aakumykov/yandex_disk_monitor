@@ -96,7 +96,7 @@ public class ViewFragment extends BasicFragment {
                 .into(mViewBinding.imageView, new PicassoLoadImageCallback() {
                     @Override
                     public void onError(Exception e) {
-                        toast(ExceptionUtils.getErrorMessage(e));
+                        showToast(ExceptionUtils.getErrorMessage(e));
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
                 });
@@ -104,6 +104,6 @@ public class ViewFragment extends BasicFragment {
 
     private void displayImageError(@StringRes int errorMsgRes) {
         mViewBinding.imageView.setImageResource(R.drawable.ic_image_error);
-        toast(getString(errorMsgRes));
+        showToast(getString(errorMsgRes));
     }
 }

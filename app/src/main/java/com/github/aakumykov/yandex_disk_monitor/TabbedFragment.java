@@ -66,7 +66,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.string.MENU_ITEM_preferences,
                         () -> {
                             // TODO: переименовать showToast()
-                            toast(R.string.not_implemented_yet);
+                            showToast(R.string.not_implemented_yet);
                         }
                 )
         };
