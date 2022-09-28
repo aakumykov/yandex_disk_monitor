@@ -36,4 +36,6 @@
     <string name="error_unscheduling_updates_check">Ошибка выключения проверки обновлений</string>
     <string name="MENU_ITEM_new_items">Новые элементы</string>
     <string name="description_main_content_tabs">Вкладки с главным содержимым</string>
+    <string name="ALL_ITEMS_FRAGMENT_tab_title">Все</string>
+    <string name="NEW_ITEMS_FRAGMENT_tab_title">Новые</string>
 </resources>

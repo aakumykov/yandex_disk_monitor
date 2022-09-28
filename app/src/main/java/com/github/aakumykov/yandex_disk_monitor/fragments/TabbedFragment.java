@@ -38,7 +38,7 @@ public class TabbedFragment extends BasicFragment {
                 new TabLayoutMediator.TabConfigurationStrategy() {
                     @Override
                     public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
-
+                        tab.setText(pagerAdapter.getTabTitle(position));
                     }
                 }
         ).attach();

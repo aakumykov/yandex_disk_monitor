@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -13,6 +14,11 @@ public class AllItemsFragment extends ListFragment {
 
     public static AllItemsFragment create() {
         return new AllItemsFragment();
+    }
+
+    @StringRes
+    public static int getTabTitle() {
+        return R.string.ALL_ITEMS_FRAGMENT_tab_title;
     }
 
     @Override

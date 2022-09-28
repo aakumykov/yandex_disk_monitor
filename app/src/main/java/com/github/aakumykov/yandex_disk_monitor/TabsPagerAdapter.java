@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
@@ -23,12 +24,30 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
             case 1:
                 return NewItemsFragment.create();
             default:
-                throw new IllegalArgumentException("Фрагмент с номером "+position+" неизвестен.");
+                throwBadPositionException(position);
+                return null;
         }
     }
 
     @Override
     public int getItemCount() {
         return FRAMES_COUNT;
+    }
+
+    @StringRes
+    public int getTabTitle(int position) {
+        switch (position) {
+            case 0:
+                return AllItemsFragment.getTabTitle();
+            case 1:
+                return NewItemsFragment.getTabTitle();
+            default:
+                throwBadPositionException(position);
+                return 0;
+        }
+    }
+
+    private void throwBadPositionException(int position) throws IllegalArgumentException {
+        throw new IllegalArgumentException("Фрагмент с номером "+position+" неизвестен.");
     }
 }

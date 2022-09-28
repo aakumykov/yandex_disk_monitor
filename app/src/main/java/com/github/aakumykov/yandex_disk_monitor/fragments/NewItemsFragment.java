@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 
@@ -25,6 +26,11 @@ public class NewItemsFragment extends ListFragment {
 
     public static Fragment create() {
         return new NewItemsFragment();
+    }
+
+    @StringRes
+    public static int getTabTitle() {
+        return R.string.NEW_ITEMS_FRAGMENT_tab_title;
     }
 
     @Nullable @Override
