@@ -12,20 +12,16 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class TabbedFragment extends BasicFragment
-        implements TitlePublisher, HasCustomActions
+        implements TitlePublisher
 {
     private FragmentTabbedBinding mViewBinding;
     private ViewPager2.OnPageChangeCallback mOnPageChangeCallback;
@@ -53,7 +49,6 @@ public class TabbedFragment extends BasicFragment
                     @Override
                     public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
                         tab.setText(pagerAdapter.getTabTitle(position));
-
                     }
                 }
         ).attach();
@@ -87,18 +82,5 @@ public class TabbedFragment extends BasicFragment
     private void publishPageTitle(Fragment fragment) {
         if (fragment instanceof HasCustomTitle)
             mPageTitleMutableLiveData.setValue(((HasCustomTitle) fragment).getTitle());
-    }
-
-    @Override
-    public CustomMenuAction[] getCustomActions() {
-        return new CustomMenuAction[]{
-                new CustomMenuAction(
-                        R.drawable.ic_settings,
-                        R.string.MENU_ITEM_settings,
-                        () -> {
-                            ((Navigator) requireActivity()).goToPreferences();
-                        }
-                )
-        };
     }
 }
