@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +16,6 @@ import com.github.aakumykov.yandex_disk_monitor.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTabText;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -50,8 +48,7 @@ public class TabbedFragment extends BasicFragment
                 new TabLayoutMediator.TabConfigurationStrategy() {
                     @Override
                     public void onConfigureTab(@NonNull TabLayout.Tab tab, int position) {
-//                        tab.setText(pagerAdapter.getTabTitle(position));
-                        Log.d("TAG", "onConfigureTab: ");
+                        tab.setText(pagerAdapter.getTabTitle(position));
                     }
                 }
         ).attach();
@@ -61,7 +58,6 @@ public class TabbedFragment extends BasicFragment
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
                 publishPageTitle(pagerAdapter.getCurrentFragment());
-                updateTab(mViewBinding.tabLayout.getTabAt(position), pagerAdapter.getCurrentFragment());
             }
         };
 
@@ -82,17 +78,9 @@ public class TabbedFragment extends BasicFragment
         return mPageTitleMutableLiveData;
     }
 
+
     private void publishPageTitle(Fragment fragment) {
         if (fragment instanceof HasCustomTitle)
             mPageTitleMutableLiveData.setValue(((HasCustomTitle) fragment).getTitle());
-    }
-
-    private void updateTab(@Nullable TabLayout.Tab tab, Fragment fragment) {
-
-        if (null == tab)
-            return;
-
-        if (fragment instanceof HasTabText)
-            tab.setText(((HasTabText) fragment).getTabText());
     }
 }
