@@ -12,12 +12,14 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 
-public class StartActivity extends BasicActivity {
+public class StartActivity extends BasicActivity implements Navigator {
 
     private ActivityTabbedBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
@@ -48,6 +50,7 @@ public class StartActivity extends BasicActivity {
 
         if (null == savedInstanceState)
             getSupportFragmentManager().beginTransaction()
+                    .addToBackStack(null)
                     .replace(R.id.fragmentContainerView, TabbedFragment.create(), null)
                     .commit();
     }
@@ -64,10 +67,12 @@ public class StartActivity extends BasicActivity {
         return true;
     }
 
-    /*@Override
+    @Override
     public boolean onSupportNavigateUp() {
-        return super.onSupportNavigateUp();
-    }*/
+//        return super.onSupportNavigateUp();
+        getSupportFragmentManager().popBackStack();
+        return true;
+    }
 
     private void updatePageTitle(Fragment f) {
         if (f instanceof HasCustomTitle)
@@ -89,7 +94,33 @@ public class StartActivity extends BasicActivity {
 
     private void updateHomeButton() {
         final ActionBar actionBar = getSupportActionBar();
-        if (null != actionBar)
-            actionBar.setDisplayHomeAsUpEnabled(getSupportFragmentManager().getBackStackEntryCount() > 1);
+
+        if (null == actionBar)
+            return;
+
+        if (getSupportFragmentManager().getBackStackEntryCount() > 1)
+            actionBar.setDisplayHomeAsUpEnabled(true);
+        else
+            actionBar.setDisplayHomeAsUpEnabled(false);
+    }
+
+
+    @Override
+    public void goBack() {
+        getSupportFragmentManager().popBackStack();
+    }
+
+    @Override
+    public void goToPreferences() {
+        getSupportFragmentManager().beginTransaction()
+                .addToBackStack(null)
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, SettingsFragment.create(), null)
+                .commit();
+    }
+
+    @Override
+    public void goToNewItems() {
+        showToast(R.string.not_implemented_yet);
     }
 }

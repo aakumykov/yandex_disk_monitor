@@ -12,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -65,8 +66,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         () -> {
-                            // TODO: переименовать showToast()
-                            showToast(R.string.not_implemented_yet);
+                            ((Navigator) requireActivity()).goToPreferences();
                         }
                 )
         };

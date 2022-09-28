@@ -5,6 +5,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.IdRes;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -95,5 +96,9 @@ public class BasicActivity extends AppCompatActivity {
 
     protected void showToast(String text) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+    }
+
+    protected void showToast(@StringRes int stringRes) {
+        showToast(getString(stringRes));
     }
 }
