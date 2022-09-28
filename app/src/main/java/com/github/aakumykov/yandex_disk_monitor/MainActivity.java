@@ -35,7 +35,6 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.MenuPublisher;
@@ -43,7 +42,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 
 import java.util.concurrent.TimeUnit;
@@ -55,7 +53,7 @@ public class MainActivity extends BasicActivity
     private ActivityMainBinding mViewBinding;
     private FragmentManager mFragmentManager;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
-    private Fragment mCurrentFragment;
+    @Nullable private CustomMenuAction[] mCustomMenuActions;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -79,7 +77,7 @@ public class MainActivity extends BasicActivity
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        updateMenu();
+        buildMenu();
         return true;
     }
 
@@ -106,9 +104,6 @@ public class MainActivity extends BasicActivity
                                               @NonNull View v, @Nullable Bundle savedInstanceState) {
                 super.onFragmentViewCreated(fm, f, v, savedInstanceState);
 
-                mCurrentFragment = f;
-
-                updateMenu();
                 updateBackButton();
             }
 
@@ -122,7 +117,7 @@ public class MainActivity extends BasicActivity
                     ((TitlePublisher) f).getTitleLiveData().observe(MainActivity.this, MainActivity.this::setTitle);
 
                 if (f instanceof MenuPublisher)
-                    ((MenuPublisher) f).getMenuLiveData().observe(MainActivity.this, MainActivity.this::updateCustomMenu);
+                    ((MenuPublisher) f).getMenuLiveData().observe(MainActivity.this, MainActivity.this::onMenuChanged);
                 else
                     clearMenu();
             }
@@ -149,32 +144,6 @@ public class MainActivity extends BasicActivity
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
-    }
-
-    private void updateCustomMenu(CustomMenuAction[] customMenuActions) {
-
-        clearMenu();
-
-        final Menu menu = mViewBinding.toolbar.getMenu();
-
-        for (CustomMenuAction menuAction : customMenuActions) {
-
-            Drawable icon = ResourcesCompat.getDrawable(getResources(), menuAction.iconRes, getTheme());
-            if (null != icon)
-                icon.setTint(Color.WHITE);
-
-            MenuItem menuItem = menu.add(menuAction.titleRes);
-            menuItem.setIcon(icon);
-            menuItem.setOnMenuItemClickListener(item -> {
-                menuAction.actionRunnable.run();
-                return true;
-            });
-            menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-        }
-    }
-
-    private void clearMenu() {
-        mViewBinding.toolbar.getMenu().clear();
     }
 
 
@@ -204,17 +173,6 @@ public class MainActivity extends BasicActivity
     }
 
 
-    private void updateMenu() {
-
-        /*Menu menu = mViewBinding.toolbar.getMenu();
-        menu.clear();
-
-        if (mCurrentFragment instanceof HasCustomActions)
-            updateMenuActions((HasCustomActions) mCurrentFragment);
-
-        addDefaultMenuItems(menu);*/
-    }
-
     private void updateBackButton() {
 
         boolean upButtonEnabled = mFragmentManager.getBackStackEntryCount() > 0;
@@ -227,54 +185,35 @@ public class MainActivity extends BasicActivity
         }
     }
 
-    private void updateMenuActions(HasCustomActions customActions) {
+    private void onMenuChanged(CustomMenuAction[] customMenuActions) {
+        mCustomMenuActions = customMenuActions;
+        buildMenu();
+    }
 
-        Menu menu = mViewBinding.toolbar.getMenu();
+    private void buildMenu() {
 
-        for (CustomMenuAction customMenuAction : customActions.getCustomActions()) {
+        clearMenu();
 
-            Drawable icon = ResourcesCompat.getDrawable(getResources(), customMenuAction.iconRes, getTheme());
+        final Menu menu = mViewBinding.toolbar.getMenu();
+
+        for (CustomMenuAction menuAction : mCustomMenuActions) {
+
+            Drawable icon = ResourcesCompat.getDrawable(getResources(), menuAction.iconRes, getTheme());
             if (null != icon)
                 icon.setTint(Color.WHITE);
 
-            MenuItem menuItem = menu.add(customMenuAction.titleRes);
+            MenuItem menuItem = menu.add(menuAction.titleRes);
             menuItem.setIcon(icon);
             menuItem.setOnMenuItemClickListener(item -> {
-                customMenuAction.actionRunnable.run();
+                menuAction.actionRunnable.run();
                 return true;
             });
             menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         }
     }
 
-    private void addDefaultMenuItems(Menu menu) {
-
-        getMenuInflater().inflate(R.menu.default_menu, menu);
-
-        MenuItem menuItem1 = menu.findItem(R.id.actionAppProperties).setOnMenuItemClickListener(item -> {
-            openAndroidAppProperties();
-            return true;
-        });
-        IconUtils.colorizeMenuIcon(menuItem1, Color.WHITE);
-
-
-        MenuItem menuItem2 = menu.findItem(R.id.actionSettings).setOnMenuItemClickListener(item -> {
-            goToPreferences();
-            return true;
-        });
-        IconUtils.colorizeMenuIcon(menuItem2, Color.WHITE);
-
-
-        final int menuId = View.generateViewId();
-        menu.add(Menu.NONE, menuId, Menu.NONE, R.string.MENU_ITEM_new_items);
-        final MenuItem newItemsMenuItem = menu.findItem(menuId);
-        newItemsMenuItem.setIcon(R.drawable.ic_new_items);
-        newItemsMenuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-        newItemsMenuItem.setOnMenuItemClickListener(item -> {
-            goToNewItems();
-            return true;
-        });
-        IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);
+    private void clearMenu() {
+        mViewBinding.toolbar.getMenu().clear();
     }
 
 
@@ -302,7 +241,7 @@ public class MainActivity extends BasicActivity
     }
 
     @Override
-    public void goToPreferences() {
+    public void goToSettings() {
         loadFragment(SettingsFragment.create());
     }
 

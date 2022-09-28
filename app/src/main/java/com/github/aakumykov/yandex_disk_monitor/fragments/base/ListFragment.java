@@ -37,6 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
@@ -213,6 +214,13 @@ public abstract class ListFragment extends BasicFragment implements
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         () -> mViewModel.clearDB()
+                )
+                , new CustomMenuAction(
+                        R.drawable.ic_settings,
+                        R.string.MENU_ITEM_settings,
+                        () -> {
+                            ((Navigator) requireActivity()).goToSettings();
+                        }
                 )
         };
     }
