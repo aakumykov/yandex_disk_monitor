@@ -36,7 +36,7 @@
     <string name="error_unscheduling_updates_check">Ошибка выключения проверки обновлений</string>
     <string name="MENU_ITEM_new_items">Новые элементы</string>
     <string name="tabs_description">Вкладки</string>
-    <string name="TABBED_ACTIVITY_page_title">Страница вкладок</string>
+    <string name="TABBED_FRAGMENT_page_title">Фрагмент со вкладками</string>
     <string name="TAB_all_items_title">Все</string>
     <string name="TAB_new_items_title">Новые</string>
 </resources>

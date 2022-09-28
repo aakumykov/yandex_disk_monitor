@@ -10,10 +10,11 @@ import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
-public class TabbedFragment extends BasicFragment {
+public class TabbedFragment extends BasicFragment implements HasCustomTitle {
 
     private FragmentTabbedBinding mViewBinding;
     private TabsPagerAdapter mPagerAdapter;
@@ -48,5 +49,10 @@ public class TabbedFragment extends BasicFragment {
     public void onDestroyView() {
         super.onDestroyView();
         mViewBinding = null;
+    }
+
+    @Override
+    public String getTitle() {
+        return getString(R.string.TABBED_FRAGMENT_page_title);
     }
 }
