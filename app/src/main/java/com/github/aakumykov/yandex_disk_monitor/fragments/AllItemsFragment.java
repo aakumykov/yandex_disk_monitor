@@ -7,7 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 
 import java.util.List;
 
-public class AllItemsFragment extends ListFragment {
+public class AllItemsFragment extends BasicListsFragment {
 
 
     public static AllItemsFragment create() {

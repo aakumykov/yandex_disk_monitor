@@ -17,7 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 
 import java.util.List;
 
-public class NewItemsFragment extends ListFragment {
+public class NewItemsFragment extends BasicListsFragment {
 
     private long mLastLaunchTime = 0L;
     private FragmentWithListBinding mViewBinding;

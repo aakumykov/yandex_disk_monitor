@@ -49,10 +49,10 @@ import com.yandex.disk.rest.json.Resource;
 import java.io.File;
 import java.util.List;
 
-public abstract class ListFragment extends BasicFragment implements
+public abstract class BasicListsFragment extends BasicFragment implements
         HasCustomActions, ItemClickListener, HasCustomTitle {
 
-    private static final String TAG = ListFragment.class.getSimpleName();
+    private static final String TAG = BasicListsFragment.class.getSimpleName();
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
