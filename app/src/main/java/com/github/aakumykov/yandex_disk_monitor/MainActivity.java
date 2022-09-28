@@ -39,7 +39,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
@@ -47,7 +46,7 @@ import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BasicActivity
-        implements PageTitleManager, ImageDisplayer, Navigator
+        implements ImageDisplayer, Navigator
 {
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mViewBinding;
@@ -227,11 +226,6 @@ public class MainActivity extends BasicActivity
         IconUtils.colorizeMenuIcon(newItemsMenuItem, Color.WHITE);
     }
 
-
-    @Override
-    public void setPageTitle(String title) {
-        mViewBinding.toolbar.setTitle(title);
-    }
 
     @Override
     public void goToDisplayImage(CloudItem cloudItem) {

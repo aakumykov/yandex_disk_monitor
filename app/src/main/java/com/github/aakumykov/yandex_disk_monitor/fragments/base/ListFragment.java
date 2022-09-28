@@ -37,7 +37,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
@@ -56,7 +55,6 @@ public abstract class ListFragment extends BasicFragment implements
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
-    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
     private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
 
     @Nullable @Override
@@ -111,7 +109,7 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-        mPageTitleManager = (PageTitleManager) requireActivity();
+        // FIXME: избавиться
         mImageDisplayer = (ImageDisplayer) requireActivity();
 
         return mViewBinding.getRoot();
@@ -156,7 +154,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
-        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {

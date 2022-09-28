@@ -14,7 +14,6 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
@@ -28,7 +27,6 @@ public class ViewFragment extends BasicFragment {
     private static final String TAG = ViewFragment.class.getSimpleName();
 
     private FragmentViewBinding mViewBinding;
-    private PageTitleManager mPageTitleManager;
     private Navigator mNavigator;
 
 
@@ -42,7 +40,6 @@ public class ViewFragment extends BasicFragment {
 
         mViewBinding = FragmentViewBinding.inflate(inflater, container, false);
 
-        mPageTitleManager = (PageTitleManager) requireActivity();
         mNavigator = (Navigator) requireActivity();
 
         return mViewBinding.getRoot();
@@ -83,14 +80,6 @@ public class ViewFragment extends BasicFragment {
             mNavigator.goBack();
             return;
         }
-
-        /*Drawable imagePlaceholder = ResourcesCompat.getDrawable(
-                requireContext().getResources(),
-                R.drawable.ic_image_placeholder,
-                requireActivity().getTheme()
-        );*/
-
-        mPageTitleManager.setPageTitle(imageName);
 
         Picasso.get().load(imageFile)
                 .into(mViewBinding.imageView, new PicassoLoadImageCallback() {
