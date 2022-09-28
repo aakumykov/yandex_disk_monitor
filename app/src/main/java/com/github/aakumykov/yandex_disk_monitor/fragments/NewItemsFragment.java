@@ -16,10 +16,11 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.base.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTabText;
 
 import java.util.List;
 
-public class NewItemsFragment extends ListFragment {
+public class NewItemsFragment extends ListFragment implements HasTabText {
 
     private long mLastLaunchTime = 0L;
     private FragmentWithListBinding mViewBinding;
@@ -50,5 +51,10 @@ public class NewItemsFragment extends ListFragment {
     @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
         return viewModel().getNewItemsLiveData(mLastLaunchTime);
+    }
+
+    @Override
+    public String getTabText() {
+        return getString(R.string.NEW_ITEMS_FRAGMENT_tab_title);
     }
 }
