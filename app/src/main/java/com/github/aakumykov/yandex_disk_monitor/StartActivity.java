@@ -2,9 +2,11 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.view.Menu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -13,11 +15,14 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBindin
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 
 public class StartActivity extends BasicActivity {
 
     private ActivityTabbedBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
+    @Nullable private Fragment mCurrentFragment;
+
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -32,8 +37,10 @@ public class StartActivity extends BasicActivity {
             @Override
             public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
+                mCurrentFragment = f;
                 updatePageTitle(f);
-                updateMenu(f);
+                updateMenu();
+                updateHomeButton();
             }
         };
 
@@ -51,22 +58,38 @@ public class StartActivity extends BasicActivity {
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        updateMenu();
+        return true;
+    }
+
+    /*@Override
+    public boolean onSupportNavigateUp() {
+        return super.onSupportNavigateUp();
+    }*/
+
     private void updatePageTitle(Fragment f) {
         if (f instanceof HasCustomTitle)
             setTitle(((HasCustomTitle) f).getTitle());
     }
 
-    private void updateMenu(Fragment f) {
-        if (f instanceof HasCustomActions)
-            recreateMenu(((HasCustomActions) f).getCustomActions());
+    private void updateMenu() {
+        if (mCurrentFragment instanceof HasCustomActions) {
+
+            final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
+            final Menu menu = mViewBinding.toolbar.getMenu();
+
+            menu.clear();
+
+            for (CustomMenuAction menuAction : customActions)
+                MenuHelper.addMenuItem(this, menu, menuAction);
+        }
     }
 
-    private void recreateMenu(CustomMenuAction[] customActions) {
-
-        mViewBinding.toolbar.getMenu().clear();
-
-        for (CustomMenuAction menuAction : customActions) {
-
-        }
+    private void updateHomeButton() {
+        final ActionBar actionBar = getSupportActionBar();
+        if (null != actionBar)
+            actionBar.setDisplayHomeAsUpEnabled(getSupportFragmentManager().getBackStackEntryCount() > 1);
     }
 }
