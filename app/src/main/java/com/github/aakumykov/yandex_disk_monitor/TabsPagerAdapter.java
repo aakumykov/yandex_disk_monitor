@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
@@ -11,9 +12,18 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
 public class TabsPagerAdapter extends FragmentStateAdapter {
 
     private static final int FRAMES_COUNT = 2;
+    private Fragment mCurrentFragment;
 
     public TabsPagerAdapter(@NonNull Fragment fragment) {
         super(fragment);
+
+        fragment.getParentFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentResumed(fm, f);
+                mCurrentFragment = f;
+            }
+        }, false);
     }
 
     @NonNull @Override
@@ -49,5 +59,9 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
 
     private void throwBadPositionException(int position) throws IllegalArgumentException {
         throw new IllegalArgumentException("Фрагмент с номером "+position+" неизвестен.");
+    }
+
+    public Fragment getCurrentFragment() {
+        return mCurrentFragment;
     }
 }

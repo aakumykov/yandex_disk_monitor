@@ -7,16 +7,23 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.github.aakumykov.yandex_disk_monitor.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class TabbedFragment extends BasicFragment {
 
     private FragmentTabbedBinding mViewBinding;
+    private ViewPager2.OnPageChangeCallback mOnPageChangeCallback;
+    private final MutableLiveData<String> mPageTitleMutableLiveData = new MutableLiveData<>();
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -43,12 +50,32 @@ public class TabbedFragment extends BasicFragment {
                 }
         ).attach();
 
+        mOnPageChangeCallback = new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                updateUIForFragment(pagerAdapter.getCurrentFragment());
+            }
+        };
+
+        mViewBinding.viewPager2.registerOnPageChangeCallback(mOnPageChangeCallback);
+
         return mViewBinding.getRoot();
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mViewBinding.viewPager2.unregisterOnPageChangeCallback(mOnPageChangeCallback);
         mViewBinding = null;
+    }
+
+    public LiveData<String> getTitleLiveData() {
+        return mPageTitleMutableLiveData;
+    }
+
+    private void updateUIForFragment(Fragment fragment) {
+        if (fragment instanceof HasCustomTitle)
+            mPageTitleMutableLiveData.setValue(((HasCustomTitle) fragment).getTitle());
     }
 }

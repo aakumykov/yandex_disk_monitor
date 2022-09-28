@@ -124,8 +124,8 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     @Override
-    public void onStart() {
-        super.onStart();
+    public void onResume() {
+        super.onResume();
         // FIXME: кажется, из-за этого артефакты при разблокировке экрана
         mViewModel.getPageState().observe(this, this::onPageStateChanged);
         getListLiveData().observe(this, this::onListChanged);
