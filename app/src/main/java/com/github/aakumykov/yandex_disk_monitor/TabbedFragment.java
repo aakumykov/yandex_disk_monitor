@@ -1,28 +1,31 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
-public class TabbedActivity extends BasicActivity {
+public class TabbedFragment extends BasicFragment {
 
-    private ActivityTabbedBinding mViewBinding;
+    private FragmentTabbedBinding mViewBinding;
     private TabsPagerAdapter mPagerAdapter;
 
+    public static TabbedFragment create() {
+        return new TabbedFragment();
+    }
 
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewBinding = ActivityTabbedBinding.inflate(getLayoutInflater());
-        setContentView(mViewBinding.getRoot());
-
+        mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
         mPagerAdapter = new TabsPagerAdapter(this);
 
         mViewBinding.viewPager.setAdapter(mPagerAdapter);
@@ -38,11 +41,12 @@ public class TabbedActivity extends BasicActivity {
                 }
         ).attach();
 
-        mViewBinding.toolbar.setTitle(R.string.TABBED_ACTIVITY_page_title);
+        return mViewBinding.getRoot();
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
+    public void onDestroyView() {
+        super.onDestroyView();
+        mViewBinding = null;
     }
 }

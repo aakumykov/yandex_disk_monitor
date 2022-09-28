@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.fragments.StubFragment1;
@@ -12,8 +11,9 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
 
     private static final int TABS_COUNT = 2;
 
-    public TabsPagerAdapter(@NonNull FragmentActivity fragmentActivity) {
-        super(fragmentActivity);
+
+    public TabsPagerAdapter(@NonNull Fragment fragment) {
+        super(fragment);
     }
 
     @NonNull @Override
