@@ -38,6 +38,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.MenuPublisher;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
@@ -119,6 +120,11 @@ public class MainActivity extends BasicActivity
                     setTitle(((HasCustomTitle) f).getTitle());
                 else if (f instanceof TitlePublisher)
                     ((TitlePublisher) f).getTitleLiveData().observe(MainActivity.this, MainActivity.this::setTitle);
+
+                if (f instanceof MenuPublisher)
+                    ((MenuPublisher) f).getMenuLiveData().observe(MainActivity.this, MainActivity.this::updateCustomMenu);
+                else
+                    clearMenu();
             }
 
             @Override
@@ -127,6 +133,9 @@ public class MainActivity extends BasicActivity
 
                 if (f instanceof TitlePublisher)
                     ((TitlePublisher) f).getTitleLiveData().removeObservers(MainActivity.this);
+
+                if (f instanceof MenuPublisher)
+                    ((MenuPublisher) f).getMenuLiveData().removeObservers(MainActivity.this);
             }
 
             // TODO: заменить на onFragmentViewDestroyed
@@ -140,6 +149,32 @@ public class MainActivity extends BasicActivity
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+    }
+
+    private void updateCustomMenu(CustomMenuAction[] customMenuActions) {
+
+        clearMenu();
+
+        final Menu menu = mViewBinding.toolbar.getMenu();
+
+        for (CustomMenuAction menuAction : customMenuActions) {
+
+            Drawable icon = ResourcesCompat.getDrawable(getResources(), menuAction.iconRes, getTheme());
+            if (null != icon)
+                icon.setTint(Color.WHITE);
+
+            MenuItem menuItem = menu.add(menuAction.titleRes);
+            menuItem.setIcon(icon);
+            menuItem.setOnMenuItemClickListener(item -> {
+                menuAction.actionRunnable.run();
+                return true;
+            });
+            menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        }
+    }
+
+    private void clearMenu() {
+        mViewBinding.toolbar.getMenu().clear();
     }
 
 
@@ -171,13 +206,13 @@ public class MainActivity extends BasicActivity
 
     private void updateMenu() {
 
-        Menu menu = mViewBinding.toolbar.getMenu();
+        /*Menu menu = mViewBinding.toolbar.getMenu();
         menu.clear();
 
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
-        addDefaultMenuItems(menu);
+        addDefaultMenuItems(menu);*/
     }
 
     private void updateBackButton() {
