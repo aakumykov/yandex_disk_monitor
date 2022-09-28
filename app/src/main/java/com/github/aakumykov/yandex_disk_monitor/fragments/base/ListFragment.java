@@ -37,7 +37,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
@@ -50,14 +49,14 @@ import java.io.File;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        HasCustomActions, ItemClickListener, HasCustomTitle {
-
+        HasCustomActions, ItemClickListener, HasCustomTitle
+{
     private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
-    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
     private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
+    private int mItemsCount = 0;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -111,7 +110,7 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-        mPageTitleManager = (PageTitleManager) requireActivity();
+        // FIXME: пересмотреть корректность
         mImageDisplayer = (ImageDisplayer) requireActivity();
 
         return mViewBinding.getRoot();
@@ -156,7 +155,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
-        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
+        mItemsCount = cloudItemList.size();
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {
@@ -218,7 +217,14 @@ public abstract class ListFragment extends BasicFragment implements
         };
     }
 
-
+    @Override
+    public String getTitle() {
+        return requireContext().getResources().getQuantityString(
+                R.plurals.photos_count,
+                mItemsCount,
+                mItemsCount
+        );
+    }
 
     @Override
     public void onItemClicked(CloudItem cloudItem) {

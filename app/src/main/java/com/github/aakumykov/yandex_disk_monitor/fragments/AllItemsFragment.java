@@ -25,9 +25,4 @@ public class AllItemsFragment extends ListFragment {
     protected LiveData<List<CloudItem>> getListLiveData() {
         return viewModel().getAllItemsLiveData();
     }
-
-    @Override
-    public String getTitle() {
-        return requireContext().getString(R.string.ALL_ITEMS_FRAGMENT_page_title);
-    }
 }

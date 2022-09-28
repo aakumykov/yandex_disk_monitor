@@ -40,6 +40,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.IconUtils;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
@@ -107,8 +108,20 @@ public class MainActivity extends BasicActivity
                 mCurrentFragment = f;
 
                 updateMenu();
-                updateTitle();
                 updateBackButton();
+            }
+
+            @Override
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentResumed(fm, f);
+                updateTitle(f);
+                subscribeToPageTitle(f);
+            }
+
+            @Override
+            public void onFragmentPaused(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentPaused(fm, f);
+                unsubscribeFromPageTitle(f);
             }
 
             @Override
@@ -121,6 +134,18 @@ public class MainActivity extends BasicActivity
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+    }
+
+    private void subscribeToPageTitle(Fragment f) {
+        if (f instanceof TitlePublisher)
+            ((TitlePublisher) f).getTitleLiveData().observe(this, pageTitle -> {
+                setTitle(pageTitle);
+            });
+    }
+
+    private void unsubscribeFromPageTitle(Fragment f) {
+        if (f instanceof TitlePublisher)
+            ((TitlePublisher) f).getTitleLiveData().removeObservers(this);
     }
 
     /**
@@ -160,10 +185,18 @@ public class MainActivity extends BasicActivity
         addDefaultMenuItems(menu);
     }
 
-    private void updateTitle() {
-        if (mCurrentFragment instanceof HasCustomTitle)
-            setTitle(((HasCustomTitle) mCurrentFragment).getTitle());
+    private void updateTitle(Fragment fragment) {
+        if (fragment instanceof HasCustomTitle)
+            setTitle(((HasCustomTitle) fragment).getTitle());
+
+        /*if (mCurrentFragment instanceof TitlePublisher)
+            subscribeToPageTitle((TitlePublisher) mCurrentFragment);*/
     }
+
+    // FIXME: отписываться от предыдущего
+   /* private void subscribeToPageTitle(TitlePublisher titlePublisher) {
+        titlePublisher.getTitleLiveData().observe(this, this::setTitle);
+    }*/
 
     private void updateBackButton() {
 

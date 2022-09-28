@@ -51,10 +51,4 @@ public class NewItemsFragment extends ListFragment {
     protected LiveData<List<CloudItem>> getListLiveData() {
         return viewModel().getNewItemsLiveData(mLastLaunchTime);
     }
-
-    @Override
-    public String getTitle() {
-        return getString(R.string.NEW_ITEMS_FRAGMENT_page_title);
-    }
-
 }

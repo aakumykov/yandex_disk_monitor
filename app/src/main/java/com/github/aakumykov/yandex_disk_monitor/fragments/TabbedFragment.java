@@ -16,14 +16,17 @@ import com.github.aakumykov.yandex_disk_monitor.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TitlePublisher;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
-public class TabbedFragment extends BasicFragment {
-
+public class TabbedFragment extends BasicFragment
+        implements TitlePublisher
+{
     private FragmentTabbedBinding mViewBinding;
     private ViewPager2.OnPageChangeCallback mOnPageChangeCallback;
     private final MutableLiveData<String> mPageTitleMutableLiveData = new MutableLiveData<>();
+    private Fragment mCurrentFragment;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -35,6 +38,7 @@ public class TabbedFragment extends BasicFragment {
         mViewBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         final TabsPagerAdapter pagerAdapter = new TabsPagerAdapter(this);
+//        final TabsPagerAdapter pagerAdapter = new TabsPagerAdapter(getChildFragmentManager());
         mViewBinding.viewPager2.setAdapter(pagerAdapter);
 
         new TabLayoutMediator(
@@ -54,7 +58,8 @@ public class TabbedFragment extends BasicFragment {
             @Override
             public void onPageSelected(int position) {
                 super.onPageSelected(position);
-                updateUIForFragment(pagerAdapter.getCurrentFragment());
+                mCurrentFragment = pagerAdapter.getCurrentFragment();
+                publishPageTitle();
             }
         };
 
@@ -70,12 +75,21 @@ public class TabbedFragment extends BasicFragment {
         mViewBinding = null;
     }
 
+    @Override
     public LiveData<String> getTitleLiveData() {
         return mPageTitleMutableLiveData;
     }
 
-    private void updateUIForFragment(Fragment fragment) {
-        if (fragment instanceof HasCustomTitle)
-            mPageTitleMutableLiveData.setValue(((HasCustomTitle) fragment).getTitle());
+    private void publishPageTitle() {
+        if (mCurrentFragment instanceof HasCustomTitle)
+            mPageTitleMutableLiveData.setValue(((HasCustomTitle) mCurrentFragment).getTitle());
     }
+
+/*    @Override
+    public String getTitle() {
+        if (mCurrentFragment instanceof HasCustomTitle)
+            return ((HasCustomTitle) mCurrentFragment).getTitle();
+        else
+            return getString(R.string.app_name);
+    }*/
 }

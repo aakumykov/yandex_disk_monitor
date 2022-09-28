@@ -17,7 +17,7 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
     public TabsPagerAdapter(@NonNull Fragment fragment) {
         super(fragment);
 
-        fragment.getParentFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
+        fragment.getChildFragmentManager().registerFragmentLifecycleCallbacks(new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
