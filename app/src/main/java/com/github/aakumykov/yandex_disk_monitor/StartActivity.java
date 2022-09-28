@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.Menu;
 
@@ -11,7 +10,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -21,24 +20,27 @@ import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 
 public class StartActivity extends BasicActivity implements Navigator {
 
-    private ActivityTabbedBinding mViewBinding;
+    private ActivityStartBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
+    private FragmentManager mFragmentManager;
 
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityTabbedBinding.inflate(getLayoutInflater());
+        mViewBinding = ActivityStartBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
 
         setSupportActionBar(mViewBinding.toolbar);
 
+        mFragmentManager = getSupportFragmentManager();
+
         mFragmentLifecycleCallbacks = new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
-            public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
-                super.onFragmentAttached(fm, f, context);
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentResumed(fm, f);
                 mCurrentFragment = f;
                 updatePageTitle(f);
                 updateMenu();
@@ -46,10 +48,10 @@ public class StartActivity extends BasicActivity implements Navigator {
             }
         };
 
-        getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
+        mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
         if (null == savedInstanceState)
-            getSupportFragmentManager().beginTransaction()
+            mFragmentManager.beginTransaction()
                     .addToBackStack(null)
                     .replace(R.id.fragmentContainerView, TabbedFragment.create(), null)
                     .commit();
@@ -58,7 +60,7 @@ public class StartActivity extends BasicActivity implements Navigator {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
+        mFragmentManager.unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
     }
 
     @Override
@@ -70,7 +72,7 @@ public class StartActivity extends BasicActivity implements Navigator {
     @Override
     public boolean onSupportNavigateUp() {
 //        return super.onSupportNavigateUp();
-        getSupportFragmentManager().popBackStack();
+        mFragmentManager.popBackStack();
         return true;
     }
 
@@ -98,7 +100,7 @@ public class StartActivity extends BasicActivity implements Navigator {
         if (null == actionBar)
             return;
 
-        if (getSupportFragmentManager().getBackStackEntryCount() > 1)
+        if (mFragmentManager.getBackStackEntryCount() > 1)
             actionBar.setDisplayHomeAsUpEnabled(true);
         else
             actionBar.setDisplayHomeAsUpEnabled(false);
@@ -107,12 +109,12 @@ public class StartActivity extends BasicActivity implements Navigator {
 
     @Override
     public void goBack() {
-        getSupportFragmentManager().popBackStack();
+        mFragmentManager.popBackStack();
     }
 
     @Override
     public void goToPreferences() {
-        getSupportFragmentManager().beginTransaction()
+        mFragmentManager.beginTransaction()
                 .addToBackStack(null)
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainerView, SettingsFragment.create(), null)
