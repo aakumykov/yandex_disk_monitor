@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.base;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

@@ -13,6 +13,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.base.ListFragment;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 
 import java.util.List;
