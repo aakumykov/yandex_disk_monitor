@@ -177,7 +177,7 @@ public class MainActivity extends BasicActivity
         if (mCurrentFragment instanceof HasCustomActions)
             updateMenuActions((HasCustomActions) mCurrentFragment);
 
-        addDefaultMenuItems(menu);
+//        addDefaultMenuItems(menu);
     }
 
     private void updateBackButton() {
