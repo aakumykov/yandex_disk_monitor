@@ -114,16 +114,22 @@ public class MainActivity extends BasicActivity
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
-                updateTitle(f);
-                subscribeToPageTitle(f);
+
+                if (f instanceof HasCustomTitle)
+                    setTitle(((HasCustomTitle) f).getTitle());
+                else if (f instanceof TitlePublisher)
+                    ((TitlePublisher) f).getTitleLiveData().observe(MainActivity.this, MainActivity.this::setTitle);
             }
 
             @Override
             public void onFragmentPaused(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentPaused(fm, f);
-                unsubscribeFromPageTitle(f);
+
+                if (f instanceof TitlePublisher)
+                    ((TitlePublisher) f).getTitleLiveData().removeObservers(MainActivity.this);
             }
 
+            // TODO: заменить на onFragmentViewDestroyed
             @Override
             public void onFragmentDestroyed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentDestroyed(fm, f);
@@ -136,17 +142,6 @@ public class MainActivity extends BasicActivity
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void subscribeToPageTitle(Fragment f) {
-        if (f instanceof TitlePublisher)
-            ((TitlePublisher) f).getTitleLiveData().observe(this, pageTitle -> {
-                setTitle(pageTitle);
-            });
-    }
-
-    private void unsubscribeFromPageTitle(Fragment f) {
-        if (f instanceof TitlePublisher)
-            ((TitlePublisher) f).getTitleLiveData().removeObservers(this);
-    }
 
     /**
      * Отображает фрагмент, очищая стопку фрагментов.
@@ -184,19 +179,6 @@ public class MainActivity extends BasicActivity
 
         addDefaultMenuItems(menu);
     }
-
-    private void updateTitle(Fragment fragment) {
-        if (fragment instanceof HasCustomTitle)
-            setTitle(((HasCustomTitle) fragment).getTitle());
-
-        /*if (mCurrentFragment instanceof TitlePublisher)
-            subscribeToPageTitle((TitlePublisher) mCurrentFragment);*/
-    }
-
-    // FIXME: отписываться от предыдущего
-   /* private void subscribeToPageTitle(TitlePublisher titlePublisher) {
-        titlePublisher.getTitleLiveData().observe(this, this::setTitle);
-    }*/
 
     private void updateBackButton() {
 
