@@ -10,7 +10,9 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 
 public class StartActivity extends BasicActivity {
 
@@ -31,6 +33,7 @@ public class StartActivity extends BasicActivity {
             public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
                 updatePageTitle(f);
+                updateMenu(f);
             }
         };
 
@@ -42,14 +45,28 @@ public class StartActivity extends BasicActivity {
                     .commit();
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
+    }
+
     private void updatePageTitle(Fragment f) {
         if (f instanceof HasCustomTitle)
             setTitle(((HasCustomTitle) f).getTitle());
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks);
+    private void updateMenu(Fragment f) {
+        if (f instanceof HasCustomActions)
+            recreateMenu(((HasCustomActions) f).getCustomActions());
+    }
+
+    private void recreateMenu(CustomMenuAction[] customActions) {
+
+        mViewBinding.toolbar.getMenu().clear();
+
+        for (CustomMenuAction menuAction : customActions) {
+
+        }
     }
 }
