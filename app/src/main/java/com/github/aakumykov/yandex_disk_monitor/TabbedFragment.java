@@ -32,7 +32,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
-        mPagerAdapter = new TabsPagerAdapter(this);
+        mPagerAdapter = new TabsPagerAdapter(
+                getChildFragmentManager(),
+                getViewLifecycleOwner().getLifecycle()
+        );
 
         mViewBinding.viewPager.setAdapter(mPagerAdapter);
 
