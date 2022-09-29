@@ -31,6 +31,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
+
         mPagerAdapter = new TabsPagerAdapter(this);
 
         mViewBinding.viewPager.setAdapter(mPagerAdapter);
@@ -54,9 +55,16 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mTabLayoutMediator.detach();
-        mPagerAdapter = null;
+
         mViewBinding = null;
+
+        mPagerAdapter = null;
+
+        mTabLayoutMediator.detach();
+        mTabLayoutMediator = null;
+
+        mPagerAdapter = null;
+
     }
 
     @Override
