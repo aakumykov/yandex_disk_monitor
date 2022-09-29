@@ -81,12 +81,13 @@ public class StartActivity extends BasicActivity implements Navigator {
     }
 
     private void updateMenu() {
+
+        final Menu menu = mViewBinding.toolbar.getMenu();
+        menu.clear();
+
         if (mCurrentFragment instanceof HasCustomActions) {
 
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
-            final Menu menu = mViewBinding.toolbar.getMenu();
-
-            menu.clear();
 
             for (CustomMenuAction menuAction : customActions)
                 MenuHelper.addMenuItem(this, menu, menuAction);
