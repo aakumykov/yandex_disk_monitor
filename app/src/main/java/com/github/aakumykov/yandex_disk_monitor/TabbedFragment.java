@@ -21,6 +21,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private FragmentTabbedBinding mViewBinding;
     private TabsPagerAdapter mPagerAdapter;
+    private TabLayoutMediator mTabLayoutMediator;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -34,7 +35,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mViewBinding.viewPager.setAdapter(mPagerAdapter);
 
-        new TabLayoutMediator(
+        mTabLayoutMediator = new TabLayoutMediator(
                 mViewBinding.tabLayout,
                 mViewBinding.viewPager,
                 new TabLayoutMediator.TabConfigurationStrategy() {
@@ -43,7 +44,9 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         tab.setText(mPagerAdapter.getTabTitle(position));
                     }
                 }
-        ).attach();
+        );
+
+        mTabLayoutMediator.attach();
 
         return mViewBinding.getRoot();
     }
@@ -51,6 +54,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mTabLayoutMediator.detach();
+        mPagerAdapter = null;
         mViewBinding = null;
     }
 
