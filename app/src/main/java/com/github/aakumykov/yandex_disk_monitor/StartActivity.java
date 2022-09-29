@@ -52,7 +52,6 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         if (null == savedInstanceState)
             mFragmentManager.beginTransaction()
-                    .addToBackStack(null)
                     .replace(R.id.fragmentContainerView, TabbedFragment.create(), null)
                     .commit();
     }
@@ -100,7 +99,7 @@ public class StartActivity extends BasicActivity implements Navigator {
         if (null == actionBar)
             return;
 
-        if (mFragmentManager.getBackStackEntryCount() > 1)
+        if (mFragmentManager.getBackStackEntryCount() > 0)
             actionBar.setDisplayHomeAsUpEnabled(true);
         else
             actionBar.setDisplayHomeAsUpEnabled(false);
