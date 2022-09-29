@@ -73,6 +73,14 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        () -> {
+//                            mViewModel.refresh();
+                            showToast(R.string.not_implemented_yet);
+                        }
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         () -> {
