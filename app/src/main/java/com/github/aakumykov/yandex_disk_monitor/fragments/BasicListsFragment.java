@@ -203,16 +203,19 @@ public abstract class BasicListsFragment extends BasicFragment implements
                 new CustomMenuAction(
                         R.drawable.ic_load_list,
                         R.string.MENU_ITEM_load_list,
+                        true,
                         () -> mViewModel.loadInitialList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
+                        true,
                         () -> mViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
+                        false,
                         () -> mViewModel.clearDB()
                 )
         };

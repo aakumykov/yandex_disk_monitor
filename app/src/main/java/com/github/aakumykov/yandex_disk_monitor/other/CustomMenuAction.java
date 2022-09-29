@@ -8,17 +8,15 @@ import androidx.annotation.StringRes;
 
 public class CustomMenuAction {
 
-    @DrawableRes
-    public final int iconRes;
-
-    @StringRes
-    public final int titleRes;
-
+    @DrawableRes public final int iconRes;
+    @StringRes public final int titleRes;
+    public final boolean alwaysVisible;
     public final Runnable actionRunnable;
 
-    public CustomMenuAction(int iconRes, int titleRes, @NonNull Runnable actionRunnable) {
+    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible, @NonNull Runnable actionRunnable) {
         this.iconRes = iconRes;
         this.titleRes = titleRes;
+        this.alwaysVisible = alwaysVisible;
         this.actionRunnable = checkNotNull(actionRunnable);
     }
 }

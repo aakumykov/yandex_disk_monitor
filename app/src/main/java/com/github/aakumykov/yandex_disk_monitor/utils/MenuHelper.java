@@ -19,11 +19,16 @@ public class MenuHelper {
             icon.setTint(Color.WHITE);
 
         MenuItem menuItem = menu.add(menuAction.titleRes);
+
         menuItem.setIcon(icon);
         menuItem.setOnMenuItemClickListener(item -> {
             menuAction.actionRunnable.run();
             return true;
         });
-        menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+
+        menuItem.setShowAsAction(menuAction.alwaysVisible ?
+                MenuItem.SHOW_AS_ACTION_ALWAYS :
+                MenuItem.SHOW_AS_ACTION_NEVER
+        );
     }
 }
