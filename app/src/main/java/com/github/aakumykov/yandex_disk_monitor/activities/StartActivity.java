@@ -70,7 +70,7 @@ public class StartActivity extends BasicActivity implements Navigator {
 
                 mCurrentFragment = f;
 
-                // TODO: убрать специфику
+                // FIXME: запускать, только если вернулись из фрагмента настроек
                 if (mCurrentFragment instanceof SettingsFragment)
                     processPreferences();
 
