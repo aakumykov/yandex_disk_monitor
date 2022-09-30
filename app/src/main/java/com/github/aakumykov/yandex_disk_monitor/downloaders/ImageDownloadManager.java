@@ -4,9 +4,9 @@ import android.util.Log;
 
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_repository.ImageFileRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;

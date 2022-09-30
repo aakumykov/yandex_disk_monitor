@@ -2,8 +2,8 @@ package com.github.aakumykov.yandex_disk_monitor.tools;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
 import java.util.List;
 

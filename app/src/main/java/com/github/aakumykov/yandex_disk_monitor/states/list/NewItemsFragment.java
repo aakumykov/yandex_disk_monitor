@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.item_list;
+package com.github.aakumykov.yandex_disk_monitor.states.list;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,7 +13,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.List;
 

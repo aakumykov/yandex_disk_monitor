@@ -1,7 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.decorators;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class DisplayedItem {
 

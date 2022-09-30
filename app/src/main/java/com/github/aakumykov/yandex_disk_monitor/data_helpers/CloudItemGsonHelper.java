@@ -1,6 +1,6 @@
-package com.github.aakumykov.yandex_disk_monitor.future_data_module.model_helpers;
+package com.github.aakumykov.yandex_disk_monitor.data_helpers;
 
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.google.gson.Gson;
 
 public class CloudItemGsonHelper {

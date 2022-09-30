@@ -10,7 +10,7 @@ import androidx.room.Room;
 
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 
 import java.io.File;
 import java.util.Date;

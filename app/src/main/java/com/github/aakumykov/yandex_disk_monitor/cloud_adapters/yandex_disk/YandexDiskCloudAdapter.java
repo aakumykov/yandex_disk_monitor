@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.github.aakumykov.yandex_disk_monitor.web_apis.YandexDiskWebApi;
 import com.yandex.disk.rest.json.Link;

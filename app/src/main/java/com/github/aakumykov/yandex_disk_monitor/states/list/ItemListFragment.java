@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.item_list;
+package com.github.aakumykov.yandex_disk_monitor.states.list;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,19 +13,18 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactory;
@@ -64,6 +63,9 @@ public abstract class ItemListFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
+        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+        mViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onNewListState);
+
         return mViewBinding.getRoot();
     }
 
@@ -86,39 +88,38 @@ public abstract class ItemListFragment extends BasicFragment implements
         return mViewModel;
     }
 
-    private void onPageStateChanged(PageState pageState) {
-        switch (pageState.mode) {
-            case IDLE:
-                setIdlePageState();
-                break;
-            case PROGRESS:
-                setProgressPageState((ProgressPageState) pageState);
-                break;
-            case ERROR:
-                setErrorPageState((ErrorPageState) pageState);
-                break;
-            default:
-                EnumUtils.throwUnknownValue(pageState.mode);
-        }
-    }
-
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
-//        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
-    private void onNewMessageEvent(TextMessage textMessage) {
+    private void onNewToast(TextMessage textMessage) {
         showToast(textMessage.getText(requireContext()));
     }
 
+    private void onNewListState(ListState listState) {
+        switch (listState.mode) {
+            case IDLE:
+                setIdleListState();
+                break;
+            case PROGRESS:
+                setProgressListState((BusyListState) listState);
+                break;
+            case ERROR:
+                setErrorListState((ErrorListState) listState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(listState.mode);
+        }
+    }
 
-    private void setIdlePageState() {
+
+    private void setIdleListState() {
         hideView(mViewBinding.progressMessage);
         hideView(mViewBinding.progressBar);
         hideView(mViewBinding.errorView);
     }
 
-    private void setProgressPageState(ProgressPageState progressPageState) {
+    private void setProgressListState(BusyListState progressPageState) {
         showView(mViewBinding.progressBar);
         hideView(mViewBinding.errorView);
 
@@ -126,7 +127,7 @@ public abstract class ItemListFragment extends BasicFragment implements
         showView(mViewBinding.progressMessage);
     }
 
-    private void setErrorPageState(ErrorPageState errorPageState) {
+    private void setErrorListState(ErrorListState errorPageState) {
         hideView(mViewBinding.progressBar);
         hideView(mViewBinding.progressMessage);
 
@@ -148,7 +149,7 @@ public abstract class ItemListFragment extends BasicFragment implements
     public CustomMenuAction[] getCustomActions() {
 
         return new CustomMenuAction[] {
-                new CustomMenuAction(
+                /*new CustomMenuAction(
                         R.drawable.ic_load_list,
                         R.string.MENU_ITEM_load_list,
                         true,
@@ -165,7 +166,7 @@ public abstract class ItemListFragment extends BasicFragment implements
                         R.string.MENU_ITEM_clear_db,
                         false,
                         () -> mViewModel.clearDB()
-                )
+                )*/
         };
     }
 

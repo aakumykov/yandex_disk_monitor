@@ -1,12 +1,12 @@
-package com.github.aakumykov.yandex_disk_monitor.basics.page_view_state;
+package com.github.aakumykov.yandex_disk_monitor.states.list.list_state;
 
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
-public class ErrorPageState extends PageState {
+public class ErrorListState extends ListState {
 
     private final Throwable mThrowable;
 
-    public ErrorPageState(Throwable t) {
+    public ErrorListState(Throwable t) {
         super(Mode.ERROR);
         mThrowable = t;
     }

@@ -14,13 +14,13 @@ public class BasicActivity extends AppCompatActivity {
         hideError();
     }
 
-    private void showProgressPageState(ProgressPageState progressPageState) {
+    private void showProgressPageState(BusyListState progressPageState) {
         showProgressBar();
         showProgressMessage(progressPageState);
         hideError();
     }
 
-    private void showErrorPageState(ErrorPageState errorPageState) {
+    private void showErrorPageState(ErrorListState errorPageState) {
         hideProgressBar();
         hideProgressMessage();
         showError(errorPageState.getMessage());
@@ -35,7 +35,7 @@ public class BasicActivity extends AppCompatActivity {
         hideView(R.id.progressBar);
     }
 
-    private void showProgressMessage(ProgressPageState progressPageState) {
+    private void showProgressMessage(BusyListState progressPageState) {
         TextView textView = findViewById(R.id.progressMessage);
         if (null != textView)
             textView.setText(progressPageState.getMessage(this));

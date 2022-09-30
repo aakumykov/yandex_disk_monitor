@@ -2,16 +2,26 @@ package com.github.aakumykov.yandex_disk_monitor.view_model;
 
 import android.util.Log;
 
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
@@ -24,18 +34,39 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
+/**
+ * Описание ListViewModel:
+ * Публикует:
+ * *) состояние операции над списком
+ * *) toast-сообщения
+ * *) список всех элементов
+ * *) список новых элементов
+ * Внешние методы:
+ * а) обновление списка по запросу пользователя
+ * б) загружать список с нуля (временно)
+ * в) очищать БД (временно)
+ */
 public class ListViewModel extends ViewModel {
 
     private static final String TAG = ListViewModel.class.getSimpleName();
 
+    // FIXME: избавиться от Resource
     private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
-    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
+
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
     private final UpdatesChecker mUpdatesChecker;
+
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+
+    private final MutableLiveData<ListState> mListStateMutableLiveData = new MutableLiveData<>();
+    // TODO: перенести это в Activity...
+    private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
+
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
@@ -51,7 +82,6 @@ public class ListViewModel extends ViewModel {
         mImageDownloadManager = imageDownloadManager;
         mUpdatesChecker = updatesChecker;
 
-        // FIXME: заменить на репозитоний
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
 
@@ -74,13 +104,31 @@ public class ListViewModel extends ViewModel {
         return mCloudItemRepository.getAllItems();
     }
 
+    public LiveData<List<CloudItem>> getNewItemsLiveData(long lastLaunchTime) {
+        return mCloudItemRepository.getNewItems(lastLaunchTime);
+    }
+
+
+    public LiveData<ListState> getListStateLiveData() {
+        return mListStateMutableLiveData;
+    }
+
+    public LiveData<TextMessage> getToastLiveData() {
+        return mTextMessageSingleLiveEvent;
+    }
+
+
+
     public void loadInitialList() {
 
-        if (mIsBusy.get())
+        if (mIsBusy.get() || true) {
+            sendToast(new SimpleTextMessage(R.string.is_busy));
             return;
+        }
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
+        // FIXME: отвязать от конкретики
         YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
                 resourceKey,
                 null);
@@ -92,7 +140,7 @@ public class ListViewModel extends ViewModel {
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
                             mIsBusy.set(true);
-//                            setProgressListOpState(R.string.loading_list);
+                            setBusyListState(R.string.loading_list);
                         })
                         .doOnTerminate(() -> {
                             mIsBusy.set(false);
@@ -100,14 +148,14 @@ public class ListViewModel extends ViewModel {
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItemList) {
-//                                setIdleListOpState();
+                                setIdleListState();
                                 clearDB();
                                 processInitialList(cloudItemList);
                             }
 
                             @Override
-                            public void onError(Throwable e) {
-//                                setErrorListOpState(e);
+                            public void onError(Throwable t) {
+                                setErrorListState(t);
                             }
                         })
         );
@@ -116,8 +164,8 @@ public class ListViewModel extends ViewModel {
 
     public void refreshList() {
 
-        if (mIsBusy.get()) {
-//            sendMessageEvent(new SimpleTextMessage(R.string.is_busy));
+        if (mIsBusy.get() || true) {
+            sendToast(new SimpleTextMessage(R.string.is_busy));
             return;
         }
 
@@ -192,7 +240,26 @@ public class ListViewModel extends ViewModel {
         return cloudItemList.size();
     }
 
-    public LiveData<List<CloudItem>> getNewItemsLiveData(long lastLaunchTime) {
-        return mCloudItemRepository.getNewItems(lastLaunchTime);
+
+
+    private void sendToast(TextMessage textMessage) {
+        mTextMessageSingleLiveEvent.setValue(textMessage);
+    }
+
+
+    private void setIdleListState() {
+        setListState(new IdleListState());
+    }
+
+    private void setBusyListState(@StringRes int messageId) {
+        setListState(new BusyListState(messageId));
+    }
+
+    private void setErrorListState(Throwable t) {
+        setListState(new ErrorListState(t));
+    }
+
+    private void setListState(ListState state) {
+        mListStateMutableLiveData.postValue(state);
     }
 }
