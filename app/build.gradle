@@ -4,6 +4,8 @@ plugins {
 apply plugin: 'kotlin-android'
 
 android {
+    namespace "com.github.aakumykov.yandex_disk_monitor"
+
     compileSdk 32
 
     defaultConfig {
