@@ -12,7 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_re
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
 import com.yandex.disk.rest.json.Resource;
 
-public class MainViewModelFactory implements ViewModelProvider.Factory {
+public class ListViewModelFactory implements ViewModelProvider.Factory {
 
     private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
@@ -21,7 +21,7 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
     private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesChecker mUpdatesChecker;
 
-    public MainViewModelFactory(CloudAdapter<Resource> cloudAdapter,
+    public ListViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
@@ -38,7 +38,7 @@ public class MainViewModelFactory implements ViewModelProvider.Factory {
 
     @NonNull @Override
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-        return (T) new MainViewModel(
+        return (T) new ListViewModel(
                 mCloudAdapter,
                 mCloudItemRepository,
                 mPreviewDownloadManager,

@@ -27,9 +27,9 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactory;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactoryHelper;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public abstract class ItemListFragment extends BasicFragment implements
         HasCustomActions, ItemClickListener, HasCustomTitle {
 
     private FragmentWithListBinding mViewBinding;
-    private MainViewModel mViewModel;
+    private ListViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
 
     @Nullable @Override
@@ -45,9 +45,9 @@ public abstract class ItemListFragment extends BasicFragment implements
 
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
 
-        final MainViewModelFactory factory = MainViewModelFactoryHelper.create(requireContext());
+        final ListViewModelFactory factory = ListViewModelFactoryHelper.create(requireContext());
 
-        mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
+        mViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
@@ -82,7 +82,7 @@ public abstract class ItemListFragment extends BasicFragment implements
 
     protected abstract LiveData<List<CloudItem>> getListLiveData();
 
-    protected MainViewModel viewModel() {
+    protected ListViewModel viewModel() {
         return mViewModel;
     }
 

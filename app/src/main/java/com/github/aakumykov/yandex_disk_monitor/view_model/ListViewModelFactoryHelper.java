@@ -17,9 +17,9 @@ import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 
-public class MainViewModelFactoryHelper {
+public class ListViewModelFactoryHelper {
 
-    public static MainViewModelFactory create(Context context) {
+    public static ListViewModelFactory create(Context context) {
 
         CloudAdapter<Resource> cloudAdapter = new YandexDiskCloudAdapter();
 
@@ -41,7 +41,7 @@ public class MainViewModelFactoryHelper {
 
         UpdatesChecker updatesChecker = new UpdatesChecker(cloudItemRepository, yandexDiskCloudAdapter);
 
-        return new MainViewModelFactory(
+        return new ListViewModelFactory(
                 cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,

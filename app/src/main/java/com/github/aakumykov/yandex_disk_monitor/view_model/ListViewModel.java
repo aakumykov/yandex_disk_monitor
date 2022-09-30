@@ -24,9 +24,9 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class MainViewModel extends ViewModel {
+public class ListViewModel extends ViewModel {
 
-    private static final String TAG = MainViewModel.class.getSimpleName();
+    private static final String TAG = ListViewModel.class.getSimpleName();
 
     private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
@@ -37,7 +37,7 @@ public class MainViewModel extends ViewModel {
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
     private final UpdatesChecker mUpdatesChecker;
 
-    public MainViewModel(CloudAdapter<Resource> cloudAdapter,
+    public ListViewModel(CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,

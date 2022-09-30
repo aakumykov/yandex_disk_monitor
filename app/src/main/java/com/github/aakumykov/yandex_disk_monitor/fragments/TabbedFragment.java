@@ -17,15 +17,15 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactoryHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
     private FragmentTabbedBinding mViewBinding;
-    private MainViewModel mViewModel;
+    private ListViewModel mViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
 
@@ -36,8 +36,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(requireActivity(), MainViewModelFactoryHelper.create(requireContext()))
-                .get(MainViewModel.class);
+        mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
+                .get(ListViewModel.class);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
