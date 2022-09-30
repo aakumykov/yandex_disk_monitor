@@ -5,7 +5,6 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
@@ -16,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_re
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 

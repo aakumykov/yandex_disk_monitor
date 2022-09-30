@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.adapters;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -6,8 +6,9 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
-import com.github.aakumykov.yandex_disk_monitor.fragments.StubFragment1;
-import com.github.aakumykov.yandex_disk_monitor.fragments.StubFragment2;
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.fragments.stubs.StubFragment1;
+import com.github.aakumykov.yandex_disk_monitor.fragments.stubs.StubFragment2;
 
 public class TabsPagerAdapter extends FragmentStateAdapter {
 

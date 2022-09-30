@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.os.Bundle;
 import android.view.Menu;
@@ -9,9 +9,11 @@ import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;

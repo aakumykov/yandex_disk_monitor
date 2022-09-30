@@ -13,26 +13,13 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.UpdatesChecker;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
 import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_repository.ImageFileRepository;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.future_data_module.room.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
@@ -44,9 +31,8 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactory;
-import com.yandex.disk.rest.json.Resource;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactoryHelper;
 
-import java.io.File;
 import java.util.List;
 
 public abstract class BasicListsFragment extends BasicFragment implements
@@ -64,35 +50,7 @@ public abstract class BasicListsFragment extends BasicFragment implements
 
         mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
 
-        CloudAdapter<Resource> cloudAdapter = new YandexDiskCloudAdapter();
-
-        CloudItemsDAO cloudItemsDAO = App.getAppDatabase().getCloudItemsDAO();
-        RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
-
-        File previewDir = new File(requireContext().getCacheDir(), CacheConfig.PREVIEW_DIR_NAME);
-        File imagesDir = new File(requireContext().getCacheDir(), CacheConfig.IMAGE_DIR_NAME);
-
-        PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
-        ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
-
-        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();
-
-        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
-        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);
-        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
-
-        YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
-
-        UpdatesChecker updatesChecker = new UpdatesChecker(cloudItemRepository, yandexDiskCloudAdapter);
-
-        MainViewModelFactory factory = new MainViewModelFactory(
-                cloudAdapter,
-                cloudItemRepository,
-                previewDownloadManager,
-                downloadLinkManager,
-                imageDownloadManager,
-                updatesChecker
-        );
+        final MainViewModelFactory factory = MainViewModelFactoryHelper.create(requireContext());
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(MainViewModel.class);
 

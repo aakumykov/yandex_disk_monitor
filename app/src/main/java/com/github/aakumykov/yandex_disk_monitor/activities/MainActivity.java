@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
 
@@ -27,8 +27,11 @@ import androidx.work.Operation;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
@@ -301,7 +304,7 @@ public class MainActivity extends BasicActivity
                 .build();
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                GlobalConstants.CHECK_UPDATES_WORK_NAME,
+                WorkerConfig.CHECK_UPDATES_WORK_NAME,
                 ExistingPeriodicWorkPolicy.REPLACE,
                 periodicWorkRequest
         ).getState().observe(this, new Observer<Operation.State>() {
@@ -317,7 +320,7 @@ public class MainActivity extends BasicActivity
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(this)
-                .cancelUniqueWork(GlobalConstants.CHECK_UPDATES_WORK_NAME)
+                .cancelUniqueWork(WorkerConfig.CHECK_UPDATES_WORK_NAME)
                 /*.getState().observe(this, new Observer<Operation.State>() {
                     @Override
                     public void onChanged(Operation.State state) {
