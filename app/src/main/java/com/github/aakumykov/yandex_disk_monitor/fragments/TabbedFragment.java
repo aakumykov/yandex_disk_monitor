@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
@@ -16,12 +17,15 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactoryHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
     private FragmentTabbedBinding mViewBinding;
+    private MainViewModel mViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
 
@@ -31,6 +35,9 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
+        mViewModel = new ViewModelProvider(requireActivity(), MainViewModelFactoryHelper.create(requireContext()))
+                .get(MainViewModel.class);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -75,21 +82,22 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.drawable.ic_load_list,
+                        R.string.MENU_ITEM_load_list,
+                        true,
+                        () -> mViewModel.loadInitialList()
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> {
-//                            mViewModel.refresh();
-                            showToast(R.string.not_implemented_yet);
-                        }
+                        () -> mViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
-                        () -> {
-                            ((Navigator) requireActivity()).goToPreferences();
-                        }
+                        () -> ((Navigator) requireActivity()).goToPreferences()
                 )
         };
     }
