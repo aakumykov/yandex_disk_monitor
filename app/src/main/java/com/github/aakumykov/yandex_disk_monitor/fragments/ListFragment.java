@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.states.list;
+package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -26,9 +27,10 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactory;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
 
 import java.util.List;
 
@@ -38,6 +40,8 @@ public abstract class ListFragment extends BasicFragment implements
     private FragmentListBinding mViewBinding;
     private ListViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
+    private InteractionViewModel mInteractionViewModel;
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -47,6 +51,7 @@ public abstract class ListFragment extends BasicFragment implements
         final ListViewModelFactory factory = ListViewModelFactoryHelper.create(requireContext());
 
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
+        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
         mAdapter = new CloudItemAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
@@ -172,10 +177,10 @@ public abstract class ListFragment extends BasicFragment implements
     // Реализация интерфейса ItemClickListener
     @Override
     public void onItemClicked(CloudItem cloudItem) {
-        /*if (cloudItem.hasImage())
-            mImageDisplayer.goToDisplayImage(cloudItem);
+        if (cloudItem.hasImage())
+            mInteractionViewModel.sendClick(cloudItem);
         else
-            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);*/
+            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
 
     @Override

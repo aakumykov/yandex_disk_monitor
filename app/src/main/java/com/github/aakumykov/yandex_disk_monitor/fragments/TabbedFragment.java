@@ -17,8 +17,8 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 

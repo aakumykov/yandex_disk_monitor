@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model;
+package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;

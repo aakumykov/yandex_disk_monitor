@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.states.list;
+package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import androidx.lifecycle.LiveData;
 
