@@ -1,17 +1,31 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
+import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
+
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.app.NotificationChannelCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
+import androidx.viewbinding.BuildConfig;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.Operation;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
+import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
@@ -23,6 +37,9 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
+
+import java.util.concurrent.TimeUnit;
 
 public class StartActivity extends BasicActivity implements Navigator {
 
@@ -50,7 +67,13 @@ public class StartActivity extends BasicActivity implements Navigator {
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
+
                 mCurrentFragment = f;
+
+                // TODO: убрать специфику
+                if (mCurrentFragment instanceof SettingsFragment)
+                    processPreferences();
+
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton();
@@ -59,10 +82,11 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
+
         if (null == savedInstanceState)
-            mFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainerView, TabbedFragment.create(), null)
-                    .commit();
+            setFragment(TabbedFragment.create());
+
+        prepareNotificationChannel();
     }
 
     private void onItemClicked(@NonNull CloudItem cloudItem) {
@@ -152,6 +176,20 @@ public class StartActivity extends BasicActivity implements Navigator {
     }
 
 
+
+    /**
+     * Отображает фрагмент, очищая стопку фрагментов.
+     * @param fragment
+     */
+    private void setFragment(@NonNull Fragment fragment) {
+
+        mFragmentManager.clearBackStack(null);
+
+        mFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainerView, fragment, null)
+                .commit();
+    }
+
     /**
      * Отображает фрагмент, добавляя его в стопку.
      * @param fragment
@@ -162,6 +200,91 @@ public class StartActivity extends BasicActivity implements Navigator {
                 .setReorderingAllowed(true)
                 .replace(R.id.fragmentContainerView, fragment)
                 .commit();
+    }
+
+
+    // Методы обработки настроек
+    private void processPreferences() {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+
+        boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
+
+        final int defaultInterval = (BuildConfig.DEBUG) ?
+                getResources().getInteger(R.integer.debug_updates_check_interval) :
+                getResources().getInteger(R.integer.default_updates_check_interval);
+
+        final String key = getString(R.string.PREF_KEY_updates_checking_interval);
+        int updatesCheckInterval = sharedPreferences.getInt(key, defaultInterval);
+
+        if (updatesCheckEnabled) {
+            unScheduleUpdatesCheck();
+            scheduleUpdatesCheck(updatesCheckInterval);
+        }
+        else
+            unScheduleUpdatesCheck();
+    }
+
+    private void scheduleUpdatesCheck(int repeatIntervalMinutes) {
+
+        final PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
+                UpdateCheckWorker.class,
+                (long) repeatIntervalMinutes,
+                TimeUnit.MINUTES,
+                MIN_PERIODIC_FLEX_MILLIS,
+                TimeUnit.MILLISECONDS
+        )
+                .build();
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                WorkerConfig.CHECK_UPDATES_WORK_NAME,
+                ExistingPeriodicWorkPolicy.REPLACE,
+                periodicWorkRequest
+        ).getState().observe(this, new Observer<Operation.State>() {
+            @Override
+            public void onChanged(Operation.State state) {
+                if (state instanceof Operation.State.SUCCESS)
+                    showToast(getString(R.string.updates_check_is_scheduled));
+                else if (state instanceof Operation.State.FAILURE)
+                    showToast(getString(R.string.error_scheduling_updates_check));
+            }
+        });
+    }
+
+    private void unScheduleUpdatesCheck() {
+        WorkManager.getInstance(this)
+                .cancelUniqueWork(WorkerConfig.CHECK_UPDATES_WORK_NAME)
+                /*.getState().observe(this, new Observer<Operation.State>() {
+                    @Override
+                    public void onChanged(Operation.State state) {
+                        if (state instanceof Operation.State.SUCCESS)
+                            showToast(getString(R.string.updates_check_is_unscheduled));
+                        else if (state instanceof Operation.State.FAILURE)
+                            showToast(getString(R.string.error_unscheduling_updates_check));
+                    }
+                })*/;
+    }
+
+
+    // Методы настройки каналов уведомлений
+    private void prepareNotificationChannel() {
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+
+//        if (null != notificationManager.getNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID))
+//        notificationManager.deleteNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID);
+
+        notificationManager.createNotificationChannel(notificationChannel());
+    }
+
+    private NotificationChannelCompat notificationChannel() {
+
+        return new NotificationChannelCompat.Builder(
+                NotificationsConfig.UPDATES_CHECK_CHANNEL_ID,
+                NotificationManagerCompat.IMPORTANCE_LOW
+        )
+                .setName(getString(R.string.NOTIFICATION_CHANNEL_updates_check_channel_name))
+                .setDescription(getString(R.string.NOTIFICATION_CHANNEL_updates_check_channel_description))
+                .build();
     }
 
 }
