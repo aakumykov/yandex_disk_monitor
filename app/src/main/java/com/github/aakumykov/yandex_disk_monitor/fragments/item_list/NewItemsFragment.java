@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.item_list;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -17,7 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 
 import java.util.List;
 
-public class NewItemsFragment extends BasicListsFragment {
+public class NewItemsFragment extends ItemListFragment {
 
     private long mLastLaunchTime = 0L;
     private FragmentWithListBinding mViewBinding;

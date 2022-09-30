@@ -3,9 +3,8 @@ package com.github.aakumykov.yandex_disk_monitor.view_model;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.basics.BasicViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
@@ -13,8 +12,6 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
-import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
@@ -27,7 +24,7 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class MainViewModel extends BasicViewModel {
+public class MainViewModel extends ViewModel {
 
     private static final String TAG = MainViewModel.class.getSimpleName();
 
@@ -95,7 +92,7 @@ public class MainViewModel extends BasicViewModel {
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(d -> {
                             mIsBusy.set(true);
-                            setProgressPageState(R.string.loading_list);
+//                            setProgressListOpState(R.string.loading_list);
                         })
                         .doOnTerminate(() -> {
                             mIsBusy.set(false);
@@ -103,14 +100,14 @@ public class MainViewModel extends BasicViewModel {
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItemList) {
-                                setIdlePageState();
+//                                setIdleListOpState();
                                 clearDB();
                                 processInitialList(cloudItemList);
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                setErrorPageState(e);
+//                                setErrorListOpState(e);
                             }
                         })
         );
@@ -120,7 +117,7 @@ public class MainViewModel extends BasicViewModel {
     public void refreshList() {
 
         if (mIsBusy.get()) {
-            sendMessageEvent(new SimpleTextMessage(R.string.is_busy));
+//            sendMessageEvent(new SimpleTextMessage(R.string.is_busy));
             return;
         }
 
@@ -131,7 +128,7 @@ public class MainViewModel extends BasicViewModel {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-                            setProgressPageState(R.string.checking_for_new_items);
+//                            setProgressListOpState(R.string.checking_for_new_items);
                             mIsBusy.set(true);
                         })
                         .doOnTerminate(() -> {
@@ -140,13 +137,13 @@ public class MainViewModel extends BasicViewModel {
                         .subscribeWith(new DisposableSingleObserver<Integer>() {
                             @Override
                             public void onSuccess(Integer integer) {
-                                setIdlePageState();
-                                sendMessageEvent(new PluralTextMessage(R.plurals.new_elements, integer));
+//                                setIdleListOpState();
+//                                sendMessageEvent(new PluralTextMessage(R.plurals.new_elements, integer));
                             }
 
                             @Override
                             public void onError(Throwable e) {
-                                setErrorPageState(e);
+//                                setErrorPageState(e);
                             }
                         })
         );

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.item_list;
 
 import androidx.lifecycle.LiveData;
 
@@ -7,7 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudIt
 
 import java.util.List;
 
-public class AllItemsFragment extends BasicListsFragment {
+public class AllItemsFragment extends ItemListFragment {
 
 
     public static AllItemsFragment create() {

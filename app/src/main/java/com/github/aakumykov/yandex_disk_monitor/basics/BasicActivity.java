@@ -1,38 +1,14 @@
 package com.github.aakumykov.yandex_disk_monitor.basics;
 
-import android.view.View;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ErrorPageState;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.PageState;
-import com.github.aakumykov.yandex_disk_monitor.basics.page_view_state.ProgressPageState;
-
 public class BasicActivity extends AppCompatActivity {
 
-    protected void onNewPageState(PageState pageState) {
-        switch (pageState.mode) {
-            case IDLE:
-                showIdlePageState();
-                break;
-            case PROGRESS:
-                showProgressPageState((ProgressPageState) pageState);
-                break;
-            case ERROR:
-                showErrorPageState((ErrorPageState) pageState);
-                break;
-            default:
-                throw new IllegalArgumentException("Неизвестное значение: "+pageState.mode);
-        }
-    }
 
-
-    private void showIdlePageState() {
+    /*private void showIdlePageState() {
         hideProgressBar();
         hideProgressMessage();
         hideError();
@@ -91,7 +67,7 @@ public class BasicActivity extends AppCompatActivity {
         View view = findViewById(viewId);
         if (null != view)
             view.setVisibility(View.GONE);
-    }
+    }*/
 
 
     protected void showToast(String text) {

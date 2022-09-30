@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.item_list;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -33,15 +33,12 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.MainViewModelFactoryH
 
 import java.util.List;
 
-public abstract class BasicListsFragment extends BasicFragment implements
+public abstract class ItemListFragment extends BasicFragment implements
         HasCustomActions, ItemClickListener, HasCustomTitle {
 
-    private static final String TAG = BasicListsFragment.class.getSimpleName();
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
-//    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
-//    private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -67,9 +64,6 @@ public abstract class BasicListsFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-//        mPageTitleManager = (PageTitleManager) requireActivity();
-//        mImageDisplayer = (ImageDisplayer) requireActivity();
-
         return mViewBinding.getRoot();
     }
 
@@ -83,9 +77,7 @@ public abstract class BasicListsFragment extends BasicFragment implements
     public void onStart() {
         super.onStart();
         // FIXME: кажется, из-за этого артефакты при разблокировке экрана
-        mViewModel.getPageState().observe(this, this::onPageStateChanged);
         getListLiveData().observe(this, this::onListChanged);
-        mViewModel.getMessageEvent().observe(this, this::onNewMessageEvent);
     }
 
     protected abstract LiveData<List<CloudItem>> getListLiveData();
