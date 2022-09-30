@@ -22,9 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBind
 import com.github.aakumykov.yandex_disk_monitor.future_data_module.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.ImageDisplayer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.PageTitleManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
@@ -42,8 +40,8 @@ public abstract class BasicListsFragment extends BasicFragment implements
     private FragmentWithListBinding mViewBinding;
     private MainViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
-    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
-    private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
+//    private PageTitleManager mPageTitleManager; // TODO: PageTitleHandler
+//    private ImageDisplayer mImageDisplayer; // TODO: ImageDisplayHandler
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -69,8 +67,8 @@ public abstract class BasicListsFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-        mPageTitleManager = (PageTitleManager) requireActivity();
-        mImageDisplayer = (ImageDisplayer) requireActivity();
+//        mPageTitleManager = (PageTitleManager) requireActivity();
+//        mImageDisplayer = (ImageDisplayer) requireActivity();
 
         return mViewBinding.getRoot();
     }
@@ -114,7 +112,7 @@ public abstract class BasicListsFragment extends BasicFragment implements
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
-        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
+//        mPageTitleManager.setPageTitle("Элементов: "+cloudItemList.size());
     }
 
     private void onNewMessageEvent(TextMessage textMessage) {
@@ -183,10 +181,10 @@ public abstract class BasicListsFragment extends BasicFragment implements
 
     @Override
     public void onItemClicked(CloudItem cloudItem) {
-        if (cloudItem.hasImage())
+        /*if (cloudItem.hasImage())
             mImageDisplayer.goToDisplayImage(cloudItem);
         else
-            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
+            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);*/
     }
 
     @Override

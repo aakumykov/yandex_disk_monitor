@@ -7,8 +7,8 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.fragments.stubs.StubFragment1;
-import com.github.aakumykov.yandex_disk_monitor.fragments.stubs.StubFragment2;
+import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
 
 public class TabsPagerAdapter extends FragmentStateAdapter {
 
@@ -22,9 +22,9 @@ public class TabsPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 0:
-                return StubFragment1.create();
+                return AllItemsFragment.create();
             case 1:
-                return StubFragment2.create();
+                return NewItemsFragment.create();
             default:
                 throw new IllegalArgumentException("Неизвестная позиция фрагмента: "+position+" ");
         }
