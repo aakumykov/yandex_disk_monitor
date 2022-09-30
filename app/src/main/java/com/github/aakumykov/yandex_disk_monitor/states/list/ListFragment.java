@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
@@ -32,17 +32,17 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.ListViewModelFactoryH
 
 import java.util.List;
 
-public abstract class ItemListFragment extends BasicFragment implements
+public abstract class ListFragment extends BasicFragment implements
         HasCustomActions, ItemClickListener, HasCustomTitle {
 
-    private FragmentWithListBinding mViewBinding;
+    private FragmentListBinding mViewBinding;
     private ListViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewBinding = FragmentWithListBinding.inflate(inflater, container, false);
+        mViewBinding = FragmentListBinding.inflate(inflater, container, false);
 
         final ListViewModelFactory factory = ListViewModelFactoryHelper.create(requireContext());
 
@@ -64,7 +64,9 @@ public abstract class ItemListFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
         mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
-        mViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onNewListState);
+        mViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onListStateChanged);
+
+        mViewBinding.swipeRefreshLayout.setOnRefreshListener(this::onRefreshRequested);
 
         return mViewBinding.getRoot();
     }
@@ -82,21 +84,21 @@ public abstract class ItemListFragment extends BasicFragment implements
         getListLiveData().observe(this, this::onListChanged);
     }
 
+
+    // Методы, использующиеся в классах-потомках
     protected abstract LiveData<List<CloudItem>> getListLiveData();
 
     protected ListViewModel viewModel() {
         return mViewModel;
     }
 
+
+    // Методы обработки подписок
     private void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
     }
 
-    private void onNewToast(TextMessage textMessage) {
-        showToast(textMessage.getText(requireContext()));
-    }
-
-    private void onNewListState(ListState listState) {
+    private void onListStateChanged(ListState listState) {
         switch (listState.mode) {
             case IDLE:
                 setIdleListState();
@@ -112,39 +114,35 @@ public abstract class ItemListFragment extends BasicFragment implements
         }
     }
 
+    private void onNewToast(TextMessage textMessage) {
+        showToast(textMessage.getText(requireContext()));
+    }
 
+
+    // Методы изменения интерфейса
     private void setIdleListState() {
-        hideView(mViewBinding.progressMessage);
-        hideView(mViewBinding.progressBar);
-        hideView(mViewBinding.errorView);
+        hideRefreshing();
     }
 
     private void setProgressListState(BusyListState progressPageState) {
-        showView(mViewBinding.progressBar);
-        hideView(mViewBinding.errorView);
-
-        mViewBinding.progressMessage.setText(progressPageState.getMessage(requireContext()));
-        showView(mViewBinding.progressMessage);
+        showRefreshing();
     }
 
     private void setErrorListState(ErrorListState errorPageState) {
-        hideView(mViewBinding.progressBar);
-        hideView(mViewBinding.progressMessage);
-
-        mViewBinding.errorView.setText(errorPageState.getMessage());
-        showView(mViewBinding.errorView);
+        hideRefreshing();
     }
 
-    private void showView(View view) {
-        view.setVisibility(View.VISIBLE);
+
+    private void showRefreshing() {
+        mViewBinding.swipeRefreshLayout.setRefreshing(true);
     }
 
-    private void hideView(View view) {
-        view.setVisibility(View.GONE);
+    private void hideRefreshing() {
+        mViewBinding.swipeRefreshLayout.setRefreshing(false);
     }
 
-    // TODO: отделить действия, вызываемые из MainActivity с помощью интерфейса
 
+    // Реализация интерфейса HasCustomActions
     @Override
     public CustomMenuAction[] getCustomActions() {
 
@@ -171,7 +169,7 @@ public abstract class ItemListFragment extends BasicFragment implements
     }
 
 
-
+    // Реализация интерфейса ItemClickListener
     @Override
     public void onItemClicked(CloudItem cloudItem) {
         /*if (cloudItem.hasImage())
@@ -193,5 +191,11 @@ public abstract class ItemListFragment extends BasicFragment implements
             Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
                     .show();
         }*/
+    }
+
+
+    // Другие методы
+    private void onRefreshRequested() {
+        mViewModel.refreshList();
     }
 }

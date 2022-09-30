@@ -121,7 +121,7 @@ public class ListViewModel extends ViewModel {
 
     public void loadInitialList() {
 
-        if (mIsBusy.get() || true) {
+        if (mIsBusy.get()) {
             sendToast(new SimpleTextMessage(R.string.is_busy));
             return;
         }
@@ -164,7 +164,7 @@ public class ListViewModel extends ViewModel {
 
     public void refreshList() {
 
-        if (mIsBusy.get() || true) {
+        if (mIsBusy.get()) {
             sendToast(new SimpleTextMessage(R.string.is_busy));
             return;
         }

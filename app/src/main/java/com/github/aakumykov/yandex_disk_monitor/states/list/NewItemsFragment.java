@@ -12,15 +12,13 @@ import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentWithListBinding;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.List;
 
-public class NewItemsFragment extends ItemListFragment {
+public class NewItemsFragment extends ListFragment {
 
     private long mLastLaunchTime = 0L;
-    private FragmentWithListBinding mViewBinding;
 
     public static Fragment create() {
         return new NewItemsFragment();
@@ -29,15 +27,10 @@ public class NewItemsFragment extends ItemListFragment {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
+        // TODO: переделать в LaunchTimeSupplier
         mLastLaunchTime = App.getLastLaunchTime(requireContext());
 
         return super.onCreateView(inflater, container, savedInstanceState);
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        mViewBinding = null;
     }
 
     @Override
