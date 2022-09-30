@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -176,7 +177,7 @@ public class ListViewModel extends ViewModel {
                         .observeOn(AndroidSchedulers.mainThread())
 
                         .doOnSubscribe(d -> {
-//                            setProgressListOpState(R.string.checking_for_new_items);
+                            setBusyListState(R.string.checking_for_new_items);
                             mIsBusy.set(true);
                         })
                         .doOnTerminate(() -> {
@@ -185,13 +186,13 @@ public class ListViewModel extends ViewModel {
                         .subscribeWith(new DisposableSingleObserver<Integer>() {
                             @Override
                             public void onSuccess(Integer integer) {
-//                                setIdleListOpState();
-//                                sendMessageEvent(new PluralTextMessage(R.plurals.new_elements, integer));
+                                setIdleListState();
+                                sendToast(new PluralTextMessage(R.plurals.new_elements, integer));
                             }
 
                             @Override
                             public void onError(Throwable e) {
-//                                setErrorPageState(e);
+                                setErrorListState(e);
                             }
                         })
         );
