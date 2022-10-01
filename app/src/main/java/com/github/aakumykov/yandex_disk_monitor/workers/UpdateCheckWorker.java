@@ -30,8 +30,8 @@ public class UpdateCheckWorker extends RxWorker {
 
     // TODO: внедрять зависимости
 
+    public static final String TAG = UpdateCheckWorker.class.getSimpleName();
     private static final String KEY_WORK_STATE = "WORK_STATE";
-    private static final String TAG = UpdateCheckWorker.class.getSimpleName();
     private final UpdatesChecker mUpdatesChecker;
 
     public UpdateCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {

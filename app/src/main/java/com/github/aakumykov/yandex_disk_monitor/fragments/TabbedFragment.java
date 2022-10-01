@@ -7,7 +7,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.Operation;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
@@ -17,8 +21,10 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -26,6 +32,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mViewModel;
+    private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
 
@@ -38,6 +45,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
+
+        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -82,6 +91,12 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.drawable.ic_worker,
+                        R.string.MENU_ITEM_start_worker_manually,
+                        true,
+                        this::startWorkerManually
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_load_list,
                         R.string.MENU_ITEM_load_list,
                         true,
@@ -100,5 +115,20 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         () -> ((Navigator) requireActivity()).goToPreferences()
                 )
         };
+    }
+
+    private void startWorkerManually() {
+
+        OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(UpdateCheckWorker.class)
+                .addTag(UpdateCheckWorker.TAG)
+                .build();
+
+        WorkManager.getInstance(requireContext()).enqueue(oneTimeWorkRequest)
+                .getState().observe(getViewLifecycleOwner(), new Observer<Operation.State>() {
+                    @Override
+                    public void onChanged(Operation.State state) {
+                        showToast((state instanceof Operation.State.SUCCESS) ? "Запланировано" : "Ошибка");
+                    }
+                });
     }
 }
