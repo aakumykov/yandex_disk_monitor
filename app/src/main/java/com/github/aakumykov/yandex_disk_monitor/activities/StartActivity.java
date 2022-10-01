@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
@@ -87,6 +88,15 @@ public class StartActivity extends BasicActivity implements Navigator {
             setFragment(TabbedFragment.create());
 
         prepareNotificationChannel();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        Intent intent = getIntent();
+        if (UpdateCheckWorker.ACTION_SHOW_NEW_ITEMS.equals(intent.getAction()))
+            showNewItems();
     }
 
     private void onItemClicked(@NonNull CloudItem cloudItem) {
@@ -287,4 +297,7 @@ public class StartActivity extends BasicActivity implements Navigator {
                 .build();
     }
 
+    private void showNewItems() {
+        mInteractionViewModel.showNewItems();
+    }
 }

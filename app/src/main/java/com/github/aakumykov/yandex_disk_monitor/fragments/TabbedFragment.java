@@ -17,10 +17,12 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
@@ -47,6 +49,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                 .get(ListViewModel.class);
 
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
+
+        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -130,5 +134,19 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         showToast((state instanceof Operation.State.SUCCESS) ? "Запланировано" : "Ошибка");
                     }
                 });
+    }
+
+
+    private void onTabModeChanged(TabMode tabMode) {
+        switch (tabMode) {
+            case ALL_ITEMS:
+                mViewBinding.viewPager.setCurrentItem(0);
+                break;
+            case NEW_ITEMS:
+                mViewBinding.viewPager.setCurrentItem(1);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(tabMode);
+        }
     }
 }

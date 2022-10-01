@@ -102,6 +102,7 @@ public class UpdateCheckWorker extends RxWorker {
                 .setUsesChronometer(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(createPendingIntent())
+                .setAutoCancel(true)
                 .build();
 
         displayNotification(id, notification);
@@ -137,6 +138,7 @@ public class UpdateCheckWorker extends RxWorker {
 
         Intent intent = new Intent(getApplicationContext(), StartActivity.class);
         intent.setAction(ACTION_SHOW_NEW_ITEMS);
+        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
 
         return PendingIntent.getActivity(
                 getApplicationContext(),
