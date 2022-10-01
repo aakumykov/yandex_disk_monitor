@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.workers;
 
 import android.app.Notification;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -12,8 +14,10 @@ import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -29,6 +33,15 @@ import io.reactivex.functions.Function;
 public class UpdateCheckWorker extends RxWorker {
 
     // TODO: внедрять зависимости
+    public enum WorkState {
+        IDLE,
+        BUSY,
+        SUCCESS,
+        ERROR
+    }
+
+    public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
+    private static final int CODE_SHOW_NEW_ITEMS = 10;
 
     public static final String TAG = UpdateCheckWorker.class.getSimpleName();
     private static final String KEY_WORK_STATE = "WORK_STATE";
@@ -78,6 +91,7 @@ public class UpdateCheckWorker extends RxWorker {
     }
 
     private void showSuccessNotification(TextMessage textMessage) {
+
         String text = textMessage.getText(getApplicationContext());
 
         final int id = textMessage.hashCode();
@@ -87,6 +101,7 @@ public class UpdateCheckWorker extends RxWorker {
                 .setSmallIcon(R.drawable.ic_updates_check_success)
                 .setUsesChronometer(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(createPendingIntent())
                 .build();
 
         displayNotification(id, notification);
@@ -118,10 +133,16 @@ public class UpdateCheckWorker extends RxWorker {
         return new Data.Builder().putString(KEY_WORK_STATE, workState.name()).build();
     }
 
-    public enum WorkState {
-        IDLE,
-        BUSY,
-        SUCCESS,
-        ERROR
+    private PendingIntent createPendingIntent() {
+
+        Intent intent = new Intent(getApplicationContext(), StartActivity.class);
+        intent.setAction(ACTION_SHOW_NEW_ITEMS);
+
+        return PendingIntent.getActivity(
+                getApplicationContext(),
+                RequestCodes.CODE_SHOW_NEW_ITEMS,
+                intent,
+                PendingIntent.FLAG_CANCEL_CURRENT
+        );
     }
 }
