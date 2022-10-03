@@ -1,6 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,12 +18,14 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 
 import java.util.List;
 
 public class NewItemsFragment extends ListFragment {
 
     private long mLastLaunchTime = 0L;
+    private BroadcastReceiver mNewItemsBroadcastReceiver;
 
     public static Fragment create() {
         return new NewItemsFragment();
@@ -30,7 +37,15 @@ public class NewItemsFragment extends ListFragment {
         // TODO: переделать в LaunchTimeSupplier
         mLastLaunchTime = App.getLastLaunchTime(requireContext());
 
+        registerNewItemsBroadcastReceiver();
+
         return super.onCreateView(inflater, container, savedInstanceState);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        unregisterNewItemsBroadcastReceiver();
     }
 
     @Override
@@ -38,9 +53,34 @@ public class NewItemsFragment extends ListFragment {
         return viewModel().getNewItemsLiveData(mLastLaunchTime);
     }
 
+    private void registerNewItemsBroadcastReceiver() {
+
+        final IntentFilter intentFilter = new IntentFilter();
+        intentFilter.addAction(UpdateCheckWorker.ACTION_NEW_ITEMS);
+
+        mNewItemsBroadcastReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                processNewItemsBroadcastMessage(intent);
+            }
+        };
+
+        requireContext().registerReceiver(mNewItemsBroadcastReceiver,
+                intentFilter);
+    }
+
+    private void unregisterNewItemsBroadcastReceiver() {
+        if (null != mNewItemsBroadcastReceiver)
+            requireContext().unregisterReceiver(mNewItemsBroadcastReceiver);
+    }
+
     @Override
     public String getTitle() {
         return getString(R.string.NEW_ITEMS_FRAGMENT_page_title);
     }
 
+
+    private void processNewItemsBroadcastMessage(Intent intent) {
+        Log.d("TAG", "");
+    }
 }
