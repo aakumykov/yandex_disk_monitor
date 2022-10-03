@@ -171,7 +171,7 @@ public class ListViewModel extends ViewModel {
         }
 
         mCompositeDisposable.add(
-                mUpdatesFetcher.fetchNewPhoto()
+                mUpdatesFetcher.fetchNewPhotoWithCount()
 
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())

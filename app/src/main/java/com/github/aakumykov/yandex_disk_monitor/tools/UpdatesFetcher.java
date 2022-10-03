@@ -26,7 +26,7 @@ public class UpdatesFetcher {
     /**
      * @return Число новых элементов, полученных с сервера.
      */
-    public Single<Integer> fetchNewPhoto() {
+    public Single<Integer> fetchNewPhotoWithCount() {
 
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
@@ -60,5 +60,6 @@ public class UpdatesFetcher {
                             }
                         });
     }
+
 
 }

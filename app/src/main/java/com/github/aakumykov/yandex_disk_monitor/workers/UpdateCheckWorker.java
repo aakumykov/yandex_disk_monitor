@@ -60,7 +60,7 @@ public class UpdateCheckWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
-        return mUpdatesFetcher.fetchNewPhoto()
+        return mUpdatesFetcher.fetchNewPhotoWithCount()
                 .doOnSubscribe(d -> {
                     setProgressAsync(progressData(WorkState.BUSY));
                 })
