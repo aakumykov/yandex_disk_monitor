@@ -51,6 +51,7 @@ public class UpdateCheckWorker extends RxWorker {
     private static final String KEY_WORK_STATE = "WORK_STATE";
     private final UpdatesFetcher mUpdatesFetcher;
 
+
     public UpdateCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
@@ -60,6 +61,7 @@ public class UpdateCheckWorker extends RxWorker {
 
         setProgressAsync(progressData(WorkState.IDLE));
     }
+
 
     @NonNull @Override
     public Single<Result> createWork() {
@@ -85,7 +87,7 @@ public class UpdateCheckWorker extends RxWorker {
                         final int count = itemsNameList.size();
 
                         if (count > 0) {
-                            showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
+                            showSuccessNotification(itemsNameList);
                             sendNewItemsBroadcastMessage(itemsNameList);
                         }
 
@@ -99,22 +101,25 @@ public class UpdateCheckWorker extends RxWorker {
 
     }
 
-    private void showSuccessNotification(TextMessage textMessage) {
+
+    private void showSuccessNotification(List<String> itemsNameList) {
+
+        final TextMessage textMessage = new PluralTextMessage(R.plurals.new_elements, itemsNameList.size());
 
         String text = textMessage.getText(getApplicationContext());
 
-        final int id = textMessage.hashCode();
+        final int notificationId = textMessage.hashCode();
 
         Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
                 .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
                 .setSmallIcon(R.drawable.ic_updates_check_success)
                 .setUsesChronometer(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setContentIntent(createPendingIntent())
+                .setContentIntent(createPendingIntent(itemsNameList))
                 .setAutoCancel(true)
                 .build();
 
-        displayNotification(id, notification);
+        displayNotification(notificationId, notification);
     }
 
     private void showErrorNotification(TextMessage textMessage, String errorDetails) {
@@ -145,10 +150,10 @@ public class UpdateCheckWorker extends RxWorker {
     }
 
 
-    private PendingIntent createPendingIntent() {
+    private PendingIntent createPendingIntent(List<String> itemsNameList) {
 
-        Intent intent = new Intent(getApplicationContext(), StartActivity.class);
-        intent.setAction(ACTION_SHOW_NEW_ITEMS);
+        final Intent intent = createNewItemsIntent(itemsNameList);
+
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
 
         return PendingIntent.getActivity(
@@ -159,11 +164,15 @@ public class UpdateCheckWorker extends RxWorker {
         );
     }
 
+    private Intent createNewItemsIntent(List<String> itemNamesList) {
+        Intent intent = new Intent(getApplicationContext(), StartActivity.class);
+        intent.setAction(ACTION_SHOW_NEW_ITEMS);
+        intent.putStringArrayListExtra(KEY_NEW_ITEMS_NAME_LIST, (ArrayList<String>) itemNamesList);
+        return intent;
+    }
 
-    private void sendNewItemsBroadcastMessage(List<String> itemsNameList) {
-        final Intent intent = new Intent(ACTION_NEW_ITEMS);
-        intent.putStringArrayListExtra(KEY_NEW_ITEMS_NAME_LIST, (ArrayList<String>) itemsNameList);
 
-        getApplicationContext().sendBroadcast(intent);
+    private void sendNewItemsBroadcastMessage(List<String> itemNamesList) {
+        getApplicationContext().sendBroadcast(createNewItemsIntent(itemNamesList));
     }
 }
