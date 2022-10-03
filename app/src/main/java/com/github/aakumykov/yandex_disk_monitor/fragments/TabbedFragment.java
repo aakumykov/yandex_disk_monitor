@@ -14,6 +14,7 @@ import androidx.work.Operation;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
@@ -29,6 +30,8 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFac
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+
+import java.util.List;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
@@ -48,9 +51,9 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
 
-        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
+//        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
-        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
+//        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -75,6 +78,23 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mTabLayoutMediator.attach();
 
         return mViewBinding.getRoot();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        Bundle arguments = getArguments();
+
+        if (null == arguments)
+            return;
+
+        final String action = arguments.getString(StartActivity.KEY_ACTION);
+
+        if (StartActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
+            List<String> newItemsNameList = arguments.getStringArrayList(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+            showNewItemsTab(newItemsNameList);
+        }
     }
 
     @Override
@@ -146,13 +166,21 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private void onTabModeChanged(TabMode tabMode) {
         switch (tabMode) {
             case ALL_ITEMS:
-                mViewBinding.viewPager.setCurrentItem(0);
+                showAllItemsTab();
                 break;
             case NEW_ITEMS:
-                mViewBinding.viewPager.setCurrentItem(1);
+                showNewItemsTab(null);
                 break;
             default:
                 EnumUtils.throwUnknownValue(tabMode);
         }
+    }
+
+    private void showAllItemsTab() {
+        mViewBinding.viewPager.setCurrentItem(0);
+    }
+
+    private void showNewItemsTab(@Nullable List<String> newItemsNameList) {
+        mViewBinding.viewPager.setCurrentItem(1);
     }
 }

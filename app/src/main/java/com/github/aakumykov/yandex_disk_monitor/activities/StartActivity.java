@@ -44,7 +44,10 @@ import java.util.concurrent.TimeUnit;
 
 public class StartActivity extends BasicActivity implements Navigator {
 
-    private static final String TAG = StartActivity.class.getSimpleName();
+    public static final String TAG = StartActivity.class.getSimpleName();
+    public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
+    public static final String KEY_ACTION = "ACTION";
+
     private ActivityStartBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
@@ -282,15 +285,25 @@ public class StartActivity extends BasicActivity implements Navigator {
                 .build();
     }
 
-    private void showNewItems() {
-        mInteractionViewModel.showNewItems();
+    private void showNewItems(Intent intentFromNotification) {
+//        mInteractionViewModel.showNewItems();
+
+        Bundle arguments = new Bundle();
+        arguments.putString(KEY_ACTION, ACTION_SHOW_NEW_ITEMS);
+        arguments.putStringArrayList(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST,
+                intentFromNotification.getStringArrayListExtra(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST));
+
+        TabbedFragment tabbedFragment = TabbedFragment.create();
+        tabbedFragment.setArguments(arguments);
+
+        setFragment(tabbedFragment);
     }
 
 
     private void processInputIntent(Intent intent) {
 
-        if (UpdateCheckWorker.ACTION_SHOW_NEW_ITEMS.equals(intent.getAction()))
-            showNewItems();
+        if (ACTION_SHOW_NEW_ITEMS.equals(intent.getAction()))
+            showNewItems(intent);
     }
 
     private void onItemClicked(@NonNull CloudItem cloudItem) {

@@ -59,7 +59,7 @@ public class NewItemsFragment extends ListFragment {
     private void registerNewItemsBroadcastReceiver() {
 
         final IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(UpdateCheckWorker.ACTION_NEW_ITEMS);
+        intentFilter.addAction(UpdateCheckWorker.EVENT_NEW_ITEMS);
 
         mNewItemsBroadcastReceiver = new BroadcastReceiver() {
             @Override

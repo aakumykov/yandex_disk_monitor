@@ -35,8 +35,7 @@ import io.reactivex.functions.Function;
 
 public class UpdateCheckWorker extends RxWorker {
 
-    public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
-    public static final String ACTION_NEW_ITEMS = "ACTION_NEW_ITEMS";
+    public static final String EVENT_NEW_ITEMS = "ACTION_NEW_ITEMS";
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
 
     // TODO: внедрять зависимости
@@ -154,7 +153,7 @@ public class UpdateCheckWorker extends RxWorker {
 
         final Intent intent = createNewItemsIntent(itemsNameList);
 
-        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         return PendingIntent.getActivity(
                 getApplicationContext(),
@@ -166,7 +165,7 @@ public class UpdateCheckWorker extends RxWorker {
 
     private Intent createNewItemsIntent(List<String> itemNamesList) {
         Intent intent = new Intent(getApplicationContext(), StartActivity.class);
-        intent.setAction(ACTION_SHOW_NEW_ITEMS);
+        intent.setAction(StartActivity.ACTION_SHOW_NEW_ITEMS);
         intent.putStringArrayListExtra(KEY_NEW_ITEMS_NAME_LIST, (ArrayList<String>) itemNamesList);
         return intent;
     }
