@@ -26,6 +26,9 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.MyDateUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
@@ -34,6 +37,7 @@ public class UpdateCheckWorker extends RxWorker {
 
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String ACTION_NEW_ITEMS = "ACTION_NEW_ITEMS";
+    public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
 
     // TODO: внедрять зависимости
     public enum WorkState {
@@ -60,7 +64,7 @@ public class UpdateCheckWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
-        return mUpdatesFetcher.fetchNewPhotoWithCount()
+        return mUpdatesFetcher.fetchNewPhotoWithNames()
                 .doOnSubscribe(d -> {
                     setProgressAsync(progressData(WorkState.BUSY));
                 })
@@ -68,18 +72,21 @@ public class UpdateCheckWorker extends RxWorker {
                     setProgressAsync(progressData(WorkState.SUCCESS));
                 })
                 .doOnError(e -> {
-                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     setProgressAsync(progressData(WorkState.ERROR));
+
+                    Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
                             ExceptionUtils.getErrorMessage(e));
                 })
-                .flatMap(new Function<Integer, SingleSource<? extends Result>>() {
+                .flatMap(new Function<List<String>, SingleSource<? extends Result>>() {
                     @Override
-                    public SingleSource<? extends Result> apply(Integer count) throws Exception {
+                    public SingleSource<? extends Result> apply(List<String> itemsNameList) throws Exception {
+
+                        final int count = itemsNameList.size();
 
                         if (count > 0) {
                             showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
-                            sendNewItemsBroadcastMessage();
+                            sendNewItemsBroadcastMessage(itemsNameList);
                         }
 
                         final Data outputData = new Data.Builder()
@@ -153,8 +160,10 @@ public class UpdateCheckWorker extends RxWorker {
     }
 
 
-    private void sendNewItemsBroadcastMessage() {
+    private void sendNewItemsBroadcastMessage(List<String> itemsNameList) {
         final Intent intent = new Intent(ACTION_NEW_ITEMS);
+        intent.putStringArrayListExtra(KEY_NEW_ITEMS_NAME_LIST, (ArrayList<String>) itemsNameList);
+
         getApplicationContext().sendBroadcast(intent);
     }
 }
