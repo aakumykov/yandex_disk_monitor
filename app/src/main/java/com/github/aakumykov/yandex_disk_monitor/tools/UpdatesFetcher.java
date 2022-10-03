@@ -11,14 +11,14 @@ import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
-public class UpdatesChecker {
+public class UpdatesFetcher {
 
     public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
     private final CloudItemRepository mCloudItemRepository;
     // TODO: Заменить на CloudAdapter
     private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
 
-    public UpdatesChecker(CloudItemRepository cloudItemRepository, YandexDiskCloudAdapter yandexDiskCloudAdapter) {
+    public UpdatesFetcher(CloudItemRepository cloudItemRepository, YandexDiskCloudAdapter yandexDiskCloudAdapter) {
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskCloudAdapter = yandexDiskCloudAdapter;
     }
@@ -60,4 +60,5 @@ public class UpdatesChecker {
                             }
                         });
     }
+
 }

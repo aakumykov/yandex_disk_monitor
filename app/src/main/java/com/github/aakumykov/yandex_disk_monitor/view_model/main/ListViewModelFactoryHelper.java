@@ -12,7 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_dow
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
-import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -39,7 +39,7 @@ public class ListViewModelFactoryHelper {
 
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
-        UpdatesChecker updatesChecker = new UpdatesChecker(cloudItemRepository, yandexDiskCloudAdapter);
+        UpdatesFetcher updatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 
         return new ListViewModelFactory(
                 cloudAdapter,
@@ -47,7 +47,7 @@ public class ListViewModelFactoryHelper {
                 previewDownloadManager,
                 downloadLinkManager,
                 imageDownloadManager,
-                updatesChecker
+                updatesFetcher
         );
     }
 }

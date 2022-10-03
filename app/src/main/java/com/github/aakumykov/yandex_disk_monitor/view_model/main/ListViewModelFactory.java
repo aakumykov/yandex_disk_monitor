@@ -9,7 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.yandex.disk.rest.json.Resource;
 
 public class ListViewModelFactory implements ViewModelProvider.Factory {
@@ -19,21 +19,21 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final PreviewDownloadManager mPreviewDownloadManager;
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
-    private final UpdatesChecker mUpdatesChecker;
+    private final UpdatesFetcher mUpdatesFetcher;
 
     public ListViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager,
-                                UpdatesChecker updatesChecker
+                                UpdatesFetcher updatesFetcher
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
-        mUpdatesChecker = updatesChecker;
+        mUpdatesFetcher = updatesFetcher;
     }
 
     @NonNull @Override
@@ -44,7 +44,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mPreviewDownloadManager,
                 mDownloadLinkManager,
                 mImageDownloadManager,
-                mUpdatesChecker
+                mUpdatesFetcher
         );
     }
 }

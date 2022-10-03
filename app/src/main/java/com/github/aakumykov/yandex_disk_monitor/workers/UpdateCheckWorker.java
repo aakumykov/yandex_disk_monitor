@@ -22,7 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.MyDateUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -45,14 +45,14 @@ public class UpdateCheckWorker extends RxWorker {
 
     public static final String TAG = UpdateCheckWorker.class.getSimpleName();
     private static final String KEY_WORK_STATE = "WORK_STATE";
-    private final UpdatesChecker mUpdatesChecker;
+    private final UpdatesFetcher mUpdatesFetcher;
 
     public UpdateCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
-        mUpdatesChecker = new UpdatesChecker(cloudItemRepository, yandexDiskCloudAdapter);
+        mUpdatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 
         setProgressAsync(progressData(WorkState.IDLE));
     }
@@ -60,7 +60,7 @@ public class UpdateCheckWorker extends RxWorker {
     @NonNull @Override
     public Single<Result> createWork() {
 
-        return mUpdatesChecker.fetchNewPhoto()
+        return mUpdatesFetcher.fetchNewPhoto()
                 .doOnSubscribe(d -> {
                     setProgressAsync(progressData(WorkState.BUSY));
                 })
@@ -83,7 +83,7 @@ public class UpdateCheckWorker extends RxWorker {
                         }
 
                         final Data outputData = new Data.Builder()
-                                .putInt(UpdatesChecker.KEY_NEW_ITEMS_COUNT, count)
+                                .putInt(UpdatesFetcher.KEY_NEW_ITEMS_COUNT, count)
                                 .build();
 
                         return Single.just(Result.success(outputData));

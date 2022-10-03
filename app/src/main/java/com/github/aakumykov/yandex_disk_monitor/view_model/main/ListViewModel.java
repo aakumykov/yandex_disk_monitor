@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
-import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesChecker;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
@@ -60,7 +60,7 @@ public class ListViewModel extends ViewModel {
     private final ImageDownloadManager mImageDownloadManager;
 
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
-    private final UpdatesChecker mUpdatesChecker;
+    private final UpdatesFetcher mUpdatesFetcher;
 
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
@@ -74,14 +74,14 @@ public class ListViewModel extends ViewModel {
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
-                         UpdatesChecker updatesChecker
+                         UpdatesFetcher updatesFetcher
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
-        mUpdatesChecker = updatesChecker;
+        mUpdatesFetcher = updatesFetcher;
 
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
@@ -171,7 +171,7 @@ public class ListViewModel extends ViewModel {
         }
 
         mCompositeDisposable.add(
-                mUpdatesChecker.fetchNewPhoto()
+                mUpdatesFetcher.fetchNewPhoto()
 
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
