@@ -32,6 +32,9 @@ import io.reactivex.functions.Function;
 
 public class UpdateCheckWorker extends RxWorker {
 
+    public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
+    public static final String ACTION_NEW_ITEMS = "ACTION_NEW_ITEMS";
+
     // TODO: внедрять зависимости
     public enum WorkState {
         IDLE,
@@ -39,9 +42,6 @@ public class UpdateCheckWorker extends RxWorker {
         SUCCESS,
         ERROR
     }
-
-    public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
-    private static final int CODE_SHOW_NEW_ITEMS = 10;
 
     public static final String TAG = UpdateCheckWorker.class.getSimpleName();
     private static final String KEY_WORK_STATE = "WORK_STATE";
@@ -68,8 +68,8 @@ public class UpdateCheckWorker extends RxWorker {
                     setProgressAsync(progressData(WorkState.SUCCESS));
                 })
                 .doOnError(e -> {
-                    setProgressAsync(progressData(WorkState.ERROR));
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    setProgressAsync(progressData(WorkState.ERROR));
                     showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
                             ExceptionUtils.getErrorMessage(e));
                 })
@@ -77,8 +77,10 @@ public class UpdateCheckWorker extends RxWorker {
                     @Override
                     public SingleSource<? extends Result> apply(Integer count) throws Exception {
 
-                        if (count > 0)
+                        if (count > 0) {
                             showSuccessNotification(new PluralTextMessage(R.plurals.new_elements, count));
+                            sendNewItemsBroadcastMessage();
+                        }
 
                         final Data outputData = new Data.Builder()
                                 .putInt(UpdatesChecker.KEY_NEW_ITEMS_COUNT, count)
@@ -130,9 +132,11 @@ public class UpdateCheckWorker extends RxWorker {
         NotificationManagerCompat.from(getApplicationContext()).notify(id, notification);
     }
 
+
     private Data progressData(@NonNull WorkState workState) {
         return new Data.Builder().putString(KEY_WORK_STATE, workState.name()).build();
     }
+
 
     private PendingIntent createPendingIntent() {
 
@@ -146,5 +150,11 @@ public class UpdateCheckWorker extends RxWorker {
                 intent,
                 PendingIntent.FLAG_CANCEL_CURRENT
         );
+    }
+
+
+    private void sendNewItemsBroadcastMessage() {
+        final Intent intent = new Intent(ACTION_NEW_ITEMS);
+        getApplicationContext().sendBroadcast(intent);
     }
 }
