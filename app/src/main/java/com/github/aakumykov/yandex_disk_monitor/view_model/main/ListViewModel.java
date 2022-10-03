@@ -171,7 +171,7 @@ public class ListViewModel extends ViewModel {
         }
 
         mCompositeDisposable.add(
-                mUpdatesFetcher.fetchNewPhotoWithCount()
+                mUpdatesFetcher.fetchNewPhotoWithNames()
 
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
@@ -183,11 +183,11 @@ public class ListViewModel extends ViewModel {
                         .doOnTerminate(() -> {
                             mIsBusy.set(false);
                         })
-                        .subscribeWith(new DisposableSingleObserver<Integer>() {
+                        .subscribeWith(new DisposableSingleObserver<List<String>>() {
                             @Override
-                            public void onSuccess(Integer integer) {
+                            public void onSuccess(List<String> newItemsNameList) {
                                 setIdleListState();
-                                sendToast(new PluralTextMessage(R.plurals.new_elements, integer));
+                                sendToast(new PluralTextMessage(R.plurals.new_elements, newItemsNameList.size()));
                             }
 
                             @Override
