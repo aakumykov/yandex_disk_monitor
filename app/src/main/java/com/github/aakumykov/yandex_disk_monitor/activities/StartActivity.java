@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 
 public class StartActivity extends BasicActivity implements Navigator {
 
+    private static final String TAG = StartActivity.class.getSimpleName();
     private ActivityStartBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
@@ -88,31 +89,14 @@ public class StartActivity extends BasicActivity implements Navigator {
             setFragment(TabbedFragment.create());
 
         prepareNotificationChannel();
+
+        processInputIntent(getIntent());
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-
-        Intent intent = getIntent();
-        if (UpdateCheckWorker.ACTION_SHOW_NEW_ITEMS.equals(intent.getAction()))
-            showNewItems();
-    }
-
-    private void onItemClicked(@NonNull CloudItem cloudItem) {
-            displayImage(cloudItem);
-    }
-
-    private void displayImage(CloudItem cloudItem) {
-
-        Bundle arguments = new Bundle();
-        arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
-        arguments.putString(ViewFragment.IMAGE_NAME, cloudItem.name);
-
-        ViewFragment fragment = ViewFragment.create();
-        fragment.setArguments(arguments);
-
-        loadFragment(fragment);
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        processInputIntent(intent);
     }
 
     @Override
@@ -133,6 +117,7 @@ public class StartActivity extends BasicActivity implements Navigator {
         mFragmentManager.popBackStack();
         return true;
     }
+
 
     private void updatePageTitle(Fragment f) {
         if (f instanceof HasCustomTitle)
@@ -300,4 +285,28 @@ public class StartActivity extends BasicActivity implements Navigator {
     private void showNewItems() {
         mInteractionViewModel.showNewItems();
     }
+
+
+    private void processInputIntent(Intent intent) {
+
+        if (UpdateCheckWorker.ACTION_SHOW_NEW_ITEMS.equals(intent.getAction()))
+            showNewItems();
+    }
+
+    private void onItemClicked(@NonNull CloudItem cloudItem) {
+        displayImage(cloudItem);
+    }
+
+    private void displayImage(CloudItem cloudItem) {
+
+        Bundle arguments = new Bundle();
+        arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
+        arguments.putString(ViewFragment.IMAGE_NAME, cloudItem.name);
+
+        ViewFragment fragment = ViewFragment.create();
+        fragment.setArguments(arguments);
+
+        loadFragment(fragment);
+    }
+
 }
