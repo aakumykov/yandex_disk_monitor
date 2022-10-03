@@ -6,8 +6,9 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
-import io.reactivex.Flowable;
+import io.reactivex.Completable;
 import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
@@ -31,7 +32,7 @@ public class UpdatesFetcher {
         return fetchNewPhoto().flatMap(new Function<List<CloudItem>, SingleSource<Integer>>() {
                             @Override
                             public SingleSource<Integer> apply(List<CloudItem> cloudItemList) throws Exception {
-                                return mCloudItemRepository.addListCompletable(cloudItemList)
+                                return saveItemsInRepo(cloudItemList)
                                         .toSingleDefault(cloudItemList.size());
                             }
                         });
@@ -41,14 +42,11 @@ public class UpdatesFetcher {
      * @return Список имён новых элементов.
      */
     public Single<List<String>> fetchNewPhotoWithNames() {
-        return fetchNewPhoto().flatMap(new Function<List<CloudItem>, SingleSource<? extends List<String>>>() {
-            @Override
-            public SingleSource<? extends List<String>> apply(List<CloudItem> cloudItems) throws Exception {
-                return Flowable.fromIterable(cloudItems)
+        return fetchNewPhoto()
+                .flatMap(cloudItemList -> saveItemsInRepo(cloudItemList)
+                .toSingle(() -> cloudItemList.stream()
                         .map(cloudItem -> cloudItem.name)
-                        .toList();
-            }
-        });
+                        .collect(Collectors.toList())));
     }
 
     // FIXME: вынести resourceKey наружу
@@ -77,5 +75,9 @@ public class UpdatesFetcher {
                         return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
                     }
                 });
+    }
+
+    private Completable saveItemsInRepo(List<CloudItem> cloudItemList) {
+        return mCloudItemRepository.addListCompletable(cloudItemList);
     }
 }
