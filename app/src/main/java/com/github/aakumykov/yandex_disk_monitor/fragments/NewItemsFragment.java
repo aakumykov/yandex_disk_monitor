@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,14 +36,18 @@ public class NewItemsFragment extends ListFragment {
         // TODO: переделать в LaunchTimeSupplier
         mLastLaunchTime = App.getLastLaunchTime(requireContext());
 
-        registerNewItemsBroadcastReceiver();
-
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 
     @Override
-    public void onDestroyView() {
-        super.onDestroyView();
+    public void onResume() {
+        super.onResume();
+        registerNewItemsBroadcastReceiver();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
         unregisterNewItemsBroadcastReceiver();
     }
 
@@ -81,6 +84,6 @@ public class NewItemsFragment extends ListFragment {
 
 
     private void processNewItemsBroadcastMessage(Intent intent) {
-        Log.d("TAG", "");
+        List<String> newItemsNameList = intent.getStringArrayListExtra(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
     }
 }
