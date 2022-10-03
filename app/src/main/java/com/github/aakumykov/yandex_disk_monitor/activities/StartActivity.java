@@ -60,7 +60,7 @@ public class StartActivity extends BasicActivity implements Navigator {
         setSupportActionBar(mViewBinding.toolbar);
 
         mInteractionViewModel = new ViewModelProvider(this).get(InteractionViewModel.class);
-        mInteractionViewModel.getClicks().observe(this, this::onItemClicked);
+        mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
 
         mFragmentManager = getSupportFragmentManager();
 

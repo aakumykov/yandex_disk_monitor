@@ -13,16 +13,17 @@ import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 
 public class InteractionViewModel extends ViewModel {
 
-    private final SingleLiveEvent<CloudItem> mClicksSingleLiveEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<CloudItem> mItemClicksSingleLiveEvent = new SingleLiveEvent<>();
     private final MutableLiveData<TabMode> mTabModeMutableLiveData = new MutableLiveData<>();
 
-    public LiveData<CloudItem> getClicks() {
-        return mClicksSingleLiveEvent;
+
+    public LiveData<CloudItem> getItemClicks() {
+        return mItemClicksSingleLiveEvent;
     }
 
-    public void sendClick(@NonNull CloudItem cloudItem) {
+    public void sendItemClick(@NonNull CloudItem cloudItem) {
         checkNotNull(cloudItem);
-        mClicksSingleLiveEvent.setValue(cloudItem);
+        mItemClicksSingleLiveEvent.setValue(cloudItem);
     }
 
 

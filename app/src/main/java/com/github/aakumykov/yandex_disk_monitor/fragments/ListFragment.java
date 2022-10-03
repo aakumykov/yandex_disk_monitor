@@ -178,7 +178,7 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onItemClicked(CloudItem cloudItem) {
         if (cloudItem.hasImage())
-            mInteractionViewModel.sendClick(cloudItem);
+            mInteractionViewModel.sendItemClick(cloudItem);
         else
             showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
