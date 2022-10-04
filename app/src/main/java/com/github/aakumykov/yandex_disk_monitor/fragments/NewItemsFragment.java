@@ -17,7 +17,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
 import java.util.List;
 
@@ -59,7 +59,7 @@ public class NewItemsFragment extends ListFragment {
     private void registerNewItemsBroadcastReceiver() {
 
         final IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(UpdateCheckWorker.EVENT_NEW_ITEMS);
+        intentFilter.addAction(UpdatesCheckWorker.EVENT_NEW_ITEMS);
 
         mNewItemsBroadcastReceiver = new BroadcastReceiver() {
             @Override
@@ -84,6 +84,6 @@ public class NewItemsFragment extends ListFragment {
 
 
     private void processNewItemsBroadcastMessage(Intent intent) {
-        List<String> newItemsNameList = intent.getStringArrayListExtra(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+        List<String> newItemsNameList = intent.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
     }
 }

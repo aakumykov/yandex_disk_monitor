@@ -33,10 +33,11 @@ import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
-public class UpdateCheckWorker extends RxWorker {
+public class UpdatesCheckWorker extends RxWorker {
 
     public static final String EVENT_NEW_ITEMS = "ACTION_NEW_ITEMS";
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
+    public static final String UNIQUE_WORK_NAME = "CHECK_UPDATES_WORK";
 
     // TODO: внедрять зависимости
     public enum WorkState {
@@ -46,12 +47,12 @@ public class UpdateCheckWorker extends RxWorker {
         ERROR
     }
 
-    public static final String TAG = UpdateCheckWorker.class.getSimpleName();
+    public static final String TAG = UpdatesCheckWorker.class.getSimpleName();
     private static final String KEY_WORK_STATE = "WORK_STATE";
     private final UpdatesFetcher mUpdatesFetcher;
 
 
-    public UpdateCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
+    public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();

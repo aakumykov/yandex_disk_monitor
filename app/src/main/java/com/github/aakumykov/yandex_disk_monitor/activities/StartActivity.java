@@ -26,7 +26,6 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.WorkerConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
@@ -37,9 +36,11 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.NewItemsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class StartActivity extends BasicActivity implements Navigator {
@@ -47,12 +48,15 @@ public class StartActivity extends BasicActivity implements Navigator {
     public static final String TAG = StartActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
+    private static final String WORK_ID_PREFS_NAME = "work_id";
+    private static final String KEY_UPDATES_CHECK_WORK_ID = "updates_check_work_id";
 
     private ActivityStartBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
+    private NewItemsViewModel mNewItemsViewModel;
 
 
     @Override
@@ -63,8 +67,15 @@ public class StartActivity extends BasicActivity implements Navigator {
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
 
-        mInteractionViewModel = new ViewModelProvider(this).get(InteractionViewModel.class);
+        final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
+
+        mInteractionViewModel = viewModelProvider.get(InteractionViewModel.class);
         mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
+
+        mNewItemsViewModel = viewModelProvider.get(NewItemsViewModel.class);
+        @Nullable String updatesCheckWorkerId = restoreUpdatesCheckWorkerId();
+        if (null != updatesCheckWorkerId)
+            mNewItemsViewModel.listenForUpdatesChecker(UUID.fromString(updatesCheckWorkerId));
 
         mFragmentManager = getSupportFragmentManager();
 
@@ -73,11 +84,15 @@ public class StartActivity extends BasicActivity implements Navigator {
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
 
-                mCurrentFragment = f;
-
-                // FIXME: запускать, только если вернулись из фрагмента настроек
+                /* При выходе из фрагмента настроек mCurrentFragment
+                будет фрагментом настроек, а f - другим (новым) фрагментом. */
                 if (mCurrentFragment instanceof SettingsFragment)
                     processPreferences();
+
+                /* Это присваивание должно происходить после того,
+                как сравнили mCurrentFragment с SettingsFragment и
+                обработали preferences. */
+                mCurrentFragment = f;
 
                 updatePageTitle(f);
                 updateMenu();
@@ -94,6 +109,11 @@ public class StartActivity extends BasicActivity implements Navigator {
         prepareNotificationChannel();
 
         processInputIntent(getIntent());
+    }
+
+    @Nullable
+    private String restoreUpdatesCheckWorkerId() {
+        return prefs().getString(KEY_UPDATES_CHECK_WORK_ID, null);
     }
 
     @Override
@@ -216,28 +236,33 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         if (updatesCheckEnabled) {
             unScheduleUpdatesCheck();
-            scheduleUpdatesCheck(updatesCheckInterval);
+            final UUID workId = scheduleUpdatesCheck(updatesCheckInterval);
+            storeUpdatesCheckWorkId(workId);
         }
-        else
+        else {
             unScheduleUpdatesCheck();
+            clearUpdatesCheckWorkId();
+        }
     }
 
-    private void scheduleUpdatesCheck(int repeatIntervalMinutes) {
+    private UUID scheduleUpdatesCheck(int repeatIntervalMinutes) {
 
         final PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
-                UpdateCheckWorker.class,
+                UpdatesCheckWorker.class,
                 (long) repeatIntervalMinutes,
                 TimeUnit.MINUTES,
                 MIN_PERIODIC_FLEX_MILLIS,
                 TimeUnit.MILLISECONDS
         )
+                .addTag(UpdatesCheckWorker.TAG)
                 .build();
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                WorkerConfig.CHECK_UPDATES_WORK_NAME,
+                UpdatesCheckWorker.UNIQUE_WORK_NAME,
                 ExistingPeriodicWorkPolicy.REPLACE,
                 periodicWorkRequest
-        ).getState().observe(this, new Observer<Operation.State>() {
+                )
+        .getState().observe(this, new Observer<Operation.State>() {
             @Override
             public void onChanged(Operation.State state) {
                 if (state instanceof Operation.State.SUCCESS)
@@ -246,11 +271,13 @@ public class StartActivity extends BasicActivity implements Navigator {
                     showToast(getString(R.string.error_scheduling_updates_check));
             }
         });
+
+        return periodicWorkRequest.getId();
     }
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(this)
-                .cancelUniqueWork(WorkerConfig.CHECK_UPDATES_WORK_NAME)
+                .cancelUniqueWork(UpdatesCheckWorker.UNIQUE_WORK_NAME)
                 /*.getState().observe(this, new Observer<Operation.State>() {
                     @Override
                     public void onChanged(Operation.State state) {
@@ -290,8 +317,8 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         Bundle arguments = new Bundle();
         arguments.putString(KEY_ACTION, ACTION_SHOW_NEW_ITEMS);
-        arguments.putStringArrayList(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST,
-                intentFromNotification.getStringArrayListExtra(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST));
+        arguments.putStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST,
+                intentFromNotification.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST));
 
         TabbedFragment tabbedFragment = TabbedFragment.create();
         tabbedFragment.setArguments(arguments);
@@ -322,4 +349,16 @@ public class StartActivity extends BasicActivity implements Navigator {
         loadFragment(fragment);
     }
 
+
+    private void storeUpdatesCheckWorkId(UUID workId) {
+        prefs().edit().putString(KEY_UPDATES_CHECK_WORK_ID, workId.toString()).apply();
+    }
+
+    private void clearUpdatesCheckWorkId() {
+        prefs().edit().remove(KEY_UPDATES_CHECK_WORK_ID).apply();
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(WORK_ID_PREFS_NAME, MODE_PRIVATE);
+    }
 }

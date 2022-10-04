@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
@@ -20,13 +21,15 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesFetcher mUpdatesFetcher;
+    private WorkManager mWorkManager;
 
     public ListViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager,
-                                UpdatesFetcher updatesFetcher
+                                UpdatesFetcher updatesFetcher,
+                                WorkManager workManager
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -34,6 +37,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
+        mWorkManager = workManager;
     }
 
     @NonNull @Override
@@ -44,7 +48,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mPreviewDownloadManager,
                 mDownloadLinkManager,
                 mImageDownloadManager,
-                mUpdatesFetcher
+                mUpdatesFetcher,
+                mWorkManager
         );
     }
 }
