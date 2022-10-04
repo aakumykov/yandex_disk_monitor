@@ -2,10 +2,14 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
 import android.util.Log;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import androidx.work.Data;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
@@ -24,10 +28,13 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdateCheckWorker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -68,24 +75,34 @@ public class ListViewModel extends ViewModel {
     // TODO: перенести это в Activity...
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
 
+    private final MutableLiveData<List<String>> mNewItemNamesMutableLiveData = new MutableLiveData<>();
+    private final WorkManager mWorkManager;
+    @Nullable private UUID mUpdatesCheckWorkerId;
 
-    public ListViewModel(CloudAdapter<Resource> cloudAdapter,
+
+    public ListViewModel(@Nullable UUID updatesCheckWorkerId,
+                         CloudAdapter<Resource> cloudAdapter,
                          CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
-                         UpdatesFetcher updatesFetcher
+                         UpdatesFetcher updatesFetcher,
+                         WorkManager workManager
     ) {
+        mUpdatesCheckWorkerId = updatesCheckWorkerId;
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
+        mWorkManager = workManager;
 
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
-    }
 
+        if (null != mUpdatesCheckWorkerId)
+            mWorkManager.getWorkInfoByIdLiveData(mUpdatesCheckWorkerId).observeForever(this::onUpdatesCheckWorkerStatusChanged);
+    }
 
     @Override
     protected void onCleared() {
@@ -93,8 +110,10 @@ public class ListViewModel extends ViewModel {
 
         mCloudItemRepository.getAllItems().removeObserver(this::onItemListChanged);
 
-        mCompositeDisposable.dispose();
+        if (null != mUpdatesCheckWorkerId)
+            mWorkManager.getWorkInfoByIdLiveData(mUpdatesCheckWorkerId).removeObserver(this::onUpdatesCheckWorkerStatusChanged);
 
+        mCompositeDisposable.dispose();
         mPreviewDownloadManager.dispose();
         mDownloadLinkManager.dispose();
         mImageDownloadManager.dispose();
@@ -239,6 +258,23 @@ public class ListViewModel extends ViewModel {
     private int processUpdatesList(List<CloudItem> cloudItemList) {
         mCloudItemRepository.addList(cloudItemList);
         return cloudItemList.size();
+    }
+
+
+    private void onUpdatesCheckWorkerStatusChanged(WorkInfo workInfo) {
+        if (null == workInfo)
+            return;
+
+        final Data progressData = workInfo.getProgress();
+
+        final String[] newItemNames = progressData.getStringArray(UpdateCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+
+        if (null == newItemNames) {
+            Log.e(TAG, "onUpdatesCheckWorkerStatusChanged: list of new item names is null");
+            return;
+        }
+
+        mNewItemNamesMutableLiveData.postValue(Arrays.asList(newItemNames));
     }
 
 
