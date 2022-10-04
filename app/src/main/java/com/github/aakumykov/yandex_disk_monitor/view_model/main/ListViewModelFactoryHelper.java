@@ -2,8 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
 import android.content.Context;
 
-import androidx.work.WorkManager;
-
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
@@ -43,17 +41,13 @@ public class ListViewModelFactoryHelper {
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 
-        WorkManager workManager = WorkManager.getInstance(context);
-
         return new ListViewModelFactory(
-                null,
                 cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,
                 downloadLinkManager,
                 imageDownloadManager,
-                updatesFetcher,
-                workManager
+                updatesFetcher
         );
     }
 }
