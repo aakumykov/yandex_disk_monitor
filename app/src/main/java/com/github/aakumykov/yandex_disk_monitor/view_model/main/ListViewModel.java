@@ -6,7 +6,6 @@ import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
@@ -69,8 +68,6 @@ public class ListViewModel extends ViewModel {
     // TODO: перенести это в Activity...
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
 
-    // TODO: убрать
-    private final WorkManager mWorkManager;
 
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -78,8 +75,7 @@ public class ListViewModel extends ViewModel {
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
-                         UpdatesFetcher updatesFetcher,
-                         WorkManager workManager
+                         UpdatesFetcher updatesFetcher
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -87,7 +83,6 @@ public class ListViewModel extends ViewModel {
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
-        mWorkManager = workManager;
 
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
