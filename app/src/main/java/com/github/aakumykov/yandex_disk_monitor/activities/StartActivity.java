@@ -36,7 +36,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_model.NewItemsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
@@ -56,8 +55,6 @@ public class StartActivity extends BasicActivity implements Navigator {
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
-    private NewItemsViewModel mNewItemsViewModel;
-
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -71,11 +68,6 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         mInteractionViewModel = viewModelProvider.get(InteractionViewModel.class);
         mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
-
-        mNewItemsViewModel = viewModelProvider.get(NewItemsViewModel.class);
-        @Nullable String updatesCheckWorkerId = restoreUpdatesCheckWorkerId();
-        if (null != updatesCheckWorkerId)
-            mNewItemsViewModel.listenForUpdatesChecker(UUID.fromString(updatesCheckWorkerId));
 
         mFragmentManager = getSupportFragmentManager();
 
