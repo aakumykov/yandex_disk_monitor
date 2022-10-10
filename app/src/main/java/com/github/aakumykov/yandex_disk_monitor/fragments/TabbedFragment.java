@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.work.OneTimeWorkRequest;
@@ -22,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
@@ -31,10 +33,12 @@ import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
+import java.util.Date;
 import java.util.List;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
+    private static final int NEW_ITEMS_TAB_INDEX = 1;
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mViewModel;
     private InteractionViewModel mInteractionViewModel;
@@ -84,6 +88,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public void onResume() {
         super.onResume();
 
+        subscribeToNewItems();
+
         Bundle arguments = getArguments();
 
         if (null == arguments)
@@ -95,6 +101,12 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
             showNewItemsTab(newItemsNameList);
         }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        unsubscribeFromNewItems();
     }
 
     @Override
@@ -182,5 +194,32 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private void showNewItemsTab(@Nullable List<String> newItemsNameList) {
         mViewBinding.viewPager.setCurrentItem(1);
+    }
+
+
+    private void subscribeToNewItems() {
+        newItemsLiveData().observe(getViewLifecycleOwner(), this::onNewListItems);
+    }
+
+    private void unsubscribeFromNewItems() {
+        newItemsLiveData().removeObserver(this::onNewListItems);
+    }
+
+    private LiveData<List<CloudItem>> newItemsLiveData() {
+        return mViewModel.getNewItemsLiveData(new Date().getTime());
+    }
+
+    private void onNewListItems(List<CloudItem> cloudItemList) {
+
+        final TabLayout.Tab tab = mViewBinding.tabLayout.getTabAt(NEW_ITEMS_TAB_INDEX);
+        if (null == tab)
+            return;
+
+        final int count = cloudItemList.size();
+
+        if (0 == count)
+            tab.setText(R.string.TAB_new_items_title);
+        else
+            tab.setText(getResources().getQuantityString(R.plurals.tab_title_new_elements_title,count,count));
     }
 }
