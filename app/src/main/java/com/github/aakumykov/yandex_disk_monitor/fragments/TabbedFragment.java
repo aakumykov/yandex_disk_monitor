@@ -35,6 +35,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
@@ -162,6 +163,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private void startWorkerManually() {
 
         OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(UpdatesCheckWorker.class)
+                .setInitialDelay(3, TimeUnit.SECONDS)
                 .addTag(UpdatesCheckWorker.TAG)
                 .build();
 
