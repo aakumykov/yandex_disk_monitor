@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -27,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -35,18 +37,6 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-/**
- * Описание ListViewModel:
- * Публикует:
- * *) состояние операции над списком
- * *) toast-сообщения
- * *) список всех элементов
- * *) список новых элементов
- * Внешние методы:
- * а) обновление списка по запросу пользователя
- * б) загружать список с нуля (временно)
- * в) очищать БД (временно)
- */
 public class ListViewModel extends ViewModel {
 
     private static final String TAG = ListViewModel.class.getSimpleName();
@@ -67,7 +57,7 @@ public class ListViewModel extends ViewModel {
     private final MutableLiveData<ListState> mListStateMutableLiveData = new MutableLiveData<>();
     // TODO: перенести это в Activity...
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
-
+    private final TimeRepository mTimeRepository;
 
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -75,7 +65,8 @@ public class ListViewModel extends ViewModel {
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
-                         UpdatesFetcher updatesFetcher
+                         UpdatesFetcher updatesFetcher,
+                         TimeRepository timeRepository
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -83,6 +74,7 @@ public class ListViewModel extends ViewModel {
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
+        mTimeRepository = timeRepository;
 
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
@@ -201,6 +193,16 @@ public class ListViewModel extends ViewModel {
 
     public void clearDB() {
         mCloudItemRepository.deleteAllItems();
+    }
+
+
+    // Методы сохранения временных меток
+    public void saveAppLaunchTime() {
+        mTimeRepository.saveAppLastLaunchTime(new Date().getTime());
+    }
+
+    public void saveTabOpeningTime() {
+        mTimeRepository.saveTabLastOpeningTime(new Date().getTime());
     }
 
 

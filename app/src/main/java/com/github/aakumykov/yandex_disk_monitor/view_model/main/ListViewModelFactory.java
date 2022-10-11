@@ -8,6 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.yandex.disk.rest.json.Resource;
@@ -20,13 +21,15 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesFetcher mUpdatesFetcher;
+    private final TimeRepository mTimeRepository;
 
     public ListViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager,
-                                UpdatesFetcher updatesFetcher
+                                UpdatesFetcher updatesFetcher,
+                                TimeRepository timeRepository
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -34,6 +37,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
         mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
+        mTimeRepository = timeRepository;
     }
 
     @NonNull @Override
@@ -44,7 +48,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mPreviewDownloadManager,
                 mDownloadLinkManager,
                 mImageDownloadManager,
-                mUpdatesFetcher
+                mUpdatesFetcher,
+                mTimeRepository
         );
     }
 }

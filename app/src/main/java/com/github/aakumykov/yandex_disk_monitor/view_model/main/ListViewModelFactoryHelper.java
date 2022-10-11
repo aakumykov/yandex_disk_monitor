@@ -1,18 +1,23 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.content.Context;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.TimeStorageConfig;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
@@ -41,13 +46,17 @@ public class ListViewModelFactoryHelper {
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 
+        TimeRepository timeRepository =
+                new SharedPrefsTimeRepository(context.getSharedPreferences(TimeStorageConfig.TIME_PREFS_NAME, MODE_PRIVATE));
+
         return new ListViewModelFactory(
                 cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,
                 downloadLinkManager,
                 imageDownloadManager,
-                updatesFetcher
+                updatesFetcher,
+                timeRepository
         );
     }
 }
