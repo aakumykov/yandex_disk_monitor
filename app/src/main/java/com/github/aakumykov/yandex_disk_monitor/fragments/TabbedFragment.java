@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +16,7 @@ import androidx.work.Operation;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.TimeHolder;
 import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
@@ -39,12 +41,17 @@ import java.util.concurrent.TimeUnit;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
+    private static final int ALL_ITEMS_TAB_INDEX = 0;
     private static final int NEW_ITEMS_TAB_INDEX = 1;
+    private static final String TAG = TabbedFragment.class.getSimpleName();
+
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mViewModel;
     private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
+    private long mLastFragmentOpeningTime;
+    private TimeHolder mLastTimeHolder;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -82,6 +89,29 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mTabLayoutMediator.attach();
 
+        mLastTimeHolder = TimeHolder.getInstance();
+        mLastTimeHolder.storeCurrentTime();
+
+        mViewBinding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                final int position = tab.getPosition();
+                Log.d(TAG, "onTabSelected("+position+")");
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+                final int position = tab.getPosition();
+                Log.d(TAG, "onTabUnselected("+position+")");
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+                final int position = tab.getPosition();
+                Log.d(TAG, "onTabReselected("+position+")");
+            }
+        });
+
         return mViewBinding.getRoot();
     }
 
@@ -89,6 +119,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public void onResume() {
         super.onResume();
 
+        mLastFragmentOpeningTime = currentTime();
         subscribeToNewItems();
 
         Bundle arguments = getArguments();
@@ -208,7 +239,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private LiveData<List<CloudItem>> newItemsLiveData() {
-        return mViewModel.getNewItemsLiveData(new Date().getTime());
+        return mViewModel.getNewItemsLiveData(mLastTimeHolder.getTime());
     }
 
     private void onNewListItems(List<CloudItem> cloudItemList) {
@@ -223,5 +254,9 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             tab.setText(R.string.TAB_new_items_title);
         else
             tab.setText(getResources().getQuantityString(R.plurals.tab_title_new_elements_title,count,count));
+    }
+
+    private long currentTime() {
+        return new Date().getTime();
     }
 }

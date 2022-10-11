@@ -16,6 +16,7 @@ import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.TimeHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
@@ -25,6 +26,7 @@ public class NewItemsFragment extends ListFragment {
 
     private long mLastLaunchTime = 0L;
     private BroadcastReceiver mNewItemsBroadcastReceiver;
+    private final TimeHolder mTimeHolder = TimeHolder.getInstance();
 
     public static Fragment create() {
         return new NewItemsFragment();
@@ -53,7 +55,9 @@ public class NewItemsFragment extends ListFragment {
 
     @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
-        return viewModel().getNewItemsLiveData(mLastLaunchTime);
+        LiveData<List<CloudItem>> liveData = viewModel().getNewItemsLiveData(mTimeHolder.getTime());
+        mTimeHolder.storeCurrentTime();
+        return liveData;
     }
 
     private void registerNewItemsBroadcastReceiver() {
