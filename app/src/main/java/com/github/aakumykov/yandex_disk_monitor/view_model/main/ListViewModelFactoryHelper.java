@@ -31,7 +31,7 @@ public class ListViewModelFactoryHelper {
         PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
         ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
-        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();
+        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
 
         PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);

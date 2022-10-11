@@ -55,7 +55,7 @@ public class UpdatesCheckWorker extends RxWorker {
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
-        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance();
+        CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
         mUpdatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 

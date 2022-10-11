@@ -1,5 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository;
 
+import android.content.Context;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
@@ -7,6 +11,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
 import java.io.File;
@@ -16,6 +21,8 @@ import io.reactivex.Completable;
 import io.reactivex.Single;
 
 public class CloudItemRepository {
+
+    private static final String DEBUG_TAG = "DEBUG_TAG";
 
     @Nullable
     private static CloudItemRepository sOurInstance;
@@ -29,9 +36,17 @@ public class CloudItemRepository {
         mItemsDAO = cloudItemsDAO;
     }
 
-    public static synchronized CloudItemRepository getInstance() {
-        if (null == sOurInstance)
-            sOurInstance = new CloudItemRepository(App.getAppDatabase().getCloudItemsDAO());
+    public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
+        if (null == sOurInstance) {
+            debugLog("sOurInstance == null");
+
+            final AppDatabase appDatabase = App.getAppDatabase(context);
+            if (null == appDatabase)
+                debugLog("AppDatabase == null");
+            else
+                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO());
+        }
+
         return sOurInstance;
     }
 
@@ -139,5 +154,10 @@ public class CloudItemRepository {
 
     public LiveData<List<CloudItem>> getNewItems(long fromTime) {
         return mItemsDAO.getNewItems(fromTime);
+    }
+
+
+    private static void debugLog(String text) {
+        Log.d(DEBUG_TAG, text);
     }
 }

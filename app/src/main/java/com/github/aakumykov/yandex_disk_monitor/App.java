@@ -25,14 +25,14 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        prepareRoom();
+        prepareRoom(this);
         prepareCacheDirs();
         saveLaunchTime();
     }
 
-    private void prepareRoom() {
+    private static void prepareRoom(@NonNull Context applicationContext) {
         sAppDatabase = Room
-                .databaseBuilder(this, AppDatabase.class, DbConfig.DB_NAME)
+                .databaseBuilder(applicationContext, AppDatabase.class, DbConfig.DB_NAME)
                 .fallbackToDestructiveMigration()
                 .allowMainThreadQueries() // FIXME: убрать
                 .build();
@@ -62,7 +62,9 @@ public class App extends Application {
                         Toast.LENGTH_SHORT).show();
     }
 
-    public static AppDatabase getAppDatabase() {
+    public static synchronized AppDatabase getAppDatabase(@NonNull Context context) {
+        if (null == sAppDatabase)
+            prepareRoom(context);
         return sAppDatabase;
     }
 
