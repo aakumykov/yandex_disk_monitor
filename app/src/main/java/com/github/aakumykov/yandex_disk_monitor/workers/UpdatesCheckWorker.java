@@ -20,7 +20,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
-import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
@@ -78,8 +77,9 @@ public class UpdatesCheckWorker extends RxWorker {
                     setProgressAsync(progressData(WorkState.ERROR));
 
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                    showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
-                            ExceptionUtils.getErrorMessage(e));
+
+//                    showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
+//                            ExceptionUtils.getErrorMessage(e));
                 })
                 .flatMap(new Function<List<String>, SingleSource<? extends Result>>() {
                     @Override
