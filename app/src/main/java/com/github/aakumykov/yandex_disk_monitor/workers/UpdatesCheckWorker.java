@@ -88,7 +88,6 @@ public class UpdatesCheckWorker extends RxWorker {
 
                         if (count > 0) {
                             showSuccessNotification(itemsNameList);
-                            sendNewItemsBroadcastMessage(itemsNameList);
                         }
 
                         final Data outputData = new Data.Builder()
@@ -171,8 +170,4 @@ public class UpdatesCheckWorker extends RxWorker {
         return intent;
     }
 
-
-    private void sendNewItemsBroadcastMessage(List<String> itemNamesList) {
-        getApplicationContext().sendBroadcast(createNewItemsIntent(itemNamesList));
-    }
 }
