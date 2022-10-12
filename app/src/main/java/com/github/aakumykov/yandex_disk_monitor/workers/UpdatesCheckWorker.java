@@ -38,6 +38,7 @@ public class UpdatesCheckWorker extends RxWorker {
     public static final String EVENT_NEW_ITEMS = "ACTION_NEW_ITEMS";
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
     public static final String UNIQUE_WORK_NAME = "CHECK_UPDATES_WORK";
+    private static final int SUCCESS_NOTIFICATION_ID = 10;
 
     // TODO: внедрять зависимости
     public enum WorkState {
@@ -107,8 +108,6 @@ public class UpdatesCheckWorker extends RxWorker {
 
         String text = textMessage.getText(getApplicationContext());
 
-        final int notificationId = textMessage.hashCode();
-
         Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
                 .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
                 .setSmallIcon(R.drawable.ic_updates_check_success)
@@ -118,7 +117,7 @@ public class UpdatesCheckWorker extends RxWorker {
                 .setAutoCancel(true)
                 .build();
 
-        displayNotification(notificationId, notification);
+        displayNotification(SUCCESS_NOTIFICATION_ID, notification);
     }
 
     private void showErrorNotification(TextMessage textMessage, String errorDetails) {
