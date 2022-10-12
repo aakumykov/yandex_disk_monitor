@@ -28,7 +28,6 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
-import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -198,11 +197,11 @@ public class ListViewModel extends ViewModel {
 
     // Методы сохранения временных меток
     public void saveAppLaunchTime() {
-        mTimeRepository.saveAppLastLaunchTime(new Date().getTime());
+        mTimeRepository.saveAppLaunchTime();
     }
 
     public void saveTabOpeningTime() {
-        mTimeRepository.saveTabLastOpeningTime(new Date().getTime());
+        mTimeRepository.saveTabOpeningTime();
     }
 
 
