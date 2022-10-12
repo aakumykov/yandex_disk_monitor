@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import android.app.Application;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -10,10 +9,11 @@ import androidx.room.Room;
 
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 
 import java.io.File;
-import java.util.Date;
 
 public class App extends Application {
 
@@ -44,13 +44,17 @@ public class App extends Application {
     }
 
     private void saveLaunchTime() {
-        final SharedPreferences sp = getSharedPreferences(SHARED_PREFS_NAME, MODE_PRIVATE);
+
+        final TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(this);
+        timeRepository.saveAppLaunchTime();
+
+        /*final SharedPreferences sp = getSharedPreferences(SHARED_PREFS_NAME, MODE_PRIVATE);
 
         final long previousLaunchTime = sp.getLong(KEY_CURRENT_LAUNCH_TIME, 0L);
         final long currentTime = new Date().getTime();
 
         sp.edit().putLong(KEY_OLD_LAUNCH_TIME, previousLaunchTime).apply();
-        sp.edit().putLong(KEY_CURRENT_LAUNCH_TIME, currentTime).apply();
+        sp.edit().putLong(KEY_CURRENT_LAUNCH_TIME, currentTime).apply();*/
     }
 
     private void createCacheDirIfNotExists(String dirName) {

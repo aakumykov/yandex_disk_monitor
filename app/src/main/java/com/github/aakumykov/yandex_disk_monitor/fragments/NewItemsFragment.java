@@ -13,20 +13,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.TimeHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
 import java.util.List;
 
 public class NewItemsFragment extends ListFragment {
 
-    private long mLastLaunchTime = 0L;
+    // FIXME: убрать
     private BroadcastReceiver mNewItemsBroadcastReceiver;
-    private final TimeHolder mTimeHolder = TimeHolder.getInstance();
+    private ListViewModel mViewModel;
 
     public static Fragment create() {
         return new NewItemsFragment();
@@ -35,8 +36,8 @@ public class NewItemsFragment extends ListFragment {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        // TODO: переделать в LaunchTimeSupplier
-        mLastLaunchTime = App.getLastLaunchTime(requireContext());
+        mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
+                .get(ListViewModel.class);
 
         return super.onCreateView(inflater, container, savedInstanceState);
     }
@@ -55,9 +56,14 @@ public class NewItemsFragment extends ListFragment {
 
     @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
-        LiveData<List<CloudItem>> liveData = viewModel().getNewItemsLiveData(mTimeHolder.getTime());
-        mTimeHolder.storeCurrentTime();
-        return liveData;
+        return viewModel().getNewItemsLiveDataForTab();
+    }
+
+
+    @Override
+    protected void onListChanged(List<CloudItem> cloudItemList) {
+        super.onListChanged(cloudItemList);
+        mViewModel.saveNewItemsSeeingTime();
     }
 
     private void registerNewItemsBroadcastReceiver() {
@@ -81,13 +87,13 @@ public class NewItemsFragment extends ListFragment {
             requireContext().unregisterReceiver(mNewItemsBroadcastReceiver);
     }
 
-    @Override
-    public String getTitle() {
-        return getString(R.string.NEW_ITEMS_FRAGMENT_page_title);
+    private void processNewItemsBroadcastMessage(Intent intent) {
+        List<String> newItemsNameList = intent.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
     }
 
 
-    private void processNewItemsBroadcastMessage(Intent intent) {
-        List<String> newItemsNameList = intent.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+    @Override
+    public String getTitle() {
+        return getString(R.string.NEW_ITEMS_FRAGMENT_page_title);
     }
 }

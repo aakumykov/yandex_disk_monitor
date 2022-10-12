@@ -1,13 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
-import static android.content.Context.MODE_PRIVATE;
-
 import android.content.Context;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.TimeStorageConfig;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
@@ -46,8 +43,7 @@ public class ListViewModelFactoryHelper {
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
 
-        TimeRepository timeRepository =
-                new SharedPrefsTimeRepository(context.getSharedPreferences(TimeStorageConfig.TIME_PREFS_NAME, MODE_PRIVATE));
+        TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
 
         return new ListViewModelFactory(
                 cloudAdapter,

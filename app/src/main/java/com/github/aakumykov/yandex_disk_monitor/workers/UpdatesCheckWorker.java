@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.utils.MyDateUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.ArrayList;
@@ -111,7 +111,7 @@ public class UpdatesCheckWorker extends RxWorker {
         final int notificationId = textMessage.hashCode();
 
         Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
-                .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
+                .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
                 .setSmallIcon(R.drawable.ic_updates_check_success)
                 .setUsesChronometer(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -129,7 +129,7 @@ public class UpdatesCheckWorker extends RxWorker {
         final int id = textMessage.hashCode();
 
         Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
-                .setContentTitle(text + " (" + MyDateUtils.currentTime() + ")")
+                .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
                 .setContentText(errorDetails)
                 .setSmallIcon(R.drawable.ic_updates_check_error)
                 .setStyle(new NotificationCompat.BigTextStyle())

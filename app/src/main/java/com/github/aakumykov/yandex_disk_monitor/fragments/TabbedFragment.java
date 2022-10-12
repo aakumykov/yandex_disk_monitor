@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.work.OneTimeWorkRequest;
@@ -16,7 +15,6 @@ import androidx.work.Operation;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.TimeHolder;
 import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
@@ -50,8 +48,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
-    private long mLastFragmentOpeningTime;
-    private TimeHolder mLastTimeHolder;
+    private int mTabNewItemsCount = 0;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -89,20 +86,24 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mTabLayoutMediator.attach();
 
-        mLastTimeHolder = TimeHolder.getInstance();
-        mLastTimeHolder.storeCurrentTime();
-
         mViewBinding.tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
+
+                // Если выбрана вкладка с "новые",
+                // TabsFragment перестаёт наблюдать за новыми эл-ми.
                 final int position = tab.getPosition();
-                Log.d(TAG, "onTabSelected("+position+")");
+                if (NEW_ITEMS_TAB_INDEX == position)
+                    unsubscribeFromNewItems();
+                else
+                    subscribeToNewItems();
+
+                updateNewItemsTabTitle();
             }
 
             @Override
             public void onTabUnselected(TabLayout.Tab tab) {
-                final int position = tab.getPosition();
-                Log.d(TAG, "onTabUnselected("+position+")");
+                Log.d(TAG, "");
             }
 
             @Override
@@ -112,15 +113,44 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             }
         });
 
+        // При первом звпуске: если это не вкладка "новые", подписываюсь на новые элементы.
+        if (NEW_ITEMS_TAB_INDEX != mViewBinding.tabLayout.getSelectedTabPosition())
+            subscribeToNewItems();
+
         return mViewBinding.getRoot();
+    }
+
+    private void updateNewItemsTabTitle() {
+
+        final TabLayout.Tab newItemsTab = mViewBinding.tabLayout.getTabAt(NEW_ITEMS_TAB_INDEX);
+        final int selectedTabIndex = mViewBinding.tabLayout.getSelectedTabPosition();
+
+        if (null == newItemsTab) {
+            Log.w(TAG, "New Items tab is null");
+            return;
+        }
+
+        // Если вкладка активна, её название "Новые"
+        if (NEW_ITEMS_TAB_INDEX == selectedTabIndex || 0 == mTabNewItemsCount) {
+            mTabNewItemsCount = 0;
+            newItemsTab.setText(R.string.TAB_new_items_title);
+        }
+        // Если неактивна, отображаю число новых элементов, появившихся со времени её последнего открытия.
+        else {
+            final String title =
+//                    getString(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
+                    getResources().getQuantityString(
+                    R.plurals.tab_title_new_elements,
+                    mTabNewItemsCount,
+                    mTabNewItemsCount);
+
+            newItemsTab.setText(title);
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-
-        mLastFragmentOpeningTime = currentTime();
-        subscribeToNewItems();
 
         Bundle arguments = getArguments();
 
@@ -138,7 +168,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Override
     public void onPause() {
         super.onPause();
-        unsubscribeFromNewItems();
     }
 
     @Override
@@ -231,29 +260,16 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
 
     private void subscribeToNewItems() {
-        newItemsLiveData().observe(getViewLifecycleOwner(), this::onNewListItems);
+        mViewModel.getNewItemsLiveDataForTab().observe(getViewLifecycleOwner(), this::onNewTabItems);
     }
 
     private void unsubscribeFromNewItems() {
-        newItemsLiveData().removeObserver(this::onNewListItems);
+        mViewModel.getNewItemsLiveDataForTab().removeObserver(this::onNewTabItems);
     }
 
-    private LiveData<List<CloudItem>> newItemsLiveData() {
-        return mViewModel.getNewItemsLiveData(mLastTimeHolder.getTime());
-    }
-
-    private void onNewListItems(List<CloudItem> cloudItemList) {
-
-        final TabLayout.Tab tab = mViewBinding.tabLayout.getTabAt(NEW_ITEMS_TAB_INDEX);
-        if (null == tab)
-            return;
-
-        final int count = cloudItemList.size();
-
-        if (0 == count)
-            tab.setText(R.string.TAB_new_items_title);
-        else
-            tab.setText(getResources().getQuantityString(R.plurals.tab_title_new_elements_title,count,count));
+    private void onNewTabItems(List<CloudItem> cloudItemList) {
+        mTabNewItemsCount = cloudItemList.size();
+        updateNewItemsTabTitle();
     }
 
     private long currentTime() {

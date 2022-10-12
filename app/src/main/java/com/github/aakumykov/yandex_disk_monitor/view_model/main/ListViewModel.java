@@ -93,6 +93,9 @@ public class ListViewModel extends ViewModel {
     }
 
 
+    // Издатели всякого разного
+
+    // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
         return mCloudItemRepository.getAllItems();
     }
@@ -108,6 +111,17 @@ public class ListViewModel extends ViewModel {
 
     public LiveData<TextMessage> getToastLiveData() {
         return mTextMessageSingleLiveEvent;
+    }
+
+
+    public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
+        long tabTime = mTimeRepository.getNewItemsSeeingTime();
+        if (tabTime < 0)
+            tabTime = mTimeRepository.getOldAppLaunchTime();
+
+//        String timeString = HumanDateUtils.formatTime(tabTime);
+
+        return mCloudItemRepository.getNewItems(tabTime);
     }
 
 
@@ -195,19 +209,14 @@ public class ListViewModel extends ViewModel {
     }
 
 
-    // Методы сохранения временных меток
-    public void saveAppLaunchTime() {
-        mTimeRepository.saveAppLaunchTime();
-    }
-
-    public void saveTabOpeningTime() {
-        mTimeRepository.saveTabOpeningTime();
+    // Метод сохранения временных меток
+    public void saveNewItemsSeeingTime() {
+        mTimeRepository.saveNewItemsSeeingTime();
     }
 
 
     // Метод внутренней подписки на List<CloudItem>
     private void onItemListChanged(List<CloudItem> cloudItemList) {
-
         for (CloudItem cloudItem : cloudItemList) {
 
             if (!cloudItem.hasPreview())
@@ -265,4 +274,5 @@ public class ListViewModel extends ViewModel {
     private void setListState(ListState state) {
         mListStateMutableLiveData.postValue(state);
     }
+
 }

@@ -39,6 +39,7 @@
     <string name="TABBED_FRAGMENT_page_title">Фрагмент со вкладками</string>
     <string name="TAB_all_items_title">Все</string>
     <string name="TAB_new_items_title">Новые</string>
+    <string name="TAB_new_items_title_with_number">Новые (%1$d)</string>
     <string name="not_implemented_yet">Ещё не реализовано</string>
     <string name="MENU_ITEM_start_worker_manually">Фоновая проверка внучную</string>
 </resources>

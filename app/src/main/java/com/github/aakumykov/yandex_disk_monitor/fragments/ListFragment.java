@@ -99,7 +99,7 @@ public abstract class ListFragment extends BasicFragment implements
 
 
     // Методы обработки подписок
-    private void onListChanged(List<CloudItem> cloudItemList) {
+    protected void onListChanged(List<CloudItem> cloudItemList) {
         mAdapter.setList(cloudItemList);
     }
 

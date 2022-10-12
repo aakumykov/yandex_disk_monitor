@@ -1,11 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.interfaces;
 
+// TODO: переименовать
 public interface TimeRepository {
+
     void saveAppLaunchTime();
+    void saveNewItemsSeeingTime();
 
-    void saveTabOpeningTime();
-
-    long getAppLastLaunchTime();
-
-    long getTabLastOpeningTime();
+    long getOldAppLaunchTime();
+    long getNewItemsSeeingTime();
 }
