@@ -6,6 +6,7 @@
         <item quantity="two">%1$d новых элемента</item>
         <item quantity="few">%1$d новых элемента</item>
         <item quantity="many">%1$d новых элементов</item>
+        <item quantity="other">%1$d новых элементов</item>
     </plurals>
 
     <plurals name="tab_title_new_elements">
@@ -14,5 +15,6 @@
         <item quantity="two">%1$d новые</item>
         <item quantity="few">%1$d новые</item>
         <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
     </plurals>
 </resources>
