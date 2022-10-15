@@ -21,6 +21,14 @@
             app:showSeekBarValue="true"
         />
 
+        <ListPreference
+            android:defaultValue="1"
+            android:entries="@array/new_items_max_age_titles"
+            android:entryValues="@array/new_items_max_age_values"
+            android:key="new_items_max_age"
+            android:title="@string/PREFERENCES_new_items_max_age"
+            />
+
     </PreferenceCategory>
 
 </PreferenceScreen>
