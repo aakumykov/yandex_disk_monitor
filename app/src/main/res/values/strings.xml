@@ -42,9 +42,8 @@
 
     <string name="PREFERENCES_check_for_updates">Проверять, есть ли новые фото</string>
     <string name="PREFERENCES_updates_check_interval">Интервал проверки</string>
-    <string name="PREFERENCES_new_items_max_age">Максимальный возраст новых фото</string>
 
-    <string name="PREFERENCES_new_items_max_age_summary">Считать новыми фотографии за указанный период времени</string>
+    <string name="PREFERENCES_new_items_max_age">Считать новыми фото за последний …</string>
 
     <string name="PREF_KEY_check_for_updates">check_for_updates</string>
     <string name="PREF_KEY_updates_checking_interval">updates_checking_interval</string>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="new_items_max_age_titles">
-        <item>1 час</item>
-        <item>3 часа</item>
-        <item>6 часов</item>
+        <item>час</item>
+        <item>три часа</item>
+        <item>шесть часов</item>
 
-        <item>1 день</item>
-        <item>2 дня</item>
-        <item>3 дня</item>
-        <item>4 дня</item>
-        <item>5 дней</item>
-        <item>6 дней</item>
+        <item>день</item>
+        <item>два дня</item>
+        <item>три дня</item>
+        <item>четыре дня</item>
+        <item>пять дней</item>
+        <item>шесть дней</item>
 
-        <item>1 неделя</item>
+        <item>неделю</item>
     </string-array>
 
     <string-array name="new_items_max_age_values">
