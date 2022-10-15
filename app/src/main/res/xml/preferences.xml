@@ -28,7 +28,7 @@
             android:defaultValue="@string/array_item_1h"
             android:entries="@array/new_items_max_age_titles"
             android:entryValues="@array/new_items_max_age_values"
-            app:useSimpleSummaryProvider="true"
+            app:summary="%s"
             />
 
     </PreferenceCategory>
