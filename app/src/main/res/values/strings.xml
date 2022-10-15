@@ -38,7 +38,7 @@
     <string name="not_implemented_yet">Ещё не реализовано</string>
     <string name="MENU_ITEM_start_worker_manually">Фоновая проверка внучную</string>
 
-    <string name="PREFERENCES_category_updates_checking">Обновления</string>
+    <string name="PREFERENCES_category_updates_checking">Проверка новых фото</string>
 
     <string name="PREFERENCES_check_for_updates">Проверять, есть ли новые фото</string>
     <string name="PREFERENCES_updates_check_interval">Интервал проверки</string>
