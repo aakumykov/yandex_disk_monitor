@@ -16,20 +16,27 @@
     </string-array>
 
     <string-array name="new_items_max_age_values">
-        <item>@string/array_item_one_hour</item>
-        <item>3h</item>
-        <item>6h</item>
+        <item>@string/array_item_1h</item>
+        <item>@string/array_item_3h</item>
+        <item>@string/array_item_6h</item>
 
-        <item>1d</item>
-        <item>2d</item>
-        <item>2d</item>
-        <item>3d</item>
-        <item>4d</item>
-        <item>5d</item>
-        <item>6d</item>
+        <item>@string/array_item_1d</item>
+        <item>@string/array_item_2d</item>
+        <item>@string/array_item_3d</item>
+        <item>@string/array_item_4d</item>
+        <item>@string/array_item_5d</item>
+        <item>@string/array_item_6d</item>
 
         <item>1w</item>
     </string-array>
 
-    <string name="array_item_one_hour">1h</string>
+    <string name="array_item_1h">1h</string>
+    <string name="array_item_3h">3h</string>
+    <string name="array_item_6h">6h</string>
+    <string name="array_item_1d">1d</string>
+    <string name="array_item_2d">2d</string>
+    <string name="array_item_3d">3d</string>
+    <string name="array_item_4d">4d</string>
+    <string name="array_item_5d">5d</string>
+    <string name="array_item_6d">6d</string>
 </resources>
