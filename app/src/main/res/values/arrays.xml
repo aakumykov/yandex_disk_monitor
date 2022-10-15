@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="new_items_max_age_titles">
+        <item>1 час</item>
+        <item>3 часа</item>
+        <item>6 часов</item>
+
+        <item>1 день</item>
+        <item>2 дня</item>
+        <item>3 дня</item>
+        <item>4 дня</item>
+        <item>5 дней</item>
+        <item>6 дней</item>
+
+        <item>1 неделя</item>
+    </string-array>
+
+    <string-array name="new_items_max_age_values">
+        <item>1h</item>
+        <item>3h</item>
+        <item>6h</item>
+
+        <item>1d</item>
+        <item>2d</item>
+        <item>2d</item>
+        <item>3d</item>
+        <item>4d</item>
+        <item>5d</item>
+        <item>6d</item>
+
+        <item>1w</item>
+    </string-array>
+</resources>

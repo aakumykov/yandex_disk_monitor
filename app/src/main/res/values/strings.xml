@@ -16,9 +16,6 @@
     <string name="MENU_ITEM_load_list">Получить список</string>
     <string name="loading_list">Получаем список с сервера</string>
     <string name="is_busy">Уже работаю</string>
-    <string name="PREFERENCES_category_updates_checking">Обновления</string>
-    <string name="PREFERENCES_check_for_updates">Проверять, есть ли новые фото</string>
-    <string name="PREFERENCES_updates_check_interval">Интервал проверки</string>
     <string name="MENU_ITEM_preferences">Настройки</string>
     <string name="description_settings_menu_item">Настройки приложения</string>
     <string name="ERROR_configure_updates_checking">Ошибка настройки проверки обновлений</string>
@@ -40,5 +37,18 @@
     <string name="TAB_new_items_title_with_number">Новые (%1$d)</string>
     <string name="not_implemented_yet">Ещё не реализовано</string>
     <string name="MENU_ITEM_start_worker_manually">Фоновая проверка внучную</string>
-    <string name="PREFERENCES_new_items_max_age">Считать новыми фото за …</string>
+
+    <string name="PREFERENCES_category_updates_checking">Обновления</string>
+
+    <string name="PREFERENCES_check_for_updates">Проверять, есть ли новые фото</string>
+    <string name="PREFERENCES_updates_check_interval">Интервал проверки</string>
+    <string name="PREFERENCES_new_items_max_age">Максимальный возраст новых фото</string>
+
+    <string name="PREFERENCES_new_items_max_age_summary">Считать новыми фотографии за указанный период времени</string>
+
+    <string name="PREF_KEY_check_for_updates">check_for_updates</string>
+    <string name="PREF_KEY_updates_checking_interval">updates_checking_interval</string>
+    <string name="PREF_KEY_new_items_max_age">new_items_max_age</string>
+
+
 </resources>

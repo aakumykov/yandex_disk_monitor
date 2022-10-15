@@ -7,13 +7,13 @@
         android:title="@string/PREFERENCES_category_updates_checking">
 
         <SwitchPreference
-            android:key="check_for_updates"
+            android:key="@string/PREF_KEY_check_for_updates"
             android:defaultValue="true"
             android:title="@string/PREFERENCES_check_for_updates" />
 
         <SeekBarPreference
-            android:key="updates_checking_interval"
-            android:dependency="check_for_updates"
+            android:key="@string/PREF_KEY_updates_checking_interval"
+            android:dependency="@string/PREF_KEY_check_for_updates"
             android:title="@string/PREFERENCES_updates_check_interval"
             app:min="@integer/min_updates_check_interval"
             android:max="@integer/max_updates_check_interval"
@@ -22,12 +22,13 @@
         />
 
         <ListPreference
+            android:key="new_items_max_age"
+            android:dependency="@string/PREF_KEY_check_for_updates"
+            android:title="@string/PREFERENCES_new_items_max_age"
             android:defaultValue="1"
             android:entries="@array/new_items_max_age_titles"
             android:entryValues="@array/new_items_max_age_values"
-            android:key="new_items_max_age"
-            android:title="@string/PREFERENCES_new_items_max_age"
-            android:dependency="check_for_updates"
+            app:summary="@string/PREFERENCES_new_items_max_age_summary"
             />
 
     </PreferenceCategory>
