@@ -66,7 +66,8 @@ public class ListViewModel extends ViewModel {
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
                          UpdatesFetcher updatesFetcher,
-                         TimeRepository timeRepository
+                         TimeRepository timeRepository,
+                         AppPreferences appPreferences
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -75,6 +76,7 @@ public class ListViewModel extends ViewModel {
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
+        mAppPreferences = appPreferences;
 
         mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
     }
@@ -123,7 +125,7 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
-        return mCloudItemRepository.getNewItems(maxAge);
+        return mCloudItemRepository.getNewItems(mAppPreferences.getNewItemsMaxAge());
     }
 
 

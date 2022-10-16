@@ -22,6 +22,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesFetcher mUpdatesFetcher;
     private final TimeRepository mTimeRepository;
+    private final AppPreferences mAppPreferences;
 
     public ListViewModelFactory(CloudAdapter<Resource> cloudAdapter,
                                 CloudItemRepository cloudItemRepository,
@@ -29,7 +30,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                                 DownloadLinkManager downloadLinkManager,
                                 ImageDownloadManager imageDownloadManager,
                                 UpdatesFetcher updatesFetcher,
-                                TimeRepository timeRepository
+                                TimeRepository timeRepository,
+                                AppPreferences appPreferences
     ) {
         mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
@@ -38,6 +40,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
+        mAppPreferences = appPreferences;
     }
 
     @NonNull @Override
@@ -49,7 +52,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mDownloadLinkManager,
                 mImageDownloadManager,
                 mUpdatesFetcher,
-                mTimeRepository
+                mTimeRepository,
+                mAppPreferences
         );
     }
 }

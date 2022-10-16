@@ -1,6 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
@@ -45,6 +48,9 @@ public class ListViewModelFactoryHelper {
 
         TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
 
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
+
         return new ListViewModelFactory(
                 cloudAdapter,
                 cloudItemRepository,
@@ -52,7 +58,8 @@ public class ListViewModelFactoryHelper {
                 downloadLinkManager,
                 imageDownloadManager,
                 updatesFetcher,
-                timeRepository
+                timeRepository,
+                appPreferences
         );
     }
 }
