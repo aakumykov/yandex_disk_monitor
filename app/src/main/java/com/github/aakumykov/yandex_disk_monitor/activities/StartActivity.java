@@ -95,8 +95,10 @@ public class StartActivity extends BasicActivity implements Navigator {
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
 
-        if (null == savedInstanceState)
+        if (null == savedInstanceState) {
             setFragment(TabbedFragment.create());
+            processPreferences();
+        }
 
         prepareNotificationChannel();
 
@@ -159,10 +161,7 @@ public class StartActivity extends BasicActivity implements Navigator {
         if (null == actionBar)
             return;
 
-        if (mFragmentManager.getBackStackEntryCount() > 0)
-            actionBar.setDisplayHomeAsUpEnabled(true);
-        else
-            actionBar.setDisplayHomeAsUpEnabled(false);
+        actionBar.setDisplayHomeAsUpEnabled(mFragmentManager.getBackStackEntryCount() > 0);
     }
 
 
@@ -215,6 +214,7 @@ public class StartActivity extends BasicActivity implements Navigator {
 
     // Методы обработки настроек
     private void processPreferences() {
+
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 
         boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
