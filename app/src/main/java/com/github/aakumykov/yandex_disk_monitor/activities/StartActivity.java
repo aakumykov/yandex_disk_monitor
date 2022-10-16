@@ -35,6 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.other.SharedPreferencesProcessor;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
@@ -42,7 +43,7 @@ import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-public class StartActivity extends BasicActivity implements Navigator {
+public class StartActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
 
     public static final String TAG = StartActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -114,6 +115,25 @@ public class StartActivity extends BasicActivity implements Navigator {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         processInputIntent(intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .registerOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .unregisterOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        SharedPreferencesProcessor.processChange(this, key, sharedPreferences);
     }
 
     @Override
@@ -354,4 +374,5 @@ public class StartActivity extends BasicActivity implements Navigator {
     private SharedPreferences prefs() {
         return getSharedPreferences(WORK_ID_PREFS_NAME, MODE_PRIVATE);
     }
+
 }
