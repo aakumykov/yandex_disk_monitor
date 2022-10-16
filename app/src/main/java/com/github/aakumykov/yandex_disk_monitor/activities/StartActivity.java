@@ -217,7 +217,7 @@ public class StartActivity extends BasicActivity implements Navigator {
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 
-        boolean updatesCheckEnabled = sharedPreferences.getBoolean("check_for_updates", true);
+        boolean updatesCheckEnabled = sharedPreferences.getBoolean("default_check_for_updates", true);
 
         final int defaultInterval = (BuildConfig.DEBUG) ?
                 getResources().getInteger(R.integer.debug_updates_check_interval) :

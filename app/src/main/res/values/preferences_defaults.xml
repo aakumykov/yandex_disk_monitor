@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="default_check_for_updates">true</bool>
+    <integer name="default_updates_check_interval">60</integer>
+    <string name="default_new_items_max_age">@string/array_item_1h</string>
+</resources>

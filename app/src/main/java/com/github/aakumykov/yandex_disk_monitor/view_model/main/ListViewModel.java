@@ -57,6 +57,7 @@ public class ListViewModel extends ViewModel {
     // TODO: перенести это в Activity...
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
     private final TimeRepository mTimeRepository;
+    private final AppPreferences mAppPreferences;
 
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -118,10 +119,11 @@ public class ListViewModel extends ViewModel {
         long tabTime = mTimeRepository.getNewItemsSeeingTime();
         if (tabTime < 0)
             tabTime = mTimeRepository.getOldAppLaunchTime();
-
-//        String timeString = HumanDateUtils.formatTime(tabTime);
-
         return mCloudItemRepository.getNewItems(tabTime);
+    }
+
+    public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
+        return mCloudItemRepository.getNewItems(maxAge);
     }
 
 

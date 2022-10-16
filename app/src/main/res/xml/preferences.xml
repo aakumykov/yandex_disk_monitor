@@ -8,7 +8,7 @@
 
         <SwitchPreference
             android:key="@string/PREF_KEY_check_for_updates"
-            android:defaultValue="true"
+            android:defaultValue="@bool/default_check_for_updates"
             android:title="@string/PREFERENCES_check_for_updates" />
 
         <SeekBarPreference
@@ -22,10 +22,10 @@
         />
 
         <ListPreference
-            android:key="new_items_max_age"
+            android:key="@string/PREF_KEY_new_items_max_age"
             android:title="@string/PREFERENCES_new_items_max_age"
             android:dependency="@string/PREF_KEY_check_for_updates"
-            android:defaultValue="@string/array_item_1h"
+            android:defaultValue="@string/default_new_items_max_age"
             android:entries="@array/new_items_max_age_titles"
             android:entryValues="@array/new_items_max_age_values"
             app:summary="%s"
