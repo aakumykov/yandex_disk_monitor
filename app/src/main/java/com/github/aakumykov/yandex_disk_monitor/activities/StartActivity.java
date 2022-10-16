@@ -257,8 +257,9 @@ public class StartActivity extends BasicActivity implements Navigator {
         .getState().observe(this, new Observer<Operation.State>() {
             @Override
             public void onChanged(Operation.State state) {
-                if (state instanceof Operation.State.SUCCESS)
-                    showToast(getString(R.string.updates_check_is_scheduled));
+                if (state instanceof Operation.State.SUCCESS) {
+//                    showToast(getString(R.string.updates_check_is_scheduled));
+                }
                 else if (state instanceof Operation.State.FAILURE)
                     showToast(getString(R.string.error_scheduling_updates_check));
             }
