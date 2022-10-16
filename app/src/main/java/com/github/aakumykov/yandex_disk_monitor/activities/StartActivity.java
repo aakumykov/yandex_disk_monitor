@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.Operation;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
@@ -35,7 +37,8 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.other.SharedPreferencesProcessor;
+import com.github.aakumykov.yandex_disk_monitor.other.SharedPreferencesProcessor2;
+import com.github.aakumykov.yandex_disk_monitor.other.UpdatesCheckScheduler;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
@@ -56,6 +59,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
+    private SharedPreferencesProcessor2 mSharedPreferencesProcessor2;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -64,6 +68,12 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         mViewBinding = ActivityStartBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
+        
+        final UpdatesCheckScheduler updatesCheckScheduler = new UpdatesCheckScheduler(
+                WorkManager.getInstance(this),
+                createUpdatedCheckWorkRequest());
+
+        mSharedPreferencesProcessor2 = new SharedPreferencesProcessor2((Context) this, updatesCheckScheduler);
 
         final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
 
@@ -106,6 +116,19 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         processInputIntent(getIntent());
     }
 
+    private WorkRequest createUpdatedCheckWorkRequest(long repeatIntervalMinutes) {
+
+        return new PeriodicWorkRequest.Builder(
+                UpdatesCheckWorker.class,
+                (long) repeatIntervalMinutes,
+                TimeUnit.MINUTES,
+                MIN_PERIODIC_FLEX_MILLIS,
+                TimeUnit.MILLISECONDS
+        )
+                .addTag(UpdatesCheckWorker.TAG)
+                .build();
+    }
+
     @Nullable
     private String restoreUpdatesCheckWorkerId() {
         return prefs().getString(KEY_UPDATES_CHECK_WORK_ID, null);
@@ -133,7 +156,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        SharedPreferencesProcessor.processChange(this, key, sharedPreferences);
+//        SharedPreferencesProcessor.processChange(this, key, sharedPreferences);
+        mSharedPreferencesProcessor2.processPreferencesChange(sharedPreferences, key);
     }
 
     @Override
@@ -259,15 +283,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
     private UUID scheduleUpdatesCheck(int repeatIntervalMinutes) {
 
-        final PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
-                UpdatesCheckWorker.class,
-                (long) repeatIntervalMinutes,
-                TimeUnit.MINUTES,
-                MIN_PERIODIC_FLEX_MILLIS,
-                TimeUnit.MILLISECONDS
-        )
-                .addTag(UpdatesCheckWorker.TAG)
-                .build();
+        // FIXME: repeatIntervalMinutes
+        final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest((long) (10 * 60 * 1000));
 
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
                 UpdatesCheckWorker.UNIQUE_WORK_NAME,
@@ -290,16 +307,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(this)
-                .cancelUniqueWork(UpdatesCheckWorker.UNIQUE_WORK_NAME)
-                /*.getState().observe(this, new Observer<Operation.State>() {
-                    @Override
-                    public void onChanged(Operation.State state) {
-                        if (state instanceof Operation.State.SUCCESS)
-                            showToast(getString(R.string.updates_check_is_unscheduled));
-                        else if (state instanceof Operation.State.FAILURE)
-                            showToast(getString(R.string.error_unscheduling_updates_check));
-                    }
-                })*/;
+                .cancelUniqueWork(UpdatesCheckWorker.UNIQUE_WORK_NAME);
     }
 
 
