@@ -193,12 +193,12 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         true,
                         this::startWorkerManually
                 )
-                , new CustomMenuAction(
+                /*, new CustomMenuAction(
                         R.drawable.ic_load_list,
                         R.string.MENU_ITEM_load_list,
                         true,
                         () -> mViewModel.loadInitialList()
-                )
+                )*/
                 , new CustomMenuAction(
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,

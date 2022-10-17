@@ -130,7 +130,20 @@ public class ListViewModel extends ViewModel {
 
 
 
-    public void loadInitialList() {
+    public void refreshList() {
+
+        if (0 == mCloudItemRepository.getExistingItemsCount())
+            loadInitialList();
+        else
+            loadNewItems();
+    }
+
+    public void clearDB() {
+        mCloudItemRepository.deleteAllItems();
+    }
+
+
+    private void loadInitialList() {
 
         if (mIsBusy.get()) {
             sendToast(new SimpleTextMessage(R.string.is_busy));
@@ -173,8 +186,7 @@ public class ListViewModel extends ViewModel {
 
     }
 
-    public void refreshList() {
-
+    private void loadNewItems() {
         if (mIsBusy.get()) {
             sendToast(new SimpleTextMessage(R.string.is_busy));
             return;
@@ -208,9 +220,6 @@ public class ListViewModel extends ViewModel {
         );
     }
 
-    public void clearDB() {
-        mCloudItemRepository.deleteAllItems();
-    }
 
 
     // Метод сохранения временных меток

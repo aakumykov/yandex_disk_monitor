@@ -13,6 +13,10 @@ import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
+/**
+ * Получает новые ресурсы (сверх того числа, что содержатся в репозитории)
+ * из облака и сохраняет их в репозитории.
+ */
 public class UpdatesFetcher {
 
     public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
@@ -20,23 +24,12 @@ public class UpdatesFetcher {
     // TODO: Заменить на CloudAdapter
     private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
 
+
     public UpdatesFetcher(CloudItemRepository cloudItemRepository, YandexDiskCloudAdapter yandexDiskCloudAdapter) {
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskCloudAdapter = yandexDiskCloudAdapter;
     }
 
-    /**
-     * @return Число новых элементов, полученных с сервера.
-     */
-    public Single<Integer> fetchNewPhotoWithCount() {
-        return fetchNewPhoto().flatMap(new Function<List<CloudItem>, SingleSource<Integer>>() {
-                            @Override
-                            public SingleSource<Integer> apply(List<CloudItem> cloudItemList) throws Exception {
-                                return saveItemsInRepo(cloudItemList)
-                                        .toSingleDefault(cloudItemList.size());
-                            }
-                        });
-    }
 
     /**
      * @return Список имён новых элементов.
@@ -49,6 +42,7 @@ public class UpdatesFetcher {
                         .collect(Collectors.toList())));
     }
 
+
     // FIXME: вынести resourceKey наружу
     // FIXME: что, если ошибки?
     private Single<List<CloudItem>> fetchNewPhoto() {
@@ -56,26 +50,24 @@ public class UpdatesFetcher {
         final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
 
         return mCloudItemRepository.getExistingItemsCountSingle()
-                .flatMap(new Function<Integer, SingleSource<Integer>>() {
-                    @Override
-                    public SingleSource<Integer> apply(Integer count) throws Exception {
-                        if (0 == count)
-                            return Single.error(new IllegalStateException("Нельзя проверять обновления, когда хранилище пусто."));
-                        else
-                            return Single.just(count);
-                    }
+                .flatMap((Function<Integer, SingleSource<Integer>>) count -> {
+                    if (0 == count)
+                        return Single.error(new IllegalStateException("Нельзя проверять обновления, когда хранилище пусто."));
+                    else
+                        return Single.just(count);
                 })
                 .flatMap(new Function<Integer, SingleSource<List<CloudItem>>>() {
                     @Override
                     public SingleSource<List<CloudItem>> apply(Integer existingItemsCount) throws Exception {
 
-                        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
-                                resourceKey, null);
+                        YandexDiskRequestParams requestParams =
+                                new YandexDiskRequestParams(resourceKey, null);
 
                         return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
                     }
                 });
     }
+
 
     private Completable saveItemsInRepo(List<CloudItem> cloudItemList) {
         return mCloudItemRepository.addListCompletable(cloudItemList);
