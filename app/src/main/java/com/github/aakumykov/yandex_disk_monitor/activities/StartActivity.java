@@ -41,8 +41,6 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     public static final String TAG = StartActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
-    private static final String WORK_ID_PREFS_NAME = "work_id";
-    private static final String KEY_UPDATES_CHECK_WORK_ID = "updates_check_work_id";
 
     private ActivityStartBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
