@@ -1,11 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
-import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
-
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 
 import androidx.annotation.NonNull;
@@ -15,15 +13,11 @@ import androidx.core.app.NotificationChannelCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-import androidx.viewbinding.BuildConfig;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.Operation;
-import androidx.work.PeriodicWorkRequest;
+import androidx.work.ListenableWorker;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
-import androidx.work.WorkRequest;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
@@ -37,14 +31,10 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.other.SharedPreferencesProcessor2;
-import com.github.aakumykov.yandex_disk_monitor.other.UpdatesCheckScheduler;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
-
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 public class StartActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -59,7 +49,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
-    private SharedPreferencesProcessor2 mSharedPreferencesProcessor2;
+
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -68,12 +58,6 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         mViewBinding = ActivityStartBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
-        
-        final UpdatesCheckScheduler updatesCheckScheduler = new UpdatesCheckScheduler(
-                WorkManager.getInstance(this),
-                createUpdatedCheckWorkRequest());
-
-        mSharedPreferencesProcessor2 = new SharedPreferencesProcessor2((Context) this, updatesCheckScheduler);
 
         final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
 
@@ -89,8 +73,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
                 /* При выходе из фрагмента настроек mCurrentFragment
                 будет фрагментом настроек, а f - другим (новым) фрагментом. */
-                if (mCurrentFragment instanceof SettingsFragment)
-                    processPreferences();
+//                if (mCurrentFragment instanceof SettingsFragment)
+//                    processPreferences();
 
                 /* Это присваивание должно происходить после того,
                 как сравнили mCurrentFragment с SettingsFragment и
@@ -108,30 +92,12 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
         if (null == savedInstanceState) {
             setFragment(TabbedFragment.create());
-            processPreferences();
+//            processPreferences();
         }
 
         prepareNotificationChannel();
 
         processInputIntent(getIntent());
-    }
-
-    private WorkRequest createUpdatedCheckWorkRequest(long repeatIntervalMinutes) {
-
-        return new PeriodicWorkRequest.Builder(
-                UpdatesCheckWorker.class,
-                (long) repeatIntervalMinutes,
-                TimeUnit.MINUTES,
-                MIN_PERIODIC_FLEX_MILLIS,
-                TimeUnit.MILLISECONDS
-        )
-                .addTag(UpdatesCheckWorker.TAG)
-                .build();
-    }
-
-    @Nullable
-    private String restoreUpdatesCheckWorkerId() {
-        return prefs().getString(KEY_UPDATES_CHECK_WORK_ID, null);
     }
 
     @Override
@@ -156,8 +122,26 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-//        SharedPreferencesProcessor.processChange(this, key, sharedPreferences);
-        mSharedPreferencesProcessor2.processPreferencesChange(sharedPreferences, key);
+
+        final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
+        final String updatesCheckInterval = getString(R.string.PREF_KEY_updates_checking_interval);
+        final String newItemsMaxAgeKey = getString(R.string.PREF_KEY_new_items_max_age);
+
+
+        if (checkForUpdatesKey.equals(key)) {
+            processCheckForUpdatesPreference();
+        }
+        else if (updatesCheckInterval.equals(key)) {
+            processCheckForUpdatesPreference();
+        }
+        else if (newItemsMaxAgeKey.equals(key)) {
+            // TODO:
+            showToast("Не реализовано");
+//            processNewItemsMaxAgePreference(key, sharedPreferences);
+        }
+        else {
+            Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
+        }
     }
 
     @Override
@@ -257,57 +241,21 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
 
     // Методы обработки настроек
-    private void processPreferences() {
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-
-        boolean updatesCheckEnabled = sharedPreferences.getBoolean("default_check_for_updates", true);
-
-        final int defaultInterval = (BuildConfig.DEBUG) ?
-                getResources().getInteger(R.integer.debug_updates_check_interval) :
-                getResources().getInteger(R.integer.default_updates_check_interval);
-
-        final String key = getString(R.string.PREF_KEY_updates_checking_interval);
-        int updatesCheckInterval = sharedPreferences.getInt(key, defaultInterval);
-
-        if (updatesCheckEnabled) {
-            unScheduleUpdatesCheck();
-            final UUID workId = scheduleUpdatesCheck(updatesCheckInterval);
-            storeUpdatesCheckWorkId(workId);
-        }
-        else {
-            unScheduleUpdatesCheck();
-            clearUpdatesCheckWorkId();
-        }
+    private void processCheckForUpdatesPreference() {
+        applyPreferenceChange(CheckForUpdatesSettingsWorker.class);
     }
 
-    private UUID scheduleUpdatesCheck(int repeatIntervalMinutes) {
-
-        // FIXME: repeatIntervalMinutes
-        final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest((long) (10 * 60 * 1000));
-
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                UpdatesCheckWorker.UNIQUE_WORK_NAME,
-                ExistingPeriodicWorkPolicy.REPLACE,
-                periodicWorkRequest
-                )
-        .getState().observe(this, new Observer<Operation.State>() {
-            @Override
-            public void onChanged(Operation.State state) {
-                if (state instanceof Operation.State.SUCCESS) {
-//                    showToast(getString(R.string.updates_check_is_scheduled));
-                }
-                else if (state instanceof Operation.State.FAILURE)
-                    showToast(getString(R.string.error_scheduling_updates_check));
-            }
-        });
-
-        return periodicWorkRequest.getId();
+    private void applyPreferenceChange(Class<? extends ListenableWorker> workerClass) {
+        OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(workerClass).build();
+        WorkManager.getInstance(this).enqueue(oneTimeWorkRequest);
     }
 
-    private void unScheduleUpdatesCheck() {
-        WorkManager.getInstance(this)
-                .cancelUniqueWork(UpdatesCheckWorker.UNIQUE_WORK_NAME);
+    private void processUpdatesCheckIntervalPreference(String key, SharedPreferences sharedPreferences) {
+
+    }
+
+    private void processNewItemsMaxAgePreference(String key, SharedPreferences sharedPreferences) {
+
     }
 
 
@@ -368,19 +316,6 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         fragment.setArguments(arguments);
 
         loadFragment(fragment);
-    }
-
-
-    private void storeUpdatesCheckWorkId(UUID workId) {
-        prefs().edit().putString(KEY_UPDATES_CHECK_WORK_ID, workId.toString()).apply();
-    }
-
-    private void clearUpdatesCheckWorkId() {
-        prefs().edit().remove(KEY_UPDATES_CHECK_WORK_ID).apply();
-    }
-
-    private SharedPreferences prefs() {
-        return getSharedPreferences(WORK_ID_PREFS_NAME, MODE_PRIVATE);
     }
 
 }

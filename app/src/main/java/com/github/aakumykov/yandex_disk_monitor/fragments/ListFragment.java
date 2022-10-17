@@ -191,7 +191,7 @@ public abstract class ListFragment extends BasicFragment implements
             String errorMessage = cloudItem.errorMessage;
 
             if (null == errorMessage)
-                errorMessage = getString(R.string.CLOUD_ITEM_unknown_error);
+                errorMessage = string(R.string.CLOUD_ITEM_unknown_error);
 
             Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
                     .show();

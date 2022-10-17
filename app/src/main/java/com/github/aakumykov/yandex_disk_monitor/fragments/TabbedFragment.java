@@ -138,7 +138,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         // Если неактивна, отображаю число новых элементов, появившихся со времени её последнего открытия.
         else {
             final String title =
-//                    getString(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
+//                    string(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
                     getResources().getQuantityString(
                     R.plurals.tab_title_new_elements,
                     mTabNewItemsCount,
