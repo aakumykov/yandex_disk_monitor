@@ -24,7 +24,7 @@ public class CustomMenuAction {
     }
 
     public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
-                            @NonNull Runnable actionRunnable, CustomMenuAction[] childActions) {
+                            @NonNull Runnable actionRunnable, @Nullable CustomMenuAction[] childActions) {
         this.iconRes = iconRes;
         this.titleRes = titleRes;
         this.alwaysVisible = alwaysVisible;

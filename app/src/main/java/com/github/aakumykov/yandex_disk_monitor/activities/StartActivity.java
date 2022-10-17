@@ -173,11 +173,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         menu.clear();
 
         if (mCurrentFragment instanceof HasCustomActions) {
-
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
-
-            for (CustomMenuAction menuAction : customActions)
-                MenuHelper.addMenuItem(this, menu, menuAction);
+            MenuHelper.addItemsToMenu(this, menu, customActions);
         }
     }
 

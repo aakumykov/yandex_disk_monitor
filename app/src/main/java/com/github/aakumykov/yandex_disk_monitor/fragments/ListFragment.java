@@ -17,12 +17,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
@@ -38,7 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFac
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        HasCustomActions, ItemClickListener, HasCustomTitle {
+        ItemClickListener, HasCustomTitle {
 
     private FragmentListBinding mViewBinding;
     private ListViewModel mViewModel;
@@ -157,32 +155,6 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.swipeRefreshLayout.setRefreshing(false);
     }
 
-
-    // Реализация интерфейса HasCustomActions
-    @Override
-    public CustomMenuAction[] getCustomActions() {
-
-        return new CustomMenuAction[] {
-                /*new CustomMenuAction(
-                        R.drawable.ic_load_list,
-                        R.string.MENU_ITEM_load_list,
-                        true,
-                        () -> mViewModel.loadInitialList()
-                )
-                , new CustomMenuAction(
-                        R.drawable.ic_refresh,
-                        R.string.MENU_ITEM_refresh,
-                        true,
-                        () -> mViewModel.refreshList()
-                )
-                , new CustomMenuAction(
-                        R.drawable.ic_delete,
-                        R.string.MENU_ITEM_clear_db,
-                        false,
-                        () -> mViewModel.clearDB()
-                )*/
-        };
-    }
 
 
     // Реализация интерфейса ItemClickListener

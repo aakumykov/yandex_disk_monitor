@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -184,9 +185,30 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         return getString(R.string.TABBED_FRAGMENT_page_title);
     }
 
+
     @Override
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.drawable.ic_sort,
+                        R.string.MENU_ITEM_sorting,
+                        true,
+                        () -> {},
+                        new CustomMenuAction[] {
+                                new CustomMenuAction(
+                                        R.drawable.ic_sort_by_name_direct,
+                                        R.string.MENU_ITEM_sort_by_name_direct,
+                                        false,
+                                        () -> changeSortingMode(SortingMode.NAME_DIRECT)
+                                ),
+                                new CustomMenuAction(
+                                        R.drawable.ic_sort_by_name_reverse,
+                                        R.string.MENU_ITEM_sort_by_name_reverse,
+                                        false,
+                                        () -> changeSortingMode(SortingMode.NAME_REVERSE)
+                                )
+                        }
+                ),
                 new CustomMenuAction(
                         R.drawable.ic_worker,
                         R.string.MENU_ITEM_start_worker_manually,
@@ -218,6 +240,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         () -> ((Navigator) requireActivity()).goToPreferences()
                 )
         };
+    }
+
+    private void changeSortingMode(SortingMode sortingMode) {
+//        mSortingMode = sortingMode;
     }
 
     private void startWorkerManually() {
