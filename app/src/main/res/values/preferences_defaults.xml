@@ -3,6 +3,6 @@
     <bool name="default_check_for_updates">true</bool>
     <integer name="default_updates_check_interval">60</integer>
     <string name="default_new_items_max_age">1h</string>
-    <integer name="default_portrait_columns">2</integer>
-    <integer name="default_landscape_columns">4</integer>
+    <integer name="default_portrait_cols_count">2</integer>
+    <integer name="default_landscape_cols_count">3</integer>
 </resources>

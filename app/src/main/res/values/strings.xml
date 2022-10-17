@@ -47,9 +47,9 @@
     <string name="PREF_KEY_new_items_max_age">new_items_max_age</string>
 
     <string name="PREF_category_look_and_feel">Внешний вид</string>
-    <string name="PREF_KEY_columns_count_portrait_mode">columns_count_portrait_mode</string>
+    <string name="PREF_KEY_portraint_cols_count">columns_count_portrait_mode</string>
     <string name="PREF_title_columns_count_portrait_mode">Число колонок в портретном режиме</string>
-    <string name="PREF_KEY_columns_count_landscape_mode">columns_count_landscape_mode</string>
+    <string name="PREF_KEY_landscape_cols_count">columns_count_landscape_mode</string>
     <string name="PREF_title_columns_count_landscape_mode">Число колонок в альбомном режиме</string>
 
 </resources>

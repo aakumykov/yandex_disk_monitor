@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -22,11 +23,13 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactory;
@@ -41,6 +44,7 @@ public abstract class ListFragment extends BasicFragment implements
     private ListViewModel mViewModel;
     private CloudItemAdapter mAdapter; // TODO: ListAdapter
     private InteractionViewModel mInteractionViewModel;
+    private ScreenPreferences mScreenPreferences;
 
 
     @Nullable @Override
@@ -56,7 +60,14 @@ public abstract class ListFragment extends BasicFragment implements
         mAdapter = new CloudItemAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
-        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        mScreenPreferences = new ScreenPreferences(
+                requireContext().getResources(),
+                PreferenceManager.getDefaultSharedPreferences(requireContext()));
+
+        final int colsCount = ScreenUtils.isPortraitMode(requireContext()) ?
+                mScreenPreferences.portraitColsCount() : mScreenPreferences.landscapeColsCount();
+
+        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), colsCount);
         mViewBinding.recyclerView.setLayoutManager(layoutManager);
 
         DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),

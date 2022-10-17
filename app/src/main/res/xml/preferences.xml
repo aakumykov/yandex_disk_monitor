@@ -37,15 +37,15 @@
         android:title="@string/PREF_category_look_and_feel">
 
         <EditTextPreference
-            android:key="@string/PREF_KEY_columns_count_portrait_mode"
+            android:key="@string/PREF_KEY_portraint_cols_count"
             android:title="@string/PREF_title_columns_count_portrait_mode"
-            android:defaultValue="@integer/default_portrait_columns"
+            android:defaultValue="@integer/default_portrait_cols_count"
             app:useSimpleSummaryProvider="true" />
 
         <EditTextPreference
-            android:key="@string/PREF_KEY_columns_count_landscape_mode"
+            android:key="@string/PREF_KEY_landscape_cols_count"
             android:title="@string/PREF_title_columns_count_landscape_mode"
-            android:defaultValue="@integer/default_landscape_columns"
+            android:defaultValue="@integer/default_landscape_cols_count"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
