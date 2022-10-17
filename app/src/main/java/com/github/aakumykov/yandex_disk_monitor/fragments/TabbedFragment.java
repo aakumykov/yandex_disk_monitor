@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.Operation;
 import androidx.work.WorkManager;
@@ -43,6 +44,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private static final int ALL_ITEMS_TAB_INDEX = 0;
     private static final int NEW_ITEMS_TAB_INDEX = 1;
     private static final String TAG = TabbedFragment.class.getSimpleName();
+    private static final String KEY_SORTING_MODE = "sotring_mode";
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mViewModel;
@@ -60,6 +62,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
+
+        restoreSortingMode();
 
 //        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
@@ -243,7 +247,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void changeSortingMode(SortingMode sortingMode) {
-//        mSortingMode = sortingMode;
+        mViewModel.setSortingMode(sortingMode);
+        storeSortingMode(sortingMode);
     }
 
     private void startWorkerManually() {
@@ -300,5 +305,19 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private long currentTime() {
         return new Date().getTime();
+    }
+
+    private void storeSortingMode(SortingMode sortingMode) {
+        PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .edit().putString(KEY_SORTING_MODE, sortingMode.name())
+                .apply();
+    }
+
+    private void restoreSortingMode() {
+        SortingMode sortingMode = SortingMode.valueOf(
+                PreferenceManager.getDefaultSharedPreferences(requireContext())
+                        .getString(KEY_SORTING_MODE, SortingMode.NAME_DIRECT.name())
+        );
+        mViewModel.setSortingMode(sortingMode);
     }
 }

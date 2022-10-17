@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.Yande
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -58,6 +59,7 @@ public class ListViewModel extends ViewModel {
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
+    private SortingMode mSortingMode;
 
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -288,4 +290,7 @@ public class ListViewModel extends ViewModel {
         mListStateMutableLiveData.postValue(state);
     }
 
+    public void setSortingMode(SortingMode sortingMode) {
+        mSortingMode = sortingMode;
+    }
 }
