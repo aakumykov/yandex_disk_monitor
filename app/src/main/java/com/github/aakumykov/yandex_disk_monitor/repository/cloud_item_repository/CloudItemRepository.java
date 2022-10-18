@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
@@ -51,8 +52,19 @@ public class CloudItemRepository {
     }
 
 
-    public LiveData<List<CloudItem>> getAllItems() {
-        return mItemsDAO.getAllItemsByNameDirect();
+    public LiveData<List<CloudItem>> getAllItemsSimple() {
+        return mItemsDAO.getAllItemsSimple();
+    }
+
+    public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
+        switch (sortingMode) {
+//            case NAME_DIRECT:
+//                return mItemsDAO.getAllItemsByNameDirect();
+            case NAME_REVERSE:
+                return mItemsDAO.getAllItemsByNameReverse();
+            default:
+                return mItemsDAO.getAllItemsByNameDirect();
+        }
     }
 
 

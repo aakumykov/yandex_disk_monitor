@@ -3,8 +3,10 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 import android.util.Log;
 
 import androidx.annotation.StringRes;
+import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -83,7 +85,7 @@ public class ListViewModel extends ViewModel {
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
 
-        mCloudItemRepository.getAllItems().observeForever(this::onItemListChanged);
+        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
     }
 
 
@@ -91,7 +93,7 @@ public class ListViewModel extends ViewModel {
     protected void onCleared() {
         super.onCleared();
 
-        mCloudItemRepository.getAllItems().removeObserver(this::onItemListChanged);
+        mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
 
         mCompositeDisposable.dispose();
 
@@ -102,13 +104,18 @@ public class ListViewModel extends ViewModel {
 
 
     // Издатели всякого разного
-    public LiveData<SortingMode> getSortingModeLiveData() {
+    private LiveData<SortingMode> getSortingModeLiveData() {
         return mSortingModeMutableLiveData;
     }
 
     // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
-        return mCloudItemRepository.getAllItems();
+        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
+            @Override
+            public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
+                return mCloudItemRepository.getAllItems(sortingMode);
+            }
+        });
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveData(long lastLaunchTime) {

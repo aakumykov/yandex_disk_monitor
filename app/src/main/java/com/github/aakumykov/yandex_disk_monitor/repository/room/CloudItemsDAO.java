@@ -18,12 +18,14 @@ import io.reactivex.Single;
 @Dao
 public abstract class CloudItemsDAO {
 
-    // FIXME: перевести на Rx
+    @Query("SELECT * FROM cloud_items")
+    public abstract LiveData<List<CloudItem>> getAllItemsSimple();
 
     @Query("SELECT * FROM cloud_items ORDER BY name ASC")
     public abstract LiveData<List<CloudItem>> getAllItemsByNameDirect();
 
-
+    @Query("SELECT * FROM cloud_items ORDER BY name DESC")
+    public abstract LiveData<List<CloudItem>> getAllItemsByNameReverse();
 
 
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
@@ -136,7 +138,5 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT count(*) FROM cloud_items")
     public abstract Single<Integer> getItemsCountSingle();
-
-
 
 }
