@@ -9,14 +9,14 @@
       android:fillColor="#000000"
       android:strokeColor="#00000000"/>
   <path
-      android:pathData="m13.898,15.99a5.946,5.946 45,0 1,-5.946 5.946,5.946 5.946,135 0,1 -5.946,-5.946 5.946,5.946 135,0 1,5.946 -5.946,5.946 5.946,45 0,1 5.946,5.946z"
+      android:pathData="m13.053,12.059a5.946,5.946 45,0 1,-5.946 5.946,5.946 5.946,135 0,1 -5.946,-5.946 5.946,5.946 135,0 1,5.946 -5.946,5.946 5.946,45 0,1 5.946,5.946z"
       android:strokeLineJoin="miter"
       android:strokeWidth="2.189"
       android:fillColor="#00000000"
       android:strokeColor="#000000"
       android:strokeLineCap="round"/>
   <path
-      android:pathData="m7.624,12.623l0,3.752l3.004,1.923"
+      android:pathData="m6.778,8.691l0,3.752l3.004,1.923"
       android:strokeLineJoin="miter"
       android:strokeWidth="2.032"
       android:fillColor="#00000000"
