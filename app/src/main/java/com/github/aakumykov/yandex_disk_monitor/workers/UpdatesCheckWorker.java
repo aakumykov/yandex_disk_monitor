@@ -20,6 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.RemoteSharePreferences;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
@@ -55,9 +56,12 @@ public class UpdatesCheckWorker extends RxWorker {
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
+        final String shareURL = RemoteSharePreferences.getInstance(appContext).getShareURL();
+
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
-        mUpdatesFetcher = new UpdatesFetcher(cloudItemRepository, yandexDiskCloudAdapter);
+
+        mUpdatesFetcher = new UpdatesFetcher(shareURL, cloudItemRepository, yandexDiskCloudAdapter);
 
         setProgressAsync(progressData(WorkState.IDLE));
     }

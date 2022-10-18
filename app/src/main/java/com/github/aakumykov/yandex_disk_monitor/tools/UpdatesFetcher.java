@@ -1,5 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.tools;
 
+import android.text.TextUtils;
+
+import androidx.annotation.Nullable;
+
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -20,12 +24,18 @@ import io.reactivex.functions.Function;
 public class UpdatesFetcher {
 
     public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
+
+    @Nullable private final String mResourceKey;
     private final CloudItemRepository mCloudItemRepository;
     // TODO: Заменить на CloudAdapter
     private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
 
 
-    public UpdatesFetcher(CloudItemRepository cloudItemRepository, YandexDiskCloudAdapter yandexDiskCloudAdapter) {
+    public UpdatesFetcher(@Nullable String resourceKey,
+                          CloudItemRepository cloudItemRepository,
+                          YandexDiskCloudAdapter yandexDiskCloudAdapter) {
+
+        mResourceKey = resourceKey;
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskCloudAdapter = yandexDiskCloudAdapter;
     }
@@ -47,7 +57,8 @@ public class UpdatesFetcher {
     // FIXME: что, если ошибки?
     private Single<List<CloudItem>> fetchNewPhoto() {
 
-        final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
+        if (TextUtils.isEmpty(mResourceKey))
+            return Single.error(new IllegalArgumentException("Resource key is null"));
 
         return mCloudItemRepository.getExistingItemsCountSingle()
                 .flatMap((Function<Integer, SingleSource<Integer>>) count -> {
@@ -61,7 +72,7 @@ public class UpdatesFetcher {
                     public SingleSource<List<CloudItem>> apply(Integer existingItemsCount) throws Exception {
 
                         YandexDiskRequestParams requestParams =
-                                new YandexDiskRequestParams(resourceKey, null);
+                                new YandexDiskRequestParams(mResourceKey, null);
 
                         return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
                     }

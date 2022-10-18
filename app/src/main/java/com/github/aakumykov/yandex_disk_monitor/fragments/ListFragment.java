@@ -144,6 +144,8 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void setErrorListState(ErrorListState errorPageState) {
         hideRefreshing();
+        // TODO: отображать именно как ошибку
+        showToast(errorPageState.getMessage());
     }
 
 
