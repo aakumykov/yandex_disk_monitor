@@ -52,7 +52,7 @@ public class CloudItemRepository {
 
 
     public LiveData<List<CloudItem>> getAllItems() {
-        return mItemsDAO.getAllItems();
+        return mItemsDAO.getAllItemsByNameDirect();
     }
 
 

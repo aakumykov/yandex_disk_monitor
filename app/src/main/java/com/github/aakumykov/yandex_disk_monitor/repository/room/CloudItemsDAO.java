@@ -20,8 +20,11 @@ public abstract class CloudItemsDAO {
 
     // FIXME: перевести на Rx
 
-    @Query("SELECT * FROM cloud_items")
-    public abstract LiveData<List<CloudItem>> getAllItems();
+    @Query("SELECT * FROM cloud_items ORDER BY name ASC")
+    public abstract LiveData<List<CloudItem>> getAllItemsByNameDirect();
+
+
+
 
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
     public abstract LiveData<List<CloudItem>> getNewItems(long fromTime);
