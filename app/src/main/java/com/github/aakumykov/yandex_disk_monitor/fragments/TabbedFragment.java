@@ -63,6 +63,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
 
+        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
+            @Override
+            public void onChanged(SortingMode sortingMode) {
+                Log.d(TAG, "режим сортировки: "+sortingMode);
+            }
+        });
+
         restoreSortingMode();
 
 //        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);

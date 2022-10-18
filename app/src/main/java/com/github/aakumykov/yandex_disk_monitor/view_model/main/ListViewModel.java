@@ -59,7 +59,10 @@ public class ListViewModel extends ViewModel {
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
-    private SortingMode mSortingMode;
+
+    private SortingMode mSortingMode = SortingMode.TIME_REVERSE;
+    private final MutableLiveData<SortingMode> mSortingModeMutableLiveData =
+            new MutableLiveData<>();
 
 
     public ListViewModel(CloudAdapter<Resource> cloudAdapter,
@@ -99,6 +102,9 @@ public class ListViewModel extends ViewModel {
 
 
     // Издатели всякого разного
+    public LiveData<SortingMode> getSortingModeLiveData() {
+        return mSortingModeMutableLiveData;
+    }
 
     // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
@@ -292,5 +298,6 @@ public class ListViewModel extends ViewModel {
 
     public void setSortingMode(SortingMode sortingMode) {
         mSortingMode = sortingMode;
+        mSortingModeMutableLiveData.postValue(mSortingMode);
     }
 }
