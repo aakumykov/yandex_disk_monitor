@@ -21,11 +21,20 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItemsSimple();
 
+
     @Query("SELECT * FROM cloud_items ORDER BY name ASC")
     public abstract LiveData<List<CloudItem>> getAllItemsByNameDirect();
 
     @Query("SELECT * FROM cloud_items ORDER BY name DESC")
     public abstract LiveData<List<CloudItem>> getAllItemsByNameReverse();
+
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time ASC")
+    public abstract LiveData<List<CloudItem>> getAllItemsByTimeDirect();
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time DESC")
+    public abstract LiveData<List<CloudItem>> getAllItemsByTimeReverse();
+
 
 
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")

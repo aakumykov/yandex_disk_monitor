@@ -53,5 +53,7 @@
     <string name="PREF_title_columns_count_landscape_mode">Число колонок в альбомном режиме</string>
     <string name="MENU_ITEM_sort_by_name_direct">По имени (прямо)</string>
     <string name="MENU_ITEM_sort_by_name_reverse">По имени (наоборот)</string>
+    <string name="MENU_ITEM_sort_by_time_direct">По времени (прямо)</string>
+    <string name="MENU_ITEM_sort_by_time_reverse">По времени (наоборот)</string>
 
 </resources>
