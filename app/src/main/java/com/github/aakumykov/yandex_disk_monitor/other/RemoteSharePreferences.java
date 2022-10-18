@@ -3,16 +3,20 @@ package com.github.aakumykov.yandex_disk_monitor.other;
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.tools.ResourceKeySupplier;
 
-public class RemoteSharePreferences {
+public class RemoteSharePreferences implements ResourceKeySupplier {
 
     private volatile static RemoteSharePreferences sOurInstance;
+    private final SharedPreferences mSharedPreferences;
+    private final String mKeyResourceKey;
 
     public static synchronized RemoteSharePreferences getInstance(@NonNull Context context) {
         if (null == sOurInstance)
@@ -20,20 +24,14 @@ public class RemoteSharePreferences {
         return sOurInstance;
     }
 
-
-    @Nullable
-    private final String mShareURL;
-
     public RemoteSharePreferences(@NonNull Context context) {
         checkNotNull(context);
-
-        final String keyShareURL = context.getResources().getString(R.string.PREF_KEY_monitored_share_url);
-
-        mShareURL = PreferenceManager.getDefaultSharedPreferences(context).getString(keyShareURL, null);
+        mKeyResourceKey = context.getResources().getString(R.string.PREF_KEY_monitored_share_url);
+        mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
     @Nullable
-    public String getShareURL() {
-        return mShareURL;
+    public String getResourceKey() {
+        return mSharedPreferences.getString(mKeyResourceKey, null);
     }
 }

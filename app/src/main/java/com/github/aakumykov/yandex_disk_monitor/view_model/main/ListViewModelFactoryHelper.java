@@ -17,6 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.RemoteSharePreferences;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.tools.ResourceKeySupplier;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 import com.yandex.disk.rest.json.Resource;
@@ -45,8 +46,10 @@ public class ListViewModelFactoryHelper {
 
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
+        ResourceKeySupplier resourceKeySupplier = RemoteSharePreferences.getInstance(context);
+
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(
-                RemoteSharePreferences.getInstance(context).getShareURL(),
+                resourceKeySupplier,
                 cloudItemRepository,
                 yandexDiskCloudAdapter);
 
