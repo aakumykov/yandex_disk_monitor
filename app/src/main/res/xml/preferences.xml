@@ -47,6 +47,21 @@
             android:title="@string/PREF_title_columns_count_landscape_mode"
             android:defaultValue="@integer/default_landscape_cols_count"
             app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="monitored_share"
+        android:title="@string/PREF_CAT_title_monitored_share">
+
+        <EditTextPreference
+            android:dialogTitle="123"
+            android:dialogMessage="456"
+            android:key="@string/PREF_KEY_monitored_share_url"
+            android:title="@string/PREF_TITLE_monitored_share_url"
+            android:summary="12345"
+            android:defaultValue="@string/PREF_DEFAULT_monitored_share_url"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -42,19 +42,27 @@
     <string name="PREF_title_check_for_updates">Проверять, есть ли новые фото</string>
     <string name="PREF_title_updates_check_interval">Интервал проверки</string>
     <string name="PREF_title_new_items_max_age">Считать новыми фото за последний …</string>
-    <string name="PREF_KEY_check_for_updates">check_for_updates</string>
-    <string name="PREF_KEY_updates_checking_interval">updates_checking_interval</string>
-    <string name="PREF_KEY_new_items_max_age">new_items_max_age</string>
+
+    <string name="PREF_KEY_check_for_updates" translatable="false">check_for_updates</string>
+    <string name="PREF_KEY_updates_checking_interval" translatable="false">updates_checking_interval</string>
+    <string name="PREF_KEY_new_items_max_age" translatable="false">new_items_max_age</string>
 
     <string name="PREF_category_look_and_feel">Внешний вид</string>
-    <string name="PREF_KEY_portraint_cols_count">columns_count_portrait_mode</string>
+
+    <string name="PREF_KEY_portraint_cols_count" translatable="false">columns_count_portrait_mode</string>
     <string name="PREF_title_columns_count_portrait_mode">Число колонок в портретном режиме</string>
-    <string name="PREF_KEY_landscape_cols_count">columns_count_landscape_mode</string>
+
+    <string name="PREF_KEY_landscape_cols_count" translatable="false">columns_count_landscape_mode</string>
     <string name="PREF_title_columns_count_landscape_mode">Число колонок в альбомном режиме</string>
 
     <string name="MENU_ITEM_sort_by_name_direct">А → Я</string>
     <string name="MENU_ITEM_sort_by_name_reverse">Я → А</string>
     <string name="MENU_ITEM_sort_by_time_direct">Старые → Новые</string>
     <string name="MENU_ITEM_sort_by_time_reverse">Новые → Старые</string>
+
+    <string name="PREF_CAT_title_monitored_share">Наблюдаемый ресурс</string>
+    <string name="PREF_KEY_monitored_share_url" translatable="false">remote_share_url</string>
+    <string name="PREF_TITLE_monitored_share_url">URL ресурса</string>
+    <string name="PREF_DEFAULT_monitored_share_url" translatable="false" />
 
 </resources>
