@@ -18,8 +18,14 @@ import io.reactivex.Single;
 @Dao
 public abstract class CloudItemsDAO {
 
+    // Старые примитивные методы
+    @Deprecated
     @Query("SELECT * FROM cloud_items")
     public abstract LiveData<List<CloudItem>> getAllItemsSimple();
+
+    @Deprecated
+    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
+    public abstract LiveData<List<CloudItem>> getNewItemsSimple(long fromTime);
 
 
     // ----- Все элементы -----
@@ -53,10 +59,6 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY c_time DESC")
     public abstract LiveData<List<CloudItem>> getNewItemsByTimeReverse(long fromTime);
 
-
-
-    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
-    public abstract LiveData<List<CloudItem>> getNewItems(long fromTime);
 
 
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")

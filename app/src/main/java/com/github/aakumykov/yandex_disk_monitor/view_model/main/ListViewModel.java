@@ -28,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -110,7 +111,8 @@ public class ListViewModel extends ViewModel {
         return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
             @Override
             public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
-                return mCloudItemRepository.getNewItems(sortingMode, mAppPreferences.getNewItemsMaxAge());
+                final long maxAge = new Date().getTime() - mAppPreferences.getNewItemsMaxAge();
+                return mCloudItemRepository.getNewItems(sortingMode, maxAge);
             }
         });
     }

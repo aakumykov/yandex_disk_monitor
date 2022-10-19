@@ -46,6 +46,7 @@ public class CloudItemRepository {
     }
 
 
+    // Список всех элементов
     public LiveData<List<CloudItem>> getAllItemsSimple() {
         return mItemsDAO.getAllItemsSimple();
     }
@@ -64,11 +65,10 @@ public class CloudItemRepository {
     }
 
 
+    // Список элементов новее определённого времени
     public LiveData<List<CloudItem>> getNewItemsSimple(long tabTime) {
-        return mItemsDAO.getNewItems(tabTime);
+        return mItemsDAO.getNewItemsSimple(tabTime);
     }
-
-
 
     public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
         switch (sortingMode) {
