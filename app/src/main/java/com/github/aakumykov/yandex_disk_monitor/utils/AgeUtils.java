@@ -10,6 +10,8 @@ public class AgeUtils {
         final char unit = ageParts[1];
 
         switch (unit) {
+            case 's':
+                return seconds(amount);
             case 'm':
                 return minutes(amount);
             case 'h':
@@ -23,8 +25,13 @@ public class AgeUtils {
         }
     }
 
+
+    private static long seconds(int amount) {
+        return amount * 1000L;
+    }
+
     private static long minutes(int amount) {
-        return amount * 60 * 1000;
+        return seconds(amount) * 60;
     }
 
     private static long hours(int amount) {
