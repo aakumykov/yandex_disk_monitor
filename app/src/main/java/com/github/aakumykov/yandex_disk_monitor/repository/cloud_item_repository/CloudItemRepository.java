@@ -64,6 +64,26 @@ public class CloudItemRepository {
     }
 
 
+    public LiveData<List<CloudItem>> getNewItemsSimple(long tabTime) {
+        return mItemsDAO.getNewItems(tabTime);
+    }
+
+
+
+    public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
+        switch (sortingMode) {
+            case NAME_DIRECT:
+                return mItemsDAO.getNewItemsByNameDirect(fromTime);
+            case NAME_REVERSE:
+                return mItemsDAO.getNewItemsByNameReverse(fromTime);
+            case TIME_DIRECT:
+                return mItemsDAO.getNewItemsByTimeDirect(fromTime);
+            default:
+                return mItemsDAO.getNewItemsByTimeReverse(fromTime);
+        }
+    }
+
+
     public void setPreviewState(CloudItem cloudItem, OpState opState) {
         mItemsDAO.setPreviewState(cloudItem.name, opState);
     }
@@ -158,10 +178,6 @@ public class CloudItemRepository {
 
     public Single<Integer> getExistingItemsCountSingle() {
         return mItemsDAO.getItemsCountSingle();
-    }
-
-    public LiveData<List<CloudItem>> getNewItems(long fromTime) {
-        return mItemsDAO.getNewItems(fromTime);
     }
 
 

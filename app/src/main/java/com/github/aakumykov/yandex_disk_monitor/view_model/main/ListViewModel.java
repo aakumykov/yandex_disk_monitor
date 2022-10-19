@@ -110,16 +110,23 @@ public class ListViewModel extends ViewModel {
 
     // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
+        return Transformations.switchMap(getSortingModeLiveData(), mCloudItemRepository::getAllItems);
+    }
+
+    public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
         return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
             @Override
             public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
-                return mCloudItemRepository.getAllItems(sortingMode);
+                return mCloudItemRepository.getNewItems(sortingMode, mAppPreferences.getNewItemsMaxAge());
             }
         });
     }
 
-    public LiveData<List<CloudItem>> getNewItemsLiveData(long lastLaunchTime) {
-        return mCloudItemRepository.getNewItems(lastLaunchTime);
+    public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
+        long tabTime = mTimeRepository.getNewItemsSeeingTime();
+        if (tabTime < 0)
+            tabTime = mTimeRepository.getOldAppLaunchTime();
+        return mCloudItemRepository.getNewItemsSimple(tabTime);
     }
 
 
@@ -130,19 +137,6 @@ public class ListViewModel extends ViewModel {
     public LiveData<TextMessage> getToastLiveData() {
         return mTextMessageSingleLiveEvent;
     }
-
-
-    public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
-        long tabTime = mTimeRepository.getNewItemsSeeingTime();
-        if (tabTime < 0)
-            tabTime = mTimeRepository.getOldAppLaunchTime();
-        return mCloudItemRepository.getNewItems(tabTime);
-    }
-
-    public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
-        return mCloudItemRepository.getNewItems(mAppPreferences.getNewItemsMaxAge());
-    }
-
 
 
     public void refreshList() {
