@@ -1,13 +1,23 @@
 package com.github.aakumykov.yandex_disk_monitor.utils;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class AgeUtils {
+
+    private static final String AGE_PARSE_REGEX = "^(\\d+)([a-z]+)$";
 
     public static long age2long(String ageString) {
 
-        final char[] ageParts = ageString.toCharArray();
+        final String inputString = ageString.trim();
+        final Pattern pattern = Pattern.compile(AGE_PARSE_REGEX);
+        final Matcher matcher = pattern.matcher(inputString);
 
-        final int amount = Integer.parseInt(String.valueOf(ageParts[0]));
-        final char unit = ageParts[1];
+        if (!matcher.find() && 2 != matcher.groupCount())
+            throw new IllegalArgumentException("Некорректная строка с '"+inputString+"'");
+
+        final int amount = Integer.parseInt(matcher.group(1));
+        final char unit = matcher.group(2).charAt(0);
 
         switch (unit) {
             case 's':
