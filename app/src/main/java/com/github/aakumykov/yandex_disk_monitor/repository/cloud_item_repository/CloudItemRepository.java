@@ -24,18 +24,8 @@ import io.reactivex.Single;
 public class CloudItemRepository {
 
     private static final String DEBUG_TAG = "DEBUG_TAG";
-
-    @Nullable
-    private static CloudItemRepository sOurInstance;
-
-    // FIXME: перевести на Rx
-
+    @Nullable private static CloudItemRepository sOurInstance;
     private final CloudItemsDAO mItemsDAO;
-
-    // TODO: превратить в Синглтон
-    private CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
-        mItemsDAO = cloudItemsDAO;
-    }
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
         if (null == sOurInstance) {
@@ -49,6 +39,10 @@ public class CloudItemRepository {
         }
 
         return sOurInstance;
+    }
+
+    private CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
+        mItemsDAO = cloudItemsDAO;
     }
 
 
