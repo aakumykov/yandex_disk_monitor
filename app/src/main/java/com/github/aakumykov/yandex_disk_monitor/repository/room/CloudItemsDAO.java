@@ -22,18 +22,36 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<CloudItem>> getAllItemsSimple();
 
 
+    // ----- Все элементы -----
+    // Отсортированные по имени
     @Query("SELECT * FROM cloud_items ORDER BY name ASC")
     public abstract LiveData<List<CloudItem>> getAllItemsByNameDirect();
 
     @Query("SELECT * FROM cloud_items ORDER BY name DESC")
     public abstract LiveData<List<CloudItem>> getAllItemsByNameReverse();
 
-
+    // Отсортированные по времени (создания)
     @Query("SELECT * FROM cloud_items ORDER BY c_time ASC")
     public abstract LiveData<List<CloudItem>> getAllItemsByTimeDirect();
 
     @Query("SELECT * FROM cloud_items ORDER BY c_time DESC")
     public abstract LiveData<List<CloudItem>> getAllItemsByTimeReverse();
+
+
+    // ----- Новые элементы -----
+    // Отсортированные по имени
+    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY name ASC")
+    public abstract LiveData<List<CloudItem>> getNewItemsByNameDirect(long fromTime);
+
+    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY name DESC")
+    public abstract LiveData<List<CloudItem>> getNewItemsByNameReverse(long fromTime);
+
+    // Отсортированные по времени (создания)
+    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY c_time ASC")
+    public abstract LiveData<List<CloudItem>> getNewItemsByTimeDirect(long fromTime);
+
+    @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY c_time DESC")
+    public abstract LiveData<List<CloudItem>> getNewItemsByTimeReverse(long fromTime);
 
 
 
