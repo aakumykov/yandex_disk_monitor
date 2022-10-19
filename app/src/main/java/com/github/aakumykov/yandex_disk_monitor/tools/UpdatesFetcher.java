@@ -16,8 +16,8 @@ import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
 /**
- * Получает новые ресурсы (сверх того числа, что содержатся в репозитории)
- * из облака и сохраняет их в репозитории.
+ * Соединяет облачный адаптер с хранилищем:
+ * берёт из одного, сохраняет в другом.
  */
 public class UpdatesFetcher {
 
@@ -40,6 +40,7 @@ public class UpdatesFetcher {
 
 
     /**
+     * Получает новые фото из облака, сохраняет их в репозитории; возвращает список имён фотографий.
      * @return Список имён новых элементов.
      */
     public Single<List<String>> fetchNewPhotoWithNames() {
@@ -48,6 +49,24 @@ public class UpdatesFetcher {
                 .toSingle(() -> cloudItemList.stream()
                         .map(cloudItem -> cloudItem.name)
                         .collect(Collectors.toList())));
+    }
+
+    public Single<List<CloudItem>> fetchAllPhotos() {
+
+        final String resourceKey = mResourceKeySupplier.getResourceKey();
+
+        if (TextUtils.isEmpty(resourceKey))
+            return Single.error(new IllegalArgumentException("Resource key is null"));
+
+        final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
+
+        return mYandexDiskCloudAdapter.getList(requestParams)
+                .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
+                    @Override
+                    public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
+                        return saveItemsInRepo(cloudItemList).toSingleDefault(cloudItemList);
+                    }
+                });
     }
 
 
@@ -71,8 +90,7 @@ public class UpdatesFetcher {
                     @Override
                     public SingleSource<List<CloudItem>> apply(Integer existingItemsCount) throws Exception {
 
-                        YandexDiskRequestParams requestParams =
-                                new YandexDiskRequestParams(resourceKey, null);
+                        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
                         return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
                     }
