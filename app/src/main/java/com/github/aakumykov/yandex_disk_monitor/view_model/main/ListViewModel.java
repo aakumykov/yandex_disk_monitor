@@ -10,8 +10,6 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
@@ -29,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -43,8 +40,6 @@ public class ListViewModel extends ViewModel {
 
     private static final String TAG = ListViewModel.class.getSimpleName();
 
-    // FIXME: избавиться от Resource
-    private final CloudAdapter<Resource> mCloudAdapter;
     private final CloudItemRepository mCloudItemRepository;
 
     private final PreviewDownloadManager mPreviewDownloadManager;
@@ -67,8 +62,7 @@ public class ListViewModel extends ViewModel {
             new MutableLiveData<>();
 
 
-    public ListViewModel(CloudAdapter<Resource> cloudAdapter,
-                         CloudItemRepository cloudItemRepository,
+    public ListViewModel(CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
                          DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
@@ -76,7 +70,6 @@ public class ListViewModel extends ViewModel {
                          TimeRepository timeRepository,
                          AppPreferences appPreferences
     ) {
-        mCloudAdapter = cloudAdapter;
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
@@ -159,43 +152,37 @@ public class ListViewModel extends ViewModel {
             return;
         }
 
-        final String resourceKey = "https://disk.yandex.ru/d/nYrrXKyv9cGUfQ";
-
-        // FIXME: отвязать от конкретики
-        YandexDiskRequestParams requestParams = new YandexDiskRequestParams(
-                resourceKey,
-                null);
-
         mCompositeDisposable.add(
-                mCloudAdapter
-                        .getList(requestParams)
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-                        .doOnSubscribe(d -> {
-                            mIsBusy.set(true);
-                            setBusyListState(R.string.loading_list);
-                        })
-                        .doOnTerminate(() -> {
-                            mIsBusy.set(false);
-                        })
-                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
-                            @Override
-                            public void onSuccess(List<CloudItem> cloudItemList) {
-                                setIdleListState();
-                                clearDB();
-                                processInitialList(cloudItemList);
-                            }
+            mUpdatesFetcher.fetchAllPhotos()
 
-                            @Override
-                            public void onError(Throwable t) {
-                                setErrorListState(t);
-                            }
-                        })
-        );
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
 
+                    .doOnSubscribe(d -> {
+                        mIsBusy.set(true);
+                        setBusyListState(R.string.loading_list);
+                    })
+                    .doOnTerminate(() -> {
+                        mIsBusy.set(false);
+                    })
+                    .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                        @Override
+                        public void onSuccess(List<CloudItem> cloudItemList) {
+                            setIdleListState();
+                            clearDB();
+                            processInitialList(cloudItemList);
+                        }
+
+                        @Override
+                        public void onError(Throwable e) {
+                            setErrorListState(e);
+                        }
+                    })
+            );
     }
 
     private void loadNewItems() {
+
         if (mIsBusy.get()) {
             sendToast(new SimpleTextMessage(R.string.is_busy));
             return;

@@ -14,4 +14,9 @@ public class YandexDiskRequestParams {
         this.resourceKey = checkNotNull(resourceKey);
         this.path = path;
     }
+
+    public YandexDiskRequestParams(@NonNull String resourceKey) {
+        this.resourceKey = checkNotNull(resourceKey);
+        this.path = null;
+    }
 }

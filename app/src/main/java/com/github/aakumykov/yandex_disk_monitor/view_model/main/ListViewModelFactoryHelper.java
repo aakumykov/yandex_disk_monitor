@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
@@ -20,15 +19,12 @@ import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.Previ
 import com.github.aakumykov.yandex_disk_monitor.tools.ResourceKeySupplier;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
-import com.yandex.disk.rest.json.Resource;
 
 import java.io.File;
 
 public class ListViewModelFactoryHelper {
 
     public static ListViewModelFactory create(Context context) {
-
-        CloudAdapter<Resource> cloudAdapter = new YandexDiskCloudAdapter();
 
         RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
 
@@ -40,11 +36,11 @@ public class ListViewModelFactoryHelper {
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
 
-        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
-        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(cloudAdapter, cloudItemRepository);
-        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
-
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
+
+        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
+        DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskCloudAdapter, cloudItemRepository);
+        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
         ResourceKeySupplier resourceKeySupplier = RemoteSharePreferences.getInstance(context);
 
@@ -59,7 +55,6 @@ public class ListViewModelFactoryHelper {
         AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
 
         return new ListViewModelFactory(
-                cloudAdapter,
                 cloudItemRepository,
                 previewDownloadManager,
                 downloadLinkManager,
