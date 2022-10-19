@@ -133,8 +133,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
             processCheckForUpdatesPreference();
         }
         else if (newItemsMaxAgeKey.equals(key)) {
-            // TODO:
-            showToast("Не реализовано");
+            // TODO: Обрабатывается другим механизмом (разобраться, каким).
+//            showToast("Не реализовано");
 //            processNewItemsMaxAgePreference(key, sharedPreferences);
         }
         else {
