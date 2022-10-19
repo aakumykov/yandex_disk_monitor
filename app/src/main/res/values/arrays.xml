@@ -1,25 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="new_items_max_age_titles">
+        <item>30 секунд</item>
+
+        <item>1 минуту</item>
+        <item>2 минуты</item>
+        <item>5 минут</item>
+
         <item>15 минут</item>
         <item>30 минут</item>
         <item>45 минут</item>
 
-        <item>один час</item>
-        <item>три часа</item>
-        <item>шесть часов</item>
+        <item>1 час</item>
+        <item>3 часа</item>
+        <item>6 часов</item>
 
-        <item>день</item>
-        <item>два дня</item>
-        <item>три дня</item>
-        <item>четыре дня</item>
-        <item>пять дней</item>
-        <item>шесть дней</item>
+        <item>1 день</item>
+        <item>2 дня</item>
+        <item>3 дня</item>
+        <item>4 дня</item>
+        <item>5 дней</item>
+        <item>6 дней</item>
 
-        <item>неделю</item>
+        <item>1 неделю</item>
     </string-array>
 
     <string-array name="new_items_max_age_values">
+        <item>30s</item>
+
+        <item>1m</item>
+        <item>2m</item>
+        <item>5m</item>
+
         <item>15m</item>
         <item>30m</item>
         <item>45m</item>
