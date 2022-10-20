@@ -3,7 +3,6 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 
 import androidx.annotation.NonNull;
@@ -37,7 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
-public class StartActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
+public class StartActivity extends BasicActivity implements Navigator {
 
     public static final String TAG = StartActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -48,6 +47,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
+    private SharedPreferences.OnSharedPreferenceChangeListener mListener;
 
 
     @Override
@@ -97,6 +97,13 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         prepareNotificationChannel();
 
         processInputIntent(getIntent());
+
+        mListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+            @Override
+            public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+                SettingsPublisher.getInstance().processPreferencesChange(sharedPreferences, key);
+            }
+        };
     }
 
     @Override
@@ -109,22 +116,17 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     protected void onResume() {
         super.onResume();
         PreferenceManager.getDefaultSharedPreferences(this)
-                .registerOnSharedPreferenceChangeListener(new SharedPreferences.OnSharedPreferenceChangeListener() {
-                    @Override
-                    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-                        Log.d(TAG, "");
-                    }
-                });
+                .registerOnSharedPreferenceChangeListener(mListener);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         PreferenceManager.getDefaultSharedPreferences(this)
-                .unregisterOnSharedPreferenceChangeListener(SettingsPublisher.getInstance()::processPreferencesChange);
+                .unregisterOnSharedPreferenceChangeListener(mListener);
     }
 
-    @Override
+    /*@Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
 
         final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
@@ -146,7 +148,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         else {
             Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
         }
-    }
+    }*/
 
     @Override
     protected void onDestroy() {
