@@ -5,7 +5,6 @@ import android.content.Context;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.preference.PreferenceManager;
 import androidx.room.Room;
 
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
@@ -75,9 +74,6 @@ public class App extends Application {
     private void prepareSettingsPublisher() {
         SettingsPublisher settingsPublisher = SettingsPublisher.getInstance();
         settingsPublisher.addProvider(AgeSettingsProvider.TAG, new AgeSettingsProvider(this.getResources()));
-
-        PreferenceManager.getDefaultSharedPreferences(this)
-                .registerOnSharedPreferenceChangeListener(settingsPublisher::processPreferencesChange);
     }
 
 
