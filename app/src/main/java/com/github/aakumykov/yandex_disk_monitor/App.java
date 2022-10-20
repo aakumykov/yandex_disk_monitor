@@ -5,12 +5,15 @@ import android.content.Context;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 import androidx.room.Room;
 
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.settings_publisher.AgeSettingsProvider;
+import com.github.aakumykov.yandex_disk_monitor.settings_publisher.SettingsPublisher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 
 import java.io.File;
@@ -28,7 +31,9 @@ public class App extends Application {
         prepareRoom(this);
         prepareCacheDirs();
         saveLaunchTime();
+        prepareSettingsPublisher();
     }
+
 
     private static void prepareRoom(@NonNull Context applicationContext) {
         sAppDatabase = Room
@@ -43,6 +48,7 @@ public class App extends Application {
         createCacheDirIfNotExists(CacheConfig.IMAGE_DIR_NAME);
     }
 
+    @Deprecated
     private void saveLaunchTime() {
 
         final TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(this);
@@ -66,13 +72,22 @@ public class App extends Application {
                         Toast.LENGTH_SHORT).show();
     }
 
+    private void prepareSettingsPublisher() {
+        SettingsPublisher settingsPublisher = SettingsPublisher.getInstance();
+        settingsPublisher.addProvider(AgeSettingsProvider.TAG, new AgeSettingsProvider(this.getResources()));
+
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .registerOnSharedPreferenceChangeListener(settingsPublisher::processPreferencesChange);
+    }
+
+
     public static synchronized AppDatabase getAppDatabase(@NonNull Context context) {
         if (null == sAppDatabase)
             prepareRoom(context);
         return sAppDatabase;
     }
 
-
+    @Deprecated
     public static long getLastLaunchTime(@NonNull Context context) {
         return context.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(KEY_OLD_LAUNCH_TIME, 0L);

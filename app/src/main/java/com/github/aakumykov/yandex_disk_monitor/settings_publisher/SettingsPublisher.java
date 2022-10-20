@@ -25,6 +25,10 @@ public class SettingsPublisher {
     private SettingsPublisher() {}
 
 
+    public void addProvider(final String tag, final SettingsProvider<? extends SettingEntity> settingsProvider) {
+        mSettingsRegistry.put(tag, settingsProvider);
+    }
+
     public LiveData<? extends SettingEntity> getSettingLiveData(final String tag) {
         return mSettingsRegistry.get(tag).getLiveData();
     }

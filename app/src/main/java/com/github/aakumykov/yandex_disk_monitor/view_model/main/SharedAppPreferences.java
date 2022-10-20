@@ -35,7 +35,7 @@ public class SharedAppPreferences implements AppPreferences {
     public long getNewItemsMaxAge() {
 
         final String newItemsMaxAgeKey = string(R.string.PREF_KEY_new_items_max_age);
-        final String defaultNewItemsMaxAge = string(R.string.default_new_items_max_age);
+        final String defaultNewItemsMaxAge = string(R.string.DEFAULT_PREF_VALUE_new_items_max_age);
 
         final String maxAgePref = mSharedPreferences.getString(newItemsMaxAgeKey, defaultNewItemsMaxAge);
 

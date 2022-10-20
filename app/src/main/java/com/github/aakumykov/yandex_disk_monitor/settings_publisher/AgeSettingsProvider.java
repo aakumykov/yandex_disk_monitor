@@ -1,16 +1,28 @@
 package com.github.aakumykov.yandex_disk_monitor.settings_publisher;
 
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
+
 public class AgeSettingsProvider extends SettingsProvider<AgeSettingEntity> {
 
-    private static final String KEY_MAX_AGE = "AGE";
-    private final static long DEFAULT_MAX_AGE = -1L;
+    public static final String TAG = AgeSettingsProvider.class.getSimpleName();
+    private final String mKeyMaxAge;
+    private final long mDefaultMaxAge;
     
     private final MutableLiveData<AgeSettingEntity> mMutableLiveData = new MutableLiveData<>();
+
+    public AgeSettingsProvider(@NonNull Resources resources) {
+        super(resources);
+        mKeyMaxAge = resources.getString(R.string.PREF_KEY_new_items_max_age);
+        mDefaultMaxAge = AgeUtils.age2long(resources.getString(R.string.DEFAULT_PREF_VALUE_new_items_max_age));
+    }
 
     @Override
     public LiveData<AgeSettingEntity> getLiveData() {
@@ -18,18 +30,13 @@ public class AgeSettingsProvider extends SettingsProvider<AgeSettingEntity> {
     }
 
     @Override
-    public boolean isConsumes(String changedKey) {
-        switch (changedKey) {
-            case KEY_MAX_AGE:
-                return true;
-            default:
-                return false;
-        }
+    public boolean isConsumes(@NonNull final String changedKey) {
+        return mKeyMaxAge.equals(changedKey);
     }
 
     @Override
     public void update(SharedPreferences sharedPreferences, String changedKey) {
-        final long newValue = sharedPreferences.getLong(KEY_MAX_AGE, DEFAULT_MAX_AGE);
+        final long newValue = sharedPreferences.getLong(mKeyMaxAge, mDefaultMaxAge);
         mMutableLiveData.postValue(new AgeSettingEntity(newValue));
     }
 }
