@@ -25,7 +25,7 @@
             android:key="@string/PREF_KEY_new_items_max_age"
             android:title="@string/PREF_title_new_items_max_age"
             android:dependency="@string/PREF_KEY_check_for_updates"
-            android:defaultValue="@string/default_new_items_max_age"
+            android:defaultValue="@string/PREF_DEFAULT_VALUE_new_items_max_age"
             android:entries="@array/new_items_max_age_titles"
             android:entryValues="@array/new_items_max_age_values"
             app:useSimpleSummaryProvider="true"

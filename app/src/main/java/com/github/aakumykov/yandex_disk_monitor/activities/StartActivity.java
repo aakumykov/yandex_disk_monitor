@@ -3,7 +3,6 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.Menu;
 
 import androidx.annotation.NonNull;
@@ -19,6 +18,7 @@ import androidx.work.ListenableWorker;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
@@ -36,8 +36,10 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
-public class StartActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
-
+public class StartActivity extends BasicActivity implements
+        Navigator
+        , SharedPreferences.OnSharedPreferenceChangeListener
+{
     public static final String TAG = StartActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
@@ -121,7 +123,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
 
-        final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
+        /*final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
         final String updatesCheckInterval = getString(R.string.PREF_KEY_updates_checking_interval);
         final String newItemsMaxAgeKey = getString(R.string.PREF_KEY_new_items_max_age);
 
@@ -139,7 +141,9 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         }
         else {
             Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
-        }
+        }*/
+
+        ((App) getApplication()).sharedPreferencesPublisher().processChange(this, sharedPreferences, key);
     }
 
     @Override

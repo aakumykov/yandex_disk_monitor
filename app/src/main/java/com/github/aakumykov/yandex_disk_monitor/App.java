@@ -21,6 +21,7 @@ public class App extends Application {
     private static final String KEY_OLD_LAUNCH_TIME = "OLD_LAUNCH_TIME";
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
+    private SharedPreferencesPublisher mSharedPreferencesPublisher;
 
     @Override
     public void onCreate() {
@@ -28,6 +29,7 @@ public class App extends Application {
         prepareRoom(this);
         prepareCacheDirs();
         saveLaunchTime();
+        prepareSharedPreferencesPublisher();
     }
 
     private static void prepareRoom(@NonNull Context applicationContext) {
@@ -41,6 +43,11 @@ public class App extends Application {
     private void prepareCacheDirs() {
         createCacheDirIfNotExists(CacheConfig.PREVIEW_DIR_NAME);
         createCacheDirIfNotExists(CacheConfig.IMAGE_DIR_NAME);
+    }
+
+    private void prepareSharedPreferencesPublisher() {
+        // FIXME: переделать в синглтон
+        mSharedPreferencesPublisher = new SharedPreferencesPublisher(this);
     }
 
     private void saveLaunchTime() {
@@ -76,5 +83,9 @@ public class App extends Application {
     public static long getLastLaunchTime(@NonNull Context context) {
         return context.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(KEY_OLD_LAUNCH_TIME, 0L);
+    }
+
+    public SharedPreferencesPublisher sharedPreferencesPublisher() {
+        return mSharedPreferencesPublisher;
     }
 }
