@@ -15,6 +15,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.Operation;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
@@ -27,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
@@ -38,6 +40,9 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.observers.DisposableObserver;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
@@ -52,6 +57,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -129,7 +135,33 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         if (NEW_ITEMS_TAB_INDEX != mViewBinding.tabLayout.getSelectedTabPosition())
             subscribeToNewItems();
 
+        subscribeToNewItemsMaxAge();
+
         return mViewBinding.getRoot();
+    }
+
+    private void subscribeToNewItemsMaxAge() {
+        mCompositeDisposable.add(
+            ((App) requireActivity().getApplication()).rxSharedPreferences()
+                    .getString(getString(R.string.PREF_KEY_new_items_max_age), getString(R.string.default_new_items_max_age))
+                    .asObservable()
+                    .subscribeWith(new DisposableObserver<String>() {
+                        @Override
+                        public void onNext(String s) {
+                            final long newItemsMaxAge = AgeUtils.age2long(s);
+                        }
+
+                        @Override
+                        public void onError(Throwable e) {
+
+                        }
+
+                        @Override
+                        public void onComplete() {
+
+                        }
+                    })
+            );
     }
 
     private void updateNewItemsTabTitle() {

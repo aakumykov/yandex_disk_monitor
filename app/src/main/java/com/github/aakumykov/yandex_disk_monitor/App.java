@@ -2,11 +2,14 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import android.app.Application;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 import androidx.room.Room;
 
+import com.f2prateek.rx.preferences2.RxSharedPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -21,6 +24,7 @@ public class App extends Application {
     private static final String KEY_OLD_LAUNCH_TIME = "OLD_LAUNCH_TIME";
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
+    private RxSharedPreferences mRxSharedPreferences;
 
     @Override
     public void onCreate() {
@@ -28,6 +32,16 @@ public class App extends Application {
         prepareRoom(this);
         prepareCacheDirs();
         saveLaunchTime();
+        prepareRxSharedPreferences();
+    }
+
+    private void prepareRxSharedPreferences() {
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        mRxSharedPreferences = RxSharedPreferences.create(sharedPreferences);
+    }
+
+    public RxSharedPreferences rxSharedPreferences() {
+        return mRxSharedPreferences;
     }
 
     private static void prepareRoom(@NonNull Context applicationContext) {
