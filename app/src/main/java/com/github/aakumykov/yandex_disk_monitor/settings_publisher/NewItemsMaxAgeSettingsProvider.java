@@ -10,12 +10,12 @@ import androidx.lifecycle.MutableLiveData;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
 
-public class NewItemsMaxAgeSettingsProvider extends SettingsProvider<AgeSettingEntity> {
+public class NewItemsMaxAgeSettingsProvider extends SettingsProvider<NewItemsMaxAgeSettings> {
 
     public static final String TAG = NewItemsMaxAgeSettingsProvider.class.getSimpleName();
     private final String mKeyMaxAge;
     private final String mDefaultMaxAgeString;
-    private final MutableLiveData<AgeSettingEntity> mMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<NewItemsMaxAgeSettings> mMutableLiveData = new MutableLiveData<>();
 
 
     public NewItemsMaxAgeSettingsProvider(@NonNull Resources resources) {
@@ -26,7 +26,7 @@ public class NewItemsMaxAgeSettingsProvider extends SettingsProvider<AgeSettingE
 
 
     @Override
-    public LiveData<AgeSettingEntity> getLiveData() {
+    public LiveData<NewItemsMaxAgeSettings> getLiveData() {
         return mMutableLiveData;
     }
 
@@ -38,6 +38,6 @@ public class NewItemsMaxAgeSettingsProvider extends SettingsProvider<AgeSettingE
     @Override
     public void update(SharedPreferences sharedPreferences, String changedKey) {
         final long newValue = AgeUtils.age2long(sharedPreferences.getString(mKeyMaxAge, mDefaultMaxAgeString));
-        mMutableLiveData.postValue(new AgeSettingEntity(newValue));
+        mMutableLiveData.postValue(new NewItemsMaxAgeSettings(newValue));
     }
 }

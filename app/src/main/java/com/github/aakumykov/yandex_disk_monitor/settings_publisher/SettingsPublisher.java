@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class SettingsPublisher {
 
     private volatile static SettingsPublisher sOurInstance;
-    private final Map<String, SettingsProvider<? extends SettingEntity>> mSettingsRegistry = new HashMap<>();
+    private final Map<String, SettingsProvider<? extends SettingsEntity>> mSettingsRegistry = new HashMap<>();
 
 
     public synchronized static SettingsPublisher getInstance() {
@@ -25,26 +25,26 @@ public class SettingsPublisher {
     private SettingsPublisher() {}
 
 
-    public void addProvider(final String tag, final SettingsProvider<? extends SettingEntity> settingsProvider) {
+    public void addProvider(final String tag, final SettingsProvider<? extends SettingsEntity> settingsProvider) {
         mSettingsRegistry.put(tag, settingsProvider);
     }
 
-    public LiveData<? extends SettingEntity> getSettingLiveData(final String tag) {
+    public LiveData<? extends SettingsEntity> getSettingLiveData(final String tag) {
         return mSettingsRegistry.get(tag).getLiveData();
     }
 
     public void processPreferencesChange(final SharedPreferences sharedPreferences, final String changedKey) {
 
-        List<? extends SettingsProvider<? extends SettingEntity>> settingsProviderList =
-                mSettingsRegistry.values().stream().filter(new Predicate<SettingsProvider<? extends SettingEntity>>() {
+        List<? extends SettingsProvider<? extends SettingsEntity>> settingsProviderList =
+                mSettingsRegistry.values().stream().filter(new Predicate<SettingsProvider<? extends SettingsEntity>>() {
                     @Override
-                    public boolean test(SettingsProvider<? extends SettingEntity> settingsProvider) {
+                    public boolean test(SettingsProvider<? extends SettingsEntity> settingsProvider) {
                         return settingsProvider.isConsumes(changedKey);
                     }
                 })
                 .collect(Collectors.toList());
 
-        for (SettingsProvider<? extends SettingEntity> provider : settingsProviderList)
+        for (SettingsProvider<? extends SettingsEntity> provider : settingsProviderList)
             provider.update(sharedPreferences, changedKey);
     }
 }

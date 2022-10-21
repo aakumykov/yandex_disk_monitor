@@ -1,10 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.settings_publisher;
 
-public class AgeSettingEntity extends SettingEntity {
+public class NewItemsMaxAgeSettings extends SettingsEntity {
 
     public final long maxAge;
 
-    public AgeSettingEntity(long maxAge) {
+    public NewItemsMaxAgeSettings(long maxAge) {
         this.maxAge = maxAge;
     }
 }

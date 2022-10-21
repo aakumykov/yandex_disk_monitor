@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 
-public abstract class SettingsProvider<T extends SettingEntity> {
+public abstract class SettingsProvider<T extends SettingsEntity> {
 
     private final Resources mResources;
 
