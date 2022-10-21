@@ -11,7 +11,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
-import com.github.aakumykov.yandex_disk_monitor.settings_publisher.AgeSettingsProvider;
+import com.github.aakumykov.yandex_disk_monitor.settings_publisher.NewItemsMaxAgeSettingsProvider;
 import com.github.aakumykov.yandex_disk_monitor.settings_publisher.SettingsPublisher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 
@@ -73,7 +73,7 @@ public class App extends Application {
 
     private void prepareSettingsPublisher() {
         SettingsPublisher settingsPublisher = SettingsPublisher.getInstance();
-        settingsPublisher.addProvider(AgeSettingsProvider.TAG, new AgeSettingsProvider(this.getResources()));
+        settingsPublisher.addProvider(NewItemsMaxAgeSettingsProvider.TAG, new NewItemsMaxAgeSettingsProvider(this.getResources()));
     }
 
 
