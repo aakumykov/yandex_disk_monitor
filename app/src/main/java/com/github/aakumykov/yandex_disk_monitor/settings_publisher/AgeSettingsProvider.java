@@ -14,14 +14,14 @@ public class AgeSettingsProvider extends SettingsProvider<AgeSettingEntity> {
 
     public static final String TAG = AgeSettingsProvider.class.getSimpleName();
     private final String mKeyMaxAge;
-    private final long mDefaultMaxAge;
+    private final String mDefaultMaxAgeString;
     
     private final MutableLiveData<AgeSettingEntity> mMutableLiveData = new MutableLiveData<>();
 
     public AgeSettingsProvider(@NonNull Resources resources) {
         super(resources);
         mKeyMaxAge = resources.getString(R.string.PREF_KEY_new_items_max_age);
-        mDefaultMaxAge = AgeUtils.age2long(resources.getString(R.string.DEFAULT_PREF_VALUE_new_items_max_age));
+        mDefaultMaxAgeString = resources.getString(R.string.DEFAULT_PREF_VALUE_new_items_max_age);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class AgeSettingsProvider extends SettingsProvider<AgeSettingEntity> {
 
     @Override
     public void update(SharedPreferences sharedPreferences, String changedKey) {
-        final long newValue = sharedPreferences.getLong(mKeyMaxAge, mDefaultMaxAge);
+        final long newValue = AgeUtils.age2long(sharedPreferences.getString(mKeyMaxAge, mDefaultMaxAgeString));
         mMutableLiveData.postValue(new AgeSettingEntity(newValue));
     }
 }
