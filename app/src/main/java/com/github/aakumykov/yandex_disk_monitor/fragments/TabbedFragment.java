@@ -41,7 +41,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.observers.DisposableObserver;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
@@ -57,7 +57,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
-    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private Disposable mNewItemsMaxAgeDisposable;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -69,18 +69,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
 
-/*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
-            @Override
-            public void onChanged(SortingMode sortingMode) {
-                Log.d(TAG, "режим сортировки: "+sortingMode);
-            }
-        });*/
-
         restoreSortingMode();
-
-//        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
-
-//        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -108,110 +97,43 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
 
-                // Если выбрана вкладка с "новые",
-                // TabsFragment перестаёт наблюдать за новыми эл-ми.
-                final int position = tab.getPosition();
-                if (NEW_ITEMS_TAB_INDEX == position)
+                if (NEW_ITEMS_TAB_INDEX == tab.getPosition())
                     unsubscribeFromNewItems();
-                else
-                    subscribeToNewItems();
 
                 updateNewItemsTabTitle();
             }
 
             @Override
             public void onTabUnselected(TabLayout.Tab tab) {
-                Log.d(TAG, "");
+                if (NEW_ITEMS_TAB_INDEX == tab.getPosition()) {
+                    subscribeToNewItems();
+                    mViewModel.setTabLastVisitTime(currentTime());
+                }
             }
 
             @Override
-            public void onTabReselected(TabLayout.Tab tab) {
-                final int position = tab.getPosition();
-                Log.d(TAG, "onTabReselected("+position+")");
-            }
+            public void onTabReselected(TabLayout.Tab tab) {}
         });
 
         // При первом звпуске: если это не вкладка "новые", подписываюсь на новые элементы.
         if (NEW_ITEMS_TAB_INDEX != mViewBinding.tabLayout.getSelectedTabPosition())
             subscribeToNewItems();
 
-        subscribeToNewItemsMaxAge();
-
         return mViewBinding.getRoot();
-    }
-
-    private void subscribeToNewItemsMaxAge() {
-        mCompositeDisposable.add(
-            ((App) requireActivity().getApplication()).rxSharedPreferences()
-                    .getString(getString(R.string.PREF_KEY_new_items_max_age), getString(R.string.default_new_items_max_age))
-                    .asObservable()
-                    .subscribeWith(new DisposableObserver<String>() {
-                        @Override
-                        public void onNext(String s) {
-                            final long newItemsMaxAge = AgeUtils.age2long(s);
-                        }
-
-                        @Override
-                        public void onError(Throwable e) {
-
-                        }
-
-                        @Override
-                        public void onComplete() {
-
-                        }
-                    })
-            );
-    }
-
-    private void updateNewItemsTabTitle() {
-
-        final TabLayout.Tab newItemsTab = mViewBinding.tabLayout.getTabAt(NEW_ITEMS_TAB_INDEX);
-        final int selectedTabIndex = mViewBinding.tabLayout.getSelectedTabPosition();
-
-        if (null == newItemsTab) {
-            Log.w(TAG, "New Items tab is null");
-            return;
-        }
-
-        // Если вкладка активна, её название "Новые"
-        if (NEW_ITEMS_TAB_INDEX == selectedTabIndex || 0 == mTabNewItemsCount) {
-            mTabNewItemsCount = 0;
-            newItemsTab.setText(R.string.TAB_new_items_title);
-        }
-        // Если неактивна, отображаю число новых элементов, появившихся со времени её последнего открытия.
-        else {
-            final String title =
-//                    string(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
-                    getResources().getQuantityString(
-                    R.plurals.tab_title_new_elements,
-                    mTabNewItemsCount,
-                    mTabNewItemsCount);
-
-            newItemsTab.setText(title);
-        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
 
-        Bundle arguments = getArguments();
-
-        if (null == arguments)
-            return;
-
-        final String action = arguments.getString(StartActivity.KEY_ACTION);
-
-        if (StartActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
-            List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
-            showNewItemsTab(newItemsNameList);
-        }
+        processInputArguments();
+        subscribeToNewItemsMaxAgePreference();
     }
 
     @Override
     public void onPause() {
         super.onPause();
+        unsubscribeFromNewItemsMaxAgePreference();
     }
 
     @Override
@@ -320,6 +242,35 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
 
+    private void updateNewItemsTabTitle() {
+
+        final TabLayout.Tab newItemsTab = mViewBinding.tabLayout.getTabAt(NEW_ITEMS_TAB_INDEX);
+        final int selectedTabIndex = mViewBinding.tabLayout.getSelectedTabPosition();
+
+        if (null == newItemsTab) {
+            Log.w(TAG, "New Items tab is null");
+            return;
+        }
+
+        // Если вкладка активна, её название "Новые"
+        if (NEW_ITEMS_TAB_INDEX == selectedTabIndex || 0 == mTabNewItemsCount) {
+            mTabNewItemsCount = 0;
+            newItemsTab.setText(R.string.TAB_new_items_title);
+        }
+        // Если неактивна, отображаю число новых элементов, появившихся со времени её последнего открытия.
+        else {
+            final String title =
+//                    string(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
+                    getResources().getQuantityString(
+                            R.plurals.tab_title_new_elements,
+                            mTabNewItemsCount,
+                            mTabNewItemsCount);
+
+            newItemsTab.setText(title);
+        }
+    }
+
+
     private void onTabModeChanged(TabMode tabMode) {
         switch (tabMode) {
             case ALL_ITEMS:
@@ -371,5 +322,54 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         .getString(KEY_SORTING_MODE, SortingMode.NAME_DIRECT.name())
         );
         mViewModel.setSortingMode(sortingMode);
+    }
+
+
+
+    private void processInputArguments() {
+        Bundle arguments = getArguments();
+
+        if (null == arguments)
+            return;
+
+        final String action = arguments.getString(StartActivity.KEY_ACTION);
+
+        if (StartActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
+            List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+            showNewItemsTab(newItemsNameList);
+        }
+    }
+
+
+    private void subscribeToNewItemsMaxAgePreference() {
+        mNewItemsMaxAgeDisposable =
+                ((App) requireActivity().getApplication()).rxSharedPreferences()
+                        .getString(getString(R.string.PREF_KEY_new_items_max_age), getString(R.string.default_new_items_max_age))
+                        .asObservable()
+                        .subscribeWith(new DisposableObserver<String>() {
+                            @Override
+                            public void onNext(String s) {
+                                onNewItemsMaxAgePreferenceChanged(s);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+
+                            }
+
+                            @Override
+                            public void onComplete() {
+
+                            }
+                        });
+    }
+
+    private void unsubscribeFromNewItemsMaxAgePreference() {
+        if (null != mNewItemsMaxAgeDisposable)
+            mNewItemsMaxAgeDisposable.dispose();
+    }
+
+    private void onNewItemsMaxAgePreferenceChanged(String s) {
+        mViewModel.setNewItemsMaxAge(AgeUtils.age2long(s));
     }
 }

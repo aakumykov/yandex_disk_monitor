@@ -56,7 +56,7 @@ public class UpdatesFetcher {
         final String resourceKey = mResourceKeySupplier.getResourceKey();
 
         if (TextUtils.isEmpty(resourceKey))
-            return Single.error(new IllegalArgumentException("Resource key is null"));
+            return noResourceKeyError();
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
@@ -77,7 +77,7 @@ public class UpdatesFetcher {
         final String resourceKey = mResourceKeySupplier.getResourceKey();
 
         if (TextUtils.isEmpty(resourceKey))
-            return Single.error(new IllegalArgumentException("Resource key is null"));
+            return noResourceKeyError();
 
         return mCloudItemRepository.getExistingItemsCountSingle()
                 .flatMap((Function<Integer, SingleSource<Integer>>) count -> {
@@ -95,6 +95,10 @@ public class UpdatesFetcher {
                         return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
                     }
                 });
+    }
+
+    private Single<List<CloudItem>> noResourceKeyError() {
+        return Single.error(new IllegalArgumentException("Resource key is null"));
     }
 
 

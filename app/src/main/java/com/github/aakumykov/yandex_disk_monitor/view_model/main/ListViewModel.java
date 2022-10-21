@@ -62,6 +62,9 @@ public class ListViewModel extends ViewModel {
     private final MutableLiveData<SortingMode> mSortingModeMutableLiveData =
             new MutableLiveData<>();
 
+    private long mNewItemsMaxAge;
+    private long mLastTabVisitTime;
+
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
@@ -118,10 +121,7 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
-        long tabTime = mTimeRepository.getNewItemsSeeingTime();
-        if (tabTime < 0)
-            tabTime = mTimeRepository.getOldAppLaunchTime();
-        return mCloudItemRepository.getNewItemsSimple(tabTime);
+        return mCloudItemRepository.getNewItemsSimple(Math.min(mLastTabVisitTime, mNewItemsMaxAge));
     }
 
 
@@ -289,5 +289,14 @@ public class ListViewModel extends ViewModel {
     public void setSortingMode(SortingMode sortingMode) {
         mSortingMode = sortingMode;
         mSortingModeMutableLiveData.postValue(mSortingMode);
+    }
+
+
+    public void setNewItemsMaxAge(long value) {
+        mNewItemsMaxAge = value;
+    }
+
+    public void setTabLastVisitTime(long time) {
+        mLastTabVisitTime = time;
     }
 }
