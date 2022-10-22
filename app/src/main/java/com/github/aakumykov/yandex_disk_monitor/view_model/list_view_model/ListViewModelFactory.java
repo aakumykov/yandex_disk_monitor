@@ -1,9 +1,10 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model.main;
+package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;

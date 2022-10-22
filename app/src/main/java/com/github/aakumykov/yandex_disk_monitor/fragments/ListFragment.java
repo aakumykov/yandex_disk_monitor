@@ -29,9 +29,9 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactory;
+import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 
 import java.util.List;
 

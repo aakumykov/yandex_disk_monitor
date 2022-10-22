@@ -2,11 +2,11 @@ package com.github.aakumykov.yandex_disk_monitor.tools;
 
 import android.text.TextUtils;
 
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.AppPreferences;
 
 import java.util.List;
 import java.util.stream.Collectors;

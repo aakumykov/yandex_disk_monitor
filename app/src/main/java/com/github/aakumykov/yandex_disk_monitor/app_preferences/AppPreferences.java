@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model.main;
+package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 
 import androidx.annotation.Nullable;
 

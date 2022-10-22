@@ -15,8 +15,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.ListViewModelFactoryHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 
 import java.util.List;
 

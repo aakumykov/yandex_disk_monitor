@@ -11,7 +11,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
-import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 
 import java.io.File;
 

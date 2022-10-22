@@ -17,6 +17,8 @@ import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
@@ -25,8 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.view_model.main.SharedAppPreferences;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.ArrayList;

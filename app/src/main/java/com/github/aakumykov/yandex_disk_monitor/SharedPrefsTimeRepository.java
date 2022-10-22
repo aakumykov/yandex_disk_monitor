@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model;
+package com.github.aakumykov.yandex_disk_monitor;
 
 import static android.content.Context.MODE_PRIVATE;
 
