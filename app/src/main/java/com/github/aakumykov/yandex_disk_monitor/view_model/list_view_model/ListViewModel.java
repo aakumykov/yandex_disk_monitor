@@ -56,12 +56,15 @@ public class ListViewModel extends ViewModel {
     private final MutableLiveData<ListState> mListStateMutableLiveData = new MutableLiveData<>();
     // TODO: перенести это в Activity...
     private final SingleLiveEvent<TextMessage> mTextMessageSingleLiveEvent = new SingleLiveEvent<>();
+
+    // TODO: убрать
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
 
     private SortingMode mSortingMode = SortingMode.TIME_REVERSE;
-    private final MutableLiveData<SortingMode> mSortingModeMutableLiveData =
-            new MutableLiveData<>();
+    private final MutableLiveData<SortingMode> mSortingModeMutableLiveData = new MutableLiveData<>();
+
+    private long mNewItemsTabLastVisitTime;
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -79,6 +82,8 @@ public class ListViewModel extends ViewModel {
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
+
+        mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
         mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
     }
@@ -119,10 +124,12 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
-        long tabTime = mTimeRepository.getNewItemsSeeingTime();
-        if (tabTime < 0)
-            tabTime = mTimeRepository.getOldAppLaunchTime();
-        return mCloudItemRepository.getNewItemsSimple(tabTime);
+
+        final long newItemsMaxAge = mAppPreferences.getNewItemsMaxAge();
+        final long tabVisitingTimeout = new Date().getTime() - mNewItemsTabLastVisitTime;
+        final long timeBoundary = Math.min(newItemsMaxAge, tabVisitingTimeout);
+
+        return mCloudItemRepository.getNewItemsSimple(timeBoundary);
     }
 
 
@@ -290,5 +297,9 @@ public class ListViewModel extends ViewModel {
     public void setSortingMode(SortingMode sortingMode) {
         mSortingMode = sortingMode;
         mSortingModeMutableLiveData.postValue(mSortingMode);
+    }
+
+    public void setNewItemsTabLastVisitTime(long time) {
+        mNewItemsTabLastVisitTime = time;
     }
 }

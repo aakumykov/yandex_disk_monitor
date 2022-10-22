@@ -47,7 +47,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private static final String KEY_SORTING_MODE = "sotring_mode";
 
     private FragmentTabbedBinding mViewBinding;
-    private ListViewModel mViewModel;
+    private ListViewModel mListViewModel;
     private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
@@ -60,7 +60,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
+        mListViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
                 .get(ListViewModel.class);
 
 /*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
@@ -102,10 +102,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
 
-                // Если выбрана вкладка с "новые",
-                // TabsFragment перестаёт наблюдать за новыми эл-ми.
-                final int position = tab.getPosition();
-                if (NEW_ITEMS_TAB_INDEX == position)
+                if (isNewItemsTab(tab))
                     unsubscribeFromNewItems();
                 else
                     subscribeToNewItems();
@@ -115,7 +112,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
             @Override
             public void onTabUnselected(TabLayout.Tab tab) {
-                Log.d(TAG, "");
+                if (isNewItemsTab(tab))
+                    mListViewModel.setNewItemsTabLastVisitTime(currentTime());
             }
 
             @Override
@@ -143,21 +141,14 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         }
 
         // Если вкладка активна, её название "Новые"
-        if (NEW_ITEMS_TAB_INDEX == selectedTabIndex || 0 == mTabNewItemsCount) {
-            mTabNewItemsCount = 0;
+        if (NEW_ITEMS_TAB_INDEX == selectedTabIndex || 0 == mTabNewItemsCount)
             newItemsTab.setText(R.string.TAB_new_items_title);
-        }
         // Если неактивна, отображаю число новых элементов, появившихся со времени её последнего открытия.
-        else {
-            final String title =
-//                    string(R.string.TAB_new_items_title_with_number, mTabNewItemsCount);
-                    getResources().getQuantityString(
+        else
+            newItemsTab.setText(getResources().getQuantityString(
                     R.plurals.tab_title_new_elements,
                     mTabNewItemsCount,
-                    mTabNewItemsCount);
-
-            newItemsTab.setText(title);
-        }
+                    mTabNewItemsCount));
     }
 
     @Override
@@ -249,13 +240,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> mViewModel.refreshList()
+                        () -> mListViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         true,
-                        () -> mViewModel.clearDB()
+                        () -> mListViewModel.clearDB()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_preferences,
@@ -267,7 +258,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void changeSortingMode(SortingMode sortingMode) {
-        mViewModel.setSortingMode(sortingMode);
+        mListViewModel.setSortingMode(sortingMode);
         storeSortingMode(sortingMode);
     }
 
@@ -311,11 +302,11 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
 
     private void subscribeToNewItems() {
-        mViewModel.getNewItemsLiveDataForTab().observe(getViewLifecycleOwner(), this::onNewTabItems);
+        mListViewModel.getNewItemsLiveDataForTab().observe(getViewLifecycleOwner(), this::onNewTabItems);
     }
 
     private void unsubscribeFromNewItems() {
-        mViewModel.getNewItemsLiveDataForTab().removeObserver(this::onNewTabItems);
+        mListViewModel.getNewItemsLiveDataForTab().removeObserver(this::onNewTabItems);
     }
 
     private void onNewTabItems(List<CloudItem> cloudItemList) {
@@ -338,6 +329,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                 PreferenceManager.getDefaultSharedPreferences(requireContext())
                         .getString(KEY_SORTING_MODE, SortingMode.NAME_DIRECT.name())
         );
-        mViewModel.setSortingMode(sortingMode);
+        mListViewModel.setSortingMode(sortingMode);
+    }
+
+    private boolean isNewItemsTab(TabLayout.Tab tab) {
+        return NEW_ITEMS_TAB_INDEX == tab.getPosition();
     }
 }
