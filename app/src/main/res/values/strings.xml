@@ -58,7 +58,7 @@
     <string name="MENU_ITEM_sort_by_time_direct">Старые (потом новые)</string>
 
     <string name="PREF_CAT_title_monitored_share">Наблюдаемый ресурс</string>
-    <string name="PREF_KEY_monitored_share_url" translatable="false">remote_share_url</string>
+    <string name="PREF_KEY_resource_key" translatable="false">remote_share_url</string>
     <string name="PREF_TITLE_monitored_share_url">URL ресурса</string>
     <string name="PREF_DEFAULT_monitored_share_url" translatable="false" />
 

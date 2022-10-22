@@ -4,11 +4,13 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.preference.PreferenceManager;
 import androidx.work.Data;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
@@ -20,11 +22,11 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
-import com.github.aakumykov.yandex_disk_monitor.other.RemoteSharePreferences;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.tools.ResourceKeySupplier;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.SharedAppPreferences;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.ArrayList;
@@ -57,11 +59,12 @@ public class UpdatesCheckWorker extends RxWorker {
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
-        ResourceKeySupplier resourceKeySupplier = RemoteSharePreferences.getInstance(appContext);
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext);
+        AppPreferences appPreferences = new SharedAppPreferences(appContext.getResources(), sharedPreferences);
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
-        mUpdatesFetcher = new UpdatesFetcher(resourceKeySupplier, cloudItemRepository, yandexDiskCloudAdapter);
+        mUpdatesFetcher = new UpdatesFetcher(appPreferences, cloudItemRepository, yandexDiskCloudAdapter);
 
         setProgressAsync(progressData(WorkState.IDLE));
     }

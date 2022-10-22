@@ -12,11 +12,9 @@ import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
-import com.github.aakumykov.yandex_disk_monitor.other.RemoteSharePreferences;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
-import com.github.aakumykov.yandex_disk_monitor.tools.ResourceKeySupplier;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.SharedPrefsTimeRepository;
 
@@ -42,17 +40,16 @@ public class ListViewModelFactoryHelper {
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskCloudAdapter, cloudItemRepository);
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
-        ResourceKeySupplier resourceKeySupplier = RemoteSharePreferences.getInstance(context);
+        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+
+        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(
-                resourceKeySupplier,
+                appPreferences,
                 cloudItemRepository,
                 yandexDiskCloudAdapter);
 
         TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
 
         return new ListViewModelFactory(
                 cloudItemRepository,

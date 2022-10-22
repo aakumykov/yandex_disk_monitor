@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.Yande
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.view_model.main.AppPreferences;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,17 +24,17 @@ public class UpdatesFetcher {
 
     public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
 
-    private final ResourceKeySupplier mResourceKeySupplier;
+    private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     // TODO: Заменить на CloudAdapter
     private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
 
 
-    public UpdatesFetcher(ResourceKeySupplier resourceKeySupplier,
+    public UpdatesFetcher(AppPreferences appPreferences,
                           CloudItemRepository cloudItemRepository,
                           YandexDiskCloudAdapter yandexDiskCloudAdapter) {
 
-        mResourceKeySupplier = resourceKeySupplier;
+        mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskCloudAdapter = yandexDiskCloudAdapter;
     }
@@ -53,10 +54,10 @@ public class UpdatesFetcher {
 
     public Single<List<CloudItem>> fetchAllPhotos() {
 
-        final String resourceKey = mResourceKeySupplier.getResourceKey();
+        final String resourceKey = mAppPreferences.getResourceKey();
 
         if (TextUtils.isEmpty(resourceKey))
-            return Single.error(new IllegalArgumentException("Resource key is null"));
+            return resourceKeyIsNullError();
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
@@ -69,15 +70,14 @@ public class UpdatesFetcher {
                 });
     }
 
-
     // FIXME: вынести resourceKey наружу
     // FIXME: что, если ошибки?
     private Single<List<CloudItem>> fetchNewPhoto() {
 
-        final String resourceKey = mResourceKeySupplier.getResourceKey();
+        final String resourceKey = mAppPreferences.getResourceKey();
 
         if (TextUtils.isEmpty(resourceKey))
-            return Single.error(new IllegalArgumentException("Resource key is null"));
+            return resourceKeyIsNullError();
 
         return mCloudItemRepository.getExistingItemsCountSingle()
                 .flatMap((Function<Integer, SingleSource<Integer>>) count -> {
@@ -100,5 +100,9 @@ public class UpdatesFetcher {
 
     private Completable saveItemsInRepo(List<CloudItem> cloudItemList) {
         return mCloudItemRepository.addListCompletable(cloudItemList);
+    }
+
+    private Single<List<CloudItem>> resourceKeyIsNullError() {
+        return Single.error(new IllegalArgumentException("Resource key is null"));
     }
 }

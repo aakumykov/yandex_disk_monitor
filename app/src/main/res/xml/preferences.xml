@@ -54,7 +54,7 @@
         android:title="@string/PREF_CAT_title_monitored_share">
 
         <EditTextPreference
-            android:key="@string/PREF_KEY_monitored_share_url"
+            android:key="@string/PREF_KEY_resource_key"
             android:title="@string/PREF_TITLE_monitored_share_url"
             android:summary="12345"
             android:defaultValue="@string/PREF_DEFAULT_monitored_share_url"

@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.main;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -40,6 +41,12 @@ public class SharedAppPreferences implements AppPreferences {
         final String maxAgePref = mSharedPreferences.getString(newItemsMaxAgeKey, defaultNewItemsMaxAge);
 
         return AgeUtils.age2long(maxAgePref);
+    }
+
+    @Nullable @Override
+    public String getResourceKey() {
+        final String debugResourceKey = mResources.getString(R.string.PREF_DEFAULT_resource_key);
+        return mSharedPreferences.getString(string(R.string.PREF_KEY_resource_key), debugResourceKey);
     }
 
 
