@@ -46,7 +46,9 @@ public class SharedAppPreferences implements AppPreferences {
     @Nullable @Override
     public String getResourceKey() {
         final String debugResourceKey = mResources.getString(R.string.PREF_DEFAULT_resource_key);
-        return mSharedPreferences.getString(string(R.string.PREF_KEY_resource_key), debugResourceKey);
+        final String keyOfResourceKey = string(R.string.PREF_KEY_resource_key);
+        final String resourceKey = mSharedPreferences.getString(keyOfResourceKey, debugResourceKey);
+        return resourceKey;
     }
 
 
