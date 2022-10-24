@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:key="preferenceScreen">
 
     <PreferenceCategory android:key="categoryUpdatesChecking"
         android:title="@string/PREF_category_updates_checking">
@@ -46,18 +47,6 @@
             android:key="@string/PREF_KEY_landscape_cols_count"
             android:title="@string/PREF_title_columns_count_landscape_mode"
             android:defaultValue="@integer/default_landscape_cols_count"
-            app:useSimpleSummaryProvider="true" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory android:key="monitored_share"
-        android:title="@string/PREF_CAT_title_monitored_share">
-
-        <EditTextPreference
-            android:key="@string/PREF_KEY_resource_key"
-            android:title="@string/PREF_TITLE_monitored_share_url"
-            android:summary="12345"
-            android:defaultValue="@string/PREF_DEFAULT_monitored_share_url"
             app:useSimpleSummaryProvider="true" />
 
     </PreferenceCategory>
