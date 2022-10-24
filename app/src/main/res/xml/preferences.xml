@@ -2,9 +2,9 @@
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:key="preferenceScreen">
+    android:key="@string/PREF_SCREEN_key">
 
-    <PreferenceCategory android:key="categoryUpdatesChecking"
+    <PreferenceCategory android:key="@string/PREF_CAT_key_category_updates_checking"
         android:title="@string/PREF_category_updates_checking">
 
         <SwitchPreference
@@ -34,7 +34,7 @@
 
     </PreferenceCategory>
 
-    <PreferenceCategory app:key="categoryView"
+    <PreferenceCategory app:key="@string/PREF_CAT_key_category_view"
         android:title="@string/PREF_category_look_and_feel">
 
         <EditTextPreference

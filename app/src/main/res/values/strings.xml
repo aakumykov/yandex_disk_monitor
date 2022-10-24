@@ -59,7 +59,12 @@
 
     <string name="PREF_CAT_title_monitored_share">Наблюдаемый ресурс</string>
     <string name="PREF_KEY_resource_key" translatable="false">remote_share_url</string>
-    <string name="PREF_TITLE_resource_key">URL ресурса</string>
+    <string name="PREF_TITLE_resource_key">URL наблюдаемого ресурса</string>
     <string name="PREF_DEFAULT_monitored_share_url" translatable="false" />
+
+    <string name="PREF_SCREEN_key">preferenceScreen</string>
+    <string name="PREF_CAT_key_category_view">categoryView</string>
+    <string name="PREF_CAT_key_category_updates_checking">categoryUpdatesChecking</string>
+    <string name="PREF_CAT_key_monitored_resource">Наблюдаемый ресурс</string>
 
 </resources>

@@ -1,12 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.preference.EditTextPreference;
-import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
@@ -17,12 +17,11 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 
-import javax.security.auth.login.LoginException;
-
 public class SettingsFragment extends PreferenceFragmentCompat implements HasCustomTitle {
 
     private static final String TAG = SettingsFragment.class.getSimpleName();
     private AppPreferences mAppPreferences;
+    private Context mContext;
 
     public static SettingsFragment create() {
         return new SettingsFragment();
@@ -31,9 +30,12 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
 
-        mAppPreferences = new SharedAppPreferences(requireContext().getResources(), PreferenceManager.getDefaultSharedPreferences(requireContext()));
+        mContext = requireContext();
+
+        mAppPreferences = new SharedAppPreferences(mContext.getResources(), PreferenceManager.getDefaultSharedPreferences(requireContext()));
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
+
         addResourceKeyPreferenceItem();
     }
 
@@ -42,45 +44,49 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
         return getString(R.string.SETTINGS_FRAGMENT_page_title);
     }
 
+
     private void addResourceKeyPreferenceItem() {
 
-        final String preferenceScreenKey = "preferenceScreen";
-        PreferenceScreen preferenceScreen = findPreference(preferenceScreenKey);
+        PreferenceScreen preferenceScreen = findPreference(string(R.string.PREF_SCREEN_key));
         if (null == preferenceScreen) {
-            Log.e(TAG, "PreferenceScreen с ключом '"+preferenceScreenKey+"' не найден");
-            return;
-        }
+            Log.e(TAG, "PreferenceScreen не найден");
+            return; }
 
-        preferenceScreen.addPreference(categoryMonitoredResource());
 
-        /*
-        <PreferenceCategory android:key="categoryCloudResource"
-        android:title="@string/PREF_CAT_title_monitored_share">
+        PreferenceCategory preferenceCategory = prefCategory(
+                R.string.PREF_CAT_key_monitored_resource,
+                R.string.PREF_CAT_title_monitored_share);
 
-    </PreferenceCategory>*/
+        preferenceScreen.addPreference(preferenceCategory);
 
-        final String categoryKey = "categoryCloudResource";
 
-        PreferenceCategory preferenceCategory = findPreference(categoryKey);
-        if (null == preferenceCategory) {
-            Log.e(TAG, "Категория '"+categoryKey+"' не найдена.");
-            return;
-        }
+        EditTextPreference editTextPreference = editTextPreference(
+                R.string.PREF_KEY_resource_key,
+                R.string.PREF_TITLE_resource_key,
+                mAppPreferences.getResourceKey());
 
-        EditTextPreference resourceKeyPreference = new EditTextPreference(requireContext());
-        resourceKeyPreference.setTitle(R.string.PREF_TITLE_resource_key);
-        resourceKeyPreference.setKey(string(R.string.PREF_KEY_resource_key));
-        resourceKeyPreference.setSummaryProvider(EditTextPreference.SimpleSummaryProvider.getInstance());
-        resourceKeyPreference.setText(mAppPreferences.getResourceKey());
-
-        preferenceCategory.addPreference(resourceKeyPreference);
+        preferenceCategory.addPreference(editTextPreference);
     }
 
-    private PreferenceCategory categoryMonitoredResource() {
+
+    private PreferenceCategory prefCategory(@StringRes int categoryKeyResource, @StringRes int categoryTitleResource) {
+        PreferenceCategory preferenceCategory = new PreferenceCategory(mContext);
+        preferenceCategory.setKey(string(categoryKeyResource));
+        preferenceCategory.setTitle(categoryTitleResource);
+        return preferenceCategory;
     }
 
+    private <T> EditTextPreference editTextPreference(@StringRes int keyResource, @StringRes int titleResource, T defaultValue) {
+        EditTextPreference editTextPreference = new EditTextPreference(mContext);
+        editTextPreference.setKey(string(keyResource));
+        editTextPreference.setTitle(string(titleResource));
+        editTextPreference.setDefaultValue(defaultValue);
+        editTextPreference.setSummaryProvider(EditTextPreference.SimpleSummaryProvider.getInstance());
+        return editTextPreference;
+    }
 
     private String string(@StringRes int strRes) {
         return requireContext().getString(strRes);
     }
+
 }
