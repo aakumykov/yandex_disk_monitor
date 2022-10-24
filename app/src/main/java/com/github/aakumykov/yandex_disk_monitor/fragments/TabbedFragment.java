@@ -28,7 +28,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
@@ -41,14 +40,12 @@ import java.util.concurrent.TimeUnit;
 
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
-    private static final int ALL_ITEMS_TAB_INDEX = 0;
     private static final int NEW_ITEMS_TAB_INDEX = 1;
     private static final String TAG = TabbedFragment.class.getSimpleName();
     private static final String KEY_SORTING_MODE = "sotring_mode";
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mListViewModel;
-    private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
