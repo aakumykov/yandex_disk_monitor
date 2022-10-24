@@ -125,10 +125,14 @@ public class ListViewModel extends ViewModel {
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForTab() {
 
-        final long newItemsMaxAge = new Date().getTime() - mAppPreferences.getNewItemsMaxAge();
-        final long timeBoundary = Math.max(newItemsMaxAge, mNewItemsTabLastVisitTime);
+        final long newItemsMaxAge = mAppPreferences.getNewItemsMaxAge();
+        final long newItemsMaxAgeTimestamp = new Date().getTime() - newItemsMaxAge;
 
-        return mCloudItemRepository.getNewItemsSimple(timeBoundary);
+        final long lastVisitTimestamp = mNewItemsTabLastVisitTime;
+
+        final long resultingTimestamp = Math.max(newItemsMaxAgeTimestamp, lastVisitTimestamp);
+
+        return mCloudItemRepository.getNewItemsSimple(resultingTimestamp);
     }
 
 

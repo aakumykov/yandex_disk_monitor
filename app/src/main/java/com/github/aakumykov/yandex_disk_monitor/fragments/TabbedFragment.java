@@ -120,10 +120,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             }
         });
 
-        // При первом звпуске: если это не вкладка "новые", подписываюсь на новые элементы.
-        if (NEW_ITEMS_TAB_INDEX != mViewBinding.tabLayout.getSelectedTabPosition())
-            subscribeToNewItems();
-
         return mViewBinding.getRoot();
     }
 
@@ -151,18 +147,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Override
     public void onResume() {
         super.onResume();
-
-        Bundle arguments = getArguments();
-
-        if (null == arguments)
-            return;
-
-        final String action = arguments.getString(StartActivity.KEY_ACTION);
-
-        if (StartActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
-            List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
-            showNewItemsTab(newItemsNameList);
-        }
+        processArguments();
+        subscribeToNewItems();
     }
 
     @Override
@@ -253,6 +239,19 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                 )
         };
     }
+
+
+    private void processArguments() {
+        Bundle arguments = getArguments();
+        if (null != arguments) {
+            final String action = arguments.getString(StartActivity.KEY_ACTION);
+            if (StartActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
+                List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+                showNewItemsTab(newItemsNameList);
+            }
+        }
+    }
+
 
     private void changeSortingMode(SortingMode sortingMode) {
         mListViewModel.setSortingMode(sortingMode);
