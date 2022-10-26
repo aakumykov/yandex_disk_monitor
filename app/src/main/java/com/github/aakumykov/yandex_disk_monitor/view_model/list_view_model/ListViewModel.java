@@ -246,10 +246,12 @@ public class ListViewModel extends ViewModel {
     private void onItemListChanged(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
 
-            if (!cloudItem.isDir && !cloudItem.hasPreview()) {
-//                mPreviewDownloadManager.loadPreview(cloudItem);
+            // Каталоги здесь не обрабатываются.
+            if (cloudItem.isDir)
+                continue;
+
+            if (!cloudItem.hasPreview())
                 mPreviewDownloadStarter.loadPreviewFor(cloudItem);
-            }
 
             if (!cloudItem.hasDownloadLink())
                 mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
