@@ -41,7 +41,7 @@ public class RetrofitRxFileDownloader {
     private final FileDownloaderAPI mFileDownloaderAPI;
 
 
-    public RetrofitRxFileDownloader(
+    private RetrofitRxFileDownloader(
             @NonNull FileDownloaderAPI fileDownloaderAPI,
             @NonNull ResponseBodyToFileWriter responseBodyToFileWriter,
             @NonNull TempFileCreator tempFileCreator
