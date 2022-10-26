@@ -13,7 +13,6 @@ import com.github.aakumykov.yandex_disk_monitor.workers.WorkerDataConstants;
 
 public class PreviewDownloadStarter {
 
-    public final static String WORK_NAME = "PREVIEW_DOWNLOADING";
     public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
     private final WorkManager mWorkManager;
 
@@ -42,9 +41,10 @@ public class PreviewDownloadStarter {
                 .addTag(PREVIEW_DOWNLOADING_TAG)
                 .build();
 
+        final String uniqueWorkName = cloudItem.getId();
 
         mWorkManager.enqueueUniqueWork(
-                WORK_NAME,
+                uniqueWorkName,
                 ExistingWorkPolicy.KEEP,
                 downloadPreviewFile
         );
