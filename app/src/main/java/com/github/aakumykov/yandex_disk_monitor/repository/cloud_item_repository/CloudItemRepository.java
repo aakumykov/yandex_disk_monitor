@@ -84,12 +84,24 @@ public class CloudItemRepository {
     }
 
 
+    public void setPreviewState(String cloudItemName, OpState opState) {
+        mItemsDAO.setPreviewState(cloudItemName, opState);
+    }
+
     public void setPreviewState(CloudItem cloudItem, OpState opState) {
         mItemsDAO.setPreviewState(cloudItem.name, opState);
     }
 
+    public void setPreviewFilePath(String cloudItemName, String previewFilePath) {
+        mItemsDAO.setPreviewFilePath(cloudItemName, previewFilePath);
+    }
+
     public void setPreviewFilePath(CloudItem cloudItem, String previewFilePath) {
         mItemsDAO.setPreviewFilePath(cloudItem.name, previewFilePath);
+    }
+
+    public void markPreviewAsError(String cloudItemName, String errorMessage) {
+        mItemsDAO.markPreviewAsError(cloudItemName, errorMessage);
     }
 
     public void markPreviewAsError(CloudItem cloudItem, String errorMessage) {
