@@ -20,7 +20,7 @@ public class PreviewDownloadManager {
 
     private static final String TAG = PreviewDownloadManager.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
-    private final PreviewFileRepository mFileRepository;
+    private final PreviewFileRepository mPreviewFileRepository;
     private final RxFileDownloader mFileDownloader;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
@@ -29,7 +29,7 @@ public class PreviewDownloadManager {
                                   RxFileDownloader fileDownloader
     ) {
         mCloudItemRepository = cloudItemRepository;
-        mFileRepository = previewFileRepository;
+        mPreviewFileRepository = previewFileRepository;
         mFileDownloader = fileDownloader;
     }
 
@@ -43,7 +43,7 @@ public class PreviewDownloadManager {
             return;
         }
 
-        File targetFile = mFileRepository.fileFor(cloudItem.fileName);
+        File targetFile = mPreviewFileRepository.fileFor(cloudItem.fileName);
 
         mCompositeDisposable.add(
                 mFileDownloader.loadFile(cloudItem.previewURL, targetFile)

@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
+import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.SharedPrefsTimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
@@ -31,14 +33,14 @@ public class ListViewModelFactoryHelper {
         File previewDir = new File(context.getCacheDir(), CacheConfig.PREVIEW_DIR_NAME);
         File imagesDir = new File(context.getCacheDir(), CacheConfig.IMAGE_DIR_NAME);
 
-        PreviewFileRepository previewRepo = new PreviewFileRepository(previewDir);
+        PreviewFileRepository previewFileRepository = PreviewFileRepository.getInstance(previewDir);
         ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
 
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
-        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewRepo, rxFileDownloader);
+        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewFileRepository, rxFileDownloader);
         DownloadLinkManager downloadLinkManager = new DownloadLinkManager(yandexDiskCloudAdapter, cloudItemRepository);
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
@@ -53,6 +55,9 @@ public class ListViewModelFactoryHelper {
 
         TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
 
+        WorkManager workManager = WorkManager.getInstance(context);
+        PreviewDownloadStarter previewDownloadStarter = new PreviewDownloadStarter(workManager, previewFileRepository);
+
         return new ListViewModelFactory(
                 cloudItemRepository,
                 previewDownloadManager,
@@ -60,7 +65,8 @@ public class ListViewModelFactoryHelper {
                 imageDownloadManager,
                 updatesFetcher,
                 timeRepository,
-                appPreferences
+                appPreferences,
+                previewDownloadStarter
         );
     }
 }

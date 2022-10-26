@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
@@ -21,6 +22,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final UpdatesFetcher mUpdatesFetcher;
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
+    private final PreviewDownloadStarter mPreviewDownloadStarter;
 
     public ListViewModelFactory(CloudItemRepository cloudItemRepository,
                                 PreviewDownloadManager previewDownloadManager,
@@ -28,7 +30,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                                 ImageDownloadManager imageDownloadManager,
                                 UpdatesFetcher updatesFetcher,
                                 TimeRepository timeRepository,
-                                AppPreferences appPreferences
+                                AppPreferences appPreferences,
+                                PreviewDownloadStarter previewDownloadStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
@@ -37,6 +40,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
+        mPreviewDownloadStarter = previewDownloadStarter;
     }
 
     @NonNull @Override
@@ -48,7 +52,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mImageDownloadManager,
                 mUpdatesFetcher,
                 mTimeRepository,
-                mAppPreferences
+                mAppPreferences,
+                mPreviewDownloadStarter
         );
     }
 }

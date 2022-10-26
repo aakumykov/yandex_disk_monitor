@@ -16,12 +16,6 @@ import java.io.File;
 
 public class FileDownloadingWorker extends Worker {
 
-    public static final String SOURCE_URL = "SOURCE_URL";
-    public static final String TARGET_FILE_PATH = "TARGET_FILE_PATH";
-    public static final String DOWNLOADED_FILE = "DOWNLOADED_FILE";
-    public static final String ERROR_MSG = "ERROR_MSG";
-
-    private static final String TAG = FileDownloadingWorker.class.getSimpleName();
     private final RxFileDownloader mRxFileDownloader;
 
     public FileDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
@@ -32,19 +26,26 @@ public class FileDownloadingWorker extends Worker {
     @NonNull @Override
     public Result doWork() {
 
+        // TODO: сделать, чтобы сохранением занимался другой Worker...
+
         final Data inputData = getInputData();
-        final String sourceURL = inputData.getString(SOURCE_URL);
-        final String targetFilePath = inputData.getString(TARGET_FILE_PATH);
+        final String sourceURL = inputData.getString(WorkerConstants.INPUT_SOURCE_URL);
+        final String targetFilePath = inputData.getString(WorkerConstants.INPUT_TARGET_FILE_PATH);
 
         checkNotNull(sourceURL);
         checkNotNull(targetFilePath);
 
         try {
-            File file = mRxFileDownloader.loadFile(sourceURL).blockingGet();
-            return Result.success(dataWithString(DOWNLOADED_FILE, file.getAbsolutePath()));
+            final File file = mRxFileDownloader.loadFile(sourceURL, new File(targetFilePath)).blockingGet();
+
+            final Data outputData = new Data.Builder()
+                    .putString(WorkerConstants.OUTPUT_DOWNLOADED_FILE_PATH, file.getAbsolutePath())
+                    .build();
+
+            return Result.success(outputData);
         }
         catch (RuntimeException e) {
-            return Result.failure(dataWithString(ERROR_MSG, ExceptionUtils.getErrorMessage(e)));
+            return Result.failure(dataWithString(WorkerConstants.OUTPUT_ERROR_MSG, ExceptionUtils.getErrorMessage(e)));
         }
     }
 

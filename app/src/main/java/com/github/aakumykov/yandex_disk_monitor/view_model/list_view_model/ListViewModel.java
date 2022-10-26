@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkManager;
@@ -66,6 +67,8 @@ public class ListViewModel extends ViewModel {
 
     private long mNewItemsTabLastVisitTime;
 
+    private final PreviewDownloadStarter mPreviewDownloadStarter;
+
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
@@ -73,7 +76,8 @@ public class ListViewModel extends ViewModel {
                          ImageDownloadManager imageDownloadManager,
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,
-                         AppPreferences appPreferences
+                         AppPreferences appPreferences,
+                         PreviewDownloadStarter previewDownloadStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
@@ -82,6 +86,7 @@ public class ListViewModel extends ViewModel {
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
+        mPreviewDownloadStarter = previewDownloadStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
@@ -241,8 +246,10 @@ public class ListViewModel extends ViewModel {
     private void onItemListChanged(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
 
-            if (!cloudItem.hasPreview())
-                mPreviewDownloadManager.loadPreview(cloudItem);
+            if (!cloudItem.isDir && !cloudItem.hasPreview()) {
+//                mPreviewDownloadManager.loadPreview(cloudItem);
+                mPreviewDownloadStarter.loadPreviewFor(cloudItem);
+            }
 
             if (!cloudItem.hasDownloadLink())
                 mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
