@@ -1,7 +1,8 @@
 package com.github.aakumykov.yandex_disk_monitor.workers;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
 import android.content.Context;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;
@@ -16,6 +17,7 @@ import java.io.File;
 public class FileDownloadingWorker extends Worker {
 
     public static final String SOURCE_URL = "SOURCE_URL";
+    public static final String TARGET_FILE_PATH = "TARGET_FILE_PATH";
     public static final String DOWNLOADED_FILE = "DOWNLOADED_FILE";
     public static final String ERROR_MSG = "ERROR_MSG";
 
@@ -32,12 +34,10 @@ public class FileDownloadingWorker extends Worker {
 
         final Data inputData = getInputData();
         final String sourceURL = inputData.getString(SOURCE_URL);
+        final String targetFilePath = inputData.getString(TARGET_FILE_PATH);
 
-        if (null == sourceURL) {
-            final String errorMsg = "Download URL is null";
-            Log.e(TAG, errorMsg);
-            return Result.failure(dataWithString(ERROR_MSG, errorMsg));
-        }
+        checkNotNull(sourceURL);
+        checkNotNull(targetFilePath);
 
         try {
             File file = mRxFileDownloader.loadFile(sourceURL).blockingGet();
