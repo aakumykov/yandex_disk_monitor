@@ -1,13 +1,13 @@
-package com.github.aakumykov.yandex_disk_monitor.downloaders;
+package com.github.aakumykov.yandex_disk_monitor.download_managers;
 
 import android.util.Log;
 
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
 
 import java.io.File;
 

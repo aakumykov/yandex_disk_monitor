@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff;
+package com.gitlab.aakumykov.rx_file_downloader.stuff;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 

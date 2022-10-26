@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.downloaders;
+package com.github.aakumykov.yandex_disk_monitor.download_managers;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;

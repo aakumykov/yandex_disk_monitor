@@ -10,15 +10,15 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RxFileDownloader;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkManager;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
 
 import java.io.File;
 

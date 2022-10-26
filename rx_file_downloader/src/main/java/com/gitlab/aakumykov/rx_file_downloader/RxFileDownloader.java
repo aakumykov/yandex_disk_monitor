@@ -1,13 +1,13 @@
-package com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader;
+package com.gitlab.aakumykov.rx_file_downloader;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.FileDownloaderAPI;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.ResponseBodyToFileWriter;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.SimpleFileDownloaderAPI;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.stuff.TempFileCreator;
+import com.gitlab.aakumykov.rx_file_downloader.stuff.FileDownloaderAPI;
+import com.gitlab.aakumykov.rx_file_downloader.stuff.ResponseBodyToFileWriter;
+import com.gitlab.aakumykov.rx_file_downloader.stuff.SimpleFileDownloaderAPI;
+import com.gitlab.aakumykov.rx_file_downloader.stuff.TempFileCreator;
 
 import java.io.File;
 
@@ -52,7 +52,7 @@ public class RxFileDownloader {
     }
 
 
-    public Single<File> loadFile(@NonNull String sourceURL) {
+    public Single<File> loadFile(@NonNull final String sourceURL) {
 
         return Single
                 .create(new SingleOnSubscribe<File>() {
@@ -69,7 +69,7 @@ public class RxFileDownloader {
                 });
     }
 
-    public Single<File> loadFile(@NonNull String sourceURL, @NonNull File targetFile) {
+    public Single<File> loadFile(@NonNull String sourceURL, @NonNull final File targetFile) {
 
         checkNotNull(sourceURL);
         checkNotNull(targetFile);
