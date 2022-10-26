@@ -18,9 +18,9 @@ import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 import okhttp3.ResponseBody;
 
-public class RetrofitRxFileDownloader {
+public class RxFileDownloader {
 
-    public static RetrofitRxFileDownloader createDefault() {
+    public static RxFileDownloader createDefault() {
 
         FileDownloaderAPI fileDownloaderAPI = SimpleFileDownloaderAPI.create();
 
@@ -28,7 +28,7 @@ public class RetrofitRxFileDownloader {
 
         TempFileCreator tempFileCreator = new TempFileCreator();
 
-        return new RetrofitRxFileDownloader(
+        return new RxFileDownloader(
                 fileDownloaderAPI,
                 bodyToFileWriter,
                 tempFileCreator
@@ -41,7 +41,7 @@ public class RetrofitRxFileDownloader {
     private final FileDownloaderAPI mFileDownloaderAPI;
 
 
-    private RetrofitRxFileDownloader(
+    private RxFileDownloader(
             @NonNull FileDownloaderAPI fileDownloaderAPI,
             @NonNull ResponseBodyToFileWriter responseBodyToFileWriter,
             @NonNull TempFileCreator tempFileCreator

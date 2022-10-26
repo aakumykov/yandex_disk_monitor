@@ -13,7 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.downloaders.PreviewDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
@@ -26,7 +26,7 @@ public class ListViewModelFactoryHelper {
 
     public static ListViewModelFactory create(Context context) {
 
-        RetrofitRxFileDownloader rxFileDownloader = RetrofitRxFileDownloader.createDefault();
+        RxFileDownloader rxFileDownloader = RxFileDownloader.createDefault();
 
         File previewDir = new File(context.getCacheDir(), CacheConfig.PREVIEW_DIR_NAME);
         File imagesDir = new File(context.getCacheDir(), CacheConfig.IMAGE_DIR_NAME);

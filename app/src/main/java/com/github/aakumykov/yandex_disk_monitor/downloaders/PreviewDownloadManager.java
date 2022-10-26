@@ -2,7 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.downloaders;
 
 import android.util.Log;
 
-import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RetrofitRxFileDownloader;
+import com.github.aakumykov.yandex_disk_monitor.downloaders.retrofit_rx_file_downloader.RxFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -21,12 +21,12 @@ public class PreviewDownloadManager {
     private static final String TAG = PreviewDownloadManager.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     private final PreviewFileRepository mFileRepository;
-    private final RetrofitRxFileDownloader mFileDownloader;
+    private final RxFileDownloader mFileDownloader;
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
     public PreviewDownloadManager(CloudItemRepository cloudItemRepository,
                                   PreviewFileRepository previewFileRepository,
-                                  RetrofitRxFileDownloader fileDownloader
+                                  RxFileDownloader fileDownloader
     ) {
         mCloudItemRepository = cloudItemRepository;
         mFileRepository = previewFileRepository;
