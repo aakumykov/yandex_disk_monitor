@@ -20,7 +20,7 @@ public abstract class BasicFileRepository  {
 
 
     @Nullable
-    public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws Exception {
+    public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) {
         File targetFile = fileInRepo(targetFileName);
         return (sourceFile.renameTo(targetFile)) ? targetFile : null;
     }

@@ -26,26 +26,22 @@ public class FileDownloadingWorker extends Worker {
     @NonNull @Override
     public Result doWork() {
 
-        // TODO: сделать, чтобы сохранением занимался другой Worker...
-
         final Data inputData = getInputData();
-        final String sourceURL = inputData.getString(WorkerConstants.INPUT_SOURCE_URL);
-        final String targetFilePath = inputData.getString(WorkerConstants.INPUT_TARGET_FILE_PATH);
+        final String sourceURL = inputData.getString(WorkerDataConstants.SOURCE_URL);
 
         checkNotNull(sourceURL);
-        checkNotNull(targetFilePath);
 
         try {
-            final File file = mRxFileDownloader.loadFile(sourceURL, new File(targetFilePath)).blockingGet();
+            final File file = mRxFileDownloader.loadFile(sourceURL).blockingGet();
 
             final Data outputData = new Data.Builder()
-                    .putString(WorkerConstants.OUTPUT_DOWNLOADED_FILE_PATH, file.getAbsolutePath())
+                    .putString(WorkerDataConstants.DOWNLOADED_FILE_PATH, file.getAbsolutePath())
                     .build();
 
             return Result.success(outputData);
         }
         catch (RuntimeException e) {
-            return Result.failure(dataWithString(WorkerConstants.OUTPUT_ERROR_MSG, ExceptionUtils.getErrorMessage(e)));
+            return Result.failure(dataWithString(WorkerDataConstants.ERROR_MSG, ExceptionUtils.getErrorMessage(e)));
         }
     }
 

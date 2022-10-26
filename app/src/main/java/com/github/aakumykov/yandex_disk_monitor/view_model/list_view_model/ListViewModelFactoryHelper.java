@@ -56,7 +56,7 @@ public class ListViewModelFactoryHelper {
         TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
 
         WorkManager workManager = WorkManager.getInstance(context);
-        PreviewDownloadStarter previewDownloadStarter = new PreviewDownloadStarter(workManager, previewFileRepository);
+        PreviewDownloadStarter previewDownloadStarter = new PreviewDownloadStarter(workManager);
 
         return new ListViewModelFactory(
                 cloudItemRepository,

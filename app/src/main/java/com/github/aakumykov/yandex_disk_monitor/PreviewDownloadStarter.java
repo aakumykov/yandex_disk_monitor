@@ -7,22 +7,20 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
+import com.github.aakumykov.yandex_disk_monitor.workers.CloudItemUpdateWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.FileDownloadingWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.WorkerConstants;
-
-import java.io.File;
+import com.github.aakumykov.yandex_disk_monitor.workers.FileSavingWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.WorkerDataConstants;
 
 public class PreviewDownloadStarter {
 
     public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
     public final static String PREVIEW_SAVING_TAG = "PREVIEW_SAVING";
+    private static final String CLOUD_ITEM_UPDATING_TAG = "CLOUD_ITEM_UPDATING";
     private final WorkManager mWorkManager;
-    private final PreviewFileRepository mPreviewFileRepository;
 
-    public PreviewDownloadStarter(WorkManager workManager, PreviewFileRepository previewFileRepository) {
+    public PreviewDownloadStarter(WorkManager workManager) {
         mWorkManager = workManager;
-        mPreviewFileRepository = previewFileRepository;
     }
 
     public void loadPreviewFor(@NonNull CloudItem cloudItem) {
@@ -33,27 +31,30 @@ public class PreviewDownloadStarter {
         if (null == cloudItem.previewURL)
             return;
 
-        final File previewFile = mPreviewFileRepository.fileFor(cloudItem.fileName);
-
         final Data inputData = new Data.Builder()
-                .putString(WorkerConstants.INPUT_SOURCE_URL, cloudItem.previewURL)
-                .putString(WorkerConstants.INPUT_TARGET_FILE_PATH, previewFile.getAbsolutePath())
+                .putString(WorkerDataConstants.SOURCE_URL, cloudItem.previewURL)
                 .build();
 
-        final OneTimeWorkRequest previewDownload = new OneTimeWorkRequest
+        final OneTimeWorkRequest downloadPreviewFile = new OneTimeWorkRequest
                 .Builder(FileDownloadingWorker.class)
                 .setInputData(inputData)
                 .addTag(PREVIEW_DOWNLOADING_TAG)
                 .build();
 
-        /*final OneTimeWorkRequest previewFileSave = new OneTimeWorkRequest
+        final OneTimeWorkRequest savePreviewFile = new OneTimeWorkRequest
                 .Builder(FileSavingWorker.class)
                 .addTag(PREVIEW_SAVING_TAG)
-                .build();*/
+                .build();
+
+        final OneTimeWorkRequest updateCloudItem = new OneTimeWorkRequest
+                .Builder(CloudItemUpdateWorker.class)
+                .addTag(CLOUD_ITEM_UPDATING_TAG)
+                .build();
 
         mWorkManager
-                .beginWith(previewDownload)
-//                .then(previewFileSave)
+                .then(downloadPreviewFile)
+                .then(savePreviewFile)
+                .then(updateCloudItem)
                 .enqueue();
     }
 }
