@@ -38,8 +38,6 @@ public class UpdatesCheckWorker extends RxWorker {
 
     public static final String TAG = UpdatesCheckWorker.class.getSimpleName();
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
-    // TODO: заменить на TAG
-    public static final String UNIQUE_WORK_NAME = "CHECK_UPDATES_WORK";
     private static final int SUCCESS_NOTIFICATION_ID = 10;
     private final UpdatesFetcher mUpdatesFetcher;
 

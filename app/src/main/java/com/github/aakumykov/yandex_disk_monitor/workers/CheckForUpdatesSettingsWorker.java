@@ -51,14 +51,14 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
         final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest();
 
         WorkManager.getInstance(context()).enqueueUniquePeriodicWork(
-                        UpdatesCheckWorker.UNIQUE_WORK_NAME,
+                        UpdatesCheckWorker.TAG,
                         ExistingPeriodicWorkPolicy.REPLACE,
                         periodicWorkRequest);
     }
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(context())
-                .cancelUniqueWork(UpdatesCheckWorker.UNIQUE_WORK_NAME);
+                .cancelUniqueWork(UpdatesCheckWorker.TAG);
     }
 
     private PeriodicWorkRequest createUpdatedCheckWorkRequest() {
