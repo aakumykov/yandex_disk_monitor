@@ -9,11 +9,4 @@
         android:contentDescription=""
         app:showAsAction="always" />
 
-    <item
-        android:id="@+id/actionSettings"
-        android:icon="@drawable/ic_preferences"
-        android:title="@string/MENU_ITEM_preferences"
-        android:contentDescription="@string/description_settings_menu_item"
-        app:showAsAction="always" />
-
 </menu>

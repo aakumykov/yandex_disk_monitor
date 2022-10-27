@@ -2,9 +2,11 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
+import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -155,6 +157,16 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     }
 
     @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (R.id.actionAppProperties == item.getItemId()) {
+            openAppProperties();
+            return true;
+        }
+        else
+            return super.onOptionsItemSelected(item);
+    }
+
+    @Override
     public boolean onSupportNavigateUp() {
 //        return super.onSupportNavigateUp();
         mFragmentManager.popBackStack();
@@ -171,6 +183,8 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
 
         final Menu menu = mViewBinding.toolbar.getMenu();
         menu.clear();
+
+        getMenuInflater().inflate(R.menu.app_properties, menu);
 
         if (mCurrentFragment instanceof HasCustomActions) {
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
@@ -313,4 +327,9 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
         loadFragment(fragment);
     }
 
+    private void openAppProperties() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.setData(Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
+    }
 }
