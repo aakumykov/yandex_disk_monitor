@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.UpdatesCheckStarter;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -66,6 +67,7 @@ public class ListViewModel extends ViewModel {
 
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final UpdatesCheckStarter mUpdatesCheckStarter;
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -74,7 +76,9 @@ public class ListViewModel extends ViewModel {
                          TimeRepository timeRepository,
                          AppPreferences appPreferences,
                          PreviewDownloadStarter previewDownloadStarter,
-                         DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+                         DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                         UpdatesCheckStarter updatesCheckStarter
+    ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
@@ -82,6 +86,7 @@ public class ListViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mUpdatesCheckStarter = updatesCheckStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
@@ -147,8 +152,10 @@ public class ListViewModel extends ViewModel {
 
         if (0 == mCloudItemRepository.getExistingItemsCount())
             loadInitialList();
-        else
-            loadNewItems();
+        else {
+//            loadNewItems();
+            checkForNewItems();
+        }
     }
 
     public void clearDB() {
@@ -227,6 +234,9 @@ public class ListViewModel extends ViewModel {
         );
     }
 
+    private void checkForNewItems() {
+        mUpdatesCheckStarter.startUpdatesChecking();
+    }
 
 
     // Метод сохранения временных меток

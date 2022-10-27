@@ -8,6 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.UpdatesCheckStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
@@ -21,6 +22,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final AppPreferences mAppPreferences;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final UpdatesCheckStarter mUpdatesCheckStarter;
 
     public ListViewModelFactory(CloudItemRepository cloudItemRepository,
                                 ImageDownloadManager imageDownloadManager,
@@ -28,7 +30,9 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                                 TimeRepository timeRepository,
                                 AppPreferences appPreferences,
                                 PreviewDownloadStarter previewDownloadStarter,
-                                DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+                                DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                UpdatesCheckStarter updatesCheckStarter
+    ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
@@ -36,6 +40,7 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
         mAppPreferences = appPreferences;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mUpdatesCheckStarter = updatesCheckStarter;
     }
 
     @NonNull @Override
@@ -47,7 +52,8 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                 mTimeRepository,
                 mAppPreferences,
                 mPreviewDownloadStarter,
-                mDownloadLinkLoadingStarter
+                mDownloadLinkLoadingStarter,
+                mUpdatesCheckStarter
         );
     }
 }

@@ -41,6 +41,8 @@ public class UpdatesCheckWorker2 extends Worker {
         assert null != resourceKey;
 
         final int offset = mCloudItemRepository.getExistingItemsCount();
+        assert offset > 0;
+
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey, null);
 
         try {

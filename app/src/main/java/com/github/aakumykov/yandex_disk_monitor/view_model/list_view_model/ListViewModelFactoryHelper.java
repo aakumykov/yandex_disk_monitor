@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.UpdatesCheckStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
@@ -57,6 +58,8 @@ public class ListViewModelFactoryHelper {
 
         DownloadLinkLoadingStarter downloadLinkLoadingStarter = new DownloadLinkLoadingStarter(workManager);
 
+        UpdatesCheckStarter updatesCheckStarter = new UpdatesCheckStarter(workManager);
+
         return new ListViewModelFactory(
                 cloudItemRepository,
                 imageDownloadManager,
@@ -64,7 +67,8 @@ public class ListViewModelFactoryHelper {
                 timeRepository,
                 appPreferences,
                 previewDownloadStarter,
-                downloadLinkLoadingStarter
+                downloadLinkLoadingStarter,
+                updatesCheckStarter
         );
     }
 }
