@@ -78,10 +78,14 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
 
     private <T> EditTextPreference editTextPreference(@StringRes int keyResource, @StringRes int titleResource, T defaultValue) {
         EditTextPreference editTextPreference = new EditTextPreference(mContext);
+
+        editTextPreference.setDialogTitle(titleResource);
+
         editTextPreference.setKey(string(keyResource));
         editTextPreference.setTitle(string(titleResource));
         editTextPreference.setDefaultValue(defaultValue);
         editTextPreference.setSummaryProvider(EditTextPreference.SimpleSummaryProvider.getInstance());
+
         return editTextPreference;
     }
 
