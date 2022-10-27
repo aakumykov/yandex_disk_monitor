@@ -11,6 +11,7 @@ import com.yandex.disk.rest.json.Resource;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import io.reactivex.Single;
@@ -79,8 +80,11 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         final long fetchTime = new Date().getTime();
 
+        final String id = UUID.randomUUID().toString();
+
         return new CloudItem(
                 resource.getName(),
+                id,
                 resource.isDir(),
                 resource.getPublicKey(),
                 resource.getPath().getPath(),
