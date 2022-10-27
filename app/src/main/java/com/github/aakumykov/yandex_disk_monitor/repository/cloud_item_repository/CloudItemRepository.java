@@ -146,12 +146,24 @@ public class CloudItemRepository {
     }
 
 
+    public void setDownloadLinkState(String cloudItemName, OpState opState) {
+        mItemsDAO.setDownloadLinkState(cloudItemName, opState);
+    }
+
     public void setDownloadLinkState(CloudItem cloudItem, OpState opState) {
         mItemsDAO.setDownloadLinkState(cloudItem.name, opState);
     }
 
+    public void setDownloadLink(String cloudItemName, String url) {
+        mItemsDAO.setDownloadLink(cloudItemName, url);
+    }
+
     public void setDownloadLink(CloudItem cloudItem, String url) {
         mItemsDAO.setDownloadLink(cloudItem.name, url);
+    }
+
+    public void setDownloadLinkError(String cloudItemName, String errorMessage) {
+        mItemsDAO.markDownloadLinkAsError(cloudItemName, errorMessage);
     }
 
     public void setDownloadLinkError(CloudItem cloudItem, String errorMessage) {
