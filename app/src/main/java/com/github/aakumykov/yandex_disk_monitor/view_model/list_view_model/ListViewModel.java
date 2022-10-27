@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
@@ -47,7 +46,6 @@ public class ListViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
 
     private final PreviewDownloadManager mPreviewDownloadManager;
-    private final DownloadLinkManager mDownloadLinkManager;
     private final ImageDownloadManager mImageDownloadManager;
 
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
@@ -74,7 +72,6 @@ public class ListViewModel extends ViewModel {
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          PreviewDownloadManager previewDownloadManager,
-                         DownloadLinkManager downloadLinkManager,
                          ImageDownloadManager imageDownloadManager,
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,
@@ -83,7 +80,6 @@ public class ListViewModel extends ViewModel {
                          DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
-        mDownloadLinkManager = downloadLinkManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
@@ -106,7 +102,6 @@ public class ListViewModel extends ViewModel {
         mCompositeDisposable.dispose();
 
         mPreviewDownloadManager.dispose();
-        mDownloadLinkManager.dispose();
         mImageDownloadManager.dispose();
     }
 
