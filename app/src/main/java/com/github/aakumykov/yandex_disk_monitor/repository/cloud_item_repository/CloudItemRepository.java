@@ -12,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
@@ -19,6 +20,7 @@ import java.io.File;
 import java.util.List;
 
 import io.reactivex.Completable;
+import io.reactivex.Flowable;
 import io.reactivex.Single;
 
 public class CloudItemRepository {
@@ -207,5 +209,9 @@ public class CloudItemRepository {
 
     private static void debugLog(String text) {
         Log.d(DEBUG_TAG, text);
+    }
+
+    public Flowable<List<CloudItemImageInfo>> getImageInfo(int countPerTime) {
+        return mItemsDAO.getCloudItemImageInfoList(countPerTime);
     }
 }

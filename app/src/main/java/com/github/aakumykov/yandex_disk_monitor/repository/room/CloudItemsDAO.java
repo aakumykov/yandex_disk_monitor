@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import java.util.List;
 
 import io.reactivex.Completable;
+import io.reactivex.Flowable;
 import io.reactivex.Single;
 
 @Dao
@@ -170,5 +171,5 @@ public abstract class CloudItemsDAO {
 
 
     @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_state IN ('IDLE','ERROR') LIMIT :limit")
-    public abstract Single<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
+    public abstract Flowable<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
 }
