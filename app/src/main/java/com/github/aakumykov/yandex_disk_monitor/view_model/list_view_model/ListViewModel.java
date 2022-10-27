@@ -32,6 +32,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
@@ -235,7 +236,8 @@ public class ListViewModel extends ViewModel {
     }
 
     private void checkForNewItems() {
-        mUpdatesCheckStarter.startUpdatesChecking();
+        final UUID workId = mUpdatesCheckStarter.startUpdatesChecking();
+
     }
 
 

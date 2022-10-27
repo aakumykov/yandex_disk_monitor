@@ -5,6 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
+import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -48,7 +49,12 @@ public class UpdatesCheckWorker2 extends Worker {
         try {
             List<CloudItem> cloudItemList = mYandexDiskCloudAdapter.getListFromOffset(requestParams, offset).blockingGet();
             mCloudItemRepository.addList(cloudItemList);
-            return Result.success();
+
+            final Data outputData = new Data.Builder()
+                    .putInt(WorkerDataConstants.ITEMS_COUNT, cloudItemList.size())
+                    .build();
+
+            return Result.success(outputData);
 
         } catch (RuntimeException e) {
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);

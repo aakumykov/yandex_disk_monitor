@@ -7,6 +7,8 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker2;
 
+import java.util.UUID;
+
 public class UpdatesCheckStarter {
 
     private static final String TAG = UpdatesCheckStarter.class.getSimpleName();
@@ -16,7 +18,7 @@ public class UpdatesCheckStarter {
         mWorkManager = workManager;
     }
 
-    public void startUpdatesChecking() {
+    public UUID startUpdatesChecking() {
 
         final Constraints constraints = new Constraints.Builder()
 //                .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -30,5 +32,7 @@ public class UpdatesCheckStarter {
                 TAG,
                 ExistingWorkPolicy.KEEP,
                 updatesCheckWorkRequest);
+
+        return updatesCheckWorkRequest.getId();
     }
 }
