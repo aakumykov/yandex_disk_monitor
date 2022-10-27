@@ -175,6 +175,15 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.drawable.ic_probe,
+                        R.string.MENU_ITEM_probe,
+                        true,
+                        () -> {
+//                            mListViewModel.probe()
+                            showToast("Нет проб");
+                        }
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_sort,
                         R.string.MENU_ITEM_sorting,
                         true,

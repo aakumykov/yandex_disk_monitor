@@ -307,4 +307,9 @@ public class ListViewModel extends ViewModel {
     public void setNewItemsTabLastVisitTime(long time) {
         mNewItemsTabLastVisitTime = time;
     }
+
+
+    public void probe() {
+//        mCloudItemRepository.probeCloudItemImageInfo();
+    }
 }

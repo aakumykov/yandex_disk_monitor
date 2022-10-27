@@ -66,5 +66,6 @@
     <string name="PREF_CAT_key_category_view">categoryView</string>
     <string name="PREF_CAT_key_category_updates_checking">categoryUpdatesChecking</string>
     <string name="PREF_CAT_key_monitored_resource">Наблюдаемый ресурс</string>
+    <string name="MENU_ITEM_probe">Проба</string>
 
 </resources>
