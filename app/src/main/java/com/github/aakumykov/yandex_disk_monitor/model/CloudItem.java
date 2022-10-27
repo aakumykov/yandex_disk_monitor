@@ -17,6 +17,9 @@ public class CloudItem {
     public final String name;
 
     @NonNull
+    public final String id;
+
+    @NonNull
     @ColumnInfo(name = "resource_key")
     public final String resourceKey;
 
@@ -89,6 +92,7 @@ public class CloudItem {
 
 
     public CloudItem(@NonNull String name,
+                     @NonNull String id,
                      boolean isDir,
                      @NonNull String resourceKey,
                      @Nullable String resourcePath,
@@ -99,6 +103,7 @@ public class CloudItem {
                      @NonNull String fileName
     ) {
         this.name = name;
+        this.id = id;
         this.isDir = isDir;
         this.resourceKey = resourceKey;
         this.resourcePath = resourcePath;
@@ -113,25 +118,30 @@ public class CloudItem {
         mImageState = OpState.IDLE;
     }
 
-
     @Override
     public String toString() {
         return "CloudItem{" +
                 "name='" + name + '\'' +
+                ", id='" + id + '\'' +
                 ", resourceKey='" + resourceKey + '\'' +
                 ", resourcePath='" + resourcePath + '\'' +
                 ", previewURL='" + previewURL + '\'' +
                 ", cTime=" + cTime +
                 ", mTime=" + mTime +
+                ", fetchTime=" + fetchTime +
                 ", isDir=" + isDir +
                 ", fileName='" + fileName + '\'' +
                 ", mPreviewState=" + mPreviewState +
                 ", mPreviewFilePath='" + mPreviewFilePath + '\'' +
                 ", mPreviewError='" + mPreviewError + '\'' +
+                ", mDownloadLinkState=" + mDownloadLinkState +
+                ", mDownloadLink='" + mDownloadLink + '\'' +
+                ", mDownloadLinkError='" + mDownloadLinkError + '\'' +
+                ", mImageState=" + mImageState +
+                ", mImageFilePath='" + mImageFilePath + '\'' +
+                ", mImageError='" + mImageError + '\'' +
                 '}';
     }
-
-
 
     public boolean hasPreview() {
         return null != mPreviewFilePath;
