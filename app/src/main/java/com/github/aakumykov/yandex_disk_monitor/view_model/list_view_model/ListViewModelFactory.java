@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -16,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 public class ListViewModelFactory implements ViewModelProvider.Factory {
 
     private final CloudItemRepository mCloudItemRepository;
-    private final PreviewDownloadManager mPreviewDownloadManager;
     private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesFetcher mUpdatesFetcher;
     private final TimeRepository mTimeRepository;
@@ -25,7 +23,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
     public ListViewModelFactory(CloudItemRepository cloudItemRepository,
-                                PreviewDownloadManager previewDownloadManager,
                                 ImageDownloadManager imageDownloadManager,
                                 UpdatesFetcher updatesFetcher,
                                 TimeRepository timeRepository,
@@ -33,7 +30,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                                 PreviewDownloadStarter previewDownloadStarter,
                                 DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         mCloudItemRepository = cloudItemRepository;
-        mPreviewDownloadManager = previewDownloadManager;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
@@ -46,7 +42,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         return (T) new ListViewModel(
                 mCloudItemRepository,
-                mPreviewDownloadManager,
                 mImageDownloadManager,
                 mUpdatesFetcher,
                 mTimeRepository,

@@ -13,7 +13,6 @@ import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.Yande
 import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -40,7 +39,6 @@ public class ListViewModelFactoryHelper {
 
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
-        PreviewDownloadManager previewDownloadManager = new PreviewDownloadManager(cloudItemRepository, previewFileRepository, rxFileDownloader);
         ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
 
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
@@ -61,7 +59,6 @@ public class ListViewModelFactoryHelper {
 
         return new ListViewModelFactory(
                 cloudItemRepository,
-                previewDownloadManager,
                 imageDownloadManager,
                 updatesFetcher,
                 timeRepository,
