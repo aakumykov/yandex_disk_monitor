@@ -9,6 +9,7 @@ import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 
 import java.util.List;
 
@@ -58,7 +59,6 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY c_time DESC")
     public abstract LiveData<List<CloudItem>> getNewItemsByTimeReverse(long fromTime);
-
 
 
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
@@ -168,4 +168,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT count(*) FROM cloud_items")
     public abstract Single<Integer> getItemsCountSingle();
 
+
+    @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract Single<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
 }
