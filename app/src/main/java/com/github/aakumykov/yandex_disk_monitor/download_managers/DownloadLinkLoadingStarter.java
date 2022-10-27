@@ -1,10 +1,15 @@
 package com.github.aakumykov.yandex_disk_monitor.download_managers;
 
 import androidx.annotation.NonNull;
+import androidx.work.Data;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.workers.GetDownloadLinkWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.WorkerDataConstants;
 
 public class DownloadLinkLoadingStarter {
 
@@ -20,6 +25,24 @@ public class DownloadLinkLoadingStarter {
         if (OpState.isBusy(cloudItem.getDownloadLinkState()))
             return;
 
+        final Data inputData = new Data.Builder()
+                .putString(WorkerDataConstants.ITEM_NAME, cloudItem.name)
+                .putString(WorkerDataConstants.RESOURCE_KEY, cloudItem.resourceKey)
+                .putString(WorkerDataConstants.RESOURCE_PATH, cloudItem.resourcePath)
+                .build();
 
+        final OneTimeWorkRequest getDownloadLink = new OneTimeWorkRequest
+                .Builder(GetDownloadLinkWorker.class)
+                .setInputData(inputData)
+                .addTag(DOWNLOAD_LINK_GETTING_TAG)
+                .build();
+
+        final String uniqueWorkName = cloudItem.id;
+
+        mWorkManager.enqueueUniqueWork(
+                uniqueWorkName,
+                ExistingWorkPolicy.KEEP,
+                getDownloadLink
+        );
     }
 }
