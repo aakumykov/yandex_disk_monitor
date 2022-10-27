@@ -4,7 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
-import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -240,10 +239,4 @@ public class CloudItem {
         mImageError = imageError;
     }
 
-
-    // Этот метод добавлен для будущего.
-    @Ignore
-    public String getId() {
-        return this.name;
-    }
 }
