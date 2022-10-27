@@ -4,14 +4,12 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.preference.PreferenceManager;
-import androidx.work.Data;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
@@ -38,35 +36,22 @@ import io.reactivex.functions.Function;
 
 public class UpdatesCheckWorker extends RxWorker {
 
-    public static final String EVENT_NEW_ITEMS = "ACTION_NEW_ITEMS";
+    public static final String TAG = UpdatesCheckWorker.class.getSimpleName();
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
+    // TODO: заменить на TAG
     public static final String UNIQUE_WORK_NAME = "CHECK_UPDATES_WORK";
     private static final int SUCCESS_NOTIFICATION_ID = 10;
-
-    // TODO: внедрять зависимости
-    public enum WorkState {
-        IDLE,
-        BUSY,
-        SUCCESS,
-        ERROR
-    }
-
-    public static final String TAG = UpdatesCheckWorker.class.getSimpleName();
-    private static final String KEY_WORK_STATE = "WORK_STATE";
     private final UpdatesFetcher mUpdatesFetcher;
 
 
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(appContext);
-        AppPreferences appPreferences = new SharedAppPreferences(appContext.getResources(), sharedPreferences);
+        AppPreferences appPreferences = new SharedAppPreferences(appContext.getResources(), PreferenceManager.getDefaultSharedPreferences(appContext));
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
         mUpdatesFetcher = new UpdatesFetcher(appPreferences, cloudItemRepository, yandexDiskCloudAdapter);
-
-        setProgressAsync(progressData(WorkState.IDLE));
     }
 
 
@@ -74,19 +59,8 @@ public class UpdatesCheckWorker extends RxWorker {
     public Single<Result> createWork() {
 
         return mUpdatesFetcher.fetchNewPhotoWithNames()
-                .doOnSubscribe(d -> {
-                    setProgressAsync(progressData(WorkState.BUSY));
-                })
-                .doOnSuccess(arg -> {
-                    setProgressAsync(progressData(WorkState.SUCCESS));
-                })
                 .doOnError(e -> {
-                    setProgressAsync(progressData(WorkState.ERROR));
-
                     Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-
-//                    showErrorNotification(new SimpleTextMessage(R.string.error_checking_updates),
-//                            ExceptionUtils.getErrorMessage(e));
                 })
                 .flatMap(new Function<List<String>, SingleSource<? extends Result>>() {
                     @Override
@@ -98,11 +72,7 @@ public class UpdatesCheckWorker extends RxWorker {
                             showSuccessNotification(itemsNameList);
                         }
 
-                        final Data outputData = new Data.Builder()
-                                .putInt(UpdatesFetcher.KEY_NEW_ITEMS_COUNT, count)
-                                .build();
-
-                        return Single.just(Result.success(outputData));
+                        return Single.just(Result.success());
                     }
                 });
 
@@ -147,11 +117,6 @@ public class UpdatesCheckWorker extends RxWorker {
 
     private void displayNotification(int id, Notification notification) {
         NotificationManagerCompat.from(getApplicationContext()).notify(id, notification);
-    }
-
-
-    private Data progressData(@NonNull WorkState workState) {
-        return new Data.Builder().putString(KEY_WORK_STATE, workState.name()).build();
     }
 
 
