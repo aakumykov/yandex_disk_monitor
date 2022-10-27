@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadManager;
@@ -68,6 +69,7 @@ public class ListViewModel extends ViewModel {
     private long mNewItemsTabLastVisitTime;
 
     private final PreviewDownloadStarter mPreviewDownloadStarter;
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -77,8 +79,8 @@ public class ListViewModel extends ViewModel {
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,
                          AppPreferences appPreferences,
-                         PreviewDownloadStarter previewDownloadStarter
-    ) {
+                         PreviewDownloadStarter previewDownloadStarter,
+                         DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadManager = previewDownloadManager;
         mDownloadLinkManager = downloadLinkManager;
@@ -87,6 +89,7 @@ public class ListViewModel extends ViewModel {
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
         mPreviewDownloadStarter = previewDownloadStarter;
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
@@ -254,7 +257,7 @@ public class ListViewModel extends ViewModel {
                 mPreviewDownloadStarter.loadPreviewFor(cloudItem);
 
             if (!cloudItem.hasDownloadLink())
-                mDownloadLinkManager.fetchDownloadURLFor(cloudItem);
+                mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 
             if (!cloudItem.hasImage())
                     mImageDownloadManager.downloadImageForItem(cloudItem);
