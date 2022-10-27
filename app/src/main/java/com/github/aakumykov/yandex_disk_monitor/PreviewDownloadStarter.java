@@ -32,7 +32,8 @@ public class PreviewDownloadStarter {
 
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConstants.SOURCE_URL, cloudItem.previewURL)
-                .putString(WorkerDataConstants.CLOUD_ITEM_NAME, name)
+                .putString(WorkerDataConstants.ITEM_NAME, name)
+                .putString(WorkerDataConstants.ITEM_ID, name)
                 .build();
 
         final OneTimeWorkRequest downloadPreviewFile = new OneTimeWorkRequest
@@ -41,7 +42,7 @@ public class PreviewDownloadStarter {
                 .addTag(PREVIEW_DOWNLOADING_TAG)
                 .build();
 
-        final String uniqueWorkName = cloudItem.getId();
+        final String uniqueWorkName = cloudItem.id;
 
         mWorkManager.enqueueUniqueWork(
                 uniqueWorkName,
