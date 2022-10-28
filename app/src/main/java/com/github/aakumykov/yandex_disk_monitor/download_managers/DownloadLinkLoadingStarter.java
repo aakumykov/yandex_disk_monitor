@@ -6,10 +6,10 @@ import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.workers.DownloadLinkDownloadingWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.WorkerDataConstants;
 
 public class DownloadLinkLoadingStarter {
 

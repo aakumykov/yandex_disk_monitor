@@ -2,7 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.utils;
 
 import androidx.work.Data;
 
-import com.github.aakumykov.yandex_disk_monitor.workers.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
 
 public class WorkerDataHelper {
 
