@@ -19,13 +19,13 @@ import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Resource;
 
-public class GetDownloadLinkWorker extends Worker {
+public class DownloadLinkDownloadingWorker extends Worker {
 
-    private static final String TAG = GetDownloadLinkWorker.class.getSimpleName();
+    private static final String TAG = DownloadLinkDownloadingWorker.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     private final CloudAdapter<Resource> mYandexDiskCloudAdapter;
 
-    public GetDownloadLinkWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
+    public DownloadLinkDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
 
         mCloudItemRepository = CloudItemRepository.getInstance(context);
