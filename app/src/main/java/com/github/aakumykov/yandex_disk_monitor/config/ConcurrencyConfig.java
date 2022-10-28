@@ -2,5 +2,5 @@ package com.github.aakumykov.yandex_disk_monitor.config;
 
 public class ConcurrencyConfig {
     public static final int IMAGE_DOWNLOADING_PARALLELISM = 2;
-    public static final int PREVIEW_DOWNLOADING_PARALLELISM = 5;
+    public static final int PREVIEW_DOWNLOADING_PARALLELISM = 2;
 }

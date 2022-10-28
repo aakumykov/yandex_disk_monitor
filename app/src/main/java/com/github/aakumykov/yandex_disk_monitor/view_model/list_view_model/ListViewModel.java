@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
@@ -85,7 +86,7 @@ public class ListViewModel extends ViewModel {
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
-        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
+        subscribeToListChanges();
     }
 
 
@@ -93,6 +94,7 @@ public class ListViewModel extends ViewModel {
     protected void onCleared() {
         super.onCleared();
         mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
+        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
         mCompositeDisposable.dispose();
     }
 
@@ -232,6 +234,19 @@ public class ListViewModel extends ViewModel {
 
 
     // Метод внутренней подписки на List<CloudItem>
+    private void subscribeToListChanges() {
+//        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
+
+        mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
+    }
+
+    private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> cloudItemPreviewInfoList) {
+//        Log.d(TAG, ""+cloudItemPreviewInfoList.size());
+
+        for (CloudItemPreviewInfo cloudItemPreviewInfo : cloudItemPreviewInfoList)
+            mPreviewDownloadStarter.loadPreviewFor(cloudItemPreviewInfo);
+    }
+
     private void onItemListChanged(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
 

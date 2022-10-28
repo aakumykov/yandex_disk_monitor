@@ -8,11 +8,11 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.config.ConcurrencyConfig;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
@@ -21,7 +21,6 @@ import java.io.File;
 import java.util.List;
 
 import io.reactivex.Completable;
-import io.reactivex.Flowable;
 import io.reactivex.Single;
 
 public class CloudItemRepository {
@@ -224,11 +223,8 @@ public class CloudItemRepository {
         Log.d(DEBUG_TAG, text);
     }
 
-    public Flowable<List<CloudItemImageInfo>> getImageInfo(int countPerTime) {
-        return mItemsDAO.getCloudItemImageInfoList(countPerTime);
-    }
 
-    public List<CloudItemPreviewInfo> getItemsWithoutPreview(int limit) {
-        return mItemsDAO.getItemsWithoutPreview(limit);
+    public LiveData<List<CloudItemPreviewInfo>> getPreviewNeedingItems() {
+        return mItemsDAO.getItemsWithoutPreviewLiveData(ConcurrencyConfig.PREVIEW_DOWNLOADING_PARALLELISM);
     }
 }

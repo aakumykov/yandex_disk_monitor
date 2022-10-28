@@ -175,6 +175,6 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE image_file_path = 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract Flowable<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE preview_url = 'null' AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
-    public abstract List<CloudItemPreviewInfo> getItemsWithoutPreview(int limit);
+    @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 }
