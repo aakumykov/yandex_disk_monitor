@@ -44,9 +44,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = (null != params.path) ?
-                webApi().getPublicResourceInfo(params.resourceKey, params.path, DEFAULT_SORTING_FIELD) :
-                webApi().getPublicResourceInfo(params.resourceKey, DEFAULT_SORTING_FIELD);
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfo(
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
@@ -56,9 +55,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = (null != params.path) ?
-                webApi().getPublicResourceInfoFromOffset(params.resourceKey, DEFAULT_SORTING_FIELD, offset) :
-                webApi().getPublicResourceInfoFromOffset(params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset);
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfoFromOffset(
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
