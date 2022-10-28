@@ -29,7 +29,7 @@ public class SharedAppPreferences implements AppPreferences {
 
     @Override
     public long getUpdatesCheckInterval() {
-        return mSharedPreferences.getLong(
+        return mSharedPreferences.getInt(
                 string(R.string.PREF_KEY_updates_checking_interval),
                 mResources.getInteger(R.integer.default_updates_check_interval));
     }

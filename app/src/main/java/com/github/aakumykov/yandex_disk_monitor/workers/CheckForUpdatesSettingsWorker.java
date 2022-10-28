@@ -75,9 +75,11 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
                 .setRequiresBatteryNotLow(true)
                 .build();
 
+        final long updateCheckInterval = mAppPreferences.getUpdatesCheckInterval();
+
         return new PeriodicWorkRequest.Builder(
                 UpdatesCheckWorker.class,
-                mAppPreferences.getUpdatesCheckInterval(),
+                updateCheckInterval,
                 TimeUnit.MINUTES,
                 MIN_PERIODIC_FLEX_MILLIS,
                 TimeUnit.MILLISECONDS
