@@ -24,14 +24,14 @@ import com.squareup.picasso.RequestCreator;
 
 import java.io.File;
 
-public class CloudItemViewHolder extends RecyclerView.ViewHolder {
+public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
-    private static final String TAG = CloudItemViewHolder.class.getSimpleName();
+    private static final String TAG = ListItemViewHolder.class.getSimpleName();
     private final ImageView stateView;
     private final ImageView imageView;
     private final TextView titleView;
 
-    public CloudItemViewHolder(@NonNull View itemView) {
+    public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
         this.stateView = itemView.findViewById(R.id.stateView);
         this.imageView = itemView.findViewById(R.id.imageView);

@@ -22,7 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.CloudItemAdapter;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
@@ -40,7 +40,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     private FragmentListBinding mViewBinding;
     private ListViewModel mViewModel;
-    private CloudItemAdapter mAdapter; // TODO: ListAdapter
+    private ListAdapter mAdapter; // TODO: ListAdapter
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
 
@@ -55,7 +55,7 @@ public abstract class ListFragment extends BasicFragment implements
         mViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
-        mAdapter = new CloudItemAdapter(requireContext(), this);
+        mAdapter = new ListAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
         mScreenPreferences = new ScreenPreferences(

@@ -15,26 +15,26 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CloudItemAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
+public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final Context mContext;
     private final ItemClickListener mItemClickListener;
 
 
-    public CloudItemAdapter(Context context, ItemClickListener itemClickListener) {
+    public ListAdapter(Context context, ItemClickListener itemClickListener) {
         mContext = context;
         mItemClickListener = itemClickListener;
     }
 
     @NonNull @Override
-    public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ListItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new CloudItemViewHolder(view);
+        return new ListItemViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull CloudItemViewHolder viewHolder, int position) {
+    public void onBindViewHolder(@NonNull ListItemViewHolder viewHolder, int position) {
 
         CloudItem cloudItem = mItemList.get(position);
 
