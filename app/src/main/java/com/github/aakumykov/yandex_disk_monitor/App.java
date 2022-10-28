@@ -7,8 +7,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.room.Room;
 
-import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 
@@ -38,8 +38,8 @@ public class App extends Application {
     }
 
     private void prepareCacheDirs() {
-        createCacheDirIfNotExists(CacheConfig.PREVIEW_DIR_NAME);
-        createCacheDirIfNotExists(CacheConfig.IMAGE_DIR_NAME);
+        createCacheDirIfNotExists(DirsConfig.PREVIEW_DIR_NAME);
+        createCacheDirIfNotExists(DirsConfig.IMAGE_DIR_NAME);
     }
 
     private void saveLaunchTime() {

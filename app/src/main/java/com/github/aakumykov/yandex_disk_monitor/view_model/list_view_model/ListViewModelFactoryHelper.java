@@ -10,9 +10,10 @@ import com.github.aakumykov.yandex_disk_monitor.SharedPrefsTimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -29,10 +30,10 @@ public class ListViewModelFactoryHelper {
 
         RxFileDownloader rxFileDownloader = RxFileDownloader.createDefault();
 
-        File previewDir = new File(context.getCacheDir(), CacheConfig.PREVIEW_DIR_NAME);
-        File imagesDir = new File(context.getCacheDir(), CacheConfig.IMAGE_DIR_NAME);
+        File previewDir = new File(context.getCacheDir(), DirsConfig.PREVIEW_DIR_NAME);
+        File imagesDir = new File(context.getCacheDir(), DirsConfig.IMAGE_DIR_NAME);
 
-        PreviewFileRepository previewFileRepository = PreviewFileRepository.getInstance(previewDir);
+        PreviewFileRepository previewFileRepository = new PreviewFileRepository(previewDir);
         ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
@@ -53,9 +54,10 @@ public class ListViewModelFactoryHelper {
         TimeRepository timeRepository = SharedPrefsTimeRepository.getInstance(context);
 
         WorkManager workManager = WorkManager.getInstance(context);
-        PreviewDownloadStarter previewDownloadStarter = new PreviewDownloadStarter(workManager);
 
+        PreviewDownloadStarter previewDownloadStarter = new PreviewDownloadStarter(workManager);
         DownloadLinkLoadingStarter downloadLinkLoadingStarter = new DownloadLinkLoadingStarter(workManager);
+        ImageDownloadingStarter imageDownloadingStarter = new ImageDownloadingStarter(workManager);
 
         return new ListViewModelFactory(
                 cloudItemRepository,
@@ -64,7 +66,8 @@ public class ListViewModelFactoryHelper {
                 timeRepository,
                 appPreferences,
                 previewDownloadStarter,
-                downloadLinkLoadingStarter
+                downloadLinkLoadingStarter,
+                imageDownloadingStarter
         );
     }
 }

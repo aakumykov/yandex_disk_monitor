@@ -13,7 +13,9 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
+import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -66,7 +68,7 @@ public class ListViewModel extends ViewModel {
 
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
-
+    private final ImageDownloadingStarter mImageDownloadingStarter;
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          ImageDownloadManager imageDownloadManager,
@@ -74,7 +76,9 @@ public class ListViewModel extends ViewModel {
                          TimeRepository timeRepository,
                          AppPreferences appPreferences,
                          PreviewDownloadStarter previewDownloadStarter,
-                         DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+                         DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                         ImageDownloadingStarter imageDownloadingStarter
+    ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
@@ -82,6 +86,7 @@ public class ListViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mImageDownloadingStarter = imageDownloadingStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 
@@ -244,13 +249,17 @@ public class ListViewModel extends ViewModel {
                 continue;
 
             if (!cloudItem.hasPreview())
-                mPreviewDownloadStarter.loadPreviewFor(cloudItem);
+                if (!OpState.isBusy(cloudItem.getPreviewState()))
+                    mPreviewDownloadStarter.loadPreviewFor(cloudItem);
 
             if (!cloudItem.hasDownloadLink())
-                mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+                if (!OpState.isBusy(cloudItem.getDownloadLinkState()))
+                    mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 
-            if (!cloudItem.hasImage())
-                    mImageDownloadManager.downloadImageForItem(cloudItem);
+            // TODO:  && cloudItem.imageErrorCount() < 5
+            if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
+                if (!OpState.isBusy(cloudItem.getImageState()))
+                    mImageDownloadingStarter.loadImageFor(cloudItem);
         }
     }
 

@@ -6,16 +6,7 @@ import java.io.File;
 
 public class PreviewFileRepository extends BasicFileRepository {
 
-    private static volatile PreviewFileRepository sOurInstance;
-
-    public synchronized static PreviewFileRepository getInstance(@NonNull File previewDir) {
-        if (null == sOurInstance)
-            sOurInstance = new PreviewFileRepository(previewDir);
-        return sOurInstance;
-    }
-
-    private PreviewFileRepository(@NonNull File rootDir) {
+    public PreviewFileRepository(@NonNull File rootDir) {
         super(rootDir);
     }
-
 }

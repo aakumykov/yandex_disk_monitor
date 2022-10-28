@@ -10,7 +10,7 @@ import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.github.aakumykov.yandex_disk_monitor.config.CacheConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -31,11 +31,11 @@ public class PreviewDownloadingWorker extends Worker {
     public PreviewDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
 
+        final File previewDir = new File(context.getCacheDir(), DirsConfig.PREVIEW_DIR_NAME);
+
         mCloudItemRepository = CloudItemRepository.getInstance(context);
         mRxFileDownloader = RxFileDownloader.createDefault();
-
-        final File previewDir = new File(context.getCacheDir(), CacheConfig.PREVIEW_DIR_NAME);
-        mPreviewFileRepository = PreviewFileRepository.getInstance(previewDir);
+        mPreviewFileRepository = new PreviewFileRepository(previewDir);
     }
 
     @NonNull @Override

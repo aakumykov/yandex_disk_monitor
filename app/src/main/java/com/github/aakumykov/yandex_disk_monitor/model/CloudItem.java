@@ -239,4 +239,5 @@ public class CloudItem {
         mImageError = imageError;
     }
 
+
 }

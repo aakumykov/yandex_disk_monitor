@@ -174,15 +174,27 @@ public class CloudItemRepository {
     }
 
     public void markAsImageLoadingBusy(CloudItem cloudItem) {
-        mItemsDAO.markAsImageLoadingBusy(cloudItem);
+        mItemsDAO.markAsImageLoadingBusy(cloudItem.name);
+    }
+
+    public void markAsImageLoadingBusy(String cloudItemName) {
+        mItemsDAO.markAsImageLoadingBusy(cloudItemName);
     }
 
     public void markAsImageLoadingSuccess(CloudItem cloudItem, File file) {
-        mItemsDAO.markAsImageLoadingSuccess(cloudItem.name, file.getAbsolutePath());
+        markAsImageLoadingSuccess(cloudItem.name, file);
+    }
+
+    public void markAsImageLoadingSuccess(String cloudItemName, File file) {
+        mItemsDAO.markAsImageLoadingSuccess(cloudItemName, file.getAbsolutePath());
     }
 
     public void markAsImageLoadingError(CloudItem cloudItem, String errorMessage) {
         mItemsDAO.markAsImageLoadingError(cloudItem.name, errorMessage);
+    }
+
+    public void markAsImageLoadingError(String cloudItemName, String errorMessage) {
+        mItemsDAO.markAsImageLoadingError(cloudItemName, errorMessage);
     }
 
     public CloudItem getNewestItem() {

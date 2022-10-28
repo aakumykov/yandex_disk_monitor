@@ -7,4 +7,5 @@ public class WorkerDataConstants {
     public static final String ITEM_ID = "ITEM_ID";
     public static final String RESOURCE_KEY = "RESOURCE_KEY";
     public static final String RESOURCE_PATH = "RESOURCE_PATH";
+    public static final String FILE_NAME = "TARGET_FILE_NAME";
 }

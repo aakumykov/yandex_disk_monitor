@@ -13,7 +13,6 @@ public abstract class BasicFileRepository  {
     @NonNull
     private final File mRootDir;
 
-
     public BasicFileRepository(@NonNull File rootDir) {
         mRootDir = rootDir;
     }

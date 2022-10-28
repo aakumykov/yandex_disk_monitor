@@ -133,8 +133,8 @@ public abstract class CloudItemsDAO {
 
 
     @Transaction @Update
-    public void markAsImageLoadingBusy(CloudItem cloudItem) {
-        setImageState(cloudItem.name, OpState.BUSY);
+    public void markAsImageLoadingBusy(String cloudItemName) {
+        setImageState(cloudItemName, OpState.BUSY);
     }
 
     @Query("UPDATE cloud_items SET image_state = :opState WHERE name = :cloudItemName")
@@ -171,9 +171,10 @@ public abstract class CloudItemsDAO {
     public abstract Single<Integer> getItemsCountSingle();
 
 
-    @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_state IN ('IDLE','ERROR') LIMIT :limit")
+//    @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_file_path = 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE image_file_path = 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract Flowable<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE preview_url = 'null' AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract List<CloudItemPreviewInfo> getItemsWithoutPreview(int limit);
 }
