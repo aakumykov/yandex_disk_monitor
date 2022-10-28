@@ -32,6 +32,8 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
@@ -171,16 +173,22 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onItemStateClicked(CloudItem cloudItem) {
 
-        /*if (cloudItem.hasError()) {
+        String errorMessage = null;
 
-            String errorMessage = cloudItem.errorMessage;
+        final String imageError = cloudItem.getImageError();
+        final String previewError = cloudItem.getPreviewError();
+        final String downloadLinkError = cloudItem.getDownloadLinkError();
 
-            if (null == errorMessage)
-                errorMessage = string(R.string.CLOUD_ITEM_unknown_error);
+        if (null != imageError)
+            errorMessage = imageError;
+        else if (null != previewError)
+            errorMessage = previewError;
+        else if (null != downloadLinkError)
+            errorMessage = downloadLinkError;
 
-            Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
-                    .show();
-        }*/
+        if (null != errorMessage)
+            Snackbar.make(mViewBinding.getRoot(), errorMessage,
+                    BaseTransientBottomBar.LENGTH_LONG).show();
     }
 
 
