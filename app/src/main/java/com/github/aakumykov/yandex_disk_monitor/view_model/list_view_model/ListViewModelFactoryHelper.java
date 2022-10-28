@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
 
 import android.content.Context;
 
-import androidx.preference.PreferenceManager;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.SharedPrefsTimeRepository;
@@ -22,7 +21,7 @@ public class ListViewModelFactoryHelper {
 
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
-        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), PreferenceManager.getDefaultSharedPreferences(context));
+        AppPreferences appPreferences = new SharedAppPreferences(context);
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(
                 appPreferences,

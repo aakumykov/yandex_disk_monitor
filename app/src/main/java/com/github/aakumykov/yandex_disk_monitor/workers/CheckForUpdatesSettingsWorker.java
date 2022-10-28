@@ -6,7 +6,6 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.preference.PreferenceManager;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.NetworkType;
@@ -29,7 +28,7 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
 
     public CheckForUpdatesSettingsWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
-        mAppPreferences = new SharedAppPreferences(context.getResources(), PreferenceManager.getDefaultSharedPreferences(context));
+        mAppPreferences = new SharedAppPreferences(context);
     }
 
 

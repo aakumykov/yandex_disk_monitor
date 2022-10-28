@@ -9,7 +9,6 @@ import androidx.annotation.StringRes;
 import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -32,7 +31,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
 
         mContext = requireContext();
 
-        mAppPreferences = new SharedAppPreferences(mContext.getResources(), PreferenceManager.getDefaultSharedPreferences(requireContext()));
+        mAppPreferences = new SharedAppPreferences(mContext);
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
 

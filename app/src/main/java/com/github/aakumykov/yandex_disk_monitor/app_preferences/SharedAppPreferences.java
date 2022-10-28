@@ -1,10 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
@@ -14,9 +16,9 @@ public class SharedAppPreferences implements AppPreferences {
     private final Resources mResources;
     private final SharedPreferences mSharedPreferences;
 
-    public SharedAppPreferences(Resources resources,  SharedPreferences sharedPreferences) {
-        mResources = resources;
-        mSharedPreferences = sharedPreferences;
+    public SharedAppPreferences(Context context) {
+        mResources = context.getResources();
+        mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
 
