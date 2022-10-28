@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -16,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 public class ListViewModelFactory implements ViewModelProvider.Factory {
 
     private final CloudItemRepository mCloudItemRepository;
-    private final ImageDownloadManager mImageDownloadManager;
     private final UpdatesFetcher mUpdatesFetcher;
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
@@ -25,7 +23,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     private final ImageDownloadingStarter mImageDownloadingStarter;
 
     public ListViewModelFactory(CloudItemRepository cloudItemRepository,
-                                ImageDownloadManager imageDownloadManager,
                                 UpdatesFetcher updatesFetcher,
                                 TimeRepository timeRepository,
                                 AppPreferences appPreferences,
@@ -34,7 +31,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
                                 ImageDownloadingStarter imageDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
-        mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
@@ -47,7 +43,6 @@ public class ListViewModelFactory implements ViewModelProvider.Factory {
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         return (T) new ListViewModel(
                 mCloudItemRepository,
-                mImageDownloadManager,
                 mUpdatesFetcher,
                 mTimeRepository,
                 mAppPreferences,

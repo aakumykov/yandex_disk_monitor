@@ -12,7 +12,6 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPrefere
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -40,8 +39,6 @@ public class ListViewModelFactoryHelper {
 
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
 
-        ImageDownloadManager imageDownloadManager = new ImageDownloadManager(cloudItemRepository, imageFileRepository, rxFileDownloader);
-
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
 
         AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
@@ -61,7 +58,6 @@ public class ListViewModelFactoryHelper {
 
         return new ListViewModelFactory(
                 cloudItemRepository,
-                imageDownloadManager,
                 updatesFetcher,
                 timeRepository,
                 appPreferences,

@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadManager;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -46,8 +45,6 @@ public class ListViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
 
-    private final ImageDownloadManager mImageDownloadManager;
-
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
     private final UpdatesFetcher mUpdatesFetcher;
 
@@ -71,7 +68,6 @@ public class ListViewModel extends ViewModel {
     private final ImageDownloadingStarter mImageDownloadingStarter;
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
-                         ImageDownloadManager imageDownloadManager,
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,
                          AppPreferences appPreferences,
@@ -80,7 +76,6 @@ public class ListViewModel extends ViewModel {
                          ImageDownloadingStarter imageDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
-        mImageDownloadManager = imageDownloadManager;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;
@@ -97,12 +92,8 @@ public class ListViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-
         mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
-
         mCompositeDisposable.dispose();
-
-        mImageDownloadManager.dispose();
     }
 
 
