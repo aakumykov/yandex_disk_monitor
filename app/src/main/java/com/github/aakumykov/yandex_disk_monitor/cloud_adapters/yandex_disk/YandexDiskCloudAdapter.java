@@ -55,7 +55,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = webApi().getPublicResourceInfoFromOffset(
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithOffset(
                 params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
