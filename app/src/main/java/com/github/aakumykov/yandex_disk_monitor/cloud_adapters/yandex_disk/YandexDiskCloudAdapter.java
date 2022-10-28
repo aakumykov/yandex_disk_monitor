@@ -26,6 +26,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
     private static final String DEFAULT_BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
+    private static final String DEFAULT_SORTING_FIELD = "-created"; // "-" означает "в обратном порядке"
     @NonNull private final String mBaseURL;
 
 
@@ -43,12 +44,9 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        final String resourceKey = params.resourceKey;
-        final String deeperPath = params.path;
-
-        Single<Resource> resourceSingle = (null != deeperPath) ?
-                webApi().getPublicResourceInfo(resourceKey, deeperPath) :
-                webApi().getPublicResourceInfo(resourceKey);
+        Single<Resource> resourceSingle = (null != params.path) ?
+                webApi().getPublicResourceInfo(params.resourceKey, params.path, DEFAULT_SORTING_FIELD) :
+                webApi().getPublicResourceInfo(params.resourceKey, DEFAULT_SORTING_FIELD);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
@@ -59,8 +57,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
         Single<Resource> resourceSingle = (null != params.path) ?
-                webApi().getPublicResourceInfoFromOffset(params.resourceKey, "created", offset) :
-                webApi().getPublicResourceInfoFromOffset(params.resourceKey, params.path, "created", offset);
+                webApi().getPublicResourceInfoFromOffset(params.resourceKey, DEFAULT_SORTING_FIELD, offset) :
+                webApi().getPublicResourceInfoFromOffset(params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }

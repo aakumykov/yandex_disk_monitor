@@ -10,11 +10,13 @@ import retrofit2.http.Query;
 public interface YandexDiskWebApi {
 
     @GET("public/resources")
-    Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey);
+    Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey,
+                                           @Query("sort") String sortByField);
 
     @GET("public/resources")
-    Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey, @Query("path") String path);
-
+    Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey,
+                                           @Query("path") String path,
+                                           @Query("sort") String sortByField);
 
     @GET("public/resources")
     Single<Resource> getPublicResourceInfoFromOffset(@Query("public_key") String publicKey,
