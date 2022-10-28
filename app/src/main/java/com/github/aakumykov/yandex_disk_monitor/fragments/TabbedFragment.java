@@ -11,7 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
-import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.Operation;
 import androidx.work.WorkManager;
@@ -32,7 +31,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker2;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -250,15 +248,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private void onProbeMenuItemClicked() {
 //        mListViewModel.probe()
-//        showToast("Нет проб");
-
-        OneTimeWorkRequest updatesCheck = new OneTimeWorkRequest
-                .Builder(UpdatesCheckWorker2.class)
-                .build();
-
-        WorkManager.getInstance(requireContext())
-                .beginUniqueWork("uc", ExistingWorkPolicy.KEEP, updatesCheck)
-                .enqueue();
+        showToast("Нет проб");
     }
 
 
