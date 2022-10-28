@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
@@ -213,5 +214,9 @@ public class CloudItemRepository {
 
     public Flowable<List<CloudItemImageInfo>> getImageInfo(int countPerTime) {
         return mItemsDAO.getCloudItemImageInfoList(countPerTime);
+    }
+
+    public List<CloudItemPreviewInfo> getItemsWithoutPreview(int limit) {
+        return mItemsDAO.getItemsWithoutPreview(limit);
     }
 }

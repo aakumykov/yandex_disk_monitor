@@ -10,6 +10,7 @@ import androidx.room.Update;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 
 import java.util.List;
 
@@ -172,4 +173,7 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract Flowable<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
+
+    @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract List<CloudItemPreviewInfo> getItemsWithoutPreview(int limit);
 }
