@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 import androidx.work.WorkManager;
@@ -10,38 +9,20 @@ import com.github.aakumykov.yandex_disk_monitor.SharedPrefsTimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
-import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
-
-import java.io.File;
 
 public class ListViewModelFactoryHelper {
 
     public static ListViewModelFactory create(Context context) {
 
-        RxFileDownloader rxFileDownloader = RxFileDownloader.createDefault();
-
-        File previewDir = new File(context.getCacheDir(), DirsConfig.PREVIEW_DIR_NAME);
-        File imagesDir = new File(context.getCacheDir(), DirsConfig.IMAGE_DIR_NAME);
-
-        PreviewFileRepository previewFileRepository = new PreviewFileRepository(previewDir);
-        ImageFileRepository imageFileRepository = new ImageFileRepository(imagesDir);
-
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(context);
-
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
-
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-
-        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), sharedPreferences);
+        AppPreferences appPreferences = new SharedAppPreferences(context.getResources(), PreferenceManager.getDefaultSharedPreferences(context));
 
         UpdatesFetcher updatesFetcher = new UpdatesFetcher(
                 appPreferences,
