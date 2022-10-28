@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.download_managers;
+package com.github.aakumykov.yandex_disk_monitor.download_starters;
 
 import androidx.annotation.NonNull;
 import androidx.work.Data;

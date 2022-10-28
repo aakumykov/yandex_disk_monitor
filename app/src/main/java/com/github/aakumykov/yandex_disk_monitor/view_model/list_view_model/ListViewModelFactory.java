@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.ImageDownloadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_managers.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLoadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
