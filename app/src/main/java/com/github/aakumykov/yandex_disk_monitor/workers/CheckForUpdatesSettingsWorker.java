@@ -6,7 +6,9 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import androidx.work.WorkerParameters;
@@ -69,6 +71,11 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
                 string(R.string.PREF_KEY_updates_checking_interval),
                 defaultInterval);
 
+        final Constraints constraints = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
+                .build();
+
         return new PeriodicWorkRequest.Builder(
                 UpdatesCheckWorker.class,
                 updatesCheckInterval,
@@ -76,6 +83,7 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
                 MIN_PERIODIC_FLEX_MILLIS,
                 TimeUnit.MILLISECONDS
         )
+                .setConstraints(constraints)
                 .addTag(UpdatesCheckWorker.TAG)
                 .build();
     }
