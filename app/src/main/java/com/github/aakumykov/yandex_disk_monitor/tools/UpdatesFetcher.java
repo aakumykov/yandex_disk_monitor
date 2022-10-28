@@ -70,8 +70,6 @@ public class UpdatesFetcher {
                 });
     }
 
-    // FIXME: вынести resourceKey наружу
-    // FIXME: что, если ошибки?
     private Single<List<CloudItem>> fetchNewPhoto() {
 
         final String resourceKey = mAppPreferences.getResourceKey();
