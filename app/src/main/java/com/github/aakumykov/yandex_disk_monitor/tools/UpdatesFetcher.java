@@ -90,7 +90,9 @@ public class UpdatesFetcher {
 
                         YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
-                        return mYandexDiskCloudAdapter.getListFromOffset(requestParams, existingItemsCount);
+                        final int offset = existingItemsCount + 1;
+
+                        return mYandexDiskCloudAdapter.getListFromOffset(requestParams, offset);
                     }
                 });
     }
