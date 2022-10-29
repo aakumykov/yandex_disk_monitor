@@ -312,7 +312,7 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     }
 
     private void onItemClicked(@NonNull CloudItem cloudItem) {
-        if (!cloudItem.isDir)
+        if (cloudItem.isDir)
             showToast(R.string.not_implemented_yet);
         else
             displayImage(cloudItem);
