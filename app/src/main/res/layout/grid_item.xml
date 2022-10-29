@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/itemView"
@@ -15,32 +16,51 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        android:contentDescription="@string/description_cloud_item_image"
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
     <ImageView
-        android:id="@+id/stateView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/linkStateView"
+        style="@style/item_state_view"
+        android:contentDescription="@string/description_cloud_item_download_link_state"
+        app:layout_constraintEnd_toStartOf="@id/previewStateView"
+        app:layout_constraintTop_toTopOf="@id/imageView"
+        app:srcCompat="@drawable/ic_state_link_no"
+        tools:ignore="ImageContrastCheck" />
+
+    <ImageView
+        android:id="@+id/previewStateView"
+        style="@style/item_state_view"
+        android:contentDescription="@string/description_cloud_item_preview_state"
+        app:layout_constraintEnd_toStartOf="@id/imageStateView"
+        app:layout_constraintTop_toTopOf="@id/imageView"
+        app:srcCompat="@drawable/ic_state_preview_no"
+        tools:ignore="ImageContrastCheck" />
+
+    <ImageView
+        android:id="@+id/imageStateView"
+        style="@style/item_state_view"
+        android:contentDescription="@string/description_cloud_item_image_state"
         app:layout_constraintEnd_toEndOf="@id/imageView"
         app:layout_constraintTop_toTopOf="@id/imageView"
-        android:alpha="0.5"
-        android:background="@color/white"
-        app:srcCompat="@drawable/ic_state_cloud" />
+        app:srcCompat="@drawable/ic_state_image_no"
+        tools:ignore="ImageContrastCheck" />
 
     <TextView
         android:id="@+id/titleView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:alpha="0.5"
+        android:background="@color/white"
+        android:ellipsize="middle"
+        android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
+        android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
+        android:singleLine="true"
         android:textAlignment="center"
         app:layout_constraintBottom_toBottomOf="@id/imageView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
-        android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
-        android:singleLine="true"
-        android:ellipsize="middle"
-        android:background="@color/white"
-        android:alpha="0.5"
+        tools:ignore="TextContrastCheck"
         tools:text="имя файла" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

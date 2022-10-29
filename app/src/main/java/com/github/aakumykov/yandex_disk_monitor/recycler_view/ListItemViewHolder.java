@@ -33,7 +33,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
-        this.stateView = itemView.findViewById(R.id.stateView);
+        this.stateView = itemView.findViewById(R.id.imageStateView);
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
     }
