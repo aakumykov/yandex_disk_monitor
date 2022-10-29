@@ -51,10 +51,6 @@ public class CloudItemRepository {
 
 
     // Список всех элементов
-    public LiveData<List<CloudItem>> getAllItemsSimple() {
-        return mItemsDAO.getAllItemsSimple();
-    }
-
     public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
         switch (sortingMode) {
             case NAME_DIRECT:

@@ -23,10 +23,6 @@ public abstract class CloudItemsDAO {
 
     // Старые примитивные методы
     @Deprecated
-    @Query("SELECT * FROM cloud_items")
-    public abstract LiveData<List<CloudItem>> getAllItemsSimple();
-
-    @Deprecated
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
     public abstract LiveData<List<CloudItem>> getNewItemsSimple(long fromTime);
 

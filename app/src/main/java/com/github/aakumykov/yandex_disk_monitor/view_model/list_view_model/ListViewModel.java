@@ -14,7 +14,6 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -95,8 +94,6 @@ public class ListViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-
-        mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
 
         mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
@@ -262,28 +259,6 @@ public class ListViewModel extends ViewModel {
     private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
         for (CloudItemImageInfo cloudItemImageInfo : list)
             mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
-    }
-
-    private void onItemListChanged(List<CloudItem> cloudItemList) {
-        for (CloudItem cloudItem : cloudItemList) {
-
-            // Каталоги здесь не обрабатываются.
-            if (cloudItem.isDir)
-                continue;
-
-            if (!cloudItem.hasPreview())
-                if (!OpState.isBusy(cloudItem.getPreviewState()))
-                    mPreviewDownloadStarter.loadPreviewFor(cloudItem);
-
-            if (!cloudItem.hasDownloadLink())
-                if (!OpState.isBusy(cloudItem.getDownloadLinkState()))
-                    mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
-
-            // TODO:  && cloudItem.imageErrorCount() < 5
-            if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
-                if (!OpState.isBusy(cloudItem.getImageState()))
-                    mImageDownloadingStarter.loadImageFor(cloudItem);
-        }
     }
 
     private void processInitialList(List<CloudItem> cloudItemList) {
