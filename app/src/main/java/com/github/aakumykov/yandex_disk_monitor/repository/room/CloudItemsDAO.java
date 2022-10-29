@@ -171,7 +171,7 @@ public abstract class CloudItemsDAO {
     public abstract Single<Integer> getItemsCountSingle();
 
 
-    @Query("SELECT * FROM cloud_items WHERE image_file_path = 'null' AND download_link != 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE download_link != 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemImageInfo>> getItemsWithoutImageLiveData(int limit);
 
 //    @Query("SELECT * FROM cloud_items WHERE download_link == 'null' AND download_link_state IN ('IDLE','ERROR') LIMIT :limit")
