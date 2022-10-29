@@ -40,7 +40,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         viewHolder.fill(mContext, cloudItem);
         viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
-        viewHolder.getStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
+        viewHolder.getImageStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
     }
 
     @Override

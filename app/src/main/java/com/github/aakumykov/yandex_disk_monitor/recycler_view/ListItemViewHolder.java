@@ -27,13 +27,19 @@ import java.io.File;
 public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = ListItemViewHolder.class.getSimpleName();
-    private final ImageView stateView;
+    private final ImageView imageStateView;
+    private final ImageView previewStateView;
+    private final ImageView downloadLinkStateView;
     private final ImageView imageView;
     private final TextView titleView;
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
-        this.stateView = itemView.findViewById(R.id.imageStateView);
+
+        this.imageStateView = itemView.findViewById(R.id.imageStateView);
+        this.downloadLinkStateView = itemView.findViewById(R.id.downloadLinkStateView);
+        this.previewStateView = itemView.findViewById(R.id.previewStateView);
+
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
     }
@@ -43,8 +49,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         return itemView;
     }
 
-    public View getStateView() {
-        return stateView;
+    public View getImageStateView() {
+        return imageStateView;
     }
 
 
@@ -61,7 +67,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
     private void displayAsDir(Context context) {
         adjustLayoutForDir();
-        hideStateImage();
+        hideStateViews();
         cancelImageLoading();
         displayDirIcon();
     }
@@ -132,32 +138,77 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
     private void showState(CloudItem cloudItem) {
 
-        OpState linkState = cloudItem.getDownloadLinkState();
-        OpState imageState = cloudItem.getImageState();
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        final OpState previewState = cloudItem.getPreviewState();
+        final OpState imageState = cloudItem.getImageState();
 
-        OpState commonItemState = (OpState.isIdle(imageState)) ?
-                linkState : imageState;
-
-        switch (commonItemState) {
-            case IDLE:
-                stateView.setImageResource(R.drawable.ic_state_cloud);
-                break;
-            case BUSY:
-                stateView.setImageResource(R.drawable.ic_state_waiting);
-                break;
-            case SUCCESS:
-                stateView.setImageResource(R.drawable.ic_state_local);
-                break;
-            case ERROR:
-                stateView.setImageResource(R.drawable.ic_state_error);
-                break;
-            default:
-                EnumUtils.throwUnknownValue(commonItemState);
-        }
+        displayLinkState(downloadLinkState);
+        displayPreviewState(previewState);
+        displayImageState(imageState);
     }
 
-    private void hideStateImage() {
-        stateView.setImageResource(0);
+    private void displayLinkState(OpState downloadLinkState) {
+        int imageResource = -1;
+        switch (downloadLinkState) {
+            case IDLE:
+            case BUSY:
+                imageResource = R.drawable.ic_state_link_no;
+                break;
+            case SUCCESS:
+                imageResource = R.drawable.ic_state_link_yes;
+                break;
+            case ERROR:
+                imageResource = R.drawable.ic_state_link_error;
+                break;
+            default:
+                EnumUtils.throwUnknownValue(downloadLinkState);
+        }
+        this.downloadLinkStateView.setImageResource(imageResource);
+    }
+
+    private void displayPreviewState(OpState previewState) {
+        int imageResource = -1;
+        switch (previewState) {
+            case IDLE:
+            case BUSY:
+                imageResource = R.drawable.ic_state_preview_no;
+                break;
+            case SUCCESS:
+                imageResource = R.drawable.ic_state_preview_yes;
+                break;
+            case ERROR:
+                imageResource = R.drawable.ic_state_preview_error;
+                break;
+            default:
+                EnumUtils.throwUnknownValue(previewState);
+        }
+        this.previewStateView.setImageResource(imageResource);
+    }
+
+    private void displayImageState(OpState imageState) {
+        int imageResource = -1;
+        switch (imageState) {
+            case IDLE:
+            case BUSY:
+                imageResource = R.drawable.ic_state_image_no;
+                break;
+            case SUCCESS:
+                imageResource = R.drawable.ic_state_image_yes;
+                break;
+            case ERROR:
+                imageResource = R.drawable.ic_state_image_error;
+                break;
+            default:
+                EnumUtils.throwUnknownValue(imageState);
+        }
+        this.imageStateView.setImageResource(imageResource);
+    }
+
+
+    private void hideStateViews() {
+        imageStateView.setImageResource(0);
+        downloadLinkStateView.setImageResource(0);
+        previewStateView.setImageResource(0);
     }
 
 

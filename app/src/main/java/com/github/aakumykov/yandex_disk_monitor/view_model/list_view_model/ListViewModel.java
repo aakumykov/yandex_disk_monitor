@@ -98,9 +98,9 @@ public class ListViewModel extends ViewModel {
 
         mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
 
-        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
-        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
-        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
+//        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
+//        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
+//        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
 
         mCompositeDisposable.dispose();
     }

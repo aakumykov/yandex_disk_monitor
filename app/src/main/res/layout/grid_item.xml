@@ -20,7 +20,7 @@
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
     <ImageView
-        android:id="@+id/linkStateView"
+        android:id="@+id/downloadLinkStateView"
         style="@style/item_state_view"
         android:contentDescription="@string/description_cloud_item_download_link_state"
         app:layout_constraintEnd_toStartOf="@id/previewStateView"
