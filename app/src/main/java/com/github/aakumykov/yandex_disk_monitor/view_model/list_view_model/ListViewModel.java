@@ -98,9 +98,9 @@ public class ListViewModel extends ViewModel {
 
         mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
 
-//        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
-//        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
-//        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
+        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
+        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
+        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
 
         mCompositeDisposable.dispose();
     }
@@ -244,9 +244,9 @@ public class ListViewModel extends ViewModel {
     private void subscribeToListChanges() {
 //        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
 
-//        mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
         mCloudItemRepository.getDownloadLinkNeedingItems().observeForever(this::onDownloadLinkNeedingListChanged);
-//        mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
+        mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
+        mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
     }
 
     private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> list) {
