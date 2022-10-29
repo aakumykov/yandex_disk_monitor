@@ -9,13 +9,13 @@ import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 
 import java.util.List;
 
 import io.reactivex.Completable;
-import io.reactivex.Flowable;
 import io.reactivex.Single;
 
 @Dao
@@ -171,9 +171,12 @@ public abstract class CloudItemsDAO {
     public abstract Single<Integer> getItemsCountSingle();
 
 
-//    @Query("SELECT id,name,image_state,image_file_path,image_error FROM cloud_items WHERE image_file_path = 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
-    @Query("SELECT * FROM cloud_items WHERE image_file_path = 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
-    public abstract Flowable<List<CloudItemImageInfo>> getCloudItemImageInfoList(int limit);
+    @Query("SELECT * FROM cloud_items WHERE image_file_path = 'null' AND download_link != 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract LiveData<List<CloudItemImageInfo>> getItemsWithoutImageLiveData(int limit);
+
+//    @Query("SELECT * FROM cloud_items WHERE download_link == 'null' AND download_link_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE download_link_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract LiveData<List<CloudItemDownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);

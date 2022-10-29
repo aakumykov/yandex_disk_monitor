@@ -9,6 +9,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
 
 public class ImageDownloadingStarter {
@@ -20,6 +21,7 @@ public class ImageDownloadingStarter {
         mWorkManager = workManager;
     }
 
+
     public void loadImageFor(@NonNull CloudItem cloudItem) {
 
         if (OpState.isBusy(cloudItem.getImageState()))
@@ -28,10 +30,26 @@ public class ImageDownloadingStarter {
         if (!cloudItem.hasDownloadLink())
             return;
 
+        loadImage(cloudItem.name, cloudItem.getDownloadLink(), cloudItem.fileName);
+    }
+
+
+    public void loadImageFor(@NonNull CloudItemImageInfo cloudItemImageInfo) {
+
+        loadImage(cloudItemImageInfo.name,
+                cloudItemImageInfo.downloadLink,
+                cloudItemImageInfo.fileName);
+    }
+
+
+    private void loadImage(@NonNull String imageName,
+                           @NonNull String downloadLink,
+                           @NonNull String fileName) {
+
         final Data inputData = new Data.Builder()
-                .putString(WorkerDataConstants.ITEM_NAME, cloudItem.name)
-                .putString(WorkerDataConstants.SOURCE_URL, cloudItem.getDownloadLink())
-                .putString(WorkerDataConstants.FILE_NAME, cloudItem.fileName)
+                .putString(WorkerDataConstants.ITEM_NAME, imageName)
+                .putString(WorkerDataConstants.SOURCE_URL, downloadLink)
+                .putString(WorkerDataConstants.FILE_NAME, fileName)
                 .build();
 
         final OneTimeWorkRequest oneTimeWorkRequest =

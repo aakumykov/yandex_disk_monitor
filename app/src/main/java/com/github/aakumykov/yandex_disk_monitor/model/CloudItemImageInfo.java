@@ -13,6 +13,14 @@ public class CloudItemImageInfo {
     public final String name;
 
     @NonNull
+    @ColumnInfo(name = "download_link")
+    public final String downloadLink;
+
+    @NonNull
+    @ColumnInfo(name = "file_name")
+    public final String fileName;
+
+    @NonNull
     @ColumnInfo(name = "image_state")
     public final String imageState;
 
@@ -27,11 +35,15 @@ public class CloudItemImageInfo {
 
     public CloudItemImageInfo(@NonNull String id,
                               @NonNull String name,
+                              @NonNull String downloadLink,
+                              @NonNull String fileName,
                               @NonNull String imageState,
                               @Nullable String imageFilePath,
                               @Nullable String imageError) {
         this.id = id;
         this.name = name;
+        this.downloadLink = downloadLink;
+        this.fileName = fileName;
         this.imageState = imageState;
         this.imageFilePath = imageFilePath;
         this.imageError = imageError;

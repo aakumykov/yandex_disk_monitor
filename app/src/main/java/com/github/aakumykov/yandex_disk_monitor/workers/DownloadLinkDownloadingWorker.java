@@ -37,6 +37,7 @@ public class DownloadLinkDownloadingWorker extends Worker {
     public Result doWork() {
 
         final Data inputData = getInputData();
+
         final String itemName = inputData.getString(WorkerDataConstants.ITEM_NAME);
         final String resourceKey = inputData.getString(WorkerDataConstants.RESOURCE_KEY);
         final String resourcePath = inputData.getString(WorkerDataConstants.RESOURCE_PATH);

@@ -19,6 +19,8 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -93,8 +95,13 @@ public class ListViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
+
         mCloudItemRepository.getAllItemsSimple().removeObserver(this::onItemListChanged);
+
+        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
+        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
+
         mCompositeDisposable.dispose();
     }
 
@@ -237,14 +244,24 @@ public class ListViewModel extends ViewModel {
     private void subscribeToListChanges() {
 //        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
 
-        mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
+//        mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
+        mCloudItemRepository.getDownloadLinkNeedingItems().observeForever(this::onDownloadLinkNeedingListChanged);
+//        mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
     }
 
-    private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> cloudItemPreviewInfoList) {
-//        Log.d(TAG, ""+cloudItemPreviewInfoList.size());
-
-        for (CloudItemPreviewInfo cloudItemPreviewInfo : cloudItemPreviewInfoList)
+    private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> list) {
+        for (CloudItemPreviewInfo cloudItemPreviewInfo : list)
             mPreviewDownloadStarter.loadPreviewFor(cloudItemPreviewInfo);
+    }
+
+    private void onDownloadLinkNeedingListChanged(List<CloudItemDownloadLinkInfo> list) {
+        for (CloudItemDownloadLinkInfo cloudItemDownloadLinkInfo : list)
+            mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItemDownloadLinkInfo);
+    }
+
+    private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
+        for (CloudItemImageInfo cloudItemImageInfo : list)
+            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
     }
 
     private void onItemListChanged(List<CloudItem> cloudItemList) {
