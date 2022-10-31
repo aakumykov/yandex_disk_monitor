@@ -69,5 +69,6 @@
     <string name="PREF_CAT_key_category_updates_checking">categoryUpdatesChecking</string>
     <string name="PREF_CAT_key_monitored_resource">Наблюдаемый ресурс</string>
     <string name="MENU_ITEM_probe">Проба</string>
+    <string name="PREPARATION_FRAGMENT_page_title">Подготовка</string>
 
 </resources>
