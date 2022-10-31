@@ -22,9 +22,12 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
@@ -49,6 +52,7 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
+    private AppPreferences mAppPreferences;
 
 
     @Override
@@ -81,12 +85,16 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
+        mAppPreferences = new SharedAppPreferences(this);
 
-        if (null == savedInstanceState)
-            setFragment(TabbedFragment.create());
+        if (null == savedInstanceState) {
+            if (!mAppPreferences.getPreparationIsDone())
+                setFragment(PreparationFragment.create());
+            else
+                setFragment(TabbedFragment.create());
+        }
 
         prepareNotificationChannel();
-
         processInputIntent(getIntent());
     }
 

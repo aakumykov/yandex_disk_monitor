@@ -8,4 +8,5 @@ public interface AppPreferences {
     long getUpdatesCheckInterval();
     long getNewItemsMaxAge();
     @Nullable String getResourceKey();
+    boolean getPreparationIsDone();
 }

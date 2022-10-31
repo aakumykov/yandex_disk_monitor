@@ -9,6 +9,9 @@ import androidx.room.Room;
 
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.DaggerAppComponent;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 
@@ -20,13 +23,25 @@ public class App extends Application {
     private static final String KEY_OLD_LAUNCH_TIME = "OLD_LAUNCH_TIME";
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
+    private AppComponent mAppComponent;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        prepareDagger();
         prepareRoom(this);
         prepareCacheDirs();
         saveLaunchTime();
+    }
+
+    public AppComponent getAppComponent() {
+        return mAppComponent;
+    }
+
+    private void prepareDagger() {
+        mAppComponent = DaggerAppComponent.builder()
+                .appModule(new AppModule(this))
+                .build();
     }
 
     private static void prepareRoom(@NonNull Context applicationContext) {

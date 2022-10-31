@@ -52,6 +52,14 @@ public class SharedAppPreferences implements AppPreferences {
         return mSharedPreferences.getString(keyOfResourceKey, debugResourceKey);
     }
 
+    @Override
+    public boolean getPreparationIsDone() {
+        return mSharedPreferences.getBoolean(
+                string(R.string.PREF_KEY_preparation_is_done),
+                false
+        );
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);
