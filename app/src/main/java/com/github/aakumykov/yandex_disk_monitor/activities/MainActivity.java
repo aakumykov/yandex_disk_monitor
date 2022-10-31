@@ -38,9 +38,9 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
-public class StartActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
+public class MainActivity extends BasicActivity implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener {
 
-    public static final String TAG = StartActivity.class.getSimpleName();
+    public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
 
