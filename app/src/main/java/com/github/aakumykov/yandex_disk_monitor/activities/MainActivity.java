@@ -71,14 +71,6 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
 
-                /* При выходе из фрагмента настроек mCurrentFragment
-                будет фрагментом настроек, а f - другим (новым) фрагментом. */
-//                if (mCurrentFragment instanceof SettingsFragment)
-//                    processPreferences();
-
-                /* Это присваивание должно происходить после того,
-                как сравнили mCurrentFragment с SettingsFragment и
-                обработали preferences. */
                 mCurrentFragment = f;
 
                 updatePageTitle(f);
@@ -90,10 +82,8 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
 
-        if (null == savedInstanceState) {
+        if (null == savedInstanceState)
             setFragment(TabbedFragment.create());
-//            processPreferences();
-        }
 
         prepareNotificationChannel();
 
