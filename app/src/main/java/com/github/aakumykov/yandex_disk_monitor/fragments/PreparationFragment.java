@@ -8,9 +8,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentPreparationBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.PreparationViewModel;
@@ -20,14 +21,33 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
     private PreparationViewModel mViewModel;
     private FragmentPreparationBinding mBinding;
 
+    public static PreparationFragment create() {
+        return new PreparationFragment();
+    }
+
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(requireActivity()).get(PreparationViewModel.class);
+        prepareViewModel();
 
         mBinding = FragmentPreparationBinding.inflate(getLayoutInflater(), container, false);
-
         return mBinding.getRoot();
+    }
+
+    private void prepareViewModel() {
+
+        final AppComponent appComponent = getAppComponent();
+
+
+//        final PreparationViewModelFactory factory = new PreparationViewModelFactory(
+//
+//        )
+//
+//        mViewModel = new ViewModelProvider(requireActivity(), factory).get(PreparationViewModel.class);
+    }
+
+    private AppComponent getAppComponent() {
+        return ((App) requireActivity().getApplication()).getAppComponent();
     }
 
     @Override
