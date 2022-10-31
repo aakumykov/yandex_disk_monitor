@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -35,18 +36,11 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
     }
 
     private void prepareViewModel() {
-
-        final AppComponent appComponent = getAppComponent();
-
-
-//        final PreparationViewModelFactory factory = new PreparationViewModelFactory(
-//
-//        )
-//
-//        mViewModel = new ViewModelProvider(requireActivity(), factory).get(PreparationViewModel.class);
+        mViewModel = new ViewModelProvider(requireActivity(), appComponent().getViewModelsFactory())
+                .get(PreparationViewModel.class);
     }
 
-    private AppComponent getAppComponent() {
+    private AppComponent appComponent() {
         return ((App) requireActivity().getApplication()).getAppComponent();
     }
 
