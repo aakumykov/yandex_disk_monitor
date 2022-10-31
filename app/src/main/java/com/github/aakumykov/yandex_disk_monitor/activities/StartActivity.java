@@ -124,14 +124,14 @@ public class StartActivity extends BasicActivity implements Navigator, SharedPre
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
 
         final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
-        final String updatesCheckInterval = getString(R.string.PREF_KEY_updates_checking_interval);
+        final String updatesCheckIntervalKey = getString(R.string.PREF_KEY_updates_checking_interval);
         final String newItemsMaxAgeKey = getString(R.string.PREF_KEY_new_items_max_age);
 
 
         if (checkForUpdatesKey.equals(key)) {
             processCheckForUpdatesPreference();
         }
-        else if (updatesCheckInterval.equals(key)) {
+        else if (updatesCheckIntervalKey.equals(key)) {
             processCheckForUpdatesPreference();
         }
         else if (newItemsMaxAgeKey.equals(key)) {
