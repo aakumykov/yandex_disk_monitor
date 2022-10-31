@@ -13,7 +13,7 @@ import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.activities.StartActivity;
+import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
@@ -130,8 +130,8 @@ public class UpdatesCheckWorker extends RxWorker {
     }
 
     private Intent createNewItemsIntent(List<String> itemNamesList) {
-        Intent intent = new Intent(getApplicationContext(), StartActivity.class);
-        intent.setAction(StartActivity.ACTION_SHOW_NEW_ITEMS);
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        intent.setAction(MainActivity.ACTION_SHOW_NEW_ITEMS);
         intent.putStringArrayListExtra(KEY_NEW_ITEMS_NAME_LIST, (ArrayList<String>) itemNamesList);
         return intent;
     }
