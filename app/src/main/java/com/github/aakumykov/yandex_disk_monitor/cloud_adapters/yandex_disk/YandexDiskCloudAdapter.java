@@ -72,7 +72,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     }
 
     @Override
-    public CloudItem resource2cloudItem(@NonNull Resource resource) {
+    public CloudItem object2cloudItem(@NonNull Resource resource) {
 
         final long fetchTime = new Date().getTime();
 
@@ -136,7 +136,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
                     @Override
                     public List<CloudItem> apply(List<Resource> resourceList) throws Exception {
                         return resourceList.stream()
-                                .map(aResource -> resource2cloudItem(aResource))
+                                .map(aResource -> object2cloudItem(aResource))
                                 .collect(Collectors.toList());
                     }
                 });
