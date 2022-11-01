@@ -36,9 +36,9 @@ public class BasicActivity extends AppCompatActivity {
     }
 
     private void showProgressMessage(BusyListState progressPageState) {
-        TextView textView = findViewById(R.id.progressMessage);
-        if (null != textView)
-            textView.setText(progressPageState.getMessage(this));
+        TextView messageView = findViewById(R.id.progressMessage);
+        if (null != messageView)
+            messageView.setText(progressPageState.getMessage(this));
         showView(R.id.progressMessage);
     }
 

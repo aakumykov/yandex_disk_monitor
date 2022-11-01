@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
+import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
@@ -92,7 +93,7 @@ public class UpdatesFetcher {
 
                         final int offset = existingItemsCount + 1;
 
-                        return mYandexDiskCloudAdapter.getListFromOffset(requestParams, offset);
+                        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, offset, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT);
                     }
                 });
     }
