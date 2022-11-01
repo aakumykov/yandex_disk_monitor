@@ -19,7 +19,7 @@ public interface CloudAdapter<SourceObjectType> {
     <T> Single<String> getDownloadLink(T requestParams);
 
 
-    CloudItem resource2cloudItem(@NonNull SourceObjectType resource);
+    CloudItem object2cloudItem(@NonNull SourceObjectType resource);
 
     @NonNull String fileNameForResource(@NonNull SourceObjectType resource);
 }
