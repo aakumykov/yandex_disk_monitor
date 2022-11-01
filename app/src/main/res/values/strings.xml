@@ -72,5 +72,7 @@
 
     <string name="PREPARATION_FRAGMENT_page_title">Подготовка к работе</string>
     <string name="PREF_KEY_preparation_is_done" translatable="false">preparation_is_done</string>
+    <string name="ERROR_there_is_no_resource_key">Отсутствует ключ наблюдаемого ресурса</string>
+    <string name="preparing_app_to_work">Подготовка к работе</string>
 
 </resources>

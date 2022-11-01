@@ -1,0 +1,19 @@
+package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
+
+import android.content.Context;
+
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+
+import dagger.Module;
+import dagger.Provides;
+
+@Module
+public class RepositoryModule {
+
+    @AppScope
+    @Provides
+    CloudItemRepository provideCloudItemRepository(Context appContext) {
+        return CloudItemRepository.getInstance(appContext);
+    }
+}

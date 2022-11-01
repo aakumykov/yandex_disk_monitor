@@ -14,7 +14,7 @@ public interface CloudAdapter<SourceObjectType> {
 
     <T> Single<List<CloudItem>> getList(T requestParams);
 
-    <T> Single<List<CloudItem>> getListFromOffset(T requestParams, int offset);
+    <T> Single<List<CloudItem>> getListWithOffsetAndLimit(T requestParams, int offset, int limit);
 
     <T> Single<String> getDownloadLink(T requestParams);
 

@@ -51,12 +51,12 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     }
 
     @Override
-    public <T> Single<List<CloudItem>> getListFromOffset(T requestParams, int offset) {
+    public <T> Single<List<CloudItem>> getListWithOffsetAndLimit(T requestParams, int offset, int limit) {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithOffset(
-                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset);
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithOffsetAndLimit(
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset, limit);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
