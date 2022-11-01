@@ -9,4 +9,6 @@ public interface AppPreferences {
     long getNewItemsMaxAge();
     @Nullable String getResourceKey();
     boolean getPreparationIsDone();
+
+    void setPreparationIsDone();
 }

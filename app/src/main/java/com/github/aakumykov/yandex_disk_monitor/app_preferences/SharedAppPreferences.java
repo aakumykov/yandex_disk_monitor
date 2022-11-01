@@ -60,6 +60,14 @@ public class SharedAppPreferences implements AppPreferences {
         );
     }
 
+    @Override
+    public void setPreparationIsDone() {
+        mSharedPreferences.edit().putBoolean(
+                string(R.string.PREF_KEY_preparation_is_done),
+                true
+        ).apply();
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);

@@ -125,8 +125,10 @@ public class PreparationViewModel extends ViewModel {
             mCurrentOffset += listSize;
             loadAllItemsFromResource(resourceKey);
         }
-        else
+        else {
+            mAppPreferences.setPreparationIsDone();
             setSuccessState();
+        }
     }
 
 
