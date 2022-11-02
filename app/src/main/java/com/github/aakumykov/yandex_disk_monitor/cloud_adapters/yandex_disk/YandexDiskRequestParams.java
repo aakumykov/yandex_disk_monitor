@@ -19,4 +19,12 @@ public class YandexDiskRequestParams {
         this.resourceKey = checkNotNull(resourceKey);
         this.path = null;
     }
+
+    @Override
+    public String toString() {
+        return "YandexDiskRequestParams{" +
+                "resourceKey='" + resourceKey + '\'' +
+                ", path='" + path + '\'' +
+                '}';
+    }
 }
