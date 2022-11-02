@@ -12,7 +12,10 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 public class CloudItem {
 
     // Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
-    @PrimaryKey @NonNull
+    @PrimaryKey(autoGenerate = true)
+    private long orderNumber;
+
+    @NonNull
     public final String name;
 
     @NonNull
@@ -240,4 +243,11 @@ public class CloudItem {
     }
 
 
+    public long getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(long orderNumber) {
+        this.orderNumber = orderNumber;
+    }
 }
