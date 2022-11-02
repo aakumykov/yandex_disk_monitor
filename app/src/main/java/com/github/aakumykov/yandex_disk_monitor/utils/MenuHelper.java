@@ -54,7 +54,7 @@ public class MenuHelper {
             menuItem = menu.add(menuAction.titleRes);
 
             menuItem.setOnMenuItemClickListener(item -> {
-                menuAction.actionRunnable.run();
+                menuAction.clickRunnable.run();
                 return true;
             });
         }

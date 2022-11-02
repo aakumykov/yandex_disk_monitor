@@ -190,6 +190,7 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
         }
     }
 
+
     private void updateHomeButton() {
         final ActionBar actionBar = getSupportActionBar();
 

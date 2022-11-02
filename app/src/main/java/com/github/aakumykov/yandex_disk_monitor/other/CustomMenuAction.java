@@ -12,23 +12,53 @@ public class CustomMenuAction {
     @DrawableRes public final int iconRes;
     @StringRes public final int titleRes;
     public final boolean alwaysVisible;
-    public final Runnable actionRunnable;
+    @NonNull public final Runnable clickRunnable;
+    @Nullable public final Runnable longClickRunnable;
     @Nullable public final CustomMenuAction[] childActions;
 
-    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible, @NonNull Runnable actionRunnable) {
-        this.iconRes = iconRes;
-        this.titleRes = titleRes;
-        this.alwaysVisible = alwaysVisible;
-        this.actionRunnable = checkNotNull(actionRunnable);
-        this.childActions = null;
+    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
+                            @NonNull Runnable clickRunnable) {
+            this(iconRes,
+                titleRes,
+                alwaysVisible,
+                clickRunnable,
+                null,
+                null);
     }
 
     public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
-                            @NonNull Runnable actionRunnable, @Nullable CustomMenuAction[] childActions) {
+                            @NonNull Runnable clickRunnable,
+                            @Nullable Runnable longClickRunnable) {
+            this(iconRes,
+                titleRes,
+                alwaysVisible,
+                clickRunnable,
+                longClickRunnable,
+                null);
+    }
+
+    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
+                            @NonNull Runnable clickRunnable,
+                            @Nullable CustomMenuAction[] childActions) {
+            this(iconRes,
+                titleRes,
+                alwaysVisible,
+                clickRunnable,
+                null,
+                childActions);
+    }
+
+    public CustomMenuAction(int iconRes,
+                            int titleRes,
+                            boolean alwaysVisible,
+                            @NonNull Runnable clickRunnable,
+                            @Nullable Runnable longClickRunnable,
+                            @Nullable CustomMenuAction[] childActions) {
         this.iconRes = iconRes;
         this.titleRes = titleRes;
         this.alwaysVisible = alwaysVisible;
-        this.actionRunnable = checkNotNull(actionRunnable);
+        this.clickRunnable = checkNotNull(clickRunnable);
+        this.longClickRunnable = longClickRunnable;
         this.childActions = childActions;
     }
 }
