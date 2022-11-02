@@ -219,6 +219,13 @@ public class MainActivity extends BasicActivity implements Navigator, SharedPref
         showToast(R.string.not_implemented_yet);
     }
 
+    @Override
+    public void goToMainScreen(boolean clearBackStack) {
+        if (clearBackStack)
+            setFragment(TabbedFragment.create());
+        else
+            loadFragment(TabbedFragment.create());
+    }
 
 
     /**

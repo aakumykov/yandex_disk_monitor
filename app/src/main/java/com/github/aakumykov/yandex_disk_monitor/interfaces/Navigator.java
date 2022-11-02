@@ -4,4 +4,5 @@ public interface Navigator {
     void goBack();
     void goToPreferences();
     void goToNewItems();
+    void goToMainScreen(boolean clearBackStack);
 }
