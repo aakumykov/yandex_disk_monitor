@@ -65,6 +65,7 @@ public class DownloadLinkDownloadingWorker extends Worker {
         catch (RuntimeException e) {
 
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+            Log.d(TAG, "YandexDiskRequestParams: "+yandexDiskRequestParams);
 
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
 
