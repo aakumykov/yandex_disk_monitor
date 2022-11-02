@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentPreparationBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.PreparationViewModel;
@@ -75,6 +76,8 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
                 hideProgressMessage();
                 hideErrorMessage();
                 hideProgressBar();
+                // FIXME: сделать по-нормальному
+                ((Navigator) requireActivity()).goToMainScreen(true);
                 break;
 
             case BUSY:
