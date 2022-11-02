@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.room;
 
+import static androidx.room.OnConflictStrategy.REPLACE;
+
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
@@ -69,14 +71,13 @@ public abstract class CloudItemsDAO {
     // TODO: убрать "allowMainThreadQueries"
 
     // FIXME: сделать Rx и обрабатывать ошибки.
-    @Insert
+    @Insert(onConflict = REPLACE)
     public abstract void addItem(CloudItem cloudItem);
 
-
-    @Transaction @Insert
+    @Transaction @Insert(onConflict = REPLACE)
     public abstract void addList(List<CloudItem> list);
 
-    @Transaction @Insert
+    @Transaction @Insert(onConflict = REPLACE)
     public abstract Completable addListCompletable(List<CloudItem> cloudItemList);
 
 
