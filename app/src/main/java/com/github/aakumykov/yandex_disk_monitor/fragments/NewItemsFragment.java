@@ -16,7 +16,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 
 import java.util.List;
 
@@ -42,10 +41,7 @@ public class NewItemsFragment extends ListFragment {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-
-        mViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
-                .get(ListViewModel.class);
-
+        mViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 

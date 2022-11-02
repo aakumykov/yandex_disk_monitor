@@ -30,7 +30,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -58,8 +57,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mListViewModel = new ViewModelProvider(requireActivity(), ListViewModelFactoryHelper.create(requireContext()))
-                .get(ListViewModel.class);
+        mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
 
 /*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
             @Override

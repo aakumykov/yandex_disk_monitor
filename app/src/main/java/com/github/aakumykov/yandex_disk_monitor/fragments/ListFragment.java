@@ -31,8 +31,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModelFactoryHelper;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -53,9 +51,8 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding = FragmentListBinding.inflate(inflater, container, false);
 
-        final ListViewModelFactory factory = ListViewModelFactoryHelper.create(requireContext());
+        mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
 
-        mListViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
         mListViewModel.setNavigator((Navigator) requireActivity());
 
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
