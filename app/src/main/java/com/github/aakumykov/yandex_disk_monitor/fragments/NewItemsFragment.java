@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,8 +20,6 @@ import java.util.List;
 
 public class NewItemsFragment extends ListFragment {
 
-    // FIXME: убрать
-    private BroadcastReceiver mNewItemsBroadcastReceiver;
     private ListViewModel mViewModel;
 
     public static Fragment create() {
