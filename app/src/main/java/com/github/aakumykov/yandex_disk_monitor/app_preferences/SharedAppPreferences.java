@@ -61,10 +61,10 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
     @Override
-    public void setPreparationIsDone() {
+    public void setPreparationIsDone(boolean value) {
         mSharedPreferences.edit().putBoolean(
                 string(R.string.PREF_KEY_preparation_is_done),
-                true
+                value
         ).apply();
     }
 

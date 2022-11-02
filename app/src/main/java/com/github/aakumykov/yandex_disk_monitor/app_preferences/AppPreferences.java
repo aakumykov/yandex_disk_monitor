@@ -10,5 +10,5 @@ public interface AppPreferences {
     @Nullable String getResourceKey();
     boolean getPreparationIsDone();
 
-    void setPreparationIsDone();
+    void setPreparationIsDone(boolean value);
 }

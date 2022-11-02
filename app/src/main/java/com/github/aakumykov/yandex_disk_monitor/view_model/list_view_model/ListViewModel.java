@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
@@ -15,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLo
 import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -68,6 +70,8 @@ public class ListViewModel extends ViewModel {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
+    private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
+
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          UpdatesFetcher updatesFetcher,
@@ -102,6 +106,10 @@ public class ListViewModel extends ViewModel {
         mCompositeDisposable.dispose();
     }
 
+
+    public void setNavigator(@NonNull Navigator navigator) {
+        mNavigator = navigator;
+    }
 
     // Издатели всякого разного
     private LiveData<SortingMode> getSortingModeLiveData() {
@@ -146,11 +154,15 @@ public class ListViewModel extends ViewModel {
 
 
     public void refreshList() {
-
         if (0 == mCloudItemRepository.getExistingItemsCount())
             loadInitialList();
         else
             loadNewItems();
+    }
+
+    public void fullRefresh() {
+        mAppPreferences.setPreparationIsDone(false);
+        mNavigator.goToPreparation();
     }
 
     public void clearDB() {

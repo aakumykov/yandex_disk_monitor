@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
@@ -41,7 +42,7 @@ public abstract class ListFragment extends BasicFragment implements
         ItemClickListener, HasCustomTitle {
 
     private FragmentListBinding mViewBinding;
-    private ListViewModel mViewModel;
+    private ListViewModel mListViewModel;
     private ListAdapter mAdapter; // TODO: ListAdapter
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
@@ -54,7 +55,9 @@ public abstract class ListFragment extends BasicFragment implements
 
         final ListViewModelFactory factory = ListViewModelFactoryHelper.create(requireContext());
 
-        mViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
+        mListViewModel = new ViewModelProvider(requireActivity(), factory).get(ListViewModel.class);
+        mListViewModel.setNavigator((Navigator) requireActivity());
+
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
         mAdapter = new ListAdapter(requireContext(), this);
@@ -79,8 +82,8 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
-        mViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onListStateChanged);
+        mListViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+        mListViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onListStateChanged);
 
         mViewBinding.swipeRefreshLayout.setOnRefreshListener(this::onRefreshRequested);
 
@@ -105,7 +108,7 @@ public abstract class ListFragment extends BasicFragment implements
     protected abstract LiveData<List<CloudItem>> getListLiveData();
 
     protected ListViewModel viewModel() {
-        return mViewModel;
+        return mListViewModel;
     }
 
 
@@ -194,6 +197,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     // Другие методы
     private void onRefreshRequested() {
-        mViewModel.refreshList();
+        mListViewModel.refreshList();
     }
 }

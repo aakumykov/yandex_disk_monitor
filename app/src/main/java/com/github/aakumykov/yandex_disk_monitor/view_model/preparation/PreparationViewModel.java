@@ -126,7 +126,7 @@ public class PreparationViewModel extends ViewModel {
             loadAllItemsFromResource(resourceKey);
         }
         else {
-            mAppPreferences.setPreparationIsDone();
+            mAppPreferences.setPreparationIsDone(true);
             setSuccessState();
         }
     }
