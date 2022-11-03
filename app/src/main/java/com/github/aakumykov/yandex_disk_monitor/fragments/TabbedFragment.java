@@ -19,7 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.SortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
@@ -333,7 +333,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private void restoreSortingMode() {
         SortingMode sortingMode = SortingMode.valueOf(
                 PreferenceManager.getDefaultSharedPreferences(requireContext())
-                        .getString(KEY_SORTING_MODE, ListSortingConfig.DEFAULT_SORTING_MODE.name())
+                        .getString(KEY_SORTING_MODE, SortingConfig.DEFAULT_SORTING_MODE.name())
         );
         mListViewModel.setSortingMode(sortingMode);
     }
