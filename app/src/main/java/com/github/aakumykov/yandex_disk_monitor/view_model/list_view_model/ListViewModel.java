@@ -160,11 +160,6 @@ public class ListViewModel extends ViewModel {
             loadNewItems();
     }
 
-    public void fullRefresh() {
-        mAppPreferences.setPreparationIsDone(false);
-        mNavigator.goToPreparation();
-    }
-
     public void clearDB() {
         mCloudItemRepository.deleteAllItems();
     }
