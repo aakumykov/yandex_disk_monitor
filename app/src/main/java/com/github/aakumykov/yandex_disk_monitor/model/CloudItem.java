@@ -244,11 +244,11 @@ public class CloudItem {
     }
 
 
-    public long getOrderNumber() {
+    public long getOrderNum() {
         return orderNum;
     }
 
-    public void setOrderNumber(long orderNumber) {
-        this.orderNum = orderNumber;
+    public void setOrderNum(long orderNum) {
+        this.orderNum = orderNum;
     }
 }

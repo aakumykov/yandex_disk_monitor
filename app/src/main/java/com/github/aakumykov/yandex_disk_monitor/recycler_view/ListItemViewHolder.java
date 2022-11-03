@@ -17,6 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -32,6 +33,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final ImageView downloadLinkStateView;
     private final ImageView imageView;
     private final TextView titleView;
+    private final TextView cTimeView;
+    private final TextView numberView;
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
@@ -42,6 +45,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
+        this.numberView = itemView.findViewById(R.id.numberView);
+        this.cTimeView = itemView.findViewById(R.id.cTimeView);
     }
 
 
@@ -76,6 +81,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
+        showProperties(cloudItem);
 //        loadMainImage(cloudItem);
     }
 
@@ -209,6 +215,12 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         imageStateView.setImageResource(0);
         downloadLinkStateView.setImageResource(0);
         previewStateView.setImageResource(0);
+    }
+
+
+    private void showProperties(CloudItem cloudItem) {
+        numberView.setText(String.valueOf(cloudItem.getOrderNum()));
+        cTimeView.setText(HumanDateUtils.formatTime(cloudItem.cTime, "dd MMMM YYYY HH:mm:ss"));
     }
 
 

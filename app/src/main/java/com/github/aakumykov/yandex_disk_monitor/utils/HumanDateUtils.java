@@ -14,4 +14,9 @@ public class HumanDateUtils {
         return new SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                 .format(timestamp);
     }
+
+    public static String formatTime(final long timestamp, final String format) {
+        return new SimpleDateFormat(format, Locale.getDefault())
+                .format(timestamp);
+    }
 }
