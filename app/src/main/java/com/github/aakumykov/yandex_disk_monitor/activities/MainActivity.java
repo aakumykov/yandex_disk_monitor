@@ -22,7 +22,6 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
@@ -171,10 +170,6 @@ public class MainActivity extends BasicActivity
             openAppProperties();
             return true;
         }
-        else if (R.id.actionFullRefresh == itemId) {
-            mListViewModel.fullRefresh();
-            return true;
-        }
         else
             return super.onOptionsItemSelected(item);
     }
@@ -203,9 +198,6 @@ public class MainActivity extends BasicActivity
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
             MenuHelper.generateMenu(this, menu, customActions, false);
         }
-
-        if (BuildConfig.DEBUG)
-            getMenuInflater().inflate(R.menu.full_refresh, menu);
     }
 
 
