@@ -54,15 +54,15 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     }
 
     @Override
-    public <T> Single<List<CloudItem>> getListWithSortingAndLimit(T requestParams,
-                                                                  SortingMode sortingMode,
-                                                                  CloudItem offsetItem,
-                                                                  int limit) {
+    public <T> Single<List<CloudItem>> getListSortedByTimeWithLimit(T requestParams,
+                                                                    SortingMode sortingMode,
+                                                                    CloudItem offsetItem,
+                                                                    int limit) {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
         final String sortingField = sortingMode2stringField(sortingMode);
-        final String offset = cloudItem2offsetString(sortingMode, offsetItem);
+        final int offset = (int) offsetItem.cTime;
 
         Single<Resource> resourceSingle =webApi().getPublicResourceInfoWithSortingOffsetAndLimit(
                 params.resourceKey,
@@ -81,7 +81,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
         Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithSortingOffsetAndLimit(
-                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, ""+offset, limit);
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset, limit);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }

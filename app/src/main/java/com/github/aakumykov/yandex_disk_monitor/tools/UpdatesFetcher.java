@@ -107,7 +107,7 @@ public class UpdatesFetcher {
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(mAppPreferences.getResourceKey());
 
-        return mYandexDiskCloudAdapter.getListWithSortingAndLimit(
+        return mYandexDiskCloudAdapter.getListSortedByTimeWithLimit(
                 requestParams,
                 sortingMode,
                 borderItem,

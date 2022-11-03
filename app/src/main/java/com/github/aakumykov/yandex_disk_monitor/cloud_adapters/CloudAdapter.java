@@ -15,10 +15,10 @@ public interface CloudAdapter<SourceObjectType> {
 
     <T> Single<List<CloudItem>> getList(T requestParams);
 
-    <T> Single<List<CloudItem>> getListWithSortingAndLimit(T requestParams,
-                                                           SortingMode sortingMode,
-                                                           CloudItem offsetItem,
-                                                           int limit);
+    <T> Single<List<CloudItem>> getListSortedByTimeWithLimit(T requestParams,
+                                                             SortingMode sortingMode,
+                                                             CloudItem offsetItem,
+                                                             int limit);
 
     <T> Single<List<CloudItem>> getListWithOffsetAndLimit(T requestParams, int offset, int limit);
 
