@@ -47,10 +47,44 @@
         tools:ignore="ImageContrastCheck" />
 
     <TextView
+        android:id="@+id/orderNumberView"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:alpha="0.6"
+        android:background="@color/white"
+        android:ellipsize="middle"
+        android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
+        android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
+        android:singleLine="true"
+        android:gravity="center"
+        app:layout_constraintBottom_toBottomOf="@id/cTimeView"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/titleView"
+        tools:ignore="TextContrastCheck"
+        tools:text="№ п.п." />
+
+    <TextView
         android:id="@+id/titleView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:alpha="0.5"
+        android:alpha="0.6"
+        android:background="@color/white"
+        android:ellipsize="middle"
+        android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
+        android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
+        android:singleLine="true"
+        android:textAlignment="center"
+        app:layout_constraintBottom_toTopOf="@id/cTimeView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/orderNumberView"
+        tools:ignore="TextContrastCheck"
+        tools:text="имя файла" />
+
+    <TextView
+        android:id="@+id/cTimeView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:alpha="0.6"
         android:background="@color/white"
         android:ellipsize="middle"
         android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
@@ -59,8 +93,8 @@
         android:textAlignment="center"
         app:layout_constraintBottom_toBottomOf="@id/imageView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/orderNumberView"
         tools:ignore="TextContrastCheck"
-        tools:text="имя файла" />
+        tools:text="время создания" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
