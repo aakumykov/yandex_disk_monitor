@@ -13,7 +13,8 @@ public class CloudItem {
 
     // Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
     @PrimaryKey(autoGenerate = true)
-    private long orderNumber;
+    @ColumnInfo(name = "order_number")
+    private long orderNum;
 
     @NonNull
     public final String name;
@@ -244,10 +245,10 @@ public class CloudItem {
 
 
     public long getOrderNumber() {
-        return orderNumber;
+        return orderNum;
     }
 
     public void setOrderNumber(long orderNumber) {
-        this.orderNumber = orderNumber;
+        this.orderNum = orderNumber;
     }
 }
