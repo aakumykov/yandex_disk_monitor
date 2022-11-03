@@ -7,12 +7,11 @@ import java.util.Locale;
 public class HumanDateUtils {
 
     public static String currentTime() {
-        return formatTime(new Date().getTime());
+        return formatTimeHMS(new Date().getTime());
     }
 
-    public static String formatTime(final long timestamp) {
-        return new SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-                .format(timestamp);
+    public static String formatTimeHMS(final long timestamp) {
+        return formatTime(timestamp, "HH:mm:ss");
     }
 
     public static String formatTime(final long timestamp, final String format) {
