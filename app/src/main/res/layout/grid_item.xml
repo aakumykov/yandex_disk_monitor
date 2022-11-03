@@ -12,11 +12,11 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/item_height_grid_mode"
         android:adjustViewBounds="true"
+        android:contentDescription="@string/description_cloud_item_image"
         android:scaleType="centerCrop"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:contentDescription="@string/description_cloud_item_image"
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
     <ImageView
@@ -47,17 +47,18 @@
         tools:ignore="ImageContrastCheck" />
 
     <TextView
-        android:id="@+id/orderNumberView"
+        android:id="@+id/numberView"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:alpha="0.6"
         android:background="@color/white"
         android:ellipsize="middle"
+        android:gravity="center"
         android:paddingHorizontal="@dimen/file_name_h_padding_grid_mode"
         android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
         android:singleLine="true"
-        android:gravity="center"
-        app:layout_constraintBottom_toBottomOf="@id/cTimeView"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/titleView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/titleView"
         tools:ignore="TextContrastCheck"
@@ -74,9 +75,10 @@
         android:paddingVertical="@dimen/file_name_v_padding_grid_mode"
         android:singleLine="true"
         android:textAlignment="center"
+        android:textStyle="italic"
         app:layout_constraintBottom_toTopOf="@id/cTimeView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/orderNumberView"
+        app:layout_constraintStart_toEndOf="@id/numberView"
         tools:ignore="TextContrastCheck"
         tools:text="имя файла" />
 
@@ -93,7 +95,7 @@
         android:textAlignment="center"
         app:layout_constraintBottom_toBottomOf="@id/imageView"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/orderNumberView"
+        app:layout_constraintStart_toStartOf="@+id/imageView"
         tools:ignore="TextContrastCheck"
         tools:text="время создания" />
 
