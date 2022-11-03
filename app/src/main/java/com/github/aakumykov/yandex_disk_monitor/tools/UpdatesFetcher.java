@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
@@ -93,7 +94,28 @@ public class UpdatesFetcher {
 
                         final int offset = existingItemsCount + 1;
 
-                        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, offset, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT);
+                        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, offset, LimitsConfig.LISTING_LIMIT);
+                    }
+                });
+    }
+
+    /*private Single<List<CloudItem>> fetchNewPhotoWithSortingMode(SortingMode sortingMode) {
+
+    }*/
+
+    public Single<List<CloudItem>> fetchOlderPhoto(SortingMode sortingMode, CloudItem borderItem) {
+
+        final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(mAppPreferences.getResourceKey());
+
+        return mYandexDiskCloudAdapter.getListWithSortingAndLimit(
+                requestParams,
+                sortingMode,
+                borderItem,
+                LimitsConfig.LISTING_LIMIT)
+                .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
+                    @Override
+                    public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
+                        return saveItemsInRepo(cloudItemList).toSingleDefault(cloudItemList);
                     }
                 });
     }

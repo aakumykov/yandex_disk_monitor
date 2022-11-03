@@ -233,4 +233,8 @@ public class CloudItemRepository {
     public LiveData<List<CloudItemImageInfo>> getImageNeedingItems() {
         return mItemsDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
     }
+
+    public CloudItem getBorderItem(SortingMode sortingMode) {
+        return mItemsDAO.getBorderItem(sortingMode);
+    }
 }

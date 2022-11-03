@@ -246,8 +246,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void onProbeMenuItemClicked() {
-//        mListViewModel.probe()
-        showToast("Нет проб");
+        mListViewModel.probe();
+//        showToast("Нет проб");
     }
 
 

@@ -12,16 +12,16 @@ public interface YandexDiskWebApi {
     @GET("public/resources")
     Single<Resource> getPublicResourceInfo(@Query("public_key") String publicKey,
                                            @Query("path") String path,
-                                           @Query("sort") String sortByField);
+                                           @Query("sort") String sortByField,
+                                           @Query("limit") int limit);
 
     @GET("public/resources")
-    Single<Resource> getPublicResourceInfoWithOffsetAndLimit(@Query("public_key") String publicKey,
-                                                             @Query("path") String path,
-                                                             @Query("sort") String sortByField,
-                                                             @Query("offset") int offset,
-                                                             @Query("limit") int limit);
+    Single<Resource> getPublicResourceInfoWithSortingOffsetAndLimit(@Query("public_key") String publicKey,
+                                                                    @Query("path") String path,
+                                                                    @Query("sort") String sortByField,
+                                                                    @Query("offset") String offset,
+                                                                    @Query("limit") int limit);
 
     @GET("public/resources/download")
     Single<Link> getPublicResourceDownloadLink(@Query("public_key") String publicKey, @Query("path") String path);
-
 }

@@ -10,10 +10,12 @@ import androidx.room.Transaction;
 import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.utils.DbUtils;
 
 import java.util.List;
 
@@ -177,4 +179,18 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
+
+
+    public CloudItem getBorderItem(SortingMode sortingMode) {
+        final String sortingField = DbUtils.sortingMode2fieldName(sortingMode);
+        return sortingMode.isDirect() ?
+                getBorderItemWithDirectSort(sortingField) :
+                getBorderItemWithReverseSort(sortingField);
+    }
+
+    @Query("SELECT * FROM cloud_items ORDER BY :sortingField ASC limit 1")
+    protected abstract CloudItem getBorderItemWithDirectSort(String sortingField);
+
+    @Query("SELECT * FROM cloud_items ORDER BY :sortingField DESC limit 1")
+    protected abstract CloudItem getBorderItemWithReverseSort(String sortingField);
 }

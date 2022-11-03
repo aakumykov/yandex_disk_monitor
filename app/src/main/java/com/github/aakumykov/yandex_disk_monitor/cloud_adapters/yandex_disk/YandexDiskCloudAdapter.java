@@ -3,7 +3,10 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
+import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
 import com.github.aakumykov.yandex_disk_monitor.web_apis.YandexDiskWebApi;
 import com.yandex.disk.rest.json.Link;
@@ -45,7 +48,29 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
         Single<Resource> resourceSingle = webApi().getPublicResourceInfo(
-                params.resourceKey, params.path, DEFAULT_SORTING_FIELD);
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, LimitsConfig.LISTING_LIMIT);
+
+        return resourceSingle2cloudItemListSingle(resourceSingle);
+    }
+
+    @Override
+    public <T> Single<List<CloudItem>> getListWithSortingAndLimit(T requestParams,
+                                                                  SortingMode sortingMode,
+                                                                  CloudItem offsetItem,
+                                                                  int limit) {
+
+        YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
+
+        final String sortingField = sortingMode2stringField(sortingMode);
+        final String offset = cloudItem2offsetString(sortingMode, offsetItem);
+
+        Single<Resource> resourceSingle =webApi().getPublicResourceInfoWithSortingOffsetAndLimit(
+                params.resourceKey,
+                params.path,
+                sortingField,
+                offset,
+                limit
+        );
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
@@ -55,8 +80,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithOffsetAndLimit(
-                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset, limit);
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithSortingOffsetAndLimit(
+                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, ""+offset, limit);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }
@@ -97,6 +122,37 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         return MD5.hash(resource.getName() + resource.getModified());
     }
 
+    @NonNull @Override
+    public String sortingMode2stringField(@NonNull SortingMode sortingMode) {
+        switch (sortingMode) {
+            case NAME_DIRECT:
+                return "name";
+            case NAME_REVERSE:
+                return "-name";
+            case TIME_DIRECT:
+                return "ctime";
+            case TIME_REVERSE:
+                return "-ctime";
+            default:
+                EnumUtils.throwUnknownValue(sortingMode);
+                return null;
+        }
+    }
+
+    @NonNull @Override
+    public String cloudItem2offsetString(@NonNull SortingMode sortingMode, @NonNull CloudItem cloudItem) {
+        switch (sortingMode) {
+            case NAME_DIRECT:
+            case NAME_REVERSE:
+                return cloudItem.name;
+            case TIME_DIRECT:
+            case TIME_REVERSE:
+                return String.valueOf(cloudItem.cTime);
+            default:
+                EnumUtils.throwUnknownValue(sortingMode);
+                return null;
+        }
+    }
 
 
     private YandexDiskWebApi webApi() {

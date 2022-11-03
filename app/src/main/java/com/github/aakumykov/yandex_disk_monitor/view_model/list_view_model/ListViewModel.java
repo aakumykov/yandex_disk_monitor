@@ -268,6 +268,7 @@ public class ListViewModel extends ViewModel {
             mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
     }
 
+    // FIXME: с onConflict = REPLACE в Room нужно не совсем это
     private void processInitialList(List<CloudItem> cloudItemList) {
         for (CloudItem cloudItem : cloudItemList) {
             if (mCloudItemRepository.hasItem(cloudItem.name)) {
@@ -324,6 +325,32 @@ public class ListViewModel extends ViewModel {
 
 
     public void probe() {
-//        mCloudItemRepository.probeCloudItemImageInfo();
+
+        final CloudItem borderItem = mCloudItemRepository.getBorderItem(mSortingMode);
+
+        mCompositeDisposable.add(
+                mUpdatesFetcher.fetchOlderPhoto(mSortingMode, borderItem)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .doOnSubscribe(s -> {
+                            mIsBusy.set(true);
+                            setBusyListState(R.string.loading_list);
+                        })
+                        .doOnTerminate(() -> {
+                            mIsBusy.set(false);
+                        })
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                            @Override
+                            public void onSuccess(List<CloudItem> cloudItemList) {
+                                setIdleListState();
+                                mCloudItemRepository.addList(cloudItemList);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                setErrorListState(e);
+                            }
+                        })
+        );
     }
 }
