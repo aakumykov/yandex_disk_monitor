@@ -62,7 +62,7 @@ public class UpdatesFetcher {
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
-        return mYandexDiskCloudAdapter.getList(requestParams)
+        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, 0, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)
                 .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
                     @Override
                     public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {

@@ -12,8 +12,6 @@ public interface CloudAdapter<SourceObjectType> {
 
     // TODO: Сделать CloudItem интерфейсом
 
-    <T> Single<List<CloudItem>> getList(T requestParams);
-
     <T> Single<List<CloudItem>> getListWithOffsetAndLimit(T requestParams, int offset, int limit);
 
     <T> Single<String> getDownloadLink(T requestParams);
