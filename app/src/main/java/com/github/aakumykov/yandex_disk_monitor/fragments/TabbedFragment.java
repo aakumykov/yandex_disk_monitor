@@ -228,8 +228,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> mListViewModel.refreshList(),
-                        () -> mListViewModel.fullRefresh()
+                        () -> mListViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_delete,
