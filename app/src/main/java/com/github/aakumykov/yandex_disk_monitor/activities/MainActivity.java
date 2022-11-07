@@ -96,9 +96,9 @@ public class MainActivity extends BasicActivity
         mAppPreferences = new SharedAppPreferences(this);
 
         if (null == savedInstanceState) {
-            if (!mAppPreferences.getPreparationIsDone())
+            /*if (!mAppPreferences.getPreparationIsDone())
                 setFragment(PreparationFragment.create());
-            else
+            else*/
                 setFragment(TabbedFragment.create());
         }
 
