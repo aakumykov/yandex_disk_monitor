@@ -49,6 +49,11 @@
             android:defaultValue="@integer/default_landscape_cols_count"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreference
+            android:key="R.string.PREF_KEY_is_direct_sort_order"
+            android:defaultValue="@bool/default_is_direct_sort_order"
+            android:title="@string/PREF_TITLE_is_direct_sort_order" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

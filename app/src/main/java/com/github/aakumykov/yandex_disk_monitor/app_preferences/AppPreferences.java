@@ -11,4 +11,6 @@ public interface AppPreferences {
     boolean getPreparationIsDone();
 
     void setPreparationIsDone(boolean value);
+
+    boolean getIsDirectSortOrder();
 }

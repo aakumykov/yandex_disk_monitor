@@ -25,8 +25,12 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
+    // TODO: Переименовать в BASE_URL
     private static final String DEFAULT_BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
-    private static final String DEFAULT_SORTING_FIELD = "-created"; // "-" означает "в обратном порядке"
+
+    private static final String DIRECT_SORT_ORDER_KEY = "created";
+    private static final String REVERSE_SORT_ORDER_KEY = "-created";
+
     @NonNull private final String mBaseURL;
 
 
@@ -40,12 +44,20 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
 
     @Override
-    public <T> Single<List<CloudItem>> getList(T requestParams, int offset, int limit) {
+    public <T> Single<List<CloudItem>> getList(T requestParams, int offset, int limit, boolean isDirectSortOrder) {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
-        Single<Resource> resourceSingle = webApi().getPublicResourceInfoWithOffsetAndLimit(
-                params.resourceKey, params.path, DEFAULT_SORTING_FIELD, offset, limit);
+        final String sortingKey = isDirectSortOrder ?
+                DIRECT_SORT_ORDER_KEY :
+                REVERSE_SORT_ORDER_KEY;
+
+        Single<Resource> resourceSingle = webApi().getPublicResourceInfo(
+                params.resourceKey,
+                params.path,
+                sortingKey,
+                offset,
+                limit);
 
         return resourceSingle2cloudItemListSingle(resourceSingle);
     }

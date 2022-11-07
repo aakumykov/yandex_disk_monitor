@@ -56,13 +56,14 @@ public class UpdatesFetcher {
     public Single<List<CloudItem>> fetchAllPhotos() {
 
         final String resourceKey = mAppPreferences.getResourceKey();
+        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
 
         if (TextUtils.isEmpty(resourceKey))
             return resourceKeyIsNullError();
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
-        return mYandexDiskCloudAdapter.getList(requestParams, 0, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)
+        return mYandexDiskCloudAdapter.getList(requestParams, 0, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT, isDirectSortOrder)
                 .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
                     @Override
                     public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
@@ -74,6 +75,7 @@ public class UpdatesFetcher {
     private Single<List<CloudItem>> fetchNewPhoto() {
 
         final String resourceKey = mAppPreferences.getResourceKey();
+        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
 
         if (TextUtils.isEmpty(resourceKey))
             return resourceKeyIsNullError();
@@ -93,7 +95,10 @@ public class UpdatesFetcher {
 
                         final int offset = existingItemsCount + 1;
 
-                        return mYandexDiskCloudAdapter.getList(requestParams, offset, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT);
+                        return mYandexDiskCloudAdapter.getList(requestParams,
+                                offset,
+                                LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT,
+                                isDirectSortOrder);
                     }
                 });
     }

@@ -91,7 +91,8 @@ public class PreparationViewModel extends ViewModel {
         final Disposable disposable = mYandexDiskCloudAdapter.getList(
                         requestParams,
                         mCurrentOffset,
-                        LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)
+                        LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT,
+                        false)
 
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

@@ -68,6 +68,14 @@ public class SharedAppPreferences implements AppPreferences {
         ).apply();
     }
 
+    @Override
+    public boolean getIsDirectSortOrder() {
+        return mSharedPreferences.getBoolean(
+                string(R.string.PREF_KEY_is_direct_sort_order),
+                mResources.getBoolean(R.bool.default_is_direct_sort_order)
+        );
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);
