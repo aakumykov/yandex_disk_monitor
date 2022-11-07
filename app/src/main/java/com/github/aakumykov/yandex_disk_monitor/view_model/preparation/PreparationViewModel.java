@@ -88,7 +88,7 @@ public class PreparationViewModel extends ViewModel {
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(key, null);
 
-        final Disposable disposable = mYandexDiskCloudAdapter.getListWithOffsetAndLimit(
+        final Disposable disposable = mYandexDiskCloudAdapter.getList(
                         requestParams,
                         mCurrentOffset,
                         LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)

@@ -62,7 +62,7 @@ public class UpdatesFetcher {
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
-        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, 0, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)
+        return mYandexDiskCloudAdapter.getList(requestParams, 0, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT)
                 .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
                     @Override
                     public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
@@ -93,7 +93,7 @@ public class UpdatesFetcher {
 
                         final int offset = existingItemsCount + 1;
 
-                        return mYandexDiskCloudAdapter.getListWithOffsetAndLimit(requestParams, offset, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT);
+                        return mYandexDiskCloudAdapter.getList(requestParams, offset, LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT);
                     }
                 });
     }

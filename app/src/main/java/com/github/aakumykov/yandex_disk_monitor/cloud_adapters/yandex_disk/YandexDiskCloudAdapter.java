@@ -40,7 +40,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
 
     @Override
-    public <T> Single<List<CloudItem>> getListWithOffsetAndLimit(T requestParams, int offset, int limit) {
+    public <T> Single<List<CloudItem>> getList(T requestParams, int offset, int limit) {
 
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
