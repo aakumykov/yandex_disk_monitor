@@ -42,7 +42,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private static final int NEW_ITEMS_TAB_INDEX = 1;
     private static final String TAG = TabbedFragment.class.getSimpleName();
-    private static final String KEY_SORTING_MODE = "sotring_mode";
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mListViewModel;
@@ -312,16 +311,18 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void storeSortingMode(SortingMode sortingMode) {
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .edit().putString(KEY_SORTING_MODE, sortingMode.name())
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
+                .putString(getString(R.string.PREF_KEY_is_direct_sort_order), sortingMode.name())
                 .apply();
     }
 
     private void restoreSortingMode() {
-        SortingMode sortingMode = SortingMode.valueOf(
-                PreferenceManager.getDefaultSharedPreferences(requireContext())
-                        .getString(KEY_SORTING_MODE, ListSortingConfig.DEFAULT_SORTING_MODE.name())
-        );
+        final String storedSortingMode = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getString(getString(R.string.PREF_KEY_is_direct_sort_order),
+                        ListSortingConfig.DEFAULT_SORTING_MODE.name());
+
+        SortingMode sortingMode = SortingMode.valueOf(storedSortingMode);
+
         mListViewModel.setSortingMode(sortingMode);
     }
 
