@@ -38,8 +38,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -208,8 +210,13 @@ public class ListViewModel extends ViewModel {
             return;
         }
 
-        mCompositeDisposable.add(
-                mUpdatesFetcher.fetchNewPhotoWithNames()
+        final CloudItem firstItem = mCloudItemRepository.getFirstItem(mAppPreferences.getIsDirectSortOrder());
+
+        final Single<List<String>> gettingListSingle = (null != firstItem) ?
+                mUpdatesFetcher.fetchNewPhotoBeforeItem(firstItem) :
+                mUpdatesFetcher.fetchNewPhotoWithNames();
+
+        final Disposable disposable = gettingListSingle
 
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
@@ -232,8 +239,9 @@ public class ListViewModel extends ViewModel {
                             public void onError(Throwable e) {
                                 setErrorListState(e);
                             }
-                        })
-        );
+                        });
+
+        mCompositeDisposable.add(disposable);
     }
 
 

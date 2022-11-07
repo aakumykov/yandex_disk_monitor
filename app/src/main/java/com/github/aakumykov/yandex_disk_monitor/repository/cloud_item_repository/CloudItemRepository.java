@@ -225,4 +225,11 @@ public class CloudItemRepository {
     public LiveData<List<CloudItemImageInfo>> getImageNeedingItems() {
         return mItemsDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
     }
+
+    @Nullable
+    public CloudItem getFirstItem(boolean isDirectSorted) {
+        return isDirectSorted ?
+                mItemsDAO.getFirstItemFromDirectSortedList() :
+                mItemsDAO.getFirstItemFromReverseSortedList();
+    }
 }

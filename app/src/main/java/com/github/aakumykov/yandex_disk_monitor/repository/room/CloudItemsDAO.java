@@ -161,4 +161,11 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items WHERE preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
+
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
+    public abstract CloudItem getFirstItemFromDirectSortedList();
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time ASC LIMIT 1")
+    public abstract CloudItem getFirstItemFromReverseSortedList();
 }
