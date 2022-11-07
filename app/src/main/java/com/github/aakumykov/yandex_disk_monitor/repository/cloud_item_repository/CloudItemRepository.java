@@ -53,10 +53,6 @@ public class CloudItemRepository {
     // Список всех элементов
     public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
         switch (sortingMode) {
-            case NAME_DIRECT:
-                return mItemsDAO.getAllItemsByNameDirect();
-            case NAME_REVERSE:
-                return mItemsDAO.getAllItemsByNameReverse();
             case TIME_DIRECT:
                 return mItemsDAO.getAllItemsByTimeDirect();
             default:
@@ -72,10 +68,6 @@ public class CloudItemRepository {
 
     public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
         switch (sortingMode) {
-            case NAME_DIRECT:
-                return mItemsDAO.getNewItemsByNameDirect(fromTime);
-            case NAME_REVERSE:
-                return mItemsDAO.getNewItemsByNameReverse(fromTime);
             case TIME_DIRECT:
                 return mItemsDAO.getNewItemsByTimeDirect(fromTime);
             default:

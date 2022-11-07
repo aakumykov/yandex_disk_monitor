@@ -186,19 +186,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         () -> {},
                         new CustomMenuAction[] {
                                 new CustomMenuAction(
-                                        R.drawable.ic_sort_by_name_direct,
-                                        R.string.MENU_ITEM_sort_by_name_direct,
-                                        false,
-                                        () -> changeSortingMode(SortingMode.NAME_DIRECT)
-                                ),
-                                new CustomMenuAction(
-                                        R.drawable.ic_sort_by_name_reverse,
-                                        R.string.MENU_ITEM_sort_by_name_reverse,
-                                        false,
-                                        () -> changeSortingMode(SortingMode.NAME_REVERSE)
-                                ),
-
-                                new CustomMenuAction(
                                         R.drawable.ic_sort_by_time_reverse,
                                         R.string.MENU_ITEM_sort_by_time_reverse,
                                         false,
