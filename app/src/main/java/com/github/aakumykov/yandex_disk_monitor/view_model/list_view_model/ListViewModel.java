@@ -212,8 +212,8 @@ public class ListViewModel extends ViewModel {
 
         final CloudItem firstItem = mCloudItemRepository.getFirstItem(mAppPreferences.getIsDirectSortOrder());
 
-        final Single<List<String>> gettingListSingle = (null != firstItem) ?
-                mUpdatesFetcher.fetchNewPhotoBeforeItem(firstItem) :
+        final Single<List<String>> gettingListSingle = /*(null != firstItem) ?
+                mUpdatesFetcher.fetchNewPhotoBeforeItem(firstItem) :*/
                 mUpdatesFetcher.fetchNewPhotoWithNames();
 
         final Disposable disposable = gettingListSingle

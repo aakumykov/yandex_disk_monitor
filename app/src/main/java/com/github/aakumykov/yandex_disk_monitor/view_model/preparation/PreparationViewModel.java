@@ -91,7 +91,7 @@ public class PreparationViewModel extends ViewModel {
         final Disposable disposable = mYandexDiskCloudAdapter.getList(
                         requestParams,
                         mCurrentOffset,
-                        LimitsConfig.CLOUD_LISTING_ITEMS_LIMIT,
+                        LimitsConfig.PREPARATION_LOADING_PORTION_SIZE,
                         false)
 
                 .subscribeOn(Schedulers.io())
@@ -134,21 +134,21 @@ public class PreparationViewModel extends ViewModel {
 
 
     private void setSuccessState() {
-        mOperationStateLiveData.postValue(OpState.SUCCESS);
+        mOperationStateLiveData.setValue(OpState.SUCCESS);
     }
 
     private void setProgressState(@StringRes int stringRes) {
-        mOperationStateLiveData.postValue(OpState.BUSY);
+        mOperationStateLiveData.setValue(OpState.BUSY);
         mProgressMessageLiveData.postValue(new SimpleTextMessage(stringRes));
     }
 
     private void setErrorState(Throwable e) {
-        mOperationStateLiveData.postValue(OpState.ERROR);
+        mOperationStateLiveData.setValue(OpState.ERROR);
         mErrorMessageLiveData.postValue(new SimpleTextMessage(ExceptionUtils.getErrorMessage(e)));
     }
 
     private void setErrorState(@StringRes int stringRes) {
-        mOperationStateLiveData.postValue(OpState.ERROR);
+        mOperationStateLiveData.setValue(OpState.ERROR);
         mErrorMessageLiveData.postValue(new SimpleTextMessage(stringRes));
     }
 

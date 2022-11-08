@@ -33,10 +33,13 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
         prepareViewModel();
         subscribeToViewModel();
+
         if (null == savedInstanceState)
             mViewModel.startWork();
+
         return prepareLayout(container);
     }
 
@@ -65,6 +68,15 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
 
     private View prepareLayout(@Nullable ViewGroup container) {
         mBinding = FragmentPreparationBinding.inflate(getLayoutInflater(), container, false);
+
+        mBinding.continueButton.setOnClickListener(v -> {
+            ((Navigator) requireActivity()).goToMainScreen(true);
+        });
+
+        mBinding.exitButton.setOnClickListener(v -> {
+            ((Navigator) requireActivity()).exitApp();
+        });
+
         return mBinding.getRoot();
     }
 
@@ -75,22 +87,58 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
             case SUCCESS:
                 hideProgressMessage();
                 hideErrorMessage();
+
                 hideProgressBar();
-                // FIXME: сделать по-нормальному
-                ((Navigator) requireActivity()).goToMainScreen(true);
+
+                hideRetryButton();
+                hideExitButton();
+
+                showSuccessMessage();
+                showContinueButton();
                 break;
 
             case BUSY:
+                hideRetryButton();
+                hideExitButton();
+
                 showProgressBar();
                 break;
 
             case ERROR:
                 hideProgressBar();
+
+                showRetryButton();
+                showExitButton();
                 break;
 
             default:
                 EnumUtils.throwUnknownValue(opState);
         }
+    }
+
+    private void showExitButton() {
+        mBinding.exitButton.setVisibility(View.VISIBLE);
+    }
+
+    private void hideExitButton() {
+        mBinding.exitButton.setVisibility(View.GONE);
+    }
+
+    private void showRetryButton() {
+        mBinding.retryButton.setVisibility(View.VISIBLE);
+    }
+
+    private void hideRetryButton() {
+        mBinding.retryButton.setVisibility(View.GONE);
+    }
+
+    private void showSuccessMessage() {
+        mBinding.messageView.setText(R.string.PREPARATION_FRAGMENT_preparation_success);
+        mBinding.messageView.setVisibility(View.VISIBLE);
+    }
+
+    private void showContinueButton() {
+        mBinding.continueButton.setVisibility(View.VISIBLE);
     }
 
     private void onProgressMessageChanged(TextMessage textMessage) {

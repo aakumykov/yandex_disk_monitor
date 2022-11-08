@@ -6,4 +6,6 @@ public interface Navigator {
     void goToNewItems();
     void goToMainScreen(boolean clearBackStack);
     void goToPreparation();
+
+    void exitApp();
 }

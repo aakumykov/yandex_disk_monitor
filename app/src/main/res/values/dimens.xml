@@ -9,4 +9,6 @@
     <dimen name="file_name_v_padding_grid_mode">2dp</dimen>
 
     <dimen name="item_height_grid_mode">200dp</dimen>
+
+    <dimen name="preparation_screen_elements_margin">12dp</dimen>
 </resources>

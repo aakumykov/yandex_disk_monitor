@@ -96,9 +96,9 @@ public class MainActivity extends BasicActivity
         mAppPreferences = new SharedAppPreferences(this);
 
         if (null == savedInstanceState) {
-            /*if (!mAppPreferences.getPreparationIsDone())
+            if (!mAppPreferences.getPreparationIsDone())
                 setFragment(PreparationFragment.create());
-            else*/
+            else
                 setFragment(TabbedFragment.create());
         }
 
@@ -126,13 +126,14 @@ public class MainActivity extends BasicActivity
                 .unregisterOnSharedPreferenceChangeListener(this);
     }
 
+    // FIXME: этот метод рушит приложение, если забыть добавить обработку новой настрйки...
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
 
         final String checkForUpdatesKey = getString(R.string.PREF_KEY_check_for_updates);
         final String updatesCheckIntervalKey = getString(R.string.PREF_KEY_updates_checking_interval);
         final String newItemsMaxAgeKey = getString(R.string.PREF_KEY_new_items_max_age);
-
+        final String preparationIdDoneKey = getString(R.string.PREF_KEY_preparation_is_done);
 
         if (checkForUpdatesKey.equals(key)) {
             processCheckForUpdatesPreference();
@@ -144,6 +145,9 @@ public class MainActivity extends BasicActivity
             // TODO: Обрабатывается другим механизмом (разобраться, каким).
 //            showToast("Не реализовано");
 //            processNewItemsMaxAgePreference(key, sharedPreferences);
+        }
+        else if (preparationIdDoneKey.equals(key)) {
+
         }
         else {
             Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
@@ -241,6 +245,11 @@ public class MainActivity extends BasicActivity
     @Override
     public void goToPreparation() {
         setFragment(PreparationFragment.create());
+    }
+
+    @Override
+    public void exitApp() {
+        finishAndRemoveTask();
     }
 
 

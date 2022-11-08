@@ -77,4 +77,9 @@
     <string name="PREF_KEY_is_direct_sort_order">is_direct_sort_order</string>
     <string name="PREF_TITLE_is_direct_sort_order">Старые фото в начале</string>
 
+    <string name="PREPARATION_FRAGMENT_continue">Продолжить</string>
+    <string name="PREPARATION_FRAGMENT_preparation_success">Подготовка к работе завершена</string>
+    <string name="PREPARATION_FRAGMENT_retry">Повторить</string>
+    <string name="PREPARATION_FRAGMENT_exit">Выйти</string>
+
 </resources>
