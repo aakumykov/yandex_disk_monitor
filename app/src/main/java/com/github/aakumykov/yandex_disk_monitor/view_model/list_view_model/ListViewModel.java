@@ -27,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
@@ -50,6 +51,7 @@ public class ListViewModel extends ViewModel {
     private static final String TAG = ListViewModel.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
+    private final ListingRepository mListingRepository;
 
     private final AtomicBoolean mIsBusy = new AtomicBoolean(false);
     private final UpdatesFetcher mUpdatesFetcher;
@@ -76,6 +78,7 @@ public class ListViewModel extends ViewModel {
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
+                         ListingRepository listingRepository,
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,
                          AppPreferences appPreferences,
@@ -84,6 +87,7 @@ public class ListViewModel extends ViewModel {
                          ImageDownloadingStarter imageDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
+        mListingRepository = listingRepository;
         mUpdatesFetcher = updatesFetcher;
         mTimeRepository = timeRepository;
         mAppPreferences = appPreferences;

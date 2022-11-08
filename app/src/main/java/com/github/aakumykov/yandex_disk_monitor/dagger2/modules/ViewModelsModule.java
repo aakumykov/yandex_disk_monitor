@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadi
 import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.PreparationViewModel;
@@ -21,6 +22,7 @@ import dagger.multibindings.IntoMap;
 @Module
 public class ViewModelsModule {
 
+    // PreparationViewModel
     @Provides
     @IntoMap
     @ViewModelKey(PreparationViewModel.class)
@@ -32,11 +34,13 @@ public class ViewModelsModule {
         return new PreparationViewModel(appPreferences, yandexDiskCloudAdapter, cloudItemRepository);
     }
 
+    // ListViewModel
     @Provides
     @IntoMap
     @ViewModelKey(ListViewModel.class)
     ViewModel provideListViewModel(
             CloudItemRepository cloudItemRepository,
+            ListingRepository listingRepository,
             UpdatesFetcher updatesFetcher,
             TimeRepository timeRepository,
             AppPreferences appPreferences,
@@ -46,6 +50,7 @@ public class ViewModelsModule {
     ) {
         return new ListViewModel(
                 cloudItemRepository,
+                listingRepository,
                 updatesFetcher,
                 timeRepository,
                 appPreferences,

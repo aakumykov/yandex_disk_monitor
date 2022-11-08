@@ -86,6 +86,12 @@ public class App extends Application {
         return sAppDatabase;
     }
 
+    public AppDatabase getAppDatabaseNotStatically() {
+        if (null == sAppDatabase)
+            throw new IllegalStateException("AppDatabase is null");
+        return sAppDatabase;
+    }
+
 
     public static long getLastLaunchTime(@NonNull Context context) {
         return context.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)

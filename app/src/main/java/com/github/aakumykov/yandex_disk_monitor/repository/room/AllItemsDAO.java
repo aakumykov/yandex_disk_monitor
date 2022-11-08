@@ -1,0 +1,19 @@
+package com.github.aakumykov.yandex_disk_monitor.repository.room;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Query;
+
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+
+import java.util.List;
+
+@Dao
+public interface AllItemsDAO {
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time ASC LIMIT :limit")
+    LiveData<List<CloudItem>> getAllItemsFromOldToNew(int limit);
+
+    @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT :limit")
+    LiveData<List<CloudItem>> getAllItemsFromNewToOld(int limit);
+}
