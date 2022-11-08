@@ -327,7 +327,7 @@ public class ListViewModel extends ViewModel {
 
     public void setSortingMode(SortingMode sortingMode) {
         mSortingMode = sortingMode;
-        mSortingModeMutableLiveData.postValue(mSortingMode);
+        mSortingModeMutableLiveData.setValue(mSortingMode);
     }
 
     public void setNewItemsTabLastVisitTime(long time) {
