@@ -56,8 +56,8 @@
 
     <string name="MENU_ITEM_sort_by_name_direct">А → Я</string>
     <string name="MENU_ITEM_sort_by_name_reverse">Я → А</string>
-    <string name="MENU_ITEM_sort_by_time_reverse">Новые выше</string>
-    <string name="MENU_ITEM_sort_by_time_direct">Старые выше</string>
+    <string name="MENU_ITEM_sort_by_time_reverse">Сначала новые</string>
+    <string name="MENU_ITEM_sort_by_time_direct">Сначала старые</string>
 
     <string name="PREF_CAT_title_monitored_share">Наблюдаемый ресурс</string>
     <string name="PREF_KEY_resource_key" translatable="false">remote_share_url</string>
