@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
@@ -124,7 +125,15 @@ public class ListViewModel extends ViewModel {
 
     // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
-        return Transformations.switchMap(getSortingModeLiveData(), mCloudItemRepository::getAllItems);
+        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
+            @Override
+            public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
+                if (SortingMode.TIME_REVERSE.equals(sortingMode))
+                    return mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT);
+                else
+                    return mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
+            }
+        });
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
