@@ -36,7 +36,8 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
-import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -77,9 +78,9 @@ public class ListViewModel extends ViewModel {
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
-    private final List<CloudItem> mAllItemsList = new ArrayList<>();
-    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData2 =
-            new MutableLiveData<>();
+
+//    private final List<CloudItem> mAllItemsList = new ArrayList<>();
+    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData2 = new MutableLiveData<>();
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -396,12 +397,35 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getAllItemsLiveData2() {
-        return mAllItemsLiveData2;
+        return Transformations.switchMap(
+                getSortingModeLiveData(),
+                new Function<SortingMode, LiveData<List<CloudItem>>>() {
+                    @Override
+                    public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
+
+                        List<CloudItem> list = mAllItemsLiveData2.getValue();
+
+                        if (null != list) {
+                            Collections.sort(list, new Comparator<CloudItem>() {
+                                @Override
+                                public int compare(CloudItem item1, CloudItem item2) {
+                                    return isReverseSortingMode() ?
+                                        Long.compare(item2.cTime, item1.cTime) :
+                                        Long.compare(item1.cTime, item2.cTime);
+                                }
+                            });
+                            mAllItemsLiveData2.postValue(list);
+                        }
+
+                        return mAllItemsLiveData2;
+                    }
+                }
+        );
     }
 
     public void startLoadAllItems() {
 
-        Single<List<CloudItem>> listSingle = (SortingMode.TIME_REVERSE.equals(mSortingMode)) ?
+        Single<List<CloudItem>> listSingle = (isReverseSortingMode()) ?
                 mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT) :
                 mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
 
@@ -416,8 +440,8 @@ public class ListViewModel extends ViewModel {
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItems) {
-                                mAllItemsList.addAll(cloudItems);
-                                mAllItemsLiveData2.postValue(mAllItemsList);
+//                                mAllItemsList.addAll(cloudItems);
+                                mAllItemsLiveData2.postValue(cloudItems);
                             }
 
                             @Override
@@ -427,5 +451,9 @@ public class ListViewModel extends ViewModel {
                             }
                         })
         );
+    }
+
+    private boolean isReverseSortingMode() {
+        return SortingMode.TIME_REVERSE.equals(mSortingMode);
     }
 }
