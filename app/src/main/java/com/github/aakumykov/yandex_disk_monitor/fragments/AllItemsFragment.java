@@ -17,9 +17,7 @@ public class AllItemsFragment extends ListFragment {
 
     @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
-        return viewModel().getAllItemsLiveData(
-                viewModel().getAllItemsDisplayWindow()
-        );
+        return viewModel().getAllItemsLiveData();
     }
 
     @Override

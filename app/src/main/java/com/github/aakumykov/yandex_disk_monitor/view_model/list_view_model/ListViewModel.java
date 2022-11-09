@@ -35,6 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_model.ListingParams;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.Date;
@@ -68,7 +69,8 @@ public class ListViewModel extends ViewModel {
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
 
-    private SortingMode mSortingMode = SortingMode.TIME_REVERSE;
+    private SortingMode mSortingMode = SortingMode.TIME_REVERSE; // TODO: нужно ли здесь?
+
     private final MutableLiveData<SortingMode> mSortingModeMutableLiveData = new MutableLiveData<>();
 
     private long mNewItemsTabLastVisitTime;
@@ -78,12 +80,14 @@ public class ListViewModel extends ViewModel {
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
 
-//    private final List<CloudItem> mAllItemsList = new ArrayList<>();
-    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData = new MutableLiveData<>();
+    @NonNull
+    private ListingParams mCurrentListingParams = new ListingParams(
+            SortingMode.TIME_REVERSE,
+            LimitsConfig.LISTING_LIMIT
+    );
 
-    // Количество элементов, отображаемых за раз на странице "Все фото".
-    // Увеличивается по мере того, как пользователь подгружает список.
-    private int mAllItemsDisplayWindow = LimitsConfig.LISTING_LIMIT;
+    private final MutableLiveData<ListingParams> mListingParamsMutableLiveData =
+            new MutableLiveData<>();
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -105,6 +109,8 @@ public class ListViewModel extends ViewModel {
         mImageDownloadingStarter = imageDownloadingStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
+
+        mListingParamsMutableLiveData.setValue(mCurrentListingParams);
 
         subscribeToListChanges();
     }
@@ -131,19 +137,26 @@ public class ListViewModel extends ViewModel {
         return mSortingModeMutableLiveData;
     }
 
-    public LiveData<List<CloudItem>> getAllItemsLiveData(int displayWindow) {
+    public LiveData<List<CloudItem>> getAllItemsLiveData() {
 
         return Transformations.switchMap(
-                getSortingModeLiveData(),
-                new Function<SortingMode, LiveData<List<CloudItem>>>() {
+                getListingParamsLiveData(),
+                new Function<ListingParams, LiveData<List<CloudItem>>>() {
                     @Override
-                    public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
+                    public LiveData<List<CloudItem>> apply(ListingParams listingParams) {
+
+                        final SortingMode sortingMode = listingParams.sortingMode;
+                        final int displayWindow = listingParams.displayWindow;
 
                         return (SortingMode.TIME_REVERSE.equals(sortingMode)) ?
                                         mListingRepository.getAllItemsFromNewToOld(displayWindow) :
                                         mListingRepository.getAllItemsFromOldToNew(displayWindow);
                     }
                 });
+    }
+
+    private LiveData<ListingParams> getListingParamsLiveData() {
+        return mListingParamsMutableLiveData;
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
@@ -401,11 +414,14 @@ public class ListViewModel extends ViewModel {
         return SortingMode.TIME_REVERSE.equals(mSortingMode);
     }
 
-    public int getAllItemsDisplayWindow() {
-        return mAllItemsDisplayWindow;
-    }
-
     public void increaseAllItemsDisplayWindow(int amount) {
-        mAllItemsDisplayWindow += amount;
+
+        final ListingParams newListingParams = new ListingParams(
+                mCurrentListingParams.sortingMode,
+                mCurrentListingParams.displayWindow + amount
+        );
+
+        mCurrentListingParams = newListingParams;
+        mListingParamsMutableLiveData.setValue(newListingParams);
     }
 }
