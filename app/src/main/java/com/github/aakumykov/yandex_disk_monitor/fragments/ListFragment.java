@@ -45,6 +45,13 @@ public abstract class ListFragment extends BasicFragment implements
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
 
+    @Nullable
+    private CloudItem mLastItemInList;
+
+    @Nullable
+    protected CloudItem getLastItem() {
+        return mLastItemInList;
+    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -117,6 +124,12 @@ public abstract class ListFragment extends BasicFragment implements
 
     // Методы обработки подписок
     protected void onListChanged(List<CloudItem> cloudItemList) {
+
+        if (0 == cloudItemList.size())
+            mLastItemInList = null;
+        else
+            mLastItemInList = cloudItemList.get(cloudItemList.size()-1);
+
         mAdapter.setList(cloudItemList);
     }
 

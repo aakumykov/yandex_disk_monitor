@@ -81,10 +81,9 @@ public class ListViewModel extends ViewModel {
 //    private final List<CloudItem> mAllItemsList = new ArrayList<>();
     private final MutableLiveData<List<CloudItem>> mAllItemsLiveData = new MutableLiveData<>();
 
-    // Количество элементов, отображаемых за раз на странице "Все фото". Увеличивается по мере того,
-    // как пользователь подгружает список.
+    // Количество элементов, отображаемых за раз на странице "Все фото".
+    // Увеличивается по мере того, как пользователь подгружает список.
     private int mAllItemsDisplayWindow = LimitsConfig.LISTING_LIMIT;
-    @Nullable private CloudItem mLastItemInList;
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -133,27 +132,6 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getAllItemsLiveData(int displayWindow) {
-        return Transformations.switchMap(
-                getAllItemsLiveDataBySortingMode(displayWindow),
-                new Function<List<CloudItem>, LiveData<List<CloudItem>>>() {
-                    @Override
-                    public LiveData<List<CloudItem>> apply(List<CloudItem> cloudItemList) {
-                        if (cloudItemList.size() > 0)
-                            mLastItemInList = cloudItemList.get(cloudItemList.size() - 1);
-                        else
-                            mLastItemInList = null;
-
-                        mAllItemsLiveData.postValue(cloudItemList);
-                        return mAllItemsLiveData;
-                    }
-                }
-        );
-    }
-
-    private LiveData<List<CloudItem>> getAllItemsLiveDataBySortingMode(int displayWindow) {
-
-//        final CloudItem firstItemInList = itemList.get(0);
-//
 
         return Transformations.switchMap(
                 getSortingModeLiveData(),
@@ -380,9 +358,11 @@ public class ListViewModel extends ViewModel {
 //        mCloudItemRepository.probeCloudItemImageInfo();
     }
 
-    public void loadMoreOnAllItems() {
 
-        if (null == mLastItemInList) {
+    public void loadMoreOnAllItems(@Nullable CloudItem lastItemInList) {
+
+        // FIXME: просто загружать, как в начале
+        if (null == lastItemInList) {
             Log.e(TAG, "mLastItemInList == null");
             sendToast(new SimpleTextMessage(R.string.error));
             return;
@@ -397,8 +377,8 @@ public class ListViewModel extends ViewModel {
         }
 
         Single<List<CloudItem>> loadItemsSingle = isReverseSortingMode() ?
-                mListingRepository.loadMoreInReverseSorting(mLastItemInList, LimitsConfig.LISTING_LIMIT) :
-                mListingRepository.loadMoreInDirectSorting(mLastItemInList, LimitsConfig.LISTING_LIMIT);
+                mListingRepository.loadMoreInReverseSorting(lastItemInList, LimitsConfig.LISTING_LIMIT) :
+                mListingRepository.loadMoreInDirectSorting(lastItemInList, LimitsConfig.LISTING_LIMIT);
 
         mCompositeDisposable.add(
                 loadItemsSingle
