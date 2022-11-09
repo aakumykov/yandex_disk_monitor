@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository;
 
+import androidx.lifecycle.LiveData;
+
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AllItemsDAO;
@@ -27,11 +29,11 @@ public class ListingRepository {
     }
 
 
-    public Single<List<CloudItem>> getAllItemsFromNewToOld(int pageSize) {
+    public LiveData<List<CloudItem>> getAllItemsFromNewToOld(int pageSize) {
         return mAllItemsDAO.getAllItemsFromNewToOld(pageSize);
     }
 
-    public Single<List<CloudItem>> getAllItemsFromOldToNew(int pageSize) {
+    public LiveData<List<CloudItem>> getAllItemsFromOldToNew(int pageSize) {
         return mAllItemsDAO.getAllItemsFromOldToNew(pageSize);
     }
 

@@ -82,6 +82,18 @@ public class ListViewModel extends ViewModel {
 //    private final List<CloudItem> mAllItemsList = new ArrayList<>();
     private final MutableLiveData<List<CloudItem>> mAllItemsLiveData2 = new MutableLiveData<>();
 
+    // Количество элементов, отображаемых за раз на странице "Все фото". Увеличивается по мере того,
+    // как пользователь подгружает список.
+    private int mAllItemsDisplayWindow = LimitsConfig.LISTING_LIMIT;
+
+    public int getAllItemsDisplayWindow() {
+        return mAllItemsDisplayWindow;
+    }
+
+    public void increaseAllItemsDisplayWindow(int amount) {
+        mAllItemsDisplayWindow += amount;
+    }
+
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
                          ListingRepository listingRepository,
@@ -129,17 +141,16 @@ public class ListViewModel extends ViewModel {
     }
 
     // TODO: старое, убрать
-    public LiveData<List<CloudItem>> getAllItemsLiveData() {
-        return null;
-        /*return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
+    public LiveData<List<CloudItem>> getAllItemsLiveData(int displayWindow) {
+        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
             @Override
             public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
                 if (SortingMode.TIME_REVERSE.equals(sortingMode))
-                    return mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT);
+                    return mListingRepository.getAllItemsFromNewToOld(displayWindow);
                 else
-                    return mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
+                    return mListingRepository.getAllItemsFromOldToNew(displayWindow);
             }
-        });*/
+        });
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
@@ -425,7 +436,7 @@ public class ListViewModel extends ViewModel {
 
     public void startLoadAllItems() {
 
-        Single<List<CloudItem>> listSingle = (isReverseSortingMode()) ?
+        /*Single<List<CloudItem>> listSingle = (isReverseSortingMode()) ?
                 mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT) :
                 mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
 
@@ -450,7 +461,7 @@ public class ListViewModel extends ViewModel {
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })
-        );
+        );*/
     }
 
     private boolean isReverseSortingMode() {

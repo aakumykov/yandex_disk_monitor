@@ -32,14 +32,14 @@ public class AllItemsFragment extends ListFragment {
     @Override
     public void onStart() {
         super.onStart();
-        if (mColdStart)
-            viewModel().startLoadAllItems();
+//        if (mColdStart)
+//            viewModel().startLoadAllItems();
     }
 
     @Override
     protected LiveData<List<CloudItem>> getListLiveData() {
-//        return viewModel().getAllItemsLiveData();
-        return viewModel().getAllItemsLiveData2();
+        return viewModel().getAllItemsLiveData(
+                viewModel().getAllItemsDisplayWindow());
     }
 
     @Override
