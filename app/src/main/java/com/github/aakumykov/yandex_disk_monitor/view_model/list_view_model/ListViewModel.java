@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
@@ -36,8 +37,6 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -80,19 +79,12 @@ public class ListViewModel extends ViewModel {
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
 
 //    private final List<CloudItem> mAllItemsList = new ArrayList<>();
-    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData2 = new MutableLiveData<>();
+    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData = new MutableLiveData<>();
 
     // Количество элементов, отображаемых за раз на странице "Все фото". Увеличивается по мере того,
     // как пользователь подгружает список.
     private int mAllItemsDisplayWindow = LimitsConfig.LISTING_LIMIT;
-
-    public int getAllItemsDisplayWindow() {
-        return mAllItemsDisplayWindow;
-    }
-
-    public void increaseAllItemsDisplayWindow(int amount) {
-        mAllItemsDisplayWindow += amount;
-    }
+    @Nullable private CloudItem mLastItemInList;
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -140,17 +132,40 @@ public class ListViewModel extends ViewModel {
         return mSortingModeMutableLiveData;
     }
 
-    // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData(int displayWindow) {
-        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
-            @Override
-            public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
-                if (SortingMode.TIME_REVERSE.equals(sortingMode))
-                    return mListingRepository.getAllItemsFromNewToOld(displayWindow);
-                else
-                    return mListingRepository.getAllItemsFromOldToNew(displayWindow);
-            }
-        });
+        return Transformations.switchMap(
+                getAllItemsLiveDataBySortingMode(displayWindow),
+                new Function<List<CloudItem>, LiveData<List<CloudItem>>>() {
+                    @Override
+                    public LiveData<List<CloudItem>> apply(List<CloudItem> cloudItemList) {
+                        if (cloudItemList.size() > 0)
+                            mLastItemInList = cloudItemList.get(cloudItemList.size() - 1);
+                        else
+                            mLastItemInList = null;
+
+                        mAllItemsLiveData.postValue(cloudItemList);
+                        return mAllItemsLiveData;
+                    }
+                }
+        );
+    }
+
+    private LiveData<List<CloudItem>> getAllItemsLiveDataBySortingMode(int displayWindow) {
+
+//        final CloudItem firstItemInList = itemList.get(0);
+//
+
+        return Transformations.switchMap(
+                getSortingModeLiveData(),
+                new Function<SortingMode, LiveData<List<CloudItem>>>() {
+                    @Override
+                    public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
+
+                        return (SortingMode.TIME_REVERSE.equals(sortingMode)) ?
+                                        mListingRepository.getAllItemsFromNewToOld(displayWindow) :
+                                        mListingRepository.getAllItemsFromOldToNew(displayWindow);
+                    }
+                });
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
@@ -367,10 +382,8 @@ public class ListViewModel extends ViewModel {
 
     public void loadMoreOnAllItems() {
 
-        /*final List<CloudItem> itemList = getAllItemsLiveData().getValue();
-
-        if (null == itemList) {
-            Log.e(TAG, "Список элементов пуст");
+        if (null == mLastItemInList) {
+            Log.e(TAG, "mLastItemInList == null");
             sendToast(new SimpleTextMessage(R.string.error));
             return;
         }
@@ -380,22 +393,19 @@ public class ListViewModel extends ViewModel {
         if (null == currentSortingMode) {
             Log.e(TAG, "Current sorting mode is null");
             sendToast(new SimpleTextMessage(R.string.error));
+            return;
         }
 
-        final CloudItem firstItemInList = itemList.get(0);
-        final CloudItem lastItemInList = itemList.get(itemList.size()-1);
+        Single<List<CloudItem>> loadItemsSingle = isReverseSortingMode() ?
+                mListingRepository.loadMoreInReverseSorting(mLastItemInList, LimitsConfig.LISTING_LIMIT) :
+                mListingRepository.loadMoreInDirectSorting(mLastItemInList, LimitsConfig.LISTING_LIMIT);
 
         mCompositeDisposable.add(
-                mListingRepository.loadMoreAllItems(
-                        mSortingModeMutableLiveData.getValue(),
-                        firstItemInList,
-                        lastItemInList
-                )
+                loadItemsSingle
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
                             public void onSuccess(List<CloudItem> cloudItems) {
-                                mAllItemsList.addAll(cloudItems);
-                                mAllItemsLiveData2.postValue(mAllItemsList);
+                                increaseAllItemsDisplayWindow(cloudItems.size());
                             }
 
                             @Override
@@ -404,67 +414,18 @@ public class ListViewModel extends ViewModel {
                                 sendToast(new SimpleTextMessage(R.string.error));
                             }
                         })
-        );*/
-    }
-
-    public LiveData<List<CloudItem>> getAllItemsLiveData2() {
-        return Transformations.switchMap(
-                getSortingModeLiveData(),
-                new Function<SortingMode, LiveData<List<CloudItem>>>() {
-                    @Override
-                    public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
-
-                        List<CloudItem> list = mAllItemsLiveData2.getValue();
-
-                        if (null != list) {
-                            Collections.sort(list, new Comparator<CloudItem>() {
-                                @Override
-                                public int compare(CloudItem item1, CloudItem item2) {
-                                    return isReverseSortingMode() ?
-                                        Long.compare(item2.cTime, item1.cTime) :
-                                        Long.compare(item1.cTime, item2.cTime);
-                                }
-                            });
-                            mAllItemsLiveData2.postValue(list);
-                        }
-
-                        return mAllItemsLiveData2;
-                    }
-                }
         );
-    }
-
-    public void startLoadAllItems() {
-
-        /*Single<List<CloudItem>> listSingle = (isReverseSortingMode()) ?
-                mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT) :
-                mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
-
-        mCompositeDisposable.add(
-                listSingle
-                        .doOnSubscribe(s -> {
-                            setBusyListState(R.string.loading_list);
-                        })
-                        .doOnTerminate(() -> {
-                            setIdleListState();
-                        })
-                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
-                            @Override
-                            public void onSuccess(List<CloudItem> cloudItems) {
-//                                mAllItemsList.addAll(cloudItems);
-                                mAllItemsLiveData2.postValue(cloudItems);
-                            }
-
-                            @Override
-                            public void onError(Throwable e) {
-                                setErrorListState(e);
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-        );*/
     }
 
     private boolean isReverseSortingMode() {
         return SortingMode.TIME_REVERSE.equals(mSortingMode);
+    }
+
+    public int getAllItemsDisplayWindow() {
+        return mAllItemsDisplayWindow;
+    }
+
+    public void increaseAllItemsDisplayWindow(int amount) {
+        mAllItemsDisplayWindow += amount;
     }
 }

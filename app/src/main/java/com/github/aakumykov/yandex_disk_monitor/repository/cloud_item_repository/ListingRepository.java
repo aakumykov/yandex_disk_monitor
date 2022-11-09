@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repositor
 
 import androidx.lifecycle.LiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AllItemsDAO;
@@ -56,6 +57,14 @@ public class ListingRepository {
     }
 
     private Single<List<CloudItem>> getOlderItemsFromLocalRepo(CloudItem lastItem) {
-        return mAllItemsDAO.getItemsOlderThan(lastItem.cTime);
+        return mAllItemsDAO.getItemsOlderThan(lastItem.cTime, LimitsConfig.LISTING_LIMIT);
+    }
+
+    public Single<List<CloudItem>> loadMoreInReverseSorting(CloudItem lastItemInList, int listingLimit) {
+        return mAllItemsDAO.getItemsOlderThan(lastItemInList.cTime, listingLimit);
+    }
+
+    public Single<List<CloudItem>> loadMoreInDirectSorting(CloudItem lastItemInList, int listingLimit) {
+        return Single.error(new RuntimeException("Не реализовано"));
     }
 }

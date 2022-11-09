@@ -20,6 +20,6 @@ public interface AllItemsDAO {
     LiveData<List<CloudItem>> getAllItemsFromNewToOld(int limit);
 
 
-    @Query("SELECT * FROM cloud_items WHERE c_time >= :fromCTime ORDER BY c_time DESC")
-    Single<List<CloudItem>> getItemsOlderThan(long fromCTime);
+    @Query("SELECT * FROM cloud_items WHERE c_time <= :fromCTime ORDER BY c_time DESC LIMIT :limit")
+    Single<List<CloudItem>> getItemsOlderThan(long fromCTime, int limit);
 }
