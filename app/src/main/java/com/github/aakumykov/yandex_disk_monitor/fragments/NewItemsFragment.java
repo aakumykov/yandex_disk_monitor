@@ -74,6 +74,11 @@ public class NewItemsFragment extends ListFragment {
         mViewModel.saveNewItemsSeeingTime();
     }
 
+    @Override
+    protected void onLoadMoreClicked(View view) {
+        showToast("Не реализовано");
+    }
+
 
     @Override
     public String getTitle() {

@@ -36,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -76,6 +77,9 @@ public class ListViewModel extends ViewModel {
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
+    private final List<CloudItem> mAllItemsList = new ArrayList<>();
+    private final MutableLiveData<List<CloudItem>> mAllItemsLiveData2 =
+            new MutableLiveData<>();
 
 
     public ListViewModel(CloudItemRepository cloudItemRepository,
@@ -125,7 +129,8 @@ public class ListViewModel extends ViewModel {
 
     // TODO: старое, убрать
     public LiveData<List<CloudItem>> getAllItemsLiveData() {
-        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
+        return null;
+        /*return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
             @Override
             public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
                 if (SortingMode.TIME_REVERSE.equals(sortingMode))
@@ -133,7 +138,7 @@ public class ListViewModel extends ViewModel {
                 else
                     return mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
             }
-        });
+        });*/
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
@@ -346,5 +351,81 @@ public class ListViewModel extends ViewModel {
 
     public void probe() {
 //        mCloudItemRepository.probeCloudItemImageInfo();
+    }
+
+    public void loadMoreOnAllItems() {
+
+        /*final List<CloudItem> itemList = getAllItemsLiveData().getValue();
+
+        if (null == itemList) {
+            Log.e(TAG, "Список элементов пуст");
+            sendToast(new SimpleTextMessage(R.string.error));
+            return;
+        }
+
+        final SortingMode currentSortingMode = mSortingModeMutableLiveData.getValue();
+
+        if (null == currentSortingMode) {
+            Log.e(TAG, "Current sorting mode is null");
+            sendToast(new SimpleTextMessage(R.string.error));
+        }
+
+        final CloudItem firstItemInList = itemList.get(0);
+        final CloudItem lastItemInList = itemList.get(itemList.size()-1);
+
+        mCompositeDisposable.add(
+                mListingRepository.loadMoreAllItems(
+                        mSortingModeMutableLiveData.getValue(),
+                        firstItemInList,
+                        lastItemInList
+                )
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                            @Override
+                            public void onSuccess(List<CloudItem> cloudItems) {
+                                mAllItemsList.addAll(cloudItems);
+                                mAllItemsLiveData2.postValue(mAllItemsList);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                                sendToast(new SimpleTextMessage(R.string.error));
+                            }
+                        })
+        );*/
+    }
+
+    public LiveData<List<CloudItem>> getAllItemsLiveData2() {
+        return mAllItemsLiveData2;
+    }
+
+    public void startLoadAllItems() {
+
+        Single<List<CloudItem>> listSingle = (SortingMode.TIME_REVERSE.equals(mSortingMode)) ?
+                mListingRepository.getAllItemsFromNewToOld(LimitsConfig.LISTING_LIMIT) :
+                mListingRepository.getAllItemsFromOldToNew(LimitsConfig.LISTING_LIMIT);
+
+        mCompositeDisposable.add(
+                listSingle
+                        .doOnSubscribe(s -> {
+                            setBusyListState(R.string.loading_list);
+                        })
+                        .doOnTerminate(() -> {
+                            setIdleListState();
+                        })
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                            @Override
+                            public void onSuccess(List<CloudItem> cloudItems) {
+                                mAllItemsList.addAll(cloudItems);
+                                mAllItemsLiveData2.postValue(mAllItemsList);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                setErrorListState(e);
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+        );
     }
 }

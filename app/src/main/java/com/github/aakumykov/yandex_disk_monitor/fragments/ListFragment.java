@@ -84,6 +84,8 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.swipeRefreshLayout.setOnRefreshListener(this::onRefreshRequested);
 
+        mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
+
         return mViewBinding.getRoot();
     }
 
@@ -96,10 +98,14 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onStart() {
         super.onStart();
-        // FIXME: кажется, из-за этого артефакты при разблокировке экрана
         getListLiveData().observe(this, this::onListChanged);
     }
 
+    @Override
+    public void onStop() {
+        super.onStop();
+        getListLiveData().removeObserver(this::onListChanged);
+    }
 
     // Методы, использующиеся в классах-потомках
     protected abstract LiveData<List<CloudItem>> getListLiveData();
@@ -196,4 +202,6 @@ public abstract class ListFragment extends BasicFragment implements
     private void onRefreshRequested() {
         mListViewModel.refreshList();
     }
+
+    protected abstract void onLoadMoreClicked(View view);
 }

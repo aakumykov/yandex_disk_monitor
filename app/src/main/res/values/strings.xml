@@ -82,5 +82,6 @@
     <string name="PREPARATION_FRAGMENT_retry">Повторить</string>
     <string name="PREPARATION_FRAGMENT_exit">Выйти</string>
     <string name="LOAD_MORE_BUTTON_description">Показать ещё</string>
+    <string name="error">Ошибка</string>
 
 </resources>
