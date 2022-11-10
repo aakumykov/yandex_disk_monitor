@@ -28,8 +28,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     // TODO: Переименовать в BASE_URL
     private static final String DEFAULT_BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
 
-    private static final String DIRECT_SORT_ORDER_KEY = "created";
-    private static final String REVERSE_SORT_ORDER_KEY = "-created";
+    private static final String SORT_BY_CREATED_DIRECT_KEY = "created";
+    private static final String SORT_BY_CREATED_REVERSE_KEY = "-created";
 
     @NonNull private final String mBaseURL;
 
@@ -49,8 +49,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         YandexDiskRequestParams params = (YandexDiskRequestParams) requestParams;
 
         final String sortingKey = isDirectSortOrder ?
-                DIRECT_SORT_ORDER_KEY :
-                REVERSE_SORT_ORDER_KEY;
+                SORT_BY_CREATED_DIRECT_KEY :
+                SORT_BY_CREATED_REVERSE_KEY;
 
         Single<Resource> resourceSingle = webApi().getPublicResourceInfo(
                 params.resourceKey,

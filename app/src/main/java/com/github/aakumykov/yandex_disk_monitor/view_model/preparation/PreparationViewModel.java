@@ -92,7 +92,7 @@ public class PreparationViewModel extends ViewModel {
                         requestParams,
                         mCurrentOffset,
                         LimitsConfig.PREPARATION_LOADING_PORTION_SIZE,
-                        false)
+                        true)
 
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
