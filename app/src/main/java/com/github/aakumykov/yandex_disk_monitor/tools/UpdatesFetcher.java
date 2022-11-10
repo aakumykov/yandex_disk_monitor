@@ -148,7 +148,7 @@ public class UpdatesFetcher {
 
     private Single<ListFetchResult<CloudItem>> getItemsRecursively(final int offset, final ListFetchResult<CloudItem> intermediateResult) {
 
-        return getListFromYandex(offset)
+        return getNewerItemsFromYandex(offset)
                 .flatMap(new Function<List<CloudItem>, SingleSource<? extends ListFetchResult<CloudItem>>>() {
                     @Override
                     public SingleSource<? extends ListFetchResult<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
@@ -169,17 +169,17 @@ public class UpdatesFetcher {
                 });
     }
 
-    private Single<List<CloudItem>> getListFromYandex(int offset) {
+    private Single<List<CloudItem>> getNewerItemsFromYandex(int offset) {
 
         final String resourceKey = mAppPreferences.getResourceKey();
-        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
 
         if (TextUtils.isEmpty(resourceKey))
             return resourceKeyIsNullError();
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
+        // Получение всегда идёт в прямом режиме (isDirectSortingOrder = true)
         return mYandexDiskCloudAdapter.getList(requestParams, offset,
-                        LimitsConfig.LISTING_LIMIT, isDirectSortOrder);
+                        LimitsConfig.LISTING_LIMIT, true);
     }
 }
