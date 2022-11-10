@@ -8,6 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
+import com.github.aakumykov.yandex_disk_monitor.fetch_result.ListFetchResult;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
@@ -128,5 +129,57 @@ public class UpdatesFetcher {
                 10,
                 mAppPreferences.getIsDirectSortOrder()
         );
+    }
+
+    public Single<List<CloudItem>> fetchAllItemsAfterOffset(int offset) {
+
+        final ListFetchResult<CloudItem> listFetchResult = new ListFetchResult<>();
+
+        return getItemsRecursively(offset, listFetchResult)
+                .flatMap(new Function<ListFetchResult<CloudItem>, SingleSource<List<CloudItem>>>() {
+                    @Override
+                    public SingleSource<List<CloudItem>> apply(ListFetchResult<CloudItem> cloudItemListFetchResult) throws Exception {
+                        List<CloudItem> cloudItemList = cloudItemListFetchResult.getPayload();
+                        mCloudItemRepository.addList(cloudItemList);
+                        return Single.just(cloudItemList);
+                    }
+                });
+    }
+
+    private Single<ListFetchResult<CloudItem>> getItemsRecursively(final int offset, final ListFetchResult<CloudItem> intermediateResult) {
+
+        return getListFromYandex(offset)
+                .flatMap(new Function<List<CloudItem>, SingleSource<? extends ListFetchResult<CloudItem>>>() {
+                    @Override
+                    public SingleSource<? extends ListFetchResult<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
+
+                        intermediateResult.appendPayload(cloudItemList);
+
+                        final int fetchedCount = cloudItemList.size();
+
+                        if (0 == fetchedCount)
+                            return Single.just(intermediateResult);
+                        else
+                            return getItemsRecursively(offset+fetchedCount, intermediateResult)
+                                    .onErrorReturn(throwable -> {
+                                        intermediateResult.setError(throwable);
+                                        return intermediateResult;
+                                    });
+                    }
+                });
+    }
+
+    private Single<List<CloudItem>> getListFromYandex(int offset) {
+
+        final String resourceKey = mAppPreferences.getResourceKey();
+        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
+
+        if (TextUtils.isEmpty(resourceKey))
+            return resourceKeyIsNullError();
+
+        final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
+
+        return mYandexDiskCloudAdapter.getList(requestParams, offset,
+                        LimitsConfig.LISTING_LIMIT, isDirectSortOrder);
     }
 }

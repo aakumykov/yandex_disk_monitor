@@ -8,6 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AllItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 
 import dagger.Module;
 import dagger.Provides;
@@ -24,8 +25,8 @@ public class RepositoryModule {
     // TODO: сузить область видимости...
     @AppScope
     @Provides
-    ListingRepository provideListingRepository(AllItemsDAO allItemsDAO) {
-        return ListingRepository.getInstance(allItemsDAO);
+    ListingRepository provideListingRepository(AllItemsDAO allItemsDAO, UpdatesFetcher updatesFetcher) {
+        return ListingRepository.getInstance(allItemsDAO, updatesFetcher);
     }
 
 

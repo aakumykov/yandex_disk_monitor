@@ -22,4 +22,7 @@ public interface AllItemsDAO {
 
     @Query("SELECT * FROM cloud_items WHERE c_time <= :fromCTime ORDER BY c_time DESC LIMIT :limit")
     Single<List<CloudItem>> getItemsOlderThan(long fromCTime, int limit);
+
+    @Query("SELECT COUNT(name) FROM cloud_items")
+    int getItemsCount();
 }

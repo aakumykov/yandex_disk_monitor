@@ -1,12 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository;
 
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AllItemsDAO;
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 
 import java.util.List;
 
@@ -16,18 +15,21 @@ public class ListingRepository {
 
     protected static ListingRepository sOurInstance;
     private final AllItemsDAO mAllItemsDAO;
+    private final UpdatesFetcher mUpdatesFetcher;
 
 
-    public static ListingRepository getInstance(AllItemsDAO allItemsDAO) {
+    public static ListingRepository getInstance(AllItemsDAO allItemsDAO, UpdatesFetcher updatesFetcher) {
         if (null == sOurInstance)
-            sOurInstance = new ListingRepository(allItemsDAO);
+            sOurInstance = new ListingRepository(allItemsDAO, updatesFetcher);
         return sOurInstance;
     }
 
 
-    private ListingRepository(AllItemsDAO allItemsDAO) {
+    private ListingRepository(AllItemsDAO allItemsDAO, UpdatesFetcher updatesFetcher) {
         mAllItemsDAO = allItemsDAO;
+        mUpdatesFetcher = updatesFetcher;
     }
+
 
 
     public LiveData<List<CloudItem>> getAllItemsFromNewToOld(int pageSize) {
@@ -38,33 +40,26 @@ public class ListingRepository {
         return mAllItemsDAO.getAllItemsFromOldToNew(pageSize);
     }
 
-    public Single<List<CloudItem>> loadMoreAllItems(SortingMode sortingMode, CloudItem firstItem, CloudItem lastItem) {
 
-        switch (sortingMode) {
-            case TIME_REVERSE:
-                return getOlderItemsFromLocalRepo(lastItem);
 
-            case TIME_DIRECT:
-                return requestNewerItemsFromServer(firstItem);
-
-            default:
-                throw EnumUtils.unknownValueException(sortingMode);
-        }
-    }
-
-    private Single<List<CloudItem>> requestNewerItemsFromServer(CloudItem firstItem) {
-        return Single.error(new RuntimeException("Не реализовано"));
-    }
-
-    private Single<List<CloudItem>> getOlderItemsFromLocalRepo(CloudItem lastItem) {
-        return mAllItemsDAO.getItemsOlderThan(lastItem.cTime, LimitsConfig.LISTING_LIMIT);
-    }
-
-    public Single<List<CloudItem>> loadMoreInReverseSorting(CloudItem lastItemInList, int listingLimit) {
+    public Single<List<CloudItem>> loadMoreInReverseSorting(@NonNull CloudItem lastItemInList, int listingLimit) {
         return mAllItemsDAO.getItemsOlderThan(lastItemInList.cTime, listingLimit);
     }
 
-    public Single<List<CloudItem>> loadMoreInDirectSorting(CloudItem lastItemInList, int listingLimit) {
+    // FIXME: не реализовано
+    public Single<List<CloudItem>> loadMoreInDirectSorting(@NonNull CloudItem lastItemInList, int listingLimit) {
         return Single.error(new RuntimeException("Не реализовано"));
+    }
+
+
+
+    public Single<List<CloudItem>> checkForNewInReverseSortingMode() {
+        final int offset = mAllItemsDAO.getItemsCount();
+        return mUpdatesFetcher.fetchAllItemsAfterOffset(offset);
+    }
+
+    // FIXME: не реализовано
+    public Single<List<CloudItem>> checkForNewInDirectSortingMode() {
+        return Single.error(new RuntimeException("не реализовано"));
     }
 }

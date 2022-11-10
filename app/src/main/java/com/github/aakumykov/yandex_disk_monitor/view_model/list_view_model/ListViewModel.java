@@ -45,7 +45,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
-import io.reactivex.disposables.Disposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -241,43 +240,34 @@ public class ListViewModel extends ViewModel {
 
     private void loadNewItems() {
 
-        if (mIsBusy.get()) {
-            sendToast(new SimpleTextMessage(R.string.is_busy));
-            return;
-        }
+        final Single<List<CloudItem>> checkingSingle = (isReverseSortingMode()) ?
+                mListingRepository.checkForNewInReverseSortingMode() :
+                mListingRepository.checkForNewInDirectSortingMode();
 
-        final CloudItem firstItem = mCloudItemRepository.getFirstItem(mAppPreferences.getIsDirectSortOrder());
-
-        final Single<List<String>> gettingListSingle = /*(null != firstItem) ?
-                mUpdatesFetcher.fetchNewPhotoBeforeItem(firstItem) :*/
-                mUpdatesFetcher.fetchNewPhotoWithNames();
-
-        final Disposable disposable = gettingListSingle
-
+        mCompositeDisposable.add(
+                checkingSingle
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
 
-                        .doOnSubscribe(d -> {
+                        .doOnSubscribe(s -> {
                             setBusyListState(R.string.checking_for_new_items);
-                            mIsBusy.set(true);
                         })
-                        .doOnTerminate(() -> {
-                            mIsBusy.set(false);
-                        })
-                        .subscribeWith(new DisposableSingleObserver<List<String>>() {
+                        .doOnTerminate(this::setIdleListState)
+
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                             @Override
-                            public void onSuccess(List<String> newItemsNameList) {
-                                setIdleListState();
-                                sendToast(new PluralTextMessage(R.plurals.new_elements, newItemsNameList.size()));
+                            public void onSuccess(List<CloudItem> cloudItemList) {
+                                increaseAllItemsDisplayWindow(cloudItemList.size());
+                                sendToast(new PluralTextMessage(R.plurals.new_elements, cloudItemList.size()));
                             }
 
                             @Override
                             public void onError(Throwable e) {
                                 setErrorListState(e);
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
-                        });
-
-        mCompositeDisposable.add(disposable);
+                        })
+        );
     }
 
 
@@ -409,6 +399,7 @@ public class ListViewModel extends ViewModel {
                         })
         );
     }
+
 
     private boolean isReverseSortingMode() {
         return SortingMode.TIME_REVERSE.equals(mSortingMode);
