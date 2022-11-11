@@ -2,8 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.tools;
 
 import android.text.TextUtils;
 
-import androidx.annotation.NonNull;
-
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
@@ -25,8 +23,6 @@ import io.reactivex.functions.Function;
  * берёт из одного, сохраняет в другом.
  */
 public class UpdatesFetcher {
-
-    public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
 
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
@@ -55,6 +51,7 @@ public class UpdatesFetcher {
                         .map(cloudItem -> cloudItem.name)
                         .collect(Collectors.toList())));
     }
+
 
     public Single<List<CloudItem>> fetchAllPhotos() {
 
@@ -111,25 +108,11 @@ public class UpdatesFetcher {
         return mCloudItemRepository.addListCompletable(cloudItemList);
     }
 
+
     private Single<List<CloudItem>> resourceKeyIsNullError() {
         return Single.error(new IllegalArgumentException("Resource key is null"));
     }
 
-    public Single<List<CloudItem>> fetchNewPhotoBeforeItem(@NonNull CloudItem firstItem) {
-
-        // Запрашиваю элементы, всегда сортируя "облако" в прямом порядке.
-        // После получения привожу к обратному порядку в случае необходимости.
-
-        final YandexDiskRequestParams yandexDiskRequestParams =
-                new YandexDiskRequestParams(mAppPreferences.getResourceKey());
-
-        return mYandexDiskCloudAdapter.getList(
-                yandexDiskRequestParams,
-                0,
-                10,
-                mAppPreferences.getIsDirectSortOrder()
-        );
-    }
 
     public Single<List<CloudItem>> fetchAllItemsAfterOffset(int offset) {
 
