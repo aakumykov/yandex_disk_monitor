@@ -11,9 +11,13 @@ public class ListFetchResult<T> extends FetchResult<List<T>>{
         super(new ArrayList<>());
     }
 
-    public void appendPayload(@NonNull List<T> appendedList) {
+    public void appendList(@NonNull List<T> appendedList) {
         List<T> existingList = getPayload();
         existingList.addAll(appendedList);
         setPayload(existingList);
+    }
+
+    public int getListSize() {
+        return getPayload().size();
     }
 }
