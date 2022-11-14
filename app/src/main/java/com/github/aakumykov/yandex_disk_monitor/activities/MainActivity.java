@@ -27,7 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
@@ -51,7 +51,7 @@ public class MainActivity extends BasicActivity
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
 
-    private ActivityStartBinding mViewBinding;
+    private ActivityMainBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
@@ -64,7 +64,7 @@ public class MainActivity extends BasicActivity
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityStartBinding.inflate(getLayoutInflater());
+        mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
 
