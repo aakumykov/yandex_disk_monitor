@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,12 +15,15 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.simple_audio_recorder_module.SimpleAudioRecorder;
+import com.github.aakumykov.simple_audio_recorder_module.iSimpleAudioRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
@@ -37,7 +41,7 @@ import com.google.android.material.snackbar.Snackbar;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        ItemClickListener, HasCustomTitle {
+        ItemClickListener, HasCustomTitle, iSimpleAudioRecorderCallbacks {
 
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
@@ -47,6 +51,10 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Nullable
     private CloudItem mLastItemInList;
+
+    private SimpleAudioRecorder mSimpleAudioRecorder;
+    private ScreenOrientationLocker mScreenOrientationLocker;
+
 
     @Nullable
     protected CloudItem getLastItem() {
@@ -92,6 +100,9 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.swipeRefreshLayout.setOnRefreshListener(this::onRefreshRequested);
 
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
+
+        prepareActivityInterfaces();
+        prepareRecorder();
 
         return mViewBinding.getRoot();
     }
@@ -191,7 +202,21 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onItemLongClicked(CloudItem cloudItem) {
-        showToast(cloudItem.name);
+        startRecording();
+    }
+
+    private void startRecording() {
+        if (mSimpleAudioRecorder.isRecordingNow())
+            return;
+
+        mScreenOrientationLocker.lockScreenOrientation();
+    }
+
+    private void stopRecording() {
+        if (!mSimpleAudioRecorder.isRecordingNow())
+            return;
+
+        mScreenOrientationLocker.unlockScreenOrientation();
     }
 
     @Override
@@ -222,4 +247,46 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     protected abstract void onLoadMoreClicked(View view);
+
+
+
+    private void prepareActivityInterfaces() {
+        final Activity activity = requireActivity();
+
+        if (activity instanceof ScreenOrientationLocker)
+            mScreenOrientationLocker = (ScreenOrientationLocker) activity;
+        else
+            throw new IllegalStateException("Activity должна реализовывать интерфейс "+ScreenOrientationLocker.class.getSimpleName());
+    }
+
+    private void prepareRecorder() {
+        mSimpleAudioRecorder = new SimpleAudioRecorder(requireContext(), this);
+        getViewLifecycleOwner().getLifecycle().addObserver(mSimpleAudioRecorder);
+    }
+
+
+
+    // iSimpleAudioRecorderCallbacks
+    @Override
+    public void onRecordingStarted() {
+
+    }
+
+    @Override
+    public void onRecordingFinished(@NonNull String filePath) {
+
+    }
+
+    @Override
+    public void onRecordingError(@NonNull String errorMsg) {
+
+    }
+
+    @Override
+    public void onAmplitudeChanged(double value) {
+
+    }
+
+
+
 }
