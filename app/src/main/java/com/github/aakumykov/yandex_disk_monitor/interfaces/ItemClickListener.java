@@ -5,4 +5,5 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public interface ItemClickListener {
     void onItemClicked(CloudItem cloudItem);
     void onItemStateClicked(CloudItem cloudItem);
+    void onItemLongClicked(CloudItem cloudItem);
 }

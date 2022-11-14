@@ -190,6 +190,11 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     @Override
+    public void onItemLongClicked(CloudItem cloudItem) {
+        showToast(cloudItem.name);
+    }
+
+    @Override
     public void onItemStateClicked(CloudItem cloudItem) {
 
         String errorMessage = null;

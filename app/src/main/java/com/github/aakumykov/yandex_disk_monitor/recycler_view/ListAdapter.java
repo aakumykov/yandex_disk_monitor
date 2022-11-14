@@ -39,8 +39,25 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         CloudItem cloudItem = mItemList.get(position);
 
         viewHolder.fill(mContext, cloudItem);
-        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+
+        // Нажатие на иконку статуса картинки
         viewHolder.getImageStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
+
+        // Нажатия на саму картинку
+        final View itemView = viewHolder.getItemView();
+
+        if (cloudItem.isDir) {
+            itemView.setOnClickListener(null);
+            itemView.setOnLongClickListener(null);
+        }
+        else {
+            itemView.setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+
+            viewHolder.getItemView().setOnLongClickListener(v -> {
+                mItemClickListener.onItemLongClicked(cloudItem);
+                return true;
+            });
+        }
     }
 
     @Override
