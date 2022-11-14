@@ -23,4 +23,5 @@
     <color name="state_icon_no">#ccc</color>
     <color name="state_icon_yes">@color/black</color>
     <color name="state_icon_error">#C62828</color>
+    <color name="recorder">#CE1204</color>
 </resources>

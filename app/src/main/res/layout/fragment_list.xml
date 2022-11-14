@@ -76,6 +76,40 @@
             app:srcCompat="@drawable/ic_load_more"
             tools:ignore="ImageContrastCheck" />
 
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/recorderWidget"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:alpha="0.5"
+            android:background="@color/white"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/recorderButton"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:contentDescription="@string/description_recorder_button"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_record" />
+
+            <com.gitlab.aakumykov.level_view.LevelView
+                android:id="@+id/levelView"
+                android:layout_width="50dp"
+                android:layout_height="0dp"
+                app:layout_constraintStart_toEndOf="@id/recorderButton"
+                app:layout_constraintTop_toTopOf="@id/recorderButton"
+                app:layout_constraintBottom_toBottomOf="@id/recorderButton"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -21,7 +21,6 @@ import androidx.work.ListenableWorker;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
@@ -38,9 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
@@ -56,7 +53,6 @@ public class MainActivity extends BasicActivity
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
-    private ListViewModel mListViewModel;
     private AppPreferences mAppPreferences;
 
 
@@ -72,9 +68,6 @@ public class MainActivity extends BasicActivity
 
         mInteractionViewModel = viewModelProvider.get(InteractionViewModel.class);
         mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
-
-        final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
-        mListViewModel = new ViewModelProvider(this, viewModelsFactory).get(ListViewModel.class);
 
         mFragmentManager = getSupportFragmentManager();
 
