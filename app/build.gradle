@@ -90,4 +90,7 @@ dependencies {
     annotationProcessor 'com.google.dagger:dagger-compiler:2.44'
 
     implementation 'com.github.aakumykov:level_view:0.0.1'
+
+    implementation 'com.github.aakumykov:simple_audio_recorder:0.0.11'
+    implementation 'com.github.aakumykov:gapless_audio_player_838:0.6'
 }
