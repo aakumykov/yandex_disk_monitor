@@ -279,8 +279,11 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         switch (cloudItem.getSoundState()) {
             case RECORDING_NOW:
                 recordView.setImageResource(R.drawable.ic_recording_stop);
+                break;
+
             default:
                 recordView.setImageResource(R.drawable.ic_recording_start);
+                break;
         }
 
 //        recordView.setAlpha(0f);
