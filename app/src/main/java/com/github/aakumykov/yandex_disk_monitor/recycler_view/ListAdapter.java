@@ -48,15 +48,9 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         if (cloudItem.isDir) {
             itemView.setOnClickListener(null);
-            itemView.setOnLongClickListener(null);
         }
         else {
             itemView.setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
-
-            viewHolder.getItemView().setOnLongClickListener(v -> {
-                mItemClickListener.onItemLongClicked(cloudItem);
-                return true;
-            });
         }
     }
 

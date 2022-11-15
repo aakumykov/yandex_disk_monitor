@@ -200,11 +200,6 @@ public abstract class ListFragment extends BasicFragment implements
             showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
 
-    @Override
-    public void onItemLongClicked(CloudItem cloudItem) {
-        startRecording();
-    }
-
     private void startRecording() {
         if (mSimpleAudioRecorder.isRecordingNow())
             return;

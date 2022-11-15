@@ -76,7 +76,7 @@
             app:srcCompat="@drawable/ic_load_more"
             tools:ignore="ImageContrastCheck,TouchTargetSizeCheck" />
 
-        <androidx.constraintlayout.widget.Group
+        <!--<androidx.constraintlayout.widget.Group
             android:id="@+id/recorderWidget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -109,7 +109,7 @@
             app:lv_background_color="#efefef"
             app:lv_indicator_color="#00ACC1"
             app:lv_level="30"
-            app:lv_max_level="100" />
+            app:lv_max_level="100" />-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
