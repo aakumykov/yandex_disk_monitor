@@ -25,4 +25,6 @@
     <color name="state_icon_error">#C62828</color>
     <color name="recorder">#CE1204</color>
     <color name="recorder_stop">#2196F3</color>
+    <color name="amplitude_indicator_bg">#fefefe</color>
+    <color name="amplitude_indicator_fg">#00ACC1</color>
 </resources>

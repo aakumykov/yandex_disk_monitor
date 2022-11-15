@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.AmplitudeIndicator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
@@ -59,6 +60,7 @@ public abstract class ListFragment extends BasicFragment implements
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecordSaveHelper mRecordSaveHelper;
     private iAudioRecorder mAudioRecorder;
+    private AmplitudeIndicator mAmplitudeIndicator;
 
 
     @Nullable @Override
@@ -101,6 +103,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
 
+        prepareAmplitudeIndicator();
         prepareOrientationLocker();
         prepareRecorderHelpers();
         prepareAudioRecorder();
@@ -246,6 +249,12 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
+    private void prepareAmplitudeIndicator() {
+        final Activity activity = requireActivity();
+        if (activity instanceof AmplitudeIndicator)
+            mAmplitudeIndicator = (AmplitudeIndicator) activity;
+    }
+
     private void prepareOrientationLocker() {
         final Activity activity = requireActivity();
 
@@ -298,6 +307,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onSoundAmplitudeChanged(double value) {
-
+        mAmplitudeIndicator.showAmplitude(value);
     }
 }

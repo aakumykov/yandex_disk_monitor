@@ -34,6 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.AmplitudeIndicator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
@@ -54,7 +55,8 @@ public class MainActivity extends BasicActivity
         implements Navigator,
         SharedPreferences.OnSharedPreferenceChangeListener,
         ScreenOrientationLocker,
-        iAudioRecorder
+        iAudioRecorder,
+        AmplitudeIndicator
 {
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -422,5 +424,10 @@ public class MainActivity extends BasicActivity
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
     public void startRecordingReal(CloudItem cloudItem) {
         mAudioRecorder.startRecording(cloudItem);
+    }
+
+    @Override
+    public void showAmplitude(double value) {
+        mViewBinding.levelView.setLevel((int) value);
     }
 }
