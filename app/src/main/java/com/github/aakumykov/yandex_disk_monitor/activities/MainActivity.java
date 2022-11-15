@@ -430,4 +430,9 @@ public class MainActivity extends BasicActivity
     public void showAmplitude(double value) {
         mViewBinding.levelView.setLevel((int) value);
     }
+
+    @Override
+    public void zeroingAmplitude() {
+        mViewBinding.levelView.setLevel(0);
+    }
 }

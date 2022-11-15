@@ -298,11 +298,13 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onRecordingFinished(@NonNull File fileWithRecord, @NonNull CloudItem cloudItem) {
         mRecordSaveHelper.setRecordFinished(cloudItem);
+        mAmplitudeIndicator.zeroingAmplitude();
     }
 
     @Override
     public void onRecordingError(Throwable throwable, @NonNull CloudItem cloudItem) {
         mRecordSaveHelper.setRecordError(cloudItem, ExceptionUtils.getErrorMessage(throwable));
+        mAmplitudeIndicator.zeroingAmplitude();
     }
 
     @Override
