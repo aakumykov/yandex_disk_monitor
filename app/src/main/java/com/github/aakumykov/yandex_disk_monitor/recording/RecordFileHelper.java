@@ -3,14 +3,17 @@ package com.github.aakumykov.yandex_disk_monitor.recording;
 import android.content.Context;
 
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.io.File;
 
 public class RecordFileHelper {
 
+
+
     public static String getFileNameFor(CloudItem cloudItem) {
-        return cloudItem.id;
+        return cloudItem.id + "." + RecorderConfig.AUDIO_RECORD_FILE_EXTENSION;
     }
 
     public static boolean audioRecordDirExists(Context context) {
