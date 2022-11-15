@@ -26,6 +26,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordAudioPermissionRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordButtonListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
@@ -64,6 +65,7 @@ public abstract class ListFragment extends BasicFragment implements
     private ScreenOrientationLocker mScreenOrientationLocker;
     @Nullable private CloudItem mRecordedNowItem;
     private RecordSaveHelper mRecordSaveHelper;
+    private RecordAudioPermissionRequester mRecordAudioPermissionRequester;
 
 
     @Nullable @Override
@@ -259,8 +261,12 @@ public abstract class ListFragment extends BasicFragment implements
 
         if (activity instanceof ScreenOrientationLocker)
             mScreenOrientationLocker = (ScreenOrientationLocker) activity;
-        else
-            throw new IllegalStateException("Activity должна реализовывать интерфейс "+ScreenOrientationLocker.class.getSimpleName());
+
+        if (activity instanceof RecordAudioPermissionRequester)
+            mRecordAudioPermissionRequester = (RecordAudioPermissionRequester) activity;
+
+        //        else
+//            throw new IllegalStateException("Activity должна реализовывать интерфейс "+ScreenOrientationLocker.class.getSimpleName());
     }
 
     private void prepareRecorder() {
@@ -299,6 +305,27 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onRecordButtonPressed(CloudItem cloudItem) {
 
+    }
+
+    @Override
+    public void onRecordButtonReleased(CloudItem cloudItem) {
+        if (mSimpleAudioRecorder.isRecordingNow())
+            mSimpleAudioRecorder.stopRecording();
+    }
+
+    @Override
+    public void onRecordButtonClicked(CloudItem cloudItem) {
+
+        mRecordAudioPermissionRequester.requestRecordAudioPermission(() -> {
+            onRecordButtonClicked(cloudItem);
+        });
+
+        if (mSimpleAudioRecorder.isRecordingNow()) {
+            mSimpleAudioRecorder.stopRecording();
+            return;
+        }
+
+        // Подготовка к звукозаписи
         final Context context = requireContext();
 
         if (!RecordDirHelper.audioRecordDirExists(context)) {
@@ -309,19 +336,12 @@ public abstract class ListFragment extends BasicFragment implements
             }
         }
 
-        if (!mSimpleAudioRecorder.isRecordingNow()) {
-            final File recordDir = RecordDirHelper.getRecordDir(context);
-            final String recordFileName = RecordFileHelper.getFileNameFor(cloudItem);
-            final File recordFile = new File(recordDir, recordFileName);
+        final File recordDir = RecordDirHelper.getRecordDir(context);
+        final String recordFileName = RecordFileHelper.getFileNameFor(cloudItem);
+        final File recordFile = new File(recordDir, recordFileName);
 
-            mRecordedNowItem = cloudItem;
-            mSimpleAudioRecorder.startRecording(recordFile.getAbsolutePath());
-        }
-    }
+        mRecordedNowItem = cloudItem;
 
-    @Override
-    public void onRecordButtonReleased(CloudItem cloudItem) {
-        if (mSimpleAudioRecorder.isRecordingNow())
-            mSimpleAudioRecorder.stopRecording();
+        mSimpleAudioRecorder.startRecording(recordFile.getAbsolutePath());
     }
 }

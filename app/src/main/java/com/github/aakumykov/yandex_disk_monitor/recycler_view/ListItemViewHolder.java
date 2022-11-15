@@ -80,7 +80,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
-        showRecordButton();
+        showRecordButton(cloudItem);
 //        loadMainImage(cloudItem);
     }
 
@@ -274,17 +274,27 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    private void showRecordButton() {
-        recordView.setAlpha(0f);
+    private void showRecordButton(CloudItem cloudItem) {
+
+        switch (cloudItem.getSoundState()) {
+            case RECORDING_NOW:
+                recordView.setImageResource(R.drawable.ic_recording_stop);
+            default:
+                recordView.setImageResource(R.drawable.ic_recording_start);
+        }
+
+//        recordView.setAlpha(0f);
         recordView.setVisibility(View.VISIBLE);
-        recordView.animate().alpha(1.0f).setDuration(1000).start();
+//        recordView.animate().alpha(1.0f).setDuration(1000).start();
     }
 
     private void hideRecordButton() {
-        recordView.animate().alpha(0.0f).setDuration(200).withEndAction(() -> {
+        /*recordView.animate().alpha(0.0f).setDuration(200).withEndAction(() -> {
             recordView.setAlpha(0f);
             recordView.setVisibility(View.GONE);
-        }).start();
+        }).start();*/
+
+        recordView.setVisibility(View.GONE);
     }
 
     public View getRecordView() {

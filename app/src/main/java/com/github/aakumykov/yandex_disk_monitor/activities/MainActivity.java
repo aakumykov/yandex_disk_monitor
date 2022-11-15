@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
@@ -35,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordAudioPermissionRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
@@ -43,8 +45,15 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity extends BasicActivity
-        implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener, ScreenOrientationLocker
+        implements Navigator,
+        SharedPreferences.OnSharedPreferenceChangeListener,
+        ScreenOrientationLocker,
+        RecordAudioPermissionRequester
 {
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -99,6 +108,12 @@ public class MainActivity extends BasicActivity
 
         prepareNotificationChannel();
         processInputIntent(getIntent());
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     @Override
@@ -370,4 +385,11 @@ public class MainActivity extends BasicActivity
     public void unlockScreenOrientation() {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
     }
+
+    @Override
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void requestRecordAudioPermission(Runnable onPermissionGrantedRunnable) {
+        MainActivityPermissionsDispatcher.requestRecordAudioPermissionWithPermissionCheck(this);
+    }
+
 }

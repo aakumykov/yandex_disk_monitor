@@ -93,4 +93,8 @@ dependencies {
 
     implementation 'com.github.aakumykov:simple_audio_recorder:0.0.12'
     implementation 'com.github.aakumykov:gapless_audio_player_838:0.6'
+
+    implementation "com.github.permissions-dispatcher:permissionsdispatcher:4.9.1"
+    annotationProcessor "com.github.permissions-dispatcher:permissionsdispatcher-processor:4.9.1"
+
 }

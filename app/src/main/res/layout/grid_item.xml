@@ -56,7 +56,7 @@
         app:layout_constraintBottom_toTopOf="@+id/titleView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:srcCompat="@drawable/ic_record"
+        app:srcCompat="@drawable/ic_recording_start"
         tools:ignore="ImageContrastCheck"
         tools:visibility="visible" />
 
