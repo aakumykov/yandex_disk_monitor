@@ -11,37 +11,43 @@ import androidx.annotation.Nullable;
 import com.github.aakumykov.simple_audio_recorder_module.SimpleAudioRecorder;
 import com.github.aakumykov.simple_audio_recorder_module.iSimpleAudioRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.iAudioRecorder;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.recording.RecordFileHelper;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 
 public class AudioRecorder implements iAudioRecorder {
 
     private static final String TAG = AudioRecorder.class.getSimpleName();
     private final SimpleAudioRecorder mSimpleAudioRecorder;
     @Nullable iAudioRecorder.Callbacks mCallbacks;
-
+    @Nullable private CloudItem mCloudItem;
+    private final File mAudioDir;
+    private File mTargetFile;
 
     public AudioRecorder(Context context) {
+
+        RecordFileHelper.prepareDirs(context);
+
+        mAudioDir = RecordFileHelper.getRecordDir(context);
 
         mSimpleAudioRecorder = new SimpleAudioRecorder(context, new iSimpleAudioRecorderCallbacks() {
             @Override
             public void onRecordingStarted() {
                 if (null != mCallbacks)
-                    mCallbacks.onRecordingStarted();
+                    mCallbacks.onRecordingStarted(mCloudItem);
             }
 
             @Override
             public void onRecordingFinished(@NonNull String filePath) {
                 if (null != mCallbacks)
-                    mCallbacks.onRecordingFinished(new File(filePath));
+                    mCallbacks.onRecordingFinished(mTargetFile, mCloudItem);
             }
 
             @Override
             public void onRecordingError(@NonNull String errorMsg) {
                 if (null != mCallbacks)
-                    mCallbacks.onRecordingError(new RuntimeException(errorMsg));
+                    mCallbacks.onRecordingError(new RuntimeException(errorMsg), mCloudItem);
                 Log.e(TAG, errorMsg);
             }
 
@@ -55,22 +61,15 @@ public class AudioRecorder implements iAudioRecorder {
 
 
     @Override
-    public void startRecording(@NonNull File targetFile) throws FileNotFoundException, NullPointerException {
+    public void startRecording(@NonNull CloudItem cloudItem) {
 
-        try {
-            checkNotNull(targetFile);
-        } catch (NullPointerException e) {
-            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-            throw e;
-        }
+        mCloudItem = cloudItem;
 
-        if (!targetFile.exists()) {
-            Log.e(TAG, "Файл '"+targetFile.getAbsolutePath()+"' не найден");
-            throw new FileNotFoundException(targetFile.getAbsolutePath());
-        }
+        final String fileName = RecordFileHelper.getFileNameFor(cloudItem);
+        mTargetFile = new File(mAudioDir, fileName);
 
         if (!mSimpleAudioRecorder.isRecordingNow())
-            mSimpleAudioRecorder.startRecording(targetFile.getAbsolutePath());
+            mSimpleAudioRecorder.startRecording(mTargetFile.getAbsolutePath());
     }
 
     @Override
@@ -85,7 +84,10 @@ public class AudioRecorder implements iAudioRecorder {
     }
 
     @Override
-    public void setCallbacks(@NonNull Callbacks callbacks) {
+    public void setCallbacks(@NonNull iAudioRecorder.Callbacks callbacks) {
         mCallbacks = checkNotNull(callbacks);
     }
+
+
+
 }

@@ -1,9 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.app.Activity;
-import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,8 +15,6 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.simple_audio_recorder_module.SimpleAudioRecorder;
-import com.github.aakumykov.simple_audio_recorder_module.iSimpleAudioRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
@@ -26,14 +22,12 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordAudioPermissionRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordButtonListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.iAudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recording.RecordDirHelper;
-import com.github.aakumykov.yandex_disk_monitor.recording.RecordFileHelper;
 import com.github.aakumykov.yandex_disk_monitor.recording.RecordSaveHelper;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.SoundStateRepository;
@@ -45,6 +39,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -52,7 +47,7 @@ import java.io.File;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        ItemClickListener, RecordButtonListener, HasCustomTitle, iSimpleAudioRecorderCallbacks {
+        ItemClickListener, RecordButtonListener, HasCustomTitle, iAudioRecorder.Callbacks {
 
     private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentListBinding mViewBinding;
@@ -61,11 +56,9 @@ public abstract class ListFragment extends BasicFragment implements
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
     @Nullable private CloudItem mLastItemInList;
-    private SimpleAudioRecorder mSimpleAudioRecorder;
     private ScreenOrientationLocker mScreenOrientationLocker;
-    @Nullable private CloudItem mRecordedNowItem;
     private RecordSaveHelper mRecordSaveHelper;
-    private RecordAudioPermissionRequester mRecordAudioPermissionRequester;
+    private iAudioRecorder mAudioRecorder;
 
 
     @Nullable @Override
@@ -108,8 +101,9 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
 
-        prepareActivityInterfaces();
-        prepareRecorder();
+        prepareOrientationLocker();
+        prepareRecorderHelpers();
+        prepareAudioRecorder();
 
         return mViewBinding.getRoot();
     }
@@ -208,15 +202,11 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void startRecording() {
-        if (mSimpleAudioRecorder.isRecordingNow())
-            return;
 
         mScreenOrientationLocker.lockScreenOrientation();
     }
 
     private void stopRecording() {
-        if (!mSimpleAudioRecorder.isRecordingNow())
-            return;
 
         mScreenOrientationLocker.unlockScreenOrientation();
     }
@@ -256,92 +246,58 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
-    private void prepareActivityInterfaces() {
+    private void prepareOrientationLocker() {
         final Activity activity = requireActivity();
 
         if (activity instanceof ScreenOrientationLocker)
             mScreenOrientationLocker = (ScreenOrientationLocker) activity;
-
-        if (activity instanceof RecordAudioPermissionRequester)
-            mRecordAudioPermissionRequester = (RecordAudioPermissionRequester) activity;
-
-        //        else
-//            throw new IllegalStateException("Activity должна реализовывать интерфейс "+ScreenOrientationLocker.class.getSimpleName());
     }
 
-    private void prepareRecorder() {
+    private void prepareRecorderHelpers() {
         // TODO: Dagger
         final SoundStateDAO soundStateDAO = App.getAppDatabase(requireContext()).getSoundStateDAO();
         final SoundStateRepository soundStateRepository = SoundStateRepository.getInstance(soundStateDAO);
 
         mRecordSaveHelper = RecordSaveHelper.getInstance(soundStateRepository);
-        mSimpleAudioRecorder = new SimpleAudioRecorder(requireContext(), this);
     }
 
+    private void prepareAudioRecorder() {
+        final Activity activity = requireActivity();
 
-    // iSimpleAudioRecorderCallbacks
-    @Override
-    public void onRecordingStarted() {
-        mRecordSaveHelper.setIsRecordingNow(mRecordedNowItem);
-    }
+        if (activity instanceof iAudioRecorder)
+            mAudioRecorder = (iAudioRecorder) activity;
 
-    @Override
-    public void onRecordingFinished(@NonNull String filePath) {
-        mRecordSaveHelper.setRecordFinished(mRecordedNowItem);
-//        mRecordSaveHelper.saveRecordToCloud(mRecordedNowItem, filePath);
-    }
-
-    @Override
-    public void onRecordingError(@NonNull String errorMsg) {
-        mRecordSaveHelper.setRecordError(mRecordedNowItem, errorMsg);
-    }
-
-    @Override
-    public void onAmplitudeChanged(double value) {
-        Log.d(TAG, "Амплитуда звука: "+value);
-    }
-
-
-    @Override
-    public void onRecordButtonPressed(CloudItem cloudItem) {
-
-    }
-
-    @Override
-    public void onRecordButtonReleased(CloudItem cloudItem) {
-        if (mSimpleAudioRecorder.isRecordingNow())
-            mSimpleAudioRecorder.stopRecording();
+        mAudioRecorder.setCallbacks(this);
     }
 
     @Override
     public void onRecordButtonClicked(CloudItem cloudItem) {
 
-        mRecordAudioPermissionRequester.requestRecordAudioPermission(() -> {
-            onRecordButtonClicked(cloudItem);
-        });
-
-        if (mSimpleAudioRecorder.isRecordingNow()) {
-            mSimpleAudioRecorder.stopRecording();
+        if (mAudioRecorder.isRecordingNow()) {
+            mAudioRecorder.stopRecording();
             return;
         }
 
-        // Подготовка к звукозаписи
-        final Context context = requireContext();
+        mAudioRecorder.startRecording(cloudItem);
+    }
 
-        if (!RecordDirHelper.audioRecordDirExists(context)) {
-            if (!RecordDirHelper.prepareDirs(context)) {
-                showToast(R.string.error);
-                Log.e(TAG, "Ошибка создания каталога для звукозаписи: "+ RecordDirHelper.getRecordDir(context));
-                return;
-            }
-        }
+    @Override
+    public void onRecordingStarted(@NonNull CloudItem cloudItem) {
+        mRecordSaveHelper.setIsRecordingNow(cloudItem);
+    }
 
-        final File recordDir = RecordDirHelper.getRecordDir(context);
-        final String recordFileName = RecordFileHelper.getFileNameFor(cloudItem);
-        final File recordFile = new File(recordDir, recordFileName);
+    @Override
+    public void onRecordingFinished(@NonNull File fileWithRecord, @NonNull CloudItem cloudItem) {
+        mRecordSaveHelper.setRecordFinished(cloudItem);
+    }
 
-        mRecordedNowItem = cloudItem;
+    @Override
+    public void onRecordingError(Throwable throwable, @NonNull CloudItem cloudItem) {
+        mRecordSaveHelper.setRecordError(cloudItem, ExceptionUtils.getErrorMessage(throwable));
+    }
 
-        mSimpleAudioRecorder.startRecording(recordFile.getAbsolutePath());
+    @Override
+    public void onSoundAmplitudeChanged(double value) {
+
     }
 }

@@ -46,9 +46,6 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.Interacti
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
@@ -402,8 +399,8 @@ public class MainActivity extends BasicActivity
 
     // iAudioRecorder
     @Override
-    public void startRecording(@NonNull File targetFile) {
-        MainActivityPermissionsDispatcher.startRecordingRealWithPermissionCheck(this, targetFile);
+    public void startRecording(CloudItem cloudItem) {
+        MainActivityPermissionsDispatcher.startRecordingRealWithPermissionCheck(this, cloudItem);
     }
 
     @Override
@@ -423,15 +420,7 @@ public class MainActivity extends BasicActivity
 
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    public void startRecordingReal(File targetFile) {
-        try {
-            mAudioRecorder.startRecording(targetFile);
-        }
-        catch (FileNotFoundException fileNotFoundException) {
-            showToast(R.string.error_file_not_found);
-        }
-        catch (NullPointerException nullPointerException) {
-            showToast(R.string.error);
-        }
+    public void startRecordingReal(CloudItem cloudItem) {
+        mAudioRecorder.startRecording(cloudItem);
     }
 }
