@@ -32,6 +32,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final ImageView downloadLinkStateView;
     private final ImageView imageView;
     private final TextView titleView;
+    private final ImageView recordView;
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
@@ -42,6 +43,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
+
+        this.recordView = itemView.findViewById(R.id.recordView);
     }
 
 
@@ -68,6 +71,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private void displayAsDir(Context context) {
         adjustLayoutForDir();
         hideStateViews();
+        hideRecordButton();
         cancelImageLoading();
         displayDirIcon();
     }
@@ -76,6 +80,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
+        showRecordButton();
 //        loadMainImage(cloudItem);
     }
 
@@ -266,5 +271,19 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private Drawable getDrawable(Context context, @DrawableRes int drawableRes) {
         return ResourcesCompat.getDrawable(context.getResources(),
                 R.drawable.ic_image_placeholder, context.getTheme());
+    }
+
+
+    private void showRecordButton() {
+        recordView.setAlpha(0f);
+        recordView.setVisibility(View.VISIBLE);
+        recordView.animate().alpha(1.0f).setDuration(1000).start();
+    }
+
+    private void hideRecordButton() {
+        recordView.animate().alpha(0.0f).setDuration(200).withEndAction(() -> {
+            recordView.setAlpha(0f);
+            recordView.setVisibility(View.GONE);
+        }).start();
     }
 }
