@@ -26,6 +26,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
@@ -36,14 +37,17 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.ViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordAudioPermissionRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.iAudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
+
+import java.io.File;
+import java.io.FileNotFoundException;
 
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
@@ -53,7 +57,7 @@ public class MainActivity extends BasicActivity
         implements Navigator,
         SharedPreferences.OnSharedPreferenceChangeListener,
         ScreenOrientationLocker,
-        RecordAudioPermissionRequester
+        iAudioRecorder
 {
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -65,7 +69,7 @@ public class MainActivity extends BasicActivity
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
     private AppPreferences mAppPreferences;
-
+    private AudioRecorder mAudioRecorder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -106,6 +110,7 @@ public class MainActivity extends BasicActivity
                 setFragment(TabbedFragment.create());
         }
 
+        prepareAudioRecorder();
         prepareNotificationChannel();
         processInputIntent(getIntent());
     }
@@ -376,6 +381,8 @@ public class MainActivity extends BasicActivity
         startActivity(intent);
     }
 
+
+    // ScreenOrientationLocker
     @Override
     public void lockScreenOrientation() {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
@@ -386,10 +393,45 @@ public class MainActivity extends BasicActivity
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
     }
 
-    @Override
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    public void requestRecordAudioPermission(Runnable onPermissionGrantedRunnable) {
-        MainActivityPermissionsDispatcher.requestRecordAudioPermissionWithPermissionCheck(this);
+
+
+    private void prepareAudioRecorder() {
+        mAudioRecorder = new AudioRecorder(this);
     }
 
+
+    // iAudioRecorder
+    @Override
+    public void startRecording(@NonNull File targetFile) {
+        MainActivityPermissionsDispatcher.startRecordingRealWithPermissionCheck(this, targetFile);
+    }
+
+    @Override
+    public void stopRecording() {
+        mAudioRecorder.stopRecording();
+    }
+
+    @Override
+    public boolean isRecordingNow() {
+        return mAudioRecorder.isRecordingNow();
+    }
+
+    @Override
+    public void setCallbacks(@NonNull Callbacks callbacks) {
+        mAudioRecorder.setCallbacks(callbacks);
+    }
+
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    public void startRecordingReal(File targetFile) {
+        try {
+            mAudioRecorder.startRecording(targetFile);
+        }
+        catch (FileNotFoundException fileNotFoundException) {
+            showToast(R.string.error_file_not_found);
+        }
+        catch (NullPointerException nullPointerException) {
+            showToast(R.string.error);
+        }
+    }
 }
