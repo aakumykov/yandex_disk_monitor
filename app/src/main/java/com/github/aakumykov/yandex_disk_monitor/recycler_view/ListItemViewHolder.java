@@ -286,4 +286,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
             recordView.setVisibility(View.GONE);
         }).start();
     }
+
+    public View getRecordView() {
+        return recordView;
+    }
 }

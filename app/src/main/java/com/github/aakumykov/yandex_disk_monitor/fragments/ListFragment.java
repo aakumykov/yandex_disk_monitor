@@ -23,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordButtonListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -41,7 +42,7 @@ import com.google.android.material.snackbar.Snackbar;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        ItemClickListener, HasCustomTitle, iSimpleAudioRecorderCallbacks {
+        ItemClickListener, RecordButtonListener, HasCustomTitle, iSimpleAudioRecorderCallbacks {
 
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
@@ -72,7 +73,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
-        mAdapter = new ListAdapter(requireContext(), this);
+        mAdapter = new ListAdapter(requireContext(), this, this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
 
         mScreenPreferences = new ScreenPreferences(
@@ -283,5 +284,13 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
+    @Override
+    public void onRecordButtonPressed(CloudItem cloudItem) {
+        showToast("onRecordButtonPressed(), "+cloudItem.name);
+    }
 
+    @Override
+    public void onRecordButtonReleased(CloudItem cloudItem) {
+        showLongToast("onRecordButtonReleased(), "+cloudItem.name);
+    }
 }

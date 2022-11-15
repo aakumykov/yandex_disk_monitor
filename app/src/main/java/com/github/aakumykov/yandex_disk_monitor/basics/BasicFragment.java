@@ -18,6 +18,10 @@ public abstract class BasicFragment extends Fragment {
         Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
     }
 
+    protected void showLongToast(String text) {
+        Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
+    }
+
     protected void showToast(@StringRes int stringRes) {
         showToast(getString(stringRes));
     }

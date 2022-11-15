@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -10,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.RecordButtonListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.ArrayList;
@@ -17,14 +20,17 @@ import java.util.List;
 
 public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
+    private static final String TAG = ListAdapter.class.getSimpleName();
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final Context mContext;
     private final ItemClickListener mItemClickListener;
+    private final RecordButtonListener mRecordButtonListener;
 
 
-    public ListAdapter(Context context, ItemClickListener itemClickListener) {
+    public ListAdapter(Context context, ItemClickListener itemClickListener, RecordButtonListener recordButtonListener) {
         mContext = context;
         mItemClickListener = itemClickListener;
+        mRecordButtonListener = recordButtonListener;
     }
 
     @NonNull @Override
@@ -42,6 +48,23 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         // Нажатие на иконку статуса картинки
         viewHolder.getImageStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
+
+        // Взаимодействие с кнопкой записи
+        viewHolder.getRecordView().setOnTouchListener((v, event) -> {
+            final int action = event.getAction();
+            if (MotionEvent.ACTION_DOWN == action) {
+                mRecordButtonListener.onRecordButtonPressed(cloudItem);
+                return true;
+            }
+            else if (MotionEvent.ACTION_UP == action) {
+                mRecordButtonListener.onRecordButtonReleased(cloudItem);
+                return true;
+            }
+            else {
+                Log.w(TAG, "Неизвестный тип нажатия: "+action);
+                return false;
+            }
+        });
 
         // Нажатия на саму картинку
         final View itemView = viewHolder.getItemView();
