@@ -290,8 +290,10 @@ public abstract class ListFragment extends BasicFragment implements
         mAudioRecorder.startRecording(cloudItem);
     }
 
+    // iAudioRecorder.Callbacks
     @Override
     public void onRecordingStarted(@NonNull CloudItem cloudItem) {
+        mScreenOrientationLocker.lockScreenOrientation();
         mRecordSaveHelper.setIsRecordingNow(cloudItem);
     }
 
@@ -299,12 +301,14 @@ public abstract class ListFragment extends BasicFragment implements
     public void onRecordingFinished(@NonNull File fileWithRecord, @NonNull CloudItem cloudItem) {
         mRecordSaveHelper.setRecordFinished(cloudItem);
         mAmplitudeIndicator.zeroingAmplitude();
+        mScreenOrientationLocker.unlockScreenOrientation();
     }
 
     @Override
     public void onRecordingError(Throwable throwable, @NonNull CloudItem cloudItem) {
         mRecordSaveHelper.setRecordError(cloudItem, ExceptionUtils.getErrorMessage(throwable));
         mAmplitudeIndicator.zeroingAmplitude();
+        mScreenOrientationLocker.unlockScreenOrientation();
     }
 
     @Override
