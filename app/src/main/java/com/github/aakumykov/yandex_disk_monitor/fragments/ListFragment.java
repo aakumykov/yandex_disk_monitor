@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.simple_audio_recorder_module.SimpleAudioRecorder;
 import com.github.aakumykov.simple_audio_recorder_module.iSimpleAudioRecorderCallbacks;
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
@@ -28,7 +31,12 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLock
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
+import com.github.aakumykov.yandex_disk_monitor.recording.RecordDirHelper;
+import com.github.aakumykov.yandex_disk_monitor.recording.RecordFileHelper;
+import com.github.aakumykov.yandex_disk_monitor.recording.RecordSaveHelper;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.SoundStateRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
@@ -39,28 +47,24 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListV
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.io.File;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
         ItemClickListener, RecordButtonListener, HasCustomTitle, iSimpleAudioRecorderCallbacks {
 
+    private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
     private ListAdapter mAdapter; // TODO: ListAdapter
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
-
-    @Nullable
-    private CloudItem mLastItemInList;
-
+    @Nullable private CloudItem mLastItemInList;
     private SimpleAudioRecorder mSimpleAudioRecorder;
     private ScreenOrientationLocker mScreenOrientationLocker;
+    @Nullable private CloudItem mRecordedNowItem;
+    private RecordSaveHelper mRecordSaveHelper;
 
-
-    @Nullable
-    protected CloudItem getLastItem() {
-        return mLastItemInList;
-    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -244,6 +248,10 @@ public abstract class ListFragment extends BasicFragment implements
 
     protected abstract void onLoadMoreClicked(View view);
 
+    @Nullable
+    protected CloudItem getLastItem() {
+        return mLastItemInList;
+    }
 
 
     private void prepareActivityInterfaces() {
@@ -256,41 +264,64 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void prepareRecorder() {
-        mSimpleAudioRecorder = new SimpleAudioRecorder(requireContext(), this);
-        getViewLifecycleOwner().getLifecycle().addObserver(mSimpleAudioRecorder);
-    }
+        // TODO: Dagger
+        final SoundStateDAO soundStateDAO = App.getAppDatabase(requireContext()).getSoundStateDAO();
+        final SoundStateRepository soundStateRepository = SoundStateRepository.getInstance(soundStateDAO);
 
+        mRecordSaveHelper = RecordSaveHelper.getInstance(soundStateRepository);
+        mSimpleAudioRecorder = new SimpleAudioRecorder(requireContext(), this);
+    }
 
 
     // iSimpleAudioRecorderCallbacks
     @Override
     public void onRecordingStarted() {
-
+        mRecordSaveHelper.setIsRecordingNow(mRecordedNowItem);
     }
 
     @Override
     public void onRecordingFinished(@NonNull String filePath) {
-
+        mRecordSaveHelper.setRecordFinished(mRecordedNowItem);
+//        mRecordSaveHelper.saveRecordToCloud(mRecordedNowItem, filePath);
     }
 
     @Override
     public void onRecordingError(@NonNull String errorMsg) {
-
+        mRecordSaveHelper.setRecordError(mRecordedNowItem, errorMsg);
     }
 
     @Override
     public void onAmplitudeChanged(double value) {
-
+        Log.d(TAG, "Амплитуда звука: "+value);
     }
 
 
     @Override
     public void onRecordButtonPressed(CloudItem cloudItem) {
-        showToast("onRecordButtonPressed(), "+cloudItem.name);
+
+        final Context context = requireContext();
+
+        if (!RecordDirHelper.audioRecordDirExists(context)) {
+            if (!RecordDirHelper.prepareDirs(context)) {
+                showToast(R.string.error);
+                Log.e(TAG, "Ошибка создания каталога для звукозаписи: "+ RecordDirHelper.getRecordDir(context));
+                return;
+            }
+        }
+
+        if (!mSimpleAudioRecorder.isRecordingNow()) {
+            final File recordDir = RecordDirHelper.getRecordDir(context);
+            final String recordFileName = RecordFileHelper.getFileNameFor(cloudItem);
+            final File recordFile = new File(recordDir, recordFileName);
+
+            mRecordedNowItem = cloudItem;
+            mSimpleAudioRecorder.startRecording(recordFile.getAbsolutePath());
+        }
     }
 
     @Override
     public void onRecordButtonReleased(CloudItem cloudItem) {
-        showLongToast("onRecordButtonReleased(), "+cloudItem.name);
+        if (mSimpleAudioRecorder.isRecordingNow())
+            mSimpleAudioRecorder.stopRecording();
     }
 }
