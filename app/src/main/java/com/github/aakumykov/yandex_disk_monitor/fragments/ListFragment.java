@@ -280,20 +280,14 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     @Override
-    public void onRecordButtonPressed(CloudItem cloudItem) {
-        if (!mAudioRecorder.isRecordingNow())
-            mAudioRecorder.startRecording(cloudItem);
-    }
-
-    @Override
-    public void onRecordButtonReleased(CloudItem cloudItem) {
-        if (mAudioRecorder.isRecordingNow())
-            mAudioRecorder.stopRecording();
-    }
-
-    @Override
     public void onRecordButtonClicked(CloudItem cloudItem) {
 
+        if (mAudioRecorder.isRecordingNow()) {
+            mAudioRecorder.stopRecording();
+            return;
+        }
+
+        mAudioRecorder.startRecording(cloudItem);
     }
 
     @Override
