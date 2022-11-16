@@ -13,7 +13,7 @@ import androidx.work.WorkerParameters;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
-import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
@@ -38,9 +38,9 @@ public class DownloadLinkDownloadingWorker extends Worker {
 
         final Data inputData = getInputData();
 
-        final String itemName = inputData.getString(WorkerDataConstants.ITEM_NAME);
-        final String resourceKey = inputData.getString(WorkerDataConstants.RESOURCE_KEY);
-        final String resourcePath = inputData.getString(WorkerDataConstants.RESOURCE_PATH);
+        final String itemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
+        final String resourceKey = inputData.getString(WorkerDataConfig.RESOURCE_KEY);
+        final String resourcePath = inputData.getString(WorkerDataConfig.RESOURCE_PATH);
 
         checkNotNull(itemName);
         checkNotNull(resourceKey);

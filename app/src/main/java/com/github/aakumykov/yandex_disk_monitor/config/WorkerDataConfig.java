@@ -1,6 +1,7 @@
-package com.github.aakumykov.yandex_disk_monitor.constants;
+package com.github.aakumykov.yandex_disk_monitor.config;
 
-public class WorkerDataConstants {
+public final class WorkerDataConfig {
+    private WorkerDataConfig() {}
     public static final String ITEM_NAME = "CLOUD_ITEM_NAME";
     public static final String SOURCE_URL = "SOURCE_URL";
     public static final String ERROR_MSG = "ERROR_MSG";

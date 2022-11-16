@@ -11,7 +11,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
-import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
@@ -42,9 +42,9 @@ public class PreviewDownloadingWorker extends Worker {
     public Result doWork() {
 
         final Data inputData = getInputData();
-        final String cloudItemName = inputData.getString(WorkerDataConstants.ITEM_NAME);
-        final String itemId = inputData.getString(WorkerDataConstants.ITEM_ID);
-        final String sourceURL = inputData.getString(WorkerDataConstants.SOURCE_URL);
+        final String cloudItemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
+        final String itemId = inputData.getString(WorkerDataConfig.ITEM_ID);
+        final String sourceURL = inputData.getString(WorkerDataConfig.SOURCE_URL);
 
         checkNotNull(cloudItemName);
         checkNotNull(itemId);

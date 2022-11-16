@@ -9,7 +9,7 @@ import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
@@ -60,9 +60,9 @@ public class PreviewDownloadStarter {
         }
 
         final Data inputData = new Data.Builder()
-                .putString(WorkerDataConstants.SOURCE_URL, previewURL)
-                .putString(WorkerDataConstants.ITEM_NAME, itemName)
-                .putString(WorkerDataConstants.ITEM_ID, itemId)
+                .putString(WorkerDataConfig.SOURCE_URL, previewURL)
+                .putString(WorkerDataConfig.ITEM_NAME, itemName)
+                .putString(WorkerDataConfig.ITEM_ID, itemId)
                 .build();
 
         final OneTimeWorkRequest downloadPreviewFile = new OneTimeWorkRequest

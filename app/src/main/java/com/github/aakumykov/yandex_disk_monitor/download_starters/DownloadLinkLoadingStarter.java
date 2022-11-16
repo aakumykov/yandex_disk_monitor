@@ -9,7 +9,7 @@ import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
@@ -63,9 +63,9 @@ public class DownloadLinkLoadingStarter {
             return;
 
         final Data inputData = new Data.Builder()
-                .putString(WorkerDataConstants.ITEM_NAME, itemName)
-                .putString(WorkerDataConstants.RESOURCE_KEY, resourceKey)
-                .putString(WorkerDataConstants.RESOURCE_PATH, resourcePath)
+                .putString(WorkerDataConfig.ITEM_NAME, itemName)
+                .putString(WorkerDataConfig.RESOURCE_KEY, resourceKey)
+                .putString(WorkerDataConfig.RESOURCE_PATH, resourcePath)
                 .build();
 
         final OneTimeWorkRequest getDownloadLinkRequest = new OneTimeWorkRequest

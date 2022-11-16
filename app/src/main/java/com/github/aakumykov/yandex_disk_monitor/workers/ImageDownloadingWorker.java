@@ -11,7 +11,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
-import com.github.aakumykov.yandex_disk_monitor.constants.WorkerDataConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
@@ -41,9 +41,9 @@ public class ImageDownloadingWorker extends Worker {
     public Result doWork() {
 
         final Data inputData = getInputData();
-        final String itemName = inputData.getString(WorkerDataConstants.ITEM_NAME);
-        final String sourceURL = inputData.getString(WorkerDataConstants.SOURCE_URL);
-        final String targetFileName = inputData.getString(WorkerDataConstants.FILE_NAME);
+        final String itemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
+        final String sourceURL = inputData.getString(WorkerDataConfig.SOURCE_URL);
+        final String targetFileName = inputData.getString(WorkerDataConfig.FILE_NAME);
 
         checkNotNull(itemName);
         checkNotNull(sourceURL);
