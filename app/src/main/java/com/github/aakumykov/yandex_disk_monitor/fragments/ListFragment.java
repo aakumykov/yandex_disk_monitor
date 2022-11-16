@@ -214,6 +214,11 @@ public abstract class ListFragment extends BasicFragment implements
                     BaseTransientBottomBar.LENGTH_LONG).show();
     }
 
+    @Override
+    public void onRecordClicked(CloudItem cloudItem) {
+
+    }
+
 
     // Другие методы
     private void onRefreshRequested() {

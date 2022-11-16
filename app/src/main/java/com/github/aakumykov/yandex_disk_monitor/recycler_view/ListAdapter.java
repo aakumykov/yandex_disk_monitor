@@ -39,8 +39,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         CloudItem cloudItem = mItemList.get(position);
 
         viewHolder.fill(mContext, cloudItem);
-        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
-        viewHolder.getImageStateView().setOnClickListener(v -> mItemClickListener.onItemStateClicked(cloudItem));
+
+        configureClickListeners(viewHolder, cloudItem);
     }
 
     @Override
@@ -52,5 +52,22 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         mItemList.clear();
         mItemList.addAll(list);
         notifyDataSetChanged();
+    }
+
+
+    private void configureClickListeners(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+        if (cloudItem.isDir)
+            configureClickListenersToDir(viewHolder, cloudItem);
+        else
+            configureClickListenersToFile(viewHolder, cloudItem);
+    }
+
+    private void configureClickListenersToFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+        viewHolder.recorderButton.setOnClickListener(v -> mItemClickListener.onRecordClicked(cloudItem));
+    }
+
+    private void configureClickListenersToDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+        viewHolder.recorderButton.setOnLongClickListener(null);
     }
 }

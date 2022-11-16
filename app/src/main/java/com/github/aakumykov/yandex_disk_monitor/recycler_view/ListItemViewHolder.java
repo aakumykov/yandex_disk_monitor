@@ -33,6 +33,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final ImageView soundStateView;
     private final ImageView imageView;
     private final TextView titleView;
+    public final View recorderButton;
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
@@ -44,6 +45,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
+        this.recorderButton = itemView.findViewById(R.id.recorderButton);
     }
 
 
