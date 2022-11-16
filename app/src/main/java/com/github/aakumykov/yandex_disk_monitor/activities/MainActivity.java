@@ -37,6 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
@@ -56,7 +57,7 @@ public class MainActivity extends BasicActivity
     private FragmentManager mFragmentManager;
     private InteractionViewModel mInteractionViewModel;
     private AppPreferences mAppPreferences;
-
+    private RecorderViewModel mRecorderViewModel;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -72,6 +73,7 @@ public class MainActivity extends BasicActivity
         mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
 
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
+        mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
 
         mFragmentManager = getSupportFragmentManager();
 
