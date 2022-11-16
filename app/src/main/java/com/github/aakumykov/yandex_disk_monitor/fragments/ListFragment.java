@@ -23,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
+import com.github.aakumykov.yandex_disk_monitor.recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -41,6 +42,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
+    private RecorderViewModel mRecorderViewModel;
     private ListAdapter mAdapter; // TODO: ListAdapter
     private InteractionViewModel mInteractionViewModel;
     private ScreenPreferences mScreenPreferences;
@@ -61,6 +63,8 @@ public abstract class ListFragment extends BasicFragment implements
         mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
+
+        mRecorderViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(RecorderViewModel.class);
 
         mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
 
