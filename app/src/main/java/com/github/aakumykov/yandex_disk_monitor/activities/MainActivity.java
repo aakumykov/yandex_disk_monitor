@@ -37,7 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.recorder.view_model.RecorderViewModel;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;

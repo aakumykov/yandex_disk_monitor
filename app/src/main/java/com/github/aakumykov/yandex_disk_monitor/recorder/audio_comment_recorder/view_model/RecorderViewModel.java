@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recorder.view_model;
+package com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.view_model;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
@@ -7,11 +7,11 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.Event;
-import com.github.aakumykov.yandex_disk_monitor.recorder.enums.RecorderControl;
-import com.github.aakumykov.yandex_disk_monitor.recorder.recording_events.RecordingErrorEvent;
-import com.github.aakumykov.yandex_disk_monitor.recorder.recording_events.RecordingEvent;
-import com.github.aakumykov.yandex_disk_monitor.recorder.recording_events.RecordingFinishedEvent;
-import com.github.aakumykov.yandex_disk_monitor.recorder.recording_events.RecordingStartedEvent;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.enums.RecorderControl;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.recording_events.RecordingErrorEvent;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.recording_events.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.recording_events.RecordingFinishedEvent;
+import com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.recording_events.RecordingStartedEvent;
 
 import java.io.File;
 
