@@ -55,6 +55,10 @@ public class CloudItem {
     @ColumnInfo(name = "preview_state")
     private OpState mPreviewState;
 
+    @NonNull
+    @ColumnInfo(name = "sound_state")
+    private OpState mSoundState;
+
     @Nullable
     @ColumnInfo(name = "preview_file_path")
     private String mPreviewFilePath;
@@ -205,6 +209,13 @@ public class CloudItem {
         mDownloadLinkError = downloadLinkError;
     }
 
+    public OpState getSoundState() {
+        return mSoundState;
+    }
+
+    public void setSoundState(@NonNull OpState soundState) {
+        mSoundState = soundState;
+    }
 
 
     // Для корректной работы метода нужно стирать поле imageFilePath при ошибке его загрузки.
