@@ -55,6 +55,16 @@
         app:srcCompat="@drawable/ic_state_image_no"
         tools:ignore="ImageContrastCheck" />
 
+    <ImageView
+        android:id="@+id/recorderButton"
+        style="@style/grid_item_recorder_button"
+        android:contentDescription="@string/description_recorder_button"
+        app:layout_constraintBottom_toBottomOf="@id/imageView"
+        app:layout_constraintEnd_toEndOf="@id/imageView"
+        app:layout_constraintTop_toTopOf="@id/imageView"
+        app:srcCompat="@drawable/ic_recorder_start"
+        tools:ignore="ImageContrastCheck" />
+
     <TextView
         android:id="@+id/titleView"
         android:layout_width="0dp"

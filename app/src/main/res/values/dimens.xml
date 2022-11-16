@@ -11,4 +11,5 @@
     <dimen name="item_height_grid_mode">200dp</dimen>
 
     <dimen name="preparation_screen_elements_margin">12dp</dimen>
+    <dimen name="recorder_button_size">36dp</dimen>
 </resources>

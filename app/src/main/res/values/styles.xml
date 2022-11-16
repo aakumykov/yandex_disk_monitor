@@ -7,4 +7,11 @@
         <item name="android:background">@color/white</item>
         <item name="android:padding">2dp</item>
     </style>
+
+    <style name="grid_item_recorder_button">
+        <item name="android:layout_width">@dimen/recorder_button_size</item>
+        <item name="android:layout_height">@dimen/recorder_button_size</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:alpha">0.7</item>
+    </style>
 </resources>
