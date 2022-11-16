@@ -119,6 +119,7 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
+        mSoundState = OpState.IDLE;
     }
 
     @Override
