@@ -30,6 +30,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final ImageView imageStateView;
     private final ImageView previewStateView;
     private final ImageView downloadLinkStateView;
+    private final ImageView soundStateView;
     private final ImageView imageView;
     private final TextView titleView;
 
@@ -39,6 +40,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         this.imageStateView = itemView.findViewById(R.id.imageStateView);
         this.downloadLinkStateView = itemView.findViewById(R.id.downloadLinkStateView);
         this.previewStateView = itemView.findViewById(R.id.previewStateView);
+        this.soundStateView = itemView.findViewById(R.id.soundStateView);
 
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
@@ -141,10 +143,12 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         final OpState previewState = cloudItem.getPreviewState();
         final OpState imageState = cloudItem.getImageState();
+        final OpState soundState = cloudItem.getSoundState();
 
         displayLinkState(downloadLinkState);
         displayPreviewState(previewState);
         displayImageState(imageState);
+        displaySoundState(soundState);
     }
 
     private void displayLinkState(OpState downloadLinkState) {
@@ -204,11 +208,31 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         this.imageStateView.setImageResource(imageResource);
     }
 
+    private void displaySoundState(OpState opState) {
+        int imageResource = -1;
+        switch (opState) {
+            case IDLE:
+            case BUSY:
+                imageResource = R.drawable.ic_state_sound_no;
+                break;
+            case SUCCESS:
+                imageResource = R.drawable.ic_state_sound_yes;
+                break;
+            case ERROR:
+                imageResource = R.drawable.ic_state_sound_error;
+                break;
+            default:
+                EnumUtils.throwUnknownValue(opState);
+        }
+        this.soundStateView.setImageResource(imageResource);
+    }
+
 
     private void hideStateViews() {
         imageStateView.setImageResource(0);
         downloadLinkStateView.setImageResource(0);
         previewStateView.setImageResource(0);
+        soundStateView.setImageResource(0);
     }
 
 
