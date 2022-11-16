@@ -72,6 +72,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private void displayAsDir(Context context) {
         adjustLayoutForDir();
         hideStateViews();
+        hideRecordButton();
         cancelImageLoading();
         displayDirIcon();
     }
@@ -80,6 +81,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
+        showRecordButton();
 //        loadMainImage(cloudItem);
     }
 
@@ -235,6 +237,14 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         downloadLinkStateView.setImageResource(0);
         previewStateView.setImageResource(0);
         soundStateView.setImageResource(0);
+    }
+
+    private void showRecordButton() {
+        recorderButton.setVisibility(View.VISIBLE);
+    }
+
+    private void hideRecordButton() {
+        recorderButton.setVisibility(View.GONE);
     }
 
 
