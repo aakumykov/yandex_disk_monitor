@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recorder.audio_comment_recorder.recording_events;
+package com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
