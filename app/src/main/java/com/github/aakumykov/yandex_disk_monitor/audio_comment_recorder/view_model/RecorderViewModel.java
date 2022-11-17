@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderControl;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderAction;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingErrorEvent;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingFinishedEvent;
@@ -18,10 +18,10 @@ import java.io.File;
 public class RecorderViewModel extends ViewModel {
 
     // Управление рекодером
-    private final MutableLiveData<Event<RecorderControl>> mRecorderControlMutableLiveData =
+    private final MutableLiveData<Event<RecorderAction>> mRecorderControlMutableLiveData =
             new MutableLiveData<>();
 
-    public LiveData<Event<RecorderControl>> getRecorderControlLiveData() {
+    public LiveData<Event<RecorderAction>> getRecorderControlLiveData() {
         return mRecorderControlMutableLiveData;
     }
 

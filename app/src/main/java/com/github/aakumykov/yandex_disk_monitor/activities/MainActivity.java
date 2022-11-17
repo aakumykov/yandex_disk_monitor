@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -25,9 +26,12 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderAction;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
@@ -38,11 +42,15 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.other.Event;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
+
+import java.io.File;
 
 public class MainActivity extends BasicActivity
         implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener
@@ -58,6 +66,7 @@ public class MainActivity extends BasicActivity
     private InteractionViewModel mInteractionViewModel;
     private AppPreferences mAppPreferences;
     private RecorderViewModel mRecorderViewModel;
+    private CommentRecorder mCommentRecorder;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -74,6 +83,10 @@ public class MainActivity extends BasicActivity
 
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
+
+        mRecorderViewModel.getRecorderControlLiveData().observe(this, this::onRecorderActionEvent);
+
+        prepareCommentRecorder();
 
         mFragmentManager = getSupportFragmentManager();
 
@@ -182,6 +195,41 @@ public class MainActivity extends BasicActivity
 //        return super.onSupportNavigateUp();
         mFragmentManager.popBackStack();
         return true;
+    }
+
+
+    private void prepareCommentRecorder() {
+        mCommentRecorder = new CommentRecorder(new File(getCacheDir(), RecorderConfig.CACHE_DIR_NAME));
+    }
+
+    private void onRecorderActionEvent(Event<RecorderAction> recorderActionEvent) {
+        RecorderAction recorderAction = recorderActionEvent.getIfNotConsumed();
+
+        if (null == recorderAction) {
+            Log.e(TAG, "onRecorderActionEvent: событие уже потреблено");
+            return;
+        }
+
+        switch (recorderAction.getCommand()) {
+            case START:
+                lockScreenOrientation();
+                mCommentRecorder.startRecordingFor((((RecorderAction.RecorderActionStart) recorderAction).getItem()));
+                break;
+            case STOP:
+                mCommentRecorder.finishRecording();
+                unlockScreenOrientation();
+                break;
+            default:
+                EnumUtils.throwUnknownValue(recorderAction);
+        }
+    }
+
+    private void lockScreenOrientation() {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
+    }
+
+    private void unlockScreenOrientation() {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
     }
 
 
