@@ -39,7 +39,7 @@ public class CloudItem {
     @ColumnInfo(name = "fetch_time")
     public final long fetchTime;
 
-    @ColumnInfo(name = "id_dir")
+    @ColumnInfo(name = "is_dir")
     public final boolean isDir;
 
     /**
