@@ -216,7 +216,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onRecordClicked(CloudItem cloudItem) {
-
+        mRecorderViewModel.onRecorderStartStopButtonClicked(cloudItem);
     }
 
 

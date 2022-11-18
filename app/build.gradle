@@ -89,5 +89,8 @@ dependencies {
     implementation 'com.google.dagger:dagger:2.44'
     annotationProcessor 'com.google.dagger:dagger-compiler:2.44'
 
-    implementation 'com.github.aakumykov:simple_audio_recorder:0.1'
+    implementation 'com.github.aakumykov:simple_audio_recorder:0.2'
+
+    implementation "com.github.permissions-dispatcher:permissionsdispatcher:4.9.2"
+    annotationProcessor "com.github.permissions-dispatcher:permissionsdispatcher-processor:4.9.2"
 }

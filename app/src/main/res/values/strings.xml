@@ -84,5 +84,6 @@
     <string name="LOAD_MORE_BUTTON_description">Показать ещё</string>
     <string name="error">Ошибка</string>
     <string name="description_recorder_button">Кнопка записи голосового комментария</string>
+    <string name="recording_error">Ошибка записи</string>
 
 </resources>

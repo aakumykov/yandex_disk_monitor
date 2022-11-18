@@ -7,15 +7,15 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public class RecordingErrorEvent extends RecordingEvent {
 
     @NonNull
-    private final Exception mError;
+    private final Throwable mError;
 
-    public RecordingErrorEvent(@NonNull CloudItem cloudItem, @NonNull Exception e) {
+    public RecordingErrorEvent(@NonNull CloudItem cloudItem, @NonNull Throwable t) {
         super(cloudItem);
-        mError = e;
+        mError = t;
     }
 
     @NonNull
-    public Exception getError() {
+    public Throwable getError() {
         return mError;
     }
 }

@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
@@ -8,6 +9,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,7 +29,8 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderAction;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderButton;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
@@ -49,12 +52,16 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity extends BasicActivity
-        implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener
-{
+        implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener, CommentRecorderCallbacks {
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
@@ -84,7 +91,7 @@ public class MainActivity extends BasicActivity
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
 
-        mRecorderViewModel.getRecorderControlLiveData().observe(this, this::onRecorderActionEvent);
+        mRecorderViewModel.getRecorderControlLiveData().observe(this, this::onRecorderCommandEvent);
 
         prepareCommentRecorder();
 
@@ -197,31 +204,30 @@ public class MainActivity extends BasicActivity
         return true;
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+    }
 
     private void prepareCommentRecorder() {
         mCommentRecorder = new CommentRecorder(new File(getCacheDir(), RecorderConfig.CACHE_DIR_NAME));
+        mCommentRecorder.setCallbacks(this);
     }
 
-    private void onRecorderActionEvent(Event<RecorderAction> recorderActionEvent) {
-        RecorderAction recorderAction = recorderActionEvent.getIfNotConsumed();
+    private void onRecorderCommandEvent(Event<RecorderButton> recorderCommandEvent) {
 
-        if (null == recorderAction) {
-            Log.e(TAG, "onRecorderActionEvent: событие уже потреблено");
+        RecorderButton recorderButton = recorderCommandEvent.getIfNotConsumed();
+
+        if (null == recorderButton) {
+            Log.e(TAG, "onRecorderCommandEvent: событие уже потреблено");
             return;
         }
 
-        switch (recorderAction.getCommand()) {
-            case START:
-                lockScreenOrientation();
-                mCommentRecorder.startRecordingFor((((RecorderAction.RecorderActionStart) recorderAction).getItem()));
-                break;
-            case STOP:
-                mCommentRecorder.finishRecording();
-                unlockScreenOrientation();
-                break;
-            default:
-                EnumUtils.throwUnknownValue(recorderAction);
-        }
+        if (RecorderButton.Mode.START_STOP == recorderButton.getMode())
+            startStopRecorder(recorderButton.getCloudItem());
+        else
+            EnumUtils.throwUnknownValue(recorderButton);
     }
 
     private void lockScreenOrientation() {
@@ -411,5 +417,66 @@ public class MainActivity extends BasicActivity
         Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + getPackageName()));
         startActivity(intent);
+    }
+
+
+
+    private void startStopRecorder(CloudItem cloudItem) {
+        if (mCommentRecorder.isRecordingNow()) {
+            mCommentRecorder.finishRecording();
+            unlockScreenOrientation();
+        }
+        else {
+            lockScreenOrientation();
+            MainActivityPermissionsDispatcher.startRecordingWithPermissionCheck(this, cloudItem);
+        }
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    void startRecording(@NonNull CloudItem cloudItem) {
+        mCommentRecorder.startRecordingFor(cloudItem);
+    }
+
+
+
+    // CommentRecorderCallbacks
+    @Override
+    public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
+        mRecorderViewModel.onRecordingStarted(cloudItem);
+        showAmplitudeView();
+    }
+
+    @Override
+    public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
+        mRecorderViewModel.onRecordingFinished(cloudItem, recordedFile);
+        hideAmplitudeView();
+    }
+
+    @Override
+    public void onCommentRecordingError(@NonNull CloudItem cloudItem, @NonNull Throwable throwable) {
+        hideAmplitudeView();
+
+        showToast(R.string.recording_error);
+        Log.e(TAG, ExceptionUtils.getErrorMessage(throwable), throwable);
+
+        mRecorderViewModel.onRecordingError(cloudItem, throwable);
+    }
+
+    @Override
+    public void onCommentSoundAmplitudeChanged(double amplitudeValue) {
+        showAmplitudeValue(amplitudeValue);
+    }
+
+
+    private void showAmplitudeView() {
+        mViewBinding.levelView.setVisibility(View.VISIBLE);
+    }
+
+    private void hideAmplitudeView() {
+        mViewBinding.levelView.setVisibility(View.GONE);
+    }
+
+    private void showAmplitudeValue(double value) {
+        mViewBinding.levelView.setProgress((int) value);
     }
 }
