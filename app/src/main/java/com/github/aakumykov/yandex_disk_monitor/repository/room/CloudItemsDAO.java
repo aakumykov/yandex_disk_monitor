@@ -159,7 +159,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE download_link_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemDownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE is_dir = 'false' AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
 
