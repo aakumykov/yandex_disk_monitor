@@ -55,10 +55,6 @@ public class CloudItem {
     @ColumnInfo(name = "preview_state")
     private OpState mPreviewState;
 
-    @NonNull
-    @ColumnInfo(name = "sound_state")
-    private OpState mSoundState;
-
     @Nullable
     @ColumnInfo(name = "preview_file_path")
     private String mPreviewFilePath;
@@ -92,6 +88,11 @@ public class CloudItem {
     @Nullable
     @ColumnInfo(name = "image_error")
     private String mImageError;
+
+
+    @NonNull
+    @ColumnInfo(name = "sound_state")
+    private OpState mSoundState;
 
 
     public CloudItem(@NonNull String name,
