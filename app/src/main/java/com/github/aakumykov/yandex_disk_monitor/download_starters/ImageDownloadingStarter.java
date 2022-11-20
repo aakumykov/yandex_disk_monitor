@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
 public class ImageDownloadingStarter {
 
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
+    private final static String IMAGE_DOWNLOADING_TAG = "IMAGE_DOWNLOADING";
     private final WorkManager mWorkManager;
 
     public ImageDownloadingStarter(WorkManager workManager) {
@@ -55,6 +56,7 @@ public class ImageDownloadingStarter {
         final OneTimeWorkRequest oneTimeWorkRequest =
                 new OneTimeWorkRequest.Builder(ImageDownloadingWorker.class)
                         .setInputData(inputData)
+                        .addTag(IMAGE_DOWNLOADING_TAG)
                         .build();
 
         mWorkManager
