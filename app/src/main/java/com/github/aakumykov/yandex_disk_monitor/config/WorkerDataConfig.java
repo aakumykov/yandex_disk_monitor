@@ -8,5 +8,7 @@ public final class WorkerDataConfig {
     public static final String ITEM_ID = "ITEM_ID";
     public static final String RESOURCE_KEY = "RESOURCE_KEY";
     public static final String RESOURCE_PATH = "RESOURCE_PATH";
-    public static final String FILE_NAME = "TARGET_FILE_NAME";
+    public static final String TARGET_FILE_PATH = "TARGET_FILE_PATH";
+    public static final String SOURCE_FILE_PATH = "SOURCE_FILE_PATH";
+    public static final String AUTH_TOKEN = "AUTH_TOKEN";
 }

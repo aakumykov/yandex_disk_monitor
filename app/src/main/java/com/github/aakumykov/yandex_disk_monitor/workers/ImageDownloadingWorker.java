@@ -43,7 +43,7 @@ public class ImageDownloadingWorker extends Worker {
         final Data inputData = getInputData();
         final String itemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
         final String sourceURL = inputData.getString(WorkerDataConfig.SOURCE_URL);
-        final String targetFileName = inputData.getString(WorkerDataConfig.FILE_NAME);
+        final String targetFileName = inputData.getString(WorkerDataConfig.TARGET_FILE_PATH);
 
         checkNotNull(itemName);
         checkNotNull(sourceURL);

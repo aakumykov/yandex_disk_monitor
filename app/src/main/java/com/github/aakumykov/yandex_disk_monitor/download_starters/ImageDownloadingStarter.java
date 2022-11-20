@@ -50,7 +50,7 @@ public class ImageDownloadingStarter {
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConfig.ITEM_NAME, imageName)
                 .putString(WorkerDataConfig.SOURCE_URL, downloadLink)
-                .putString(WorkerDataConfig.FILE_NAME, fileName)
+                .putString(WorkerDataConfig.TARGET_FILE_PATH, fileName)
                 .build();
 
         final OneTimeWorkRequest oneTimeWorkRequest =
