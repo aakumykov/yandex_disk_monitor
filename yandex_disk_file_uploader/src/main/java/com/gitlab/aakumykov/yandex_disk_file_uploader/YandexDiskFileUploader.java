@@ -70,6 +70,14 @@ public class YandexDiskFileUploader {
         }
     }
 
+    public void uploadFile(@NonNull String authToken,
+                           @NonNull File sourceFile,
+                           @NonNull String remoteFileName,
+                           @Nullable String remoteDirName,
+                           boolean overwriteIfExists)
+    {
+        uploadFile(authToken, sourceFile, remoteFileName, remoteDirName, overwriteIfExists, null);
+    }
 
     @NonNull
     private String getFileUploadingURL(@NonNull String authToken,
