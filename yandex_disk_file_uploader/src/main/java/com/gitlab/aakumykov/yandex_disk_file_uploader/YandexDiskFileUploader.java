@@ -37,8 +37,7 @@ public class YandexDiskFileUploader {
 
     public void uploadFile(@NonNull String authToken,
                            @NonNull File sourceFile,
-                           @NonNull String remoteFileName,
-                           @Nullable String remoteDirName,
+                           @NonNull String remoteFilePath,
                            boolean overwriteIfExists,
                            @Nullable Callbacks callbacks)
     {
@@ -46,11 +45,7 @@ public class YandexDiskFileUploader {
         // Другие объектные аргументы проверяются на null в функции "getFileUploadingURL"
 
         try {
-            String targetFilePath = (null != remoteDirName) ?
-                    remoteDirName + DIRECTORY_SEPARATOR + remoteFileName :
-                    remoteFileName;
-
-            final String uploadingURL = getFileUploadingURL(authToken, targetFilePath, overwriteIfExists);
+            final String uploadingURL = getFileUploadingURL(authToken, remoteFilePath, overwriteIfExists);
 
             final MediaType mediaType = MediaType.parse(mMimeType);
 
@@ -72,11 +67,10 @@ public class YandexDiskFileUploader {
 
     public void uploadFile(@NonNull String authToken,
                            @NonNull File sourceFile,
-                           @NonNull String remoteFileName,
-                           @Nullable String remoteDirName,
+                           @NonNull String remoteFilePath,
                            boolean overwriteIfExists)
     {
-        uploadFile(authToken, sourceFile, remoteFileName, remoteDirName, overwriteIfExists, null);
+        uploadFile(authToken, sourceFile, remoteFilePath, overwriteIfExists, null);
     }
 
     @NonNull
@@ -112,6 +106,8 @@ public class YandexDiskFileUploader {
 
         return href;
     }
+
+
 
     private void executeOkhttpRequest(@NonNull Request request) throws IOException {
 
