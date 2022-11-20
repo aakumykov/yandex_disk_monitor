@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "yandex_disk_monitor"
 include ':app'
 include ':rx_file_downloader'
+include ':yandex_disk_file_uploader'
