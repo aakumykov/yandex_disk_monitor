@@ -45,4 +45,14 @@ public class CloudItemPreviewInfo {
         this.previewFilePath = previewFilePath;
         this.previewError = previewError;
     }
+
+    @NonNull @Override
+    public String toString() {
+        return "CloudItemPreviewInfo{" +
+                "name='" + name + '\'' +
+                ", previewState=" + previewState +
+                ", previewFilePath='" + previewFilePath + '\'' +
+                ", previewError='" + previewError + '\'' +
+                '}';
+    }
 }
