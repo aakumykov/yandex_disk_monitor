@@ -71,7 +71,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
     private void configureClickListenersToDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
-        viewHolder.recorderButton.setOnLongClickListener(null);
+        viewHolder.recorderButton.setOnClickListener(null);
 
         viewHolder.getSoundStateView().setOnClickListener(null);
     }
