@@ -36,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.Date;
@@ -77,6 +78,8 @@ public class ListViewModel extends ViewModel {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
+    private final SoundUploadingStarter mSoundUploadingStarter;
+
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
 
     @NonNull
@@ -96,7 +99,8 @@ public class ListViewModel extends ViewModel {
                          AppPreferences appPreferences,
                          PreviewDownloadStarter previewDownloadStarter,
                          DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                         ImageDownloadingStarter imageDownloadingStarter
+                         ImageDownloadingStarter imageDownloadingStarter,
+                         SoundUploadingStarter soundUploadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mListingRepository = listingRepository;
@@ -106,6 +110,7 @@ public class ListViewModel extends ViewModel {
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mImageDownloadingStarter = imageDownloadingStarter;
+        mSoundUploadingStarter = soundUploadingStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
 

@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.Preparati
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import dagger.Module;
 import dagger.Provides;
@@ -47,7 +48,8 @@ public class ViewModelsModule {
             AppPreferences appPreferences,
             PreviewDownloadStarter previewDownloadStarter,
             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-            ImageDownloadingStarter imageDownloadingStarter
+            ImageDownloadingStarter imageDownloadingStarter,
+            SoundUploadingStarter soundUploadingStarter
     ) {
         return new ListViewModel(
                 cloudItemRepository,
@@ -57,7 +59,8 @@ public class ViewModelsModule {
                 appPreferences,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
-                imageDownloadingStarter
+                imageDownloadingStarter,
+                soundUploadingStarter
         );
     }
 
