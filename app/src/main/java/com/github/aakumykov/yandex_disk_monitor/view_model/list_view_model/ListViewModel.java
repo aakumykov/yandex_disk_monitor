@@ -14,9 +14,6 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
-import com.github.aakumykov.yandex_disk_monitor.download_starters.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_starters.ImageDownloadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.download_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
@@ -36,6 +33,9 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ListingParams;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.Date;

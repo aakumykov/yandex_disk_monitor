@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.download_starters;
+package com.github.aakumykov.yandex_disk_monitor.worker_starters;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
