@@ -303,4 +303,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         return ResourcesCompat.getDrawable(context.getResources(),
                 R.drawable.ic_image_placeholder, context.getTheme());
     }
+
+    public View getSoundStateView() {
+        return soundStateView;
+    }
 }

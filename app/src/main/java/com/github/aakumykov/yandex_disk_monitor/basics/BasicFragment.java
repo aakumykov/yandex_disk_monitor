@@ -21,4 +21,8 @@ public abstract class BasicFragment extends Fragment {
     protected void showToast(@StringRes int stringRes) {
         showToast(getString(stringRes));
     }
+
+    protected void showLongToast(String text) {
+        Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
+    }
 }

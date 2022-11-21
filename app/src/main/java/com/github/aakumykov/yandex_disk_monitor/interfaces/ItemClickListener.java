@@ -6,4 +6,6 @@ public interface ItemClickListener {
     void onItemClicked(CloudItem cloudItem);
     void onItemStateClicked(CloudItem cloudItem);
     void onRecordClicked(CloudItem cloudItem);
+
+    void onSoundIconClicked(CloudItem cloudItem);
 }

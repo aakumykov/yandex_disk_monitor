@@ -18,6 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
@@ -217,6 +218,12 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onRecordClicked(CloudItem cloudItem) {
         mRecorderViewModel.onRecorderStartStopButtonClicked(cloudItem);
+    }
+
+    @Override
+    public void onSoundIconClicked(CloudItem cloudItem) {
+        if (OpState.ERROR.equals(cloudItem.getSoundState()))
+            showLongToast(cloudItem.getSoundError());
     }
 
 
