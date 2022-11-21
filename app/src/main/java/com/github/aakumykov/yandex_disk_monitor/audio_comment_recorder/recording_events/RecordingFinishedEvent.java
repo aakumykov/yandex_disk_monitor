@@ -14,7 +14,7 @@ public class RecordingFinishedEvent extends RecordingEvent {
     private final File mFile;
 
     public RecordingFinishedEvent(@NonNull CloudItem cloudItem, @NonNull File file) {
-        super(cloudItem);
+        super(EventType.FINISH, cloudItem);
         mFile = checkNotNull(file);
     }
 

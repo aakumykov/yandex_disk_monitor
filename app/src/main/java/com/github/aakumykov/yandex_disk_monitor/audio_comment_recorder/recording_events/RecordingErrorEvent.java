@@ -10,7 +10,7 @@ public class RecordingErrorEvent extends RecordingEvent {
     private final Throwable mError;
 
     public RecordingErrorEvent(@NonNull CloudItem cloudItem, @NonNull Throwable t) {
-        super(cloudItem);
+        super(EventType.ERROR, cloudItem);
         mError = t;
     }
 

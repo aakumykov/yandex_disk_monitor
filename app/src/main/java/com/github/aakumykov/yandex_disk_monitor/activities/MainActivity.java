@@ -91,7 +91,7 @@ public class MainActivity extends BasicActivity
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
 
-        mRecorderViewModel.getRecorderControlLiveData().observe(this, this::onRecorderCommandEvent);
+        mRecorderViewModel.getRecorderControlEventLiveData().observe(this, this::onRecorderCommandEvent);
 
         prepareCommentRecorder();
 
@@ -237,6 +237,33 @@ public class MainActivity extends BasicActivity
     private void unlockScreenOrientation() {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
     }
+
+
+/*
+    // Не нужно, так как взаимодействие с рекодером идёт напрямую через коллбеки.
+    private void onRecorderWorkEvent(Event<RecordingEvent> recordingEventEvent) {
+
+        final RecordingEvent recordingEvent = recordingEventEvent.getIfNotConsumed();
+        if (null == recordingEvent) {
+            Log.e(TAG, "События уже потреблено: "+recordingEventEvent);
+            return;
+        }
+
+        switch (recordingEvent.getEventType()) {
+            case START:
+                break;
+
+            case FINISH:
+                break;
+
+            case ERROR:
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(recordingEvent.getEventType());
+        }
+    }
+*/
 
 
     private void updatePageTitle(Fragment f) {
@@ -464,7 +491,7 @@ public class MainActivity extends BasicActivity
 
     @Override
     public void onCommentSoundAmplitudeChanged(double amplitudeValue) {
-        showAmplitudeValue(amplitudeValue);
+        displayAmplitudeValue(amplitudeValue);
     }
 
 
@@ -476,7 +503,7 @@ public class MainActivity extends BasicActivity
         mViewBinding.levelView.setVisibility(View.GONE);
     }
 
-    private void showAmplitudeValue(double value) {
+    private void displayAmplitudeValue(double value) {
         mViewBinding.levelView.setProgress((int) value);
     }
 }

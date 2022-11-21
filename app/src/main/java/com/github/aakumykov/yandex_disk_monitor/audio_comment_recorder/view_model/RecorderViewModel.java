@@ -17,30 +17,28 @@ import java.io.File;
 
 public class RecorderViewModel extends ViewModel {
 
-    // Управление рекодером
-    private final MutableLiveData<Event<RecorderButton>> mRecorderControlMutableLiveData =
-            new MutableLiveData<>();
+    // ========== "Кнопки" управления рекодером =========
+    private final MutableLiveData<Event<RecorderButton>> mRecorderControlEventMutableLiveData = new MutableLiveData<>();
 
-    public LiveData<Event<RecorderButton>> getRecorderControlLiveData() {
-        return mRecorderControlMutableLiveData;
+    public LiveData<Event<RecorderButton>> getRecorderControlEventLiveData() {
+        return mRecorderControlEventMutableLiveData;
     }
-
 
     public void onRecorderStartStopButtonClicked(@NonNull CloudItem cloudItem) {
         final RecorderButton recorderButton = new RecorderButton.RecorderButtonStartStop(cloudItem);
         final Event<RecorderButton> event = new Event<>(recorderButton);
-        mRecorderControlMutableLiveData.setValue(event);
+        mRecorderControlEventMutableLiveData.setValue(event);
     }
 
 
 
-    // События записи
-    private final MutableLiveData<Event<RecordingEvent>> mRecordingEventMutableLiveData =
-            new MutableLiveData<>();
+    // ========= События работы рекодера =========
+    private final MutableLiveData<Event<RecordingEvent>> mRecorderWorkEventMutableLiveData = new MutableLiveData<>();
 
-    public LiveData<Event<RecordingEvent>> getRecorderWorkLiveData() {
-        return mRecordingEventMutableLiveData;
+    public LiveData<Event<RecordingEvent>> getRecorderWorkEventLiveData() {
+        return mRecorderWorkEventMutableLiveData;
     }
+
 
     public void onRecordingStarted(@NonNull CloudItem cloudItem) {
         sendRecordingEvent(new RecordingStartedEvent(cloudItem));
@@ -56,6 +54,6 @@ public class RecorderViewModel extends ViewModel {
 
 
     private void sendRecordingEvent(RecordingEvent recordingEvent) {
-        mRecordingEventMutableLiveData.postValue(new Event<>(recordingEvent));
+        mRecorderWorkEventMutableLiveData.postValue(new Event<>(recordingEvent));
     }
 }
