@@ -15,4 +15,7 @@ public interface AppPreferences {
     boolean getIsDirectSortOrder();
 
     String getAuthToken();
+
+    void setYandexAuthToken(String authToken);
+    void clearYandexAuthToken();
 }

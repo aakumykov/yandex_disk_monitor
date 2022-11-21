@@ -86,5 +86,9 @@
     <string name="description_recorder_button">Кнопка записи голосового комментария</string>
     <string name="recording_error">Ошибка записи</string>
     <string name="MENU_ITEM_login">Авторизация</string>
+    <string name="auth_error">Ошибка авторизации</string>
+    <string name="error_with_details">Ошибка: %1$s</string>
+
+    <string name="PREF_KEY_yandex_auth_token">yandex_auth_token</string>
 
 </resources>

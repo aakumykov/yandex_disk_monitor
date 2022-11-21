@@ -17,3 +17,4 @@ rootProject.name = "yandex_disk_monitor"
 include ':app'
 include ':rx_file_downloader'
 include ':yandex_disk_file_uploader'
+include ':yandex_auth_helper'

@@ -54,6 +54,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingSt
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
 import java.io.File;
 
@@ -81,6 +82,7 @@ public class MainActivity
     private RecorderViewModel mRecorderViewModel;
     private CommentRecorder mCommentRecorder;
     private SoundUploadingStarter mSoundUploadingStarter;
+    private YandexAuthHelper mYandexAuthHelper;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -130,8 +132,15 @@ public class MainActivity
                 setFragment(TabbedFragment.create());
         }
 
+        prepareYandexAuthHelper();
         prepareNotificationChannel();
         processInputIntent(getIntent());
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        mYandexAuthHelper.processAuthResult(requestCode, resultCode, data);
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -168,6 +177,7 @@ public class MainActivity
         final String updatesCheckIntervalKey = getString(R.string.PREF_KEY_updates_checking_interval);
         final String newItemsMaxAgeKey = getString(R.string.PREF_KEY_new_items_max_age);
         final String preparationIdDoneKey = getString(R.string.PREF_KEY_preparation_is_done);
+        final String yandexAuthTokenKey = getString(R.string.PREF_KEY_yandex_auth_token);
 
         if (checkForUpdatesKey.equals(key)) {
             processCheckForUpdatesPreference();
@@ -182,6 +192,9 @@ public class MainActivity
         }
         else if (preparationIdDoneKey.equals(key)) {
 
+        }
+        else if (yandexAuthTokenKey.equals(key)) {
+            showToast("Вы авторизованы в Яндекс");
         }
         else {
             Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
@@ -316,8 +329,8 @@ public class MainActivity
     }
 
     @Override
-    public void goToLogin() {
-
+    public void login() {
+        mYandexAuthHelper.beginAuthorization();
     }
 
     @Override
@@ -531,5 +544,25 @@ public class MainActivity
 
     private void displayAmplitudeValue(double value) {
         mViewBinding.levelView.setProgress((int) value);
+    }
+
+
+    private void prepareYandexAuthHelper() {
+
+        mYandexAuthHelper = new YandexAuthHelper(
+                this,
+                R.id.yandex_login_request_code,
+                new YandexAuthHelper.Callbacks() {
+                    @Override
+                    public void onYandexAuthSuccess(@NonNull String authToken) {
+                        mAppPreferences.setYandexAuthToken(authToken);
+                    }
+
+                    @Override
+                    public void onYandexAuthFailed(@NonNull String errorMsg) {
+                        showToast(getString(R.string.error_with_details, errorMsg));
+                    }
+                }
+        );
     }
 }

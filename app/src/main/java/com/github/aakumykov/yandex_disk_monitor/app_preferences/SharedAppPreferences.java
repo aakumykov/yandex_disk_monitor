@@ -81,6 +81,21 @@ public class SharedAppPreferences implements AppPreferences {
         return null;
     }
 
+    @Override
+    public void setYandexAuthToken(String authToken) {
+        mSharedPreferences.edit().putString(
+                string(R.string.PREF_KEY_yandex_auth_token),
+                authToken
+        ).apply();
+    }
+
+    @Override
+    public void clearYandexAuthToken() {
+        mSharedPreferences.edit().remove(
+                string(R.string.PREF_KEY_yandex_auth_token)
+        ).apply();
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);

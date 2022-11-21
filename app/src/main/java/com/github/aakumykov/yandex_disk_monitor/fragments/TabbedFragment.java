@@ -226,7 +226,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                     R.drawable.ic_login,
                     R.string.MENU_ITEM_login,
                     false,
-                    () -> ((Navigator) requireActivity()).goToLogin()
+                    () -> ((Navigator) requireActivity()).login()
                 )
                 , new CustomMenuAction(
                         R.drawable.ic_preferences,
