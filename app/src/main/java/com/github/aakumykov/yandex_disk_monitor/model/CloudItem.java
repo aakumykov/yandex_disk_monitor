@@ -95,8 +95,8 @@ public class CloudItem {
     private OpState mSoundState;
 
     @Nullable
-    @ColumnInfo(name = "sound_file_path")
-    private String mSoundFilePath;
+    @ColumnInfo(name = "sound_file_name")
+    private String mSoundFileName;
 
     @Nullable
     @ColumnInfo(name = "sound_error")
@@ -229,12 +229,12 @@ public class CloudItem {
 
 
     @Nullable
-    public String getSoundFilePath() {
-        return mSoundFilePath;
+    public String getSoundFileName() {
+        return mSoundFileName;
     }
 
-    public void setSoundFilePath(@NonNull String soundFilePath) {
-        mSoundFilePath = soundFilePath;
+    public void setSoundFileName(@NonNull String soundFileName) {
+        mSoundFileName = soundFileName;
     }
 
     @Nullable
