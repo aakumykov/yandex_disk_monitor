@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.worker_starters;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
 import androidx.annotation.NonNull;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
@@ -21,7 +23,12 @@ public class SoundUploadingStarter {
     }
 
     public void uploadSoundForItem(@NonNull String authToken,
-                                   @NonNull File soundFile, @NonNull CloudItem cloudItem) {
+                                   @NonNull File soundFile,
+                                   @NonNull CloudItem cloudItem
+    ) {
+        checkNotNull(authToken);
+        checkNotNull(soundFile);
+        checkNotNull(cloudItem);
 
         final Data inputData = SoundUploadingWorker.prepareInputData(authToken, soundFile, cloudItem);
 
