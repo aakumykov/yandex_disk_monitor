@@ -36,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityStartBinding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.LoginFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
@@ -313,6 +314,11 @@ public class MainActivity
     @Override
     public void goBack() {
         mFragmentManager.popBackStack();
+    }
+
+    @Override
+    public void goToLogin() {
+        loadFragment(LoginFragment.create());
     }
 
     @Override

@@ -223,6 +223,12 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         () -> mListViewModel.clearDB()
                 )
                 , new CustomMenuAction(
+                    R.drawable.ic_login,
+                    R.string.MENU_ITEM_login,
+                    false,
+                    () -> ((Navigator) requireActivity()).goToLogin()
+                )
+                , new CustomMenuAction(
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
