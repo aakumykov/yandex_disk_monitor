@@ -61,8 +61,13 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity extends BasicActivity
-        implements Navigator, SharedPreferences.OnSharedPreferenceChangeListener, CommentRecorderCallbacks {
+public class MainActivity
+        extends BasicActivity
+        implements
+            Navigator,
+            SharedPreferences.OnSharedPreferenceChangeListener,
+            CommentRecorderCallbacks
+{
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
