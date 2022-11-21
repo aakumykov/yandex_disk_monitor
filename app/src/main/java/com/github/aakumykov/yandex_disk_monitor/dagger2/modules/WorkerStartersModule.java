@@ -10,7 +10,7 @@ import dagger.Module;
 import dagger.Provides;
 
 @Module
-public class DownloadStartersModule {
+public class WorkerStartersModule {
 
     @Provides
     PreviewDownloadStarter providePreviewDownloadStarter(WorkManager workManager) {
