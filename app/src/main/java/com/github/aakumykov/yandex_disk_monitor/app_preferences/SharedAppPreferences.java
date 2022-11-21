@@ -76,6 +76,11 @@ public class SharedAppPreferences implements AppPreferences {
         );
     }
 
+    @Override
+    public String getAuthToken() {
+        return null;
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);

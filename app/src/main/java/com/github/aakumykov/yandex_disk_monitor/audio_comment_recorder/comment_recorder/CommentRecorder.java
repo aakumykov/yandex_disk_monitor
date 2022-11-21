@@ -97,6 +97,19 @@ public class CommentRecorder {
         return mAudioRecorder.isRecordingNow();
     }
 
+    public void cancelRecording() {
+        if (mAudioRecorder.isRecordingNow()) {
+
+            Log.w(TAG, "Отмена звукозаписи.");
+            mAudioRecorder.stopRecording();
+
+            if (mTargetFile.delete())
+                Log.w(TAG, "Временный файл с записью ("+mTargetFile+") удалён.");
+            else
+                Log.w(TAG, "Временный файл с записью ("+mTargetFile+") не удалён.");
+        }
+    }
+
 
     private void prepareTargetFileAndDir(CloudItem cloudItem) {
 

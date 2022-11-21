@@ -11,4 +11,6 @@ public final class WorkerDataConfig {
     public static final String TARGET_FILE_PATH = "TARGET_FILE_PATH";
     public static final String SOURCE_FILE_PATH = "SOURCE_FILE_PATH";
     public static final String AUTH_TOKEN = "AUTH_TOKEN";
+    public static final String REMOTE_FILE_NAME = "FILE_NAME";
+    public static final String REMOTE_DIR_NAME = "DIR_NAME";
 }

@@ -13,4 +13,6 @@ public interface AppPreferences {
     void setPreparationIsDone(boolean value);
 
     boolean getIsDirectSortOrder();
+
+    String getAuthToken();
 }

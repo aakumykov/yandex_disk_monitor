@@ -23,6 +23,7 @@ import java.io.File;
 public class SoundUploadingWorker extends Worker {
 
     private static final String TAG = SoundUploadingWorker.class.getSimpleName();
+    // TODO: выделенный интерфейс для манипуляций только звуковыми свойствами.
     private final CloudItemRepository mCloudItemRepository;
     private final YandexDiskFileUploader mYandexDiskFileUploader;
 
@@ -37,13 +38,15 @@ public class SoundUploadingWorker extends Worker {
                                         @NonNull File sourceFile,
                                         @NonNull CloudItem targetCloudItem
     ) {
-        final String remoteFilePath = DirsConfig.REMOTE_SOUND_DIR_NAME + "/" + targetCloudItem + "." + RecorderConfig.FILE_EXTENSION;
+        final String remoteFileName = targetCloudItem + "." + RecorderConfig.FILE_EXTENSION;
+        final String remoteDirName = DirsConfig.REMOTE_SOUND_DIR_NAME;
 
         return new Data.Builder()
                 .putString(WorkerDataConfig.AUTH_TOKEN, authToken)
                 .putString(WorkerDataConfig.ITEM_ID, targetCloudItem.id)
                 .putString(WorkerDataConfig.SOURCE_FILE_PATH, sourceFile.getAbsolutePath())
-                .putString(WorkerDataConfig.TARGET_FILE_PATH, remoteFilePath)
+                .putString(WorkerDataConfig.REMOTE_DIR_NAME, remoteDirName)
+                .putString(WorkerDataConfig.REMOTE_FILE_NAME, remoteFileName)
                 .build();
     }
 
@@ -55,21 +58,30 @@ public class SoundUploadingWorker extends Worker {
         final String authToken = data.getString(WorkerDataConfig.AUTH_TOKEN);
         final String itemId = data.getString(WorkerDataConfig.ITEM_ID);
         final String sourceFilePath = data.getString(WorkerDataConfig.SOURCE_FILE_PATH);
-        final String remoteFilePath = data.getString(WorkerDataConfig.TARGET_FILE_PATH);
-
-        checkNotNull(authToken);
-        checkNotNull(itemId);
-        checkNotNull(sourceFilePath);
-        checkNotNull(remoteFilePath);
-
+        final String remoteDirName = data.getString(WorkerDataConfig.REMOTE_DIR_NAME);
+        final String remoteFileName = data.getString(WorkerDataConfig.REMOTE_FILE_NAME);
 
         try {
-            mYandexDiskFileUploader.uploadFile(authToken, new File(sourceFilePath),
-                    remoteFilePath, true);
+            checkNotNull(authToken);
+            checkNotNull(itemId);
+            checkNotNull(sourceFilePath);
+            checkNotNull(remoteDirName);
+            checkNotNull(remoteFileName);
+
+            final String remoteFilePath = remoteDirName + "/" + remoteFileName;
+
+            mCloudItemRepository.markAsSoundUploadingBusy(itemId);
+
+            mYandexDiskFileUploader.uploadFile(authToken, new File(sourceFilePath), remoteFilePath, true);
+
+            mCloudItemRepository.markAsSoundUploadingSuccess(itemId, remoteFileName);
 
             return Result.success();
         }
         catch (Exception e) {
+
+            mCloudItemRepository.markAsSoundUploadingError(itemId, ExceptionUtils.getErrorMessage(e));
+
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
 
             Data errorData = new Data.Builder()

@@ -50,6 +50,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -74,6 +75,7 @@ public class MainActivity extends BasicActivity
     private AppPreferences mAppPreferences;
     private RecorderViewModel mRecorderViewModel;
     private CommentRecorder mCommentRecorder;
+    private SoundUploadingStarter mSoundUploadingStarter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -114,6 +116,8 @@ public class MainActivity extends BasicActivity
 
         mAppPreferences = new SharedAppPreferences(this);
 
+        mSoundUploadingStarter = new SoundUploadingStarter(WorkManager.getInstance(this));
+
         if (null == savedInstanceState) {
             if (!mAppPreferences.getPreparationIsDone())
                 setFragment(PreparationFragment.create());
@@ -143,6 +147,12 @@ public class MainActivity extends BasicActivity
         super.onPause();
         PreferenceManager.getDefaultSharedPreferences(this)
                 .unregisterOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        mCommentRecorder.cancelRecording();
     }
 
     // FIXME: этот метод рушит приложение, если забыть добавить обработку новой настрйки...
@@ -475,8 +485,14 @@ public class MainActivity extends BasicActivity
 
     @Override
     public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
+
         mRecorderViewModel.onRecordingFinished(cloudItem, recordedFile);
+
         hideAmplitudeView();
+
+        final String yandexAuthToken = mAppPreferences.getAuthToken();
+
+        mSoundUploadingStarter.uploadSoundForItem(yandexAuthToken, recordedFile, cloudItem);
     }
 
     @Override

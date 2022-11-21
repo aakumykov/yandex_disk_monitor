@@ -232,4 +232,16 @@ public class CloudItemRepository {
                 mItemsDAO.getFirstItemFromDirectSortedList() :
                 mItemsDAO.getFirstItemFromReverseSortedList();
     }
+
+    public void markAsSoundUploadingBusy(String itemId) {
+        mItemsDAO.markAsSoundUploadingBUSY(itemId);
+    }
+
+    public void markAsSoundUploadingSuccess(String itemId, String fileName) {
+        mItemsDAO.markAsSoundUploadingSuccess(itemId, fileName);
+    }
+
+    public void markAsSoundUploadingError(String itemId, String errorMessage) {
+        mItemsDAO.markAsSoundUploadingError(itemId, errorMessage);
+    }
 }

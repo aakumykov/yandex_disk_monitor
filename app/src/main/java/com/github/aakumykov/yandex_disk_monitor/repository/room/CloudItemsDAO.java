@@ -168,4 +168,33 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items ORDER BY c_time ASC LIMIT 1")
     public abstract CloudItem getFirstItemFromReverseSortedList();
+
+
+    @Transaction @Update
+    public void markAsSoundUploadingBUSY(String itemId) {
+        setSoundUploadingState(itemId, OpState.BUSY);
+        setSoundUploadingError(itemId, null);
+    }
+
+    @Transaction @Update
+    public void markAsSoundUploadingSuccess(String itemId, String fileName) {
+        setSoundUploadingState(itemId, OpState.SUCCESS);
+        setSoundFileName(itemId, fileName);
+        setSoundUploadingError(itemId, null);
+    }
+
+    @Transaction @Update
+    public void markAsSoundUploadingError(String itemId, String errorMsg) {
+        setSoundUploadingState(itemId, OpState.ERROR);
+        setSoundUploadingError(itemId, errorMsg);
+    }
+
+    @Query("UPDATE cloud_items SET sound_state = :opState WHERE id = :itemId")
+    protected abstract void setSoundUploadingState(String itemId, OpState opState);
+
+    @Query("UPDATE cloud_items SET sound_error = :errorMsg WHERE id = :itemId")
+    protected abstract void setSoundUploadingError(String itemId, String errorMsg);
+
+    @Query("UPDATE cloud_items SET sound_file_name = :fileName WHERE id = :itemId")
+    protected abstract void setSoundFileName(String itemId, String fileName);
 }
