@@ -65,13 +65,13 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     private void configureClickListenersToFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
         viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
 
-        viewHolder.recorderButton.setOnClickListener(v -> mItemClickListener.onRecordClicked(cloudItem));
+        viewHolder.getRecorderButton().setOnClickListener(v -> mItemClickListener.onRecordClicked(cloudItem));
 
         viewHolder.getSoundStateView().setOnClickListener(v -> mItemClickListener.onSoundIconClicked(cloudItem));
     }
 
     private void configureClickListenersToDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
-        viewHolder.recorderButton.setOnClickListener(null);
+        viewHolder.getRecorderButton().setOnClickListener(null);
 
         viewHolder.getSoundStateView().setOnClickListener(null);
     }
