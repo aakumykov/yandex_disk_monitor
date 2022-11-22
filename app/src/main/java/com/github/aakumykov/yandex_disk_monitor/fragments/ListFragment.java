@@ -109,9 +109,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void prepareAppPreferences() {
         mAppPreferences = App.getAppComponentStatic().getAppPreferences();
-    }
-
-    private void subscribeToAppPreferences() {
         mAppPreferences.getAuthTokenLiveData().observe(getViewLifecycleOwner(), this::onAuthTokenChanged);
     }
 
@@ -129,8 +126,6 @@ public abstract class ListFragment extends BasicFragment implements
     public void onStart() {
         super.onStart();
         getListLiveData().observe(this, this::onListChanged);
-        // TODO: viewLifecycleOwner
-        mAppPreferences.getAuthTokenLiveData().observe(this, this::onAuthTokenChanged);
     }
 
     @Override
