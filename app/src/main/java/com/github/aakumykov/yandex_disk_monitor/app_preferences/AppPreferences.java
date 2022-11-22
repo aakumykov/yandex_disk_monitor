@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 
 public interface AppPreferences {
 
@@ -21,4 +22,6 @@ public interface AppPreferences {
     void setYandexAuthToken(String authToken);
     void clearYandexAuthToken();
     boolean hasYandexAuthToken();
+
+    LiveData<String> getAuthTokenLiveData();
 }

@@ -7,6 +7,8 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -16,10 +18,17 @@ public class SharedAppPreferences implements AppPreferences {
 
     private final Resources mResources;
     private final SharedPreferences mSharedPreferences;
+    private final MutableLiveData<String> mAuthTokenMutableLiveData = new MutableLiveData<>();
 
     public SharedAppPreferences(Context context) {
         mResources = context.getResources();
         mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+//        sendInitialValuesToLiveData();
+    }
+
+    private void sendInitialValuesToLiveData() {
+        final String authToken = getYandexAuthToken();
+        mAuthTokenMutableLiveData.postValue(authToken);
     }
 
 
@@ -79,22 +88,21 @@ public class SharedAppPreferences implements AppPreferences {
 
     @Override
     public String getYandexAuthToken() {
-        return null;
+        return mSharedPreferences.getString(
+                string(R.string.PREF_KEY_yandex_auth_token),
+                null);
     }
 
     @Override
     public void setYandexAuthToken(String authToken) {
-        mSharedPreferences.edit().putString(
-                string(R.string.PREF_KEY_yandex_auth_token),
-                authToken
-        ).apply();
+        mSharedPreferences.edit().putString(string(R.string.PREF_KEY_yandex_auth_token), authToken).apply();
+        updateAuthTokenLiveData(authToken);
     }
 
     @Override
     public void clearYandexAuthToken() {
-        mSharedPreferences.edit().remove(
-                string(R.string.PREF_KEY_yandex_auth_token)
-        ).apply();
+        mSharedPreferences.edit().remove(string(R.string.PREF_KEY_yandex_auth_token)).apply();
+        updateAuthTokenLiveData(null);
     }
 
     @Override
@@ -106,8 +114,18 @@ public class SharedAppPreferences implements AppPreferences {
         return !TextUtils.isEmpty(authToken);
     }
 
+    @Override
+    public LiveData<String> getAuthTokenLiveData() {
+        return mAuthTokenMutableLiveData;
+    }
+
 
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);
+    }
+
+
+    private void updateAuthTokenLiveData(@Nullable String value) {
+        mAuthTokenMutableLiveData.postValue(value);
     }
 }

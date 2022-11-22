@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
@@ -44,17 +46,12 @@ public abstract class ListFragment extends BasicFragment implements
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
-    private ListAdapter mAdapter; // TODO: ListAdapter
+    private ListAdapter mListAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
+    @Nullable private CloudItem mLastItemInList;
+    private AppPreferences mAppPreferences;
 
-    @Nullable
-    private CloudItem mLastItemInList;
-
-    @Nullable
-    protected CloudItem getLastItem() {
-        return mLastItemInList;
-    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -69,8 +66,8 @@ public abstract class ListFragment extends BasicFragment implements
 
         mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
-        mAdapter = new ListAdapter(requireContext(), this);
-        mViewBinding.recyclerView.setAdapter(mAdapter);
+        prepareAppPreferences();
+        prepareListAdapter();
 
         mScreenPreferences = new ScreenPreferences(
                 requireContext().getResources(),
@@ -101,6 +98,27 @@ public abstract class ListFragment extends BasicFragment implements
         return mViewBinding.getRoot();
     }
 
+    private void prepareListAdapter() {
+
+        mListAdapter = new ListAdapter(requireContext(),
+                null != mAppPreferences.getYandexAuthToken(),
+                this);
+
+        mViewBinding.recyclerView.setAdapter(mListAdapter);
+    }
+
+    private void prepareAppPreferences() {
+        mAppPreferences = App.getAppComponentStatic().getAppPreferences();
+    }
+
+    private void subscribeToAppPreferences() {
+        mAppPreferences.getAuthTokenLiveData().observe(getViewLifecycleOwner(), this::onAuthTokenChanged);
+    }
+
+    private void onAuthTokenChanged(String authToken) {
+        mListAdapter.setIsAuthorized(null != authToken);
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -111,12 +129,15 @@ public abstract class ListFragment extends BasicFragment implements
     public void onStart() {
         super.onStart();
         getListLiveData().observe(this, this::onListChanged);
+        // TODO: viewLifecycleOwner
+        mAppPreferences.getAuthTokenLiveData().observe(this, this::onAuthTokenChanged);
     }
 
     @Override
     public void onStop() {
         super.onStop();
         getListLiveData().removeObserver(this::onListChanged);
+        mAppPreferences.getAuthTokenLiveData().removeObserver(this::onAuthTokenChanged);
     }
 
     // Методы, использующиеся в классах-потомках
@@ -135,7 +156,7 @@ public abstract class ListFragment extends BasicFragment implements
         else
             mLastItemInList = cloudItemList.get(cloudItemList.size()-1);
 
-        mAdapter.setList(cloudItemList);
+        mListAdapter.setList(cloudItemList);
     }
 
     private void onListStateChanged(ListState listState) {
@@ -233,4 +254,10 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     protected abstract void onLoadMoreClicked(View view);
+
+    @Nullable
+    protected CloudItem getLastItem() {
+        return mLastItemInList;
+    }
+
 }

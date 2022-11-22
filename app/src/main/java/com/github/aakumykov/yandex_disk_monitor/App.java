@@ -23,7 +23,7 @@ public class App extends Application {
     private static final String KEY_OLD_LAUNCH_TIME = "OLD_LAUNCH_TIME";
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
-    private AppComponent mAppComponent;
+    private static AppComponent sAppComponent;
 
     @Override
     public void onCreate() {
@@ -35,11 +35,15 @@ public class App extends Application {
     }
 
     public AppComponent getAppComponent() {
-        return mAppComponent;
+        return sAppComponent;
+    }
+
+    public static AppComponent getAppComponentStatic() {
+        return sAppComponent;
     }
 
     private void prepareDagger() {
-        mAppComponent = DaggerAppComponent.builder()
+        sAppComponent = DaggerAppComponent.builder()
                 .appModule(new AppModule(this))
                 .build();
     }

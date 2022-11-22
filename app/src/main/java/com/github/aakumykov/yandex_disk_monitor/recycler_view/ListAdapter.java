@@ -20,10 +20,14 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final Context mContext;
     private final ItemClickListener mItemClickListener;
+    private boolean mIsAuthorized;
 
 
-    public ListAdapter(Context context, ItemClickListener itemClickListener) {
+    public ListAdapter(Context context,
+                       boolean isAuthorized,
+                       ItemClickListener itemClickListener) {
         mContext = context;
+        mIsAuthorized = isAuthorized;
         mItemClickListener = itemClickListener;
     }
 
@@ -41,6 +45,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         viewHolder.fill(mContext, cloudItem);
 
         configureClickListeners(viewHolder, cloudItem);
+        showHideRecordButton(viewHolder, cloudItem);
     }
 
     @Override
@@ -53,6 +58,12 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         mItemList.addAll(list);
         notifyDataSetChanged();
     }
+
+    public void setIsAuthorized(boolean isAuthorized) {
+        mIsAuthorized = isAuthorized;
+        notifyDataSetChanged();
+    }
+
 
 
     private void configureClickListeners(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
@@ -75,4 +86,16 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         viewHolder.getSoundStateView().setOnClickListener(null);
     }
+
+
+    private void showHideRecordButton(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+        if (cloudItem.isDir)
+            viewHolder.hideRecordButton();
+        else
+            if (mIsAuthorized)
+                viewHolder.showRecordButton();
+            else
+                viewHolder.hideRecordButton();
+    }
+
 }
