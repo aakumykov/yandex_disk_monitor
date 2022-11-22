@@ -27,7 +27,6 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderButton;
@@ -121,7 +120,7 @@ public class MainActivity
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallbacks, false);
 
-        mAppPreferences = new SharedAppPreferences(this);
+        mAppPreferences = App.getAppComponentStatic().getAppPreferences();
 
         mSoundUploadingStarter = new SoundUploadingStarter(WorkManager.getInstance(this));
 
