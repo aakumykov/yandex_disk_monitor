@@ -239,11 +239,11 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         soundStateView.setImageResource(0);
     }
 
-    private void showRecordButton() {
+    void showRecordButton() {
         recorderButton.setVisibility(View.VISIBLE);
     }
 
-    private void hideRecordButton() {
+    void hideRecordButton() {
         recorderButton.setVisibility(View.GONE);
     }
 
