@@ -18,17 +18,18 @@ public class SharedAppPreferences implements AppPreferences {
 
     private final Resources mResources;
     private final SharedPreferences mSharedPreferences;
-    private final MutableLiveData<String> mAuthTokenMutableLiveData = new MutableLiveData<>();
+    private MutableLiveData<String> mAuthTokenMutableLiveData;
 
     public SharedAppPreferences(Context context) {
         mResources = context.getResources();
         mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-//        sendInitialValuesToLiveData();
+        prepareLiveData();
     }
 
-    private void sendInitialValuesToLiveData() {
-        final String authToken = getYandexAuthToken();
-        mAuthTokenMutableLiveData.postValue(authToken);
+
+    private void prepareLiveData() {
+        final String storedAuthToken = getYandexAuthToken();
+        mAuthTokenMutableLiveData = new MutableLiveData<>(storedAuthToken);
     }
 
 
@@ -126,6 +127,7 @@ public class SharedAppPreferences implements AppPreferences {
 
 
     private void updateAuthTokenLiveData(@Nullable String value) {
+        final String oldToken = mAuthTokenMutableLiveData.getValue();
         mAuthTokenMutableLiveData.postValue(value);
     }
 }
