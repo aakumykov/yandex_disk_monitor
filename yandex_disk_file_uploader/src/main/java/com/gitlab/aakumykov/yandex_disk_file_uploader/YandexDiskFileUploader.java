@@ -21,7 +21,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class YandexDiskFileUploader {
 
-    private static final String DIRECTORY_SEPARATOR = "/";
     private static final String DEFAULT_MIME_TYPE = "application/octet-stream";
     private static final String BASE_URL = "https://cloud-api.yandex.net";
     private final String mMimeType;
@@ -41,20 +40,8 @@ public class YandexDiskFileUploader {
                            boolean overwriteIfExists,
                            @Nullable Callbacks callbacks)
     {
-        checkNotNull(sourceFile);
-        // Другие объектные аргументы проверяются на null в функции "getFileUploadingURL"
-
         try {
-            final String uploadingURL = getFileUploadingURL(authToken, remoteFilePath, overwriteIfExists);
-
-            final MediaType mediaType = MediaType.parse(mMimeType);
-
-            final Request request = new Request.Builder()
-                    .url(uploadingURL)
-                    .put(RequestBody.create(mediaType, sourceFile))
-                    .build();
-
-            executeOkhttpRequest(request);
+            uploadFile(authToken, sourceFile, remoteFilePath, overwriteIfExists);
 
             if (null != callbacks)
                 callbacks.onFileUploadingSuccess();
@@ -69,9 +56,22 @@ public class YandexDiskFileUploader {
                            @NonNull File sourceFile,
                            @NonNull String remoteFilePath,
                            boolean overwriteIfExists)
+            throws IOException, BadResponseException
     {
-        uploadFile(authToken, sourceFile, remoteFilePath, overwriteIfExists, null);
+        checkNotNull(sourceFile);
+
+        final String uploadingURL = getFileUploadingURL(authToken, remoteFilePath, overwriteIfExists);
+
+        final MediaType mediaType = MediaType.parse(mMimeType);
+
+        final Request request = new Request.Builder()
+                .url(uploadingURL)
+                .put(RequestBody.create(mediaType, sourceFile))
+                .build();
+
+        executeOkhttpRequest(request);
     }
+
 
     @NonNull
     private String getFileUploadingURL(@NonNull String authToken,
@@ -106,7 +106,6 @@ public class YandexDiskFileUploader {
 
         return href;
     }
-
 
 
     private void executeOkhttpRequest(@NonNull Request request) throws IOException {
