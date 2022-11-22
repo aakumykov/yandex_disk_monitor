@@ -67,7 +67,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         restoreSortingMode();
 
-//        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
+//        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
 //        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
 

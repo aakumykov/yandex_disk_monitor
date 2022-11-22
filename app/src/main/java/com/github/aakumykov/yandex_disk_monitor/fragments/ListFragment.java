@@ -31,7 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
@@ -45,7 +45,7 @@ public abstract class ListFragment extends BasicFragment implements
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
     private ListAdapter mAdapter; // TODO: ListAdapter
-    private InteractionViewModel mInteractionViewModel;
+    private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
 
     @Nullable
@@ -67,7 +67,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mRecorderViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(RecorderViewModel.class);
 
-        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(InteractionViewModel.class);
+        mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
         mAdapter = new ListAdapter(requireContext(), this);
         mViewBinding.recyclerView.setAdapter(mAdapter);
@@ -189,7 +189,7 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onItemClicked(CloudItem cloudItem) {
         if (cloudItem.hasImage())
-            mInteractionViewModel.sendItemClick(cloudItem);
+            mItemClicksViewModel.sendItemClick(cloudItem);
         else
             showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }

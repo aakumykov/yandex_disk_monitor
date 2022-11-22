@@ -49,7 +49,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.Event;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
-import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
@@ -77,7 +77,7 @@ public class MainActivity
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
-    private InteractionViewModel mInteractionViewModel;
+    private ItemClicksViewModel mItemClicksViewModel;
     private AppPreferences mAppPreferences;
     private RecorderViewModel mRecorderViewModel;
     private CommentRecorder mCommentRecorder;
@@ -94,8 +94,8 @@ public class MainActivity
 
         final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
 
-        mInteractionViewModel = viewModelProvider.get(InteractionViewModel.class);
-        mInteractionViewModel.getItemClicks().observe(this, this::onItemClicked);
+        mItemClicksViewModel = viewModelProvider.get(ItemClicksViewModel.class);
+        mItemClicksViewModel.getItemClicks().observe(this, this::onItemClicked);
 
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
@@ -434,7 +434,7 @@ public class MainActivity
     }
 
     private void showNewItems(Intent intentFromNotification) {
-//        mInteractionViewModel.showNewItems();
+//        mItemClicksViewModel.showNewItems();
 
         Bundle arguments = new Bundle();
         arguments.putString(KEY_ACTION, ACTION_SHOW_NEW_ITEMS);
