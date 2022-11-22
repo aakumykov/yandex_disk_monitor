@@ -5,17 +5,20 @@ import androidx.annotation.Nullable;
 public interface AppPreferences {
 
     boolean getUpdatesCheckEnabled();
-    long getUpdatesCheckInterval();
-    long getNewItemsMaxAge();
-    @Nullable String getResourceKey();
-    boolean getPreparationIsDone();
 
+    long getUpdatesCheckInterval();
+
+    long getNewItemsMaxAge();
+
+    @Nullable String getResourceKey();
+
+    boolean getPreparationIsDone();
     void setPreparationIsDone(boolean value);
 
     boolean getIsDirectSortOrder();
 
-    String getAuthToken();
-
+    String getYandexAuthToken();
     void setYandexAuthToken(String authToken);
     void clearYandexAuthToken();
+    boolean hasYandexAuthToken();
 }

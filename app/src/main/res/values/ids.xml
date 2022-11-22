@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="yandex_login_request_code" type="id" />
+    <item name="actionProbe" type="id" />
+    <item name="actionSort" type="id" />
+    <item name="actionSortReverse" type="id" />
+    <item name="actionSortDirect" type="id" />
+    <item name="actionManualCheckByWorker" type="id" />
+    <item name="actionRefresh" type="id" />
+    <item name="actionDelete" type="id" />
+    <item name="actionPreferences" type="id" />
+    <item name="actionAuthorization" type="id" />
 </resources>

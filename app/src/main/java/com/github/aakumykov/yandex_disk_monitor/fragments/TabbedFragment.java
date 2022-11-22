@@ -173,24 +173,28 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.id.actionProbe,
                         R.drawable.ic_probe,
                         R.string.MENU_ITEM_probe,
                         true,
                         () -> onProbeMenuItemClicked()
                 )
                 , new CustomMenuAction(
+                        R.id.actionSort,
                         R.drawable.ic_sort,
                         R.string.MENU_ITEM_sorting,
                         true,
                         () -> {},
                         new CustomMenuAction[] {
                                 new CustomMenuAction(
+                                        R.id.actionSortReverse,
                                         R.drawable.ic_sort_by_time_reverse,
                                         R.string.MENU_ITEM_sort_by_time_reverse,
                                         false,
                                         () -> changeSortingMode(SortingMode.TIME_REVERSE)
                                 ),
                                 new CustomMenuAction(
+                                        R.id.actionSortDirect,
                                         R.drawable.ic_sort_by_time_direct,
                                         R.string.MENU_ITEM_sort_by_time_direct,
                                         false,
@@ -199,40 +203,39 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         }
                 ),
                 new CustomMenuAction(
+                        R.id.actionManualCheckByWorker,
                         R.drawable.ic_worker,
                         R.string.MENU_ITEM_start_worker_manually,
                         true,
                         this::startWorkerManually
                 )
-                /*, new CustomMenuAction(
-                        R.drawable.ic_load_list,
-                        R.string.MENU_ITEM_load_list,
-                        true,
-                        () -> mViewModel.loadInitialList()
-                )*/
                 , new CustomMenuAction(
+                        R.id.actionRefresh,
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
                         () -> mListViewModel.refreshList()
                 )
                 , new CustomMenuAction(
+                        R.id.actionDelete,
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         true,
                         () -> mListViewModel.clearDB()
                 )
                 , new CustomMenuAction(
-                    R.drawable.ic_login,
-                    R.string.MENU_ITEM_login,
-                    false,
-                    () -> ((Navigator) requireActivity()).login()
-                )
-                , new CustomMenuAction(
+                        R.id.actionPreferences,
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
                         () -> ((Navigator) requireActivity()).goToPreferences()
+                )
+                , new CustomMenuAction(
+                        R.id.actionAuthorization,
+                        R.drawable.ic_login,
+                        R.string.MENU_ITEM_login,
+                        false,
+                        () -> {}
                 )
         };
     }

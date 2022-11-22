@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -77,7 +78,7 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
     @Override
-    public String getAuthToken() {
+    public String getYandexAuthToken() {
         return null;
     }
 
@@ -94,6 +95,15 @@ public class SharedAppPreferences implements AppPreferences {
         mSharedPreferences.edit().remove(
                 string(R.string.PREF_KEY_yandex_auth_token)
         ).apply();
+    }
+
+    @Override
+    public boolean hasYandexAuthToken() {
+        final String authToken = mSharedPreferences.getString(
+                string(R.string.PREF_KEY_yandex_auth_token),
+                "")
+                .trim();
+        return !TextUtils.isEmpty(authToken);
     }
 
 

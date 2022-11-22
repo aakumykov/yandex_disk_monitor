@@ -9,5 +9,7 @@ public interface Navigator {
     void goToPreparation();
 
     void login();
+    void logout();
+
     void exitApp();
 }

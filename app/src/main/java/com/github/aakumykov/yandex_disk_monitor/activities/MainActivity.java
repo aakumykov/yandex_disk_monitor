@@ -150,23 +150,16 @@ public class MainActivity
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        PreferenceManager.getDefaultSharedPreferences(this)
-                .registerOnSharedPreferenceChangeListener(this);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        PreferenceManager.getDefaultSharedPreferences(this)
-                .unregisterOnSharedPreferenceChangeListener(this);
+    protected void onStart() {
+        super.onStart();
+        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         mCommentRecorder.cancelRecording();
+        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
     }
 
     // FIXME: этот метод рушит приложение, если забыть добавить обработку новой настрйки...
@@ -194,7 +187,11 @@ public class MainActivity
 
         }
         else if (yandexAuthTokenKey.equals(key)) {
-            showToast("Вы авторизованы в Яндекс");
+            updateMenu();
+            /*if (mAppPreferences.hasYandexAuthToken())
+                showToast("Вы авторизованы в Яндекс");
+            else
+                showToast("Вы разавторизованы в Яндекс");*/
         }
         else {
             Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
@@ -300,7 +297,11 @@ public class MainActivity
     }
 
     private void updateMenu() {
+        generateMenu();
+        updateIndividualMenuItems();
+    }
 
+    private void generateMenu() {
         final Menu menu = mViewBinding.toolbar.getMenu();
         menu.clear();
 
@@ -309,6 +310,32 @@ public class MainActivity
         if (mCurrentFragment instanceof HasCustomActions) {
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
             MenuHelper.generateMenu(this, menu, customActions, false);
+        }
+    }
+
+    private void updateIndividualMenuItems() {
+
+        final MenuItem menuItem = mViewBinding.toolbar.getMenu()
+                .findItem(R.id.actionAuthorization);
+
+        if (null == menuItem)
+            return;
+
+        if (mAppPreferences.hasYandexAuthToken()) {
+            menuItem.setIcon(R.drawable.ic_logout);
+            menuItem.setTitle(R.string.MENU_ITEM_logout);
+            menuItem.setOnMenuItemClickListener(item -> {
+                logout();
+                return true;
+            });
+        }
+        else {
+            menuItem.setIcon(R.drawable.ic_login);
+            menuItem.setTitle(R.string.MENU_ITEM_login);
+            menuItem.setOnMenuItemClickListener(item -> {
+                login();
+                return true;
+            });
         }
     }
 
@@ -331,6 +358,11 @@ public class MainActivity
     @Override
     public void login() {
         mYandexAuthHelper.beginAuthorization();
+    }
+
+    @Override
+    public void logout() {
+        mAppPreferences.clearYandexAuthToken();
     }
 
     @Override
@@ -513,7 +545,7 @@ public class MainActivity
 
         hideAmplitudeView();
 
-        final String yandexAuthToken = mAppPreferences.getAuthToken();
+        final String yandexAuthToken = mAppPreferences.getYandexAuthToken();
 
         mSoundUploadingStarter.uploadSoundForItem(yandexAuthToken, recordedFile, cloudItem);
     }

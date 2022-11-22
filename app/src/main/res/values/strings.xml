@@ -85,7 +85,8 @@
     <string name="error">Ошибка</string>
     <string name="description_recorder_button">Кнопка записи голосового комментария</string>
     <string name="recording_error">Ошибка записи</string>
-    <string name="MENU_ITEM_login">Авторизация</string>
+    <string name="MENU_ITEM_login">Войти</string>
+    <string name="MENU_ITEM_logout">Выйти</string>
     <string name="auth_error">Ошибка авторизации</string>
     <string name="error_with_details">Ошибка: %1$s</string>
 
