@@ -315,28 +315,20 @@ public class MainActivity
 
     private void updateIndividualMenuItems() {
 
-        final MenuItem menuItem = mViewBinding.toolbar.getMenu()
-                .findItem(R.id.actionAuthorization);
+        final Menu menu = mViewBinding.toolbar.getMenu();
 
-        if (null == menuItem)
-            return;
-
-        if (mAppPreferences.hasYandexAuthToken()) {
-            menuItem.setIcon(R.drawable.ic_logout);
-            menuItem.setTitle(R.string.MENU_ITEM_logout);
-            menuItem.setOnMenuItemClickListener(item -> {
-                logout();
-                return true;
-            });
-        }
-        else {
-            menuItem.setIcon(R.drawable.ic_login);
-            menuItem.setTitle(R.string.MENU_ITEM_login);
-            menuItem.setOnMenuItemClickListener(item -> {
-                login();
-                return true;
-            });
-        }
+        if (mAppPreferences.hasYandexAuthToken())
+            MenuHelper.updateItem(menu,
+                    R.id.actionAuthorization,
+                    R.drawable.ic_logout,
+                    R.string.MENU_ITEM_logout,
+                    this::logout);
+        else
+            MenuHelper.updateItem(menu,
+                    R.id.actionAuthorization,
+                    R.drawable.ic_login,
+                    R.string.MENU_ITEM_login,
+                    this::login);
     }
 
 
@@ -592,7 +584,7 @@ public class MainActivity
 
                     @Override
                     public void onYandexAuthFailed(@NonNull String errorMsg) {
-                        showToast(getString(R.string.error_with_details, errorMsg));
+                        showToast(getString(R.string.auth_error, errorMsg));
                     }
                 }
         );
