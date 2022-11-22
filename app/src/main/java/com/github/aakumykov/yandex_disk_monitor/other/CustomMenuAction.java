@@ -9,6 +9,7 @@ import androidx.annotation.StringRes;
 
 public class CustomMenuAction {
 
+    public final int itemId;
     @DrawableRes public final int iconRes;
     @StringRes public final int titleRes;
     public final boolean alwaysVisible;
@@ -16,9 +17,10 @@ public class CustomMenuAction {
     @Nullable public final Runnable longClickRunnable;
     @Nullable public final CustomMenuAction[] childActions;
 
-    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
+    public CustomMenuAction(int itemId, int iconRes, int titleRes, boolean alwaysVisible,
                             @NonNull Runnable clickRunnable) {
-            this(iconRes,
+            this(itemId,
+                iconRes,
                 titleRes,
                 alwaysVisible,
                 clickRunnable,
@@ -26,10 +28,11 @@ public class CustomMenuAction {
                 null);
     }
 
-    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
+    public CustomMenuAction(int itemId, int iconRes, int titleRes, boolean alwaysVisible,
                             @NonNull Runnable clickRunnable,
                             @Nullable Runnable longClickRunnable) {
-            this(iconRes,
+            this(itemId,
+                iconRes,
                 titleRes,
                 alwaysVisible,
                 clickRunnable,
@@ -37,10 +40,11 @@ public class CustomMenuAction {
                 null);
     }
 
-    public CustomMenuAction(int iconRes, int titleRes, boolean alwaysVisible,
+    public CustomMenuAction(int itemId, int iconRes, int titleRes, boolean alwaysVisible,
                             @NonNull Runnable clickRunnable,
                             @Nullable CustomMenuAction[] childActions) {
-            this(iconRes,
+            this(itemId,
+                iconRes,
                 titleRes,
                 alwaysVisible,
                 clickRunnable,
@@ -48,12 +52,14 @@ public class CustomMenuAction {
                 childActions);
     }
 
-    public CustomMenuAction(int iconRes,
+    public CustomMenuAction(int itemId,
+                            int iconRes,
                             int titleRes,
                             boolean alwaysVisible,
                             @NonNull Runnable clickRunnable,
                             @Nullable Runnable longClickRunnable,
                             @Nullable CustomMenuAction[] childActions) {
+        this.itemId = itemId;
         this.iconRes = iconRes;
         this.titleRes = titleRes;
         this.alwaysVisible = alwaysVisible;

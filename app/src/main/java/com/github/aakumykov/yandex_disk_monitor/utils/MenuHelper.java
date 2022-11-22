@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
@@ -20,51 +19,55 @@ public class MenuHelper {
      * @param menu
      * @param customActions
      */
-    public static void generateMenu(Context context, Menu menu,
-                                    CustomMenuAction[] customActions, boolean isSubmenu) {
+    public static void generateMenu(Context context,
+                                    Menu menu,
+                                    CustomMenuAction[] customActions,
+                                    boolean isSubmenu
+    ) {
+        for (CustomMenuAction customMenuAction : customActions) {
 
-        for (CustomMenuAction anAction : customActions) {
-
-            if (null != anAction.childActions){
-                Menu subMenu = addItemToMenu(context, menu, anAction, false);
-                generateMenu(context, subMenu, anAction.childActions, true);
+            if (null != customMenuAction.childActions){
+                Menu subMenu = addItemToMenu(context, menu, customMenuAction, false);
+                generateMenu(context, subMenu, customMenuAction.childActions, true);
             }
             else
-                addItemToMenu(context, menu, anAction, isSubmenu);
+                addItemToMenu(context, menu, customMenuAction, isSubmenu);
         }
     }
 
 
-    private static Menu addItemToMenu(Context context, final Menu menu,
-                                      CustomMenuAction menuAction, boolean itemInSubmenu) {
-
+    private static Menu addItemToMenu(Context context,
+                                      final Menu menu,
+                                      CustomMenuAction customMenuAction,
+                                      boolean itemInSubmenu
+    ) {
         Menu returnedMenu;
         MenuItem menuItem;
 
-        final boolean isSubmenu = null != menuAction.childActions;
+        final boolean isSubmenu = null != customMenuAction.childActions;
 
         if (isSubmenu) {
-            int itemId = View.generateViewId();
+            final int itemId = customMenuAction.itemId;
 
-            returnedMenu = menu.addSubMenu(0, itemId, 0, menuAction.titleRes);
+            returnedMenu = menu.addSubMenu(0, itemId, 0, customMenuAction.titleRes);
             menuItem = menu.findItem(itemId);
         }
         else {
             returnedMenu = menu;
-            menuItem = menu.add(menuAction.titleRes);
+            menuItem = menu.add(0, customMenuAction.itemId, 0, customMenuAction.titleRes);
 
             menuItem.setOnMenuItemClickListener(item -> {
-                menuAction.clickRunnable.run();
+                customMenuAction.clickRunnable.run();
                 return true;
             });
         }
 
         if (itemInSubmenu)
-            menuItem.setIcon(makeGreyIcon(context, menuAction.iconRes));
+            menuItem.setIcon(makeGreyIcon(context, customMenuAction.iconRes));
         else
-            menuItem.setIcon(makeWhiteIcon(context, menuAction.iconRes));
+            menuItem.setIcon(makeWhiteIcon(context, customMenuAction.iconRes));
 
-        menuItem.setShowAsAction(menuAction.alwaysVisible ?
+        menuItem.setShowAsAction(customMenuAction.alwaysVisible ?
                 MenuItem.SHOW_AS_ACTION_ALWAYS :
                 MenuItem.SHOW_AS_ACTION_NEVER
         );
