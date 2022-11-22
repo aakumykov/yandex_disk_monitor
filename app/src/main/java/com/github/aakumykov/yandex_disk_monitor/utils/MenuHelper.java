@@ -7,6 +7,9 @@ import android.view.MenuItem;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -88,5 +91,26 @@ public class MenuHelper {
         if (null != icon)
             icon.setTint(color);
         return icon;
+    }
+
+    public static void updateItem(Menu menu,
+                                  @IdRes int itemId,
+                                  @DrawableRes int iconRes,
+                                  @StringRes int titleRes,
+                                  @NonNull Runnable onClickRunnable
+    ) {
+        if (null == menu)
+            return;
+
+        final MenuItem menuItem = menu.findItem(itemId);
+        if (null == menuItem)
+            return;
+
+        menuItem.setTitle(titleRes);
+        menuItem.setIcon(iconRes);
+        menuItem.setOnMenuItemClickListener(item -> {
+            onClickRunnable.run();
+            return true;
+        });
     }
 }
