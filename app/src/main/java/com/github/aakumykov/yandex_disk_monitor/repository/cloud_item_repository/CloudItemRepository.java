@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
@@ -226,6 +227,10 @@ public class CloudItemRepository {
         return mItemsDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
     }
 
+    public LiveData<List<CloudItemSoundInfo>> getSoundInfoNeedingItem() {
+        return mItemsDAO.getItemWithoutSoundInfoLiveData(ConcurrencyConfig.SOUND_INFO_FETCHING_PARALLELISM);
+    }
+
     @Nullable
     public CloudItem getFirstItem(boolean isDirectSorted) {
         return isDirectSorted ?
@@ -243,5 +248,9 @@ public class CloudItemRepository {
 
     public void markAsSoundUploadingError(String itemId, String errorMessage) {
         mItemsDAO.markAsSoundUploadingError(itemId, errorMessage);
+    }
+
+    public void markAsHasNoSound(String itemId) {
+        mItemsDAO.markAsHasNoSound(itemId);
     }
 }

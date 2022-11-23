@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.Preparati
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundInfoDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import dagger.Module;
@@ -49,6 +50,7 @@ public class ViewModelsModule {
             PreviewDownloadStarter previewDownloadStarter,
             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
             ImageDownloadingStarter imageDownloadingStarter,
+            SoundInfoDownloadingStarter soundInfoDownloadingStarter,
             SoundUploadingStarter soundUploadingStarter
     ) {
         return new ListViewModel(
@@ -60,6 +62,7 @@ public class ViewModelsModule {
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 imageDownloadingStarter,
+                soundInfoDownloadingStarter,
                 soundUploadingStarter
         );
     }

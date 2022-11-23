@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundInfo;
 
 import java.util.List;
 
@@ -162,6 +163,9 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
+    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('IDLE','ERROR') LIMIT :limit")
+    public abstract LiveData<List<CloudItemSoundInfo>> getItemWithoutSoundInfoLiveData(int limit);
+
 
     @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
     public abstract CloudItem getFirstItemFromDirectSortedList();
@@ -197,4 +201,11 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET sound_file_name = :fileName WHERE id = :itemId")
     protected abstract void setSoundFileName(String itemId, String fileName);
+
+
+    @Transaction @Update
+    public void markAsHasNoSound(String itemId) {
+//        setSoundDownloadingState(itemId, OpState.SUCCESS);
+//        setSoundFileName(itemId, null);
+    }
 }

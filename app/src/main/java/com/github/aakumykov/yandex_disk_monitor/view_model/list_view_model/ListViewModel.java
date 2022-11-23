@@ -22,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
@@ -36,6 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_model.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundInfoDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -78,6 +80,7 @@ public class ListViewModel extends ViewModel {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
+    private final SoundInfoDownloadingStarter mSoundInfoDownloadingStarter;
     private final SoundUploadingStarter mSoundUploadingStarter;
 
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
@@ -100,6 +103,7 @@ public class ListViewModel extends ViewModel {
                          PreviewDownloadStarter previewDownloadStarter,
                          DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                          ImageDownloadingStarter imageDownloadingStarter,
+                         SoundInfoDownloadingStarter soundInfoDownloadingStarter,
                          SoundUploadingStarter soundUploadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
@@ -110,6 +114,7 @@ public class ListViewModel extends ViewModel {
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mImageDownloadingStarter = imageDownloadingStarter;
+        mSoundInfoDownloadingStarter = soundInfoDownloadingStarter;
         mSoundUploadingStarter = soundUploadingStarter;
 
         mNewItemsTabLastVisitTime = mAppPreferences.getNewItemsMaxAge();
@@ -123,11 +128,7 @@ public class ListViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-
-        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
-        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
-        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
-
+        unsubscribeFromListChanges();
         mCompositeDisposable.dispose();
     }
 
@@ -285,12 +286,18 @@ public class ListViewModel extends ViewModel {
 
     // Метод внутренней подписки на List<CloudItem>
     private void subscribeToListChanges() {
-//        mCloudItemRepository.getAllItemsSimple().observeForever(this::onItemListChanged);
-
         mCloudItemRepository.getDownloadLinkNeedingItems().observeForever(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
         mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
     }
+
+    private void unsubscribeFromListChanges() {
+        mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
+        mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
+        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
+        mCloudItemRepository.getSoundInfoNeedingItem().removeObserver(this::onSoundInfoNeedingListChanged);
+    }
+
 
     private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> list) {
         for (CloudItemPreviewInfo cloudItemPreviewInfo : list)
@@ -305,6 +312,11 @@ public class ListViewModel extends ViewModel {
     private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
         for (CloudItemImageInfo cloudItemImageInfo : list)
             mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
+    }
+
+    private void onSoundInfoNeedingListChanged(List<CloudItemSoundInfo> list) {
+        for (CloudItemSoundInfo cloudItemSoundInfo : list)
+            mSoundInfoDownloadingStarter.getSoundInfo(cloudItemSoundInfo);
     }
 
     private void processInitialList(List<CloudItem> cloudItemList) {

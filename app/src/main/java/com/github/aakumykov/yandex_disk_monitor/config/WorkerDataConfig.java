@@ -13,4 +13,5 @@ public final class WorkerDataConfig {
     public static final String AUTH_TOKEN = "AUTH_TOKEN";
     public static final String REMOTE_FILE_NAME = "FILE_NAME";
     public static final String REMOTE_DIR_NAME = "DIR_NAME";
+    public static final String SOUND_FILE_NAME = "SOUND_FILE_NAME";
 }

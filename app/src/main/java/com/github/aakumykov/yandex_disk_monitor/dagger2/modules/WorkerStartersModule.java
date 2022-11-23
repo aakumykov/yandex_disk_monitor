@@ -5,6 +5,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundInfoDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import dagger.Module;
@@ -26,6 +27,11 @@ public class WorkerStartersModule {
     @Provides
     ImageDownloadingStarter provideImageDownloadingStarter(WorkManager workManager) {
         return new ImageDownloadingStarter(workManager);
+    }
+
+    @Provides
+    SoundInfoDownloadingStarter provideSoundInfoDownloadingStarter(WorkManager workManager) {
+        return new SoundInfoDownloadingStarter(workManager);
     }
 
     @Provides
