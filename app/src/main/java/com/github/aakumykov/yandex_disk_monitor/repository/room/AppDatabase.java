@@ -7,7 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 @Database(
         entities = { CloudItem.class },
-        version = 23
+        version = 24
 )
 public abstract class AppDatabase extends RoomDatabase {
 

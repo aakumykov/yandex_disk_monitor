@@ -90,17 +90,25 @@ public class CloudItem {
     private String mImageError;
 
 
-    @NonNull
-    @ColumnInfo(name = "sound_state")
-    private OpState mSoundState;
-
     @Nullable
     @ColumnInfo(name = "sound_file_name")
     private String mSoundFileName;
 
+    @NonNull
+    @ColumnInfo(name = "sound_uploading_state")
+    private OpState mSoundUploadingState;
+
     @Nullable
-    @ColumnInfo(name = "sound_error")
-    private String mSoundError;
+    @ColumnInfo(name = "sound_uploading_error")
+    private String mSoundUploadingError;
+
+    @NonNull
+    @ColumnInfo(name = "sound_downloading_state")
+    private OpState mSoundDownloadingState;
+
+    @Nullable
+    @ColumnInfo(name = "sound_downloading_error")
+    private String mSoundDownloadingError;
 
 
     public CloudItem(@NonNull String name,
@@ -128,7 +136,8 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
-        mSoundState = OpState.IDLE;
+        mSoundUploadingState = OpState.IDLE;
+        mSoundDownloadingState = OpState.IDLE;
     }
 
     @Override
@@ -219,14 +228,6 @@ public class CloudItem {
         mDownloadLinkError = downloadLinkError;
     }
 
-    public OpState getSoundState() {
-        return mSoundState;
-    }
-
-    public void setSoundState(@NonNull OpState soundState) {
-        mSoundState = soundState;
-    }
-
 
     @Nullable
     public String getSoundFileName() {
@@ -237,13 +238,41 @@ public class CloudItem {
         mSoundFileName = soundFileName;
     }
 
-    @Nullable
-    public String getSoundError() {
-        return mSoundError;
+
+    public OpState getSoundUploadingState() {
+        return mSoundUploadingState;
     }
 
-    public void setSoundError(@NonNull String soundError) {
-        mSoundError = soundError;
+    public void setSoundUploadingState(@NonNull OpState soundState) {
+        mSoundUploadingState = soundState;
+    }
+
+    @Nullable
+    public String getSoundUploadingError() {
+        return mSoundUploadingError;
+    }
+
+    public void setSoundUploadingError(@NonNull String errorMsg) {
+        mSoundUploadingError = errorMsg;
+    }
+
+
+    @NonNull
+    public OpState getSoundDownloadingState() {
+        return mSoundDownloadingState;
+    }
+
+    public void setSoundDownloadingState(@NonNull OpState soundDownloadingState) {
+        mSoundDownloadingState = soundDownloadingState;
+    }
+
+    @Nullable
+    public String getSoundDownloadingError() {
+        return mSoundDownloadingError;
+    }
+
+    public void setSoundDownloadingError(@Nullable String soundDownloadingError) {
+        mSoundDownloadingError = soundDownloadingError;
     }
 
 
