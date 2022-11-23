@@ -68,11 +68,14 @@ public class SoundUploadingWorker extends Worker {
             checkNotNull(remoteDirName);
             checkNotNull(remoteFileName);
 
-            final String remoteFilePath = remoteDirName + "/" + remoteFileName;
-
             mCloudItemRepository.markAsSoundUploadingBusy(itemId);
 
-            mYandexDiskFileUploader.uploadFile(authToken, new File(sourceFilePath), remoteFilePath, true);
+            mYandexDiskFileUploader.uploadFile(
+                    authToken,
+                    new File(sourceFilePath),
+                    remoteDirName,
+                    remoteFileName,
+                    true);
 
             mCloudItemRepository.markAsSoundUploadingSuccess(itemId, remoteFileName);
 

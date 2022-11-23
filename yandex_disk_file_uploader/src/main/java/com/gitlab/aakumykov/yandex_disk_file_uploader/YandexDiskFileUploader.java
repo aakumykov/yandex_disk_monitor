@@ -9,6 +9,7 @@ import com.yandex.disk.rest.json.Link;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -23,8 +24,11 @@ public class YandexDiskFileUploader {
 
     private static final String DEFAULT_MIME_TYPE = "application/octet-stream";
     private static final String BASE_URL = "https://cloud-api.yandex.net";
+    private static final String DS = "/";
     private final String mMimeType;
 
+
+    // Конструкторы
     public YandexDiskFileUploader() {
         this(DEFAULT_MIME_TYPE);
     }
@@ -34,14 +38,16 @@ public class YandexDiskFileUploader {
     }
 
 
-    public void uploadFile(@NonNull String authToken,
-                           @NonNull File sourceFile,
-                           @NonNull String remoteFilePath,
-                           boolean overwriteIfExists,
-                           @Nullable Callbacks callbacks)
+    // Главные методы
+    public void uploadFile(@NonNull final String authToken,
+                           @NonNull final File sourceFile,
+                           @NonNull final String remoteFileName,
+                           @NonNull final String remoteDirName,
+                           final boolean overwriteIfExists,
+                           final @Nullable Callbacks callbacks)
     {
         try {
-            uploadFile(authToken, sourceFile, remoteFilePath, overwriteIfExists);
+            uploadFile(authToken, sourceFile, remoteFileName, remoteDirName, overwriteIfExists);
 
             if (null != callbacks)
                 callbacks.onFileUploadingSuccess();
@@ -52,13 +58,19 @@ public class YandexDiskFileUploader {
         }
     }
 
-    public void uploadFile(@NonNull String authToken,
-                           @NonNull File sourceFile,
-                           @NonNull String remoteFilePath,
-                           boolean overwriteIfExists)
+
+    public void uploadFile(@NonNull final String authToken,
+                           @NonNull final File sourceFile,
+                           @NonNull final String remoteDirName,
+                           @NonNull final String remoteFileName,
+                           final boolean overwriteIfExists)
             throws IOException, BadResponseException
     {
         checkNotNull(sourceFile);
+
+        makeRemoteDir(authToken, "", remoteDirName, true);
+
+        final String remoteFilePath = remoteDirName + DS + remoteFileName;
 
         final String uploadingURL = getFileUploadingURL(authToken, remoteFilePath, overwriteIfExists);
 
@@ -73,10 +85,12 @@ public class YandexDiskFileUploader {
     }
 
 
+
+    // Внутренние методы
     @NonNull
-    private String getFileUploadingURL(@NonNull String authToken,
-                                       @NonNull String targetFilePath,
-                                       boolean overwriteIfExists)
+    private String getFileUploadingURL(@NonNull final String authToken,
+                                       @NonNull final String targetFilePath,
+                                       final boolean overwriteIfExists)
             throws IOException, BadResponseException
     {
         checkNotNull(authToken);
@@ -108,6 +122,71 @@ public class YandexDiskFileUploader {
     }
 
 
+    public void mkdir(@NonNull final String authToken,
+                      @NonNull final String dirName,
+                      final boolean ignoreIfDirExists)
+            throws IOException, BadResponseException
+    {
+        makeDirTree(authToken, new String[]{}, dirName.split(DS), ignoreIfDirExists);
+    }
+
+
+    private void makeDirTree(final String authToken,
+                             final String[] pathToDirChain,
+                             final String[] creatingDirChain,
+                             final boolean ignoreIfDirExists)
+            throws IOException, BadResponseException
+    {
+        if (0 == creatingDirChain.length)
+            return;
+
+        final String path = String.join(DS, pathToDirChain);
+        final String creatingDirName = creatingDirChain[0];
+
+        makeRemoteDir(authToken, path, creatingDirName, ignoreIfDirExists);
+
+        // Добавляю к цепочке созданных каталогов новый.
+        final String[] createdDirsChain = Arrays.copyOf(pathToDirChain, pathToDirChain.length+1);
+        createdDirsChain[pathToDirChain.length] = creatingDirName;
+
+        // Укорачиваю цепочку каталогов, требующих созданния.
+        final String[] remainingDirsChain = Arrays.copyOfRange(creatingDirChain, 1, creatingDirChain.length);
+
+        makeDirTree(authToken, createdDirsChain, remainingDirsChain, ignoreIfDirExists);
+    }
+
+
+    private void makeRemoteDir(@NonNull final String authToken,
+                               @NonNull final String path,
+                               @NonNull final String dirName,
+                               boolean ignoreIfDirExists)
+            throws IOException, BadResponseException
+    {
+        checkNotNull(authToken);
+        checkNotNull(path);
+        checkNotNull(dirName);
+
+        final String fullDirName = path + DS + dirName;
+
+        final Response<Link> response = yandexDiskUploadingAPI().makeDir(authToken, fullDirName).execute();
+
+        if (!response.isSuccessful()) {
+
+            // Игнорирую если нужно, ошибку "уже существует" (код 409).
+            final int code = response.code();
+            if (ignoreIfDirExists && 409 == code)
+                return;
+
+            String errorMsg = code + ": " + response.message();
+            ResponseBody errorBody = response.errorBody();
+            if (null != errorBody)
+                errorMsg += ", " + errorBody.string();
+            throw new BadResponseException(errorMsg);
+        }
+    }
+
+
+
     private void executeOkhttpRequest(@NonNull Request request) throws IOException {
 
         checkNotNull(request);
@@ -115,9 +194,8 @@ public class YandexDiskFileUploader {
         final OkHttpClient client = new OkHttpClient();
 
         try (okhttp3.Response response = client.newCall(request).execute()) {
-
             if (!response.isSuccessful())
-                throw new IOException(codeAndMessage(response));
+                throw new IOException(response.code()+": "+response.message());
         }
     }
 
@@ -131,11 +209,6 @@ public class YandexDiskFileUploader {
                 .baseUrl(BASE_URL)
                 .build();
     }
-
-    private String codeAndMessage(okhttp3.Response response) {
-        return response.code() + ": " + response.message();
-    }
-
 
 
     public interface Callbacks {
