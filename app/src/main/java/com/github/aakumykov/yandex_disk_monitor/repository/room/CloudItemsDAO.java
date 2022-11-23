@@ -223,14 +223,14 @@ public abstract class CloudItemsDAO {
     }
 
     @Transaction @Update
-    public void markHasDownloadedSoundFile(String itemId, String fileName) {
+    public void markAsSoundDownloadingSuccess(String itemId, String fileName) {
         setSoundDownloadingState(itemId, OpState.SUCCESS);
         setSoundDownloadingError(itemId, null);
         setSoundFileName(itemId, fileName);
     }
 
     @Transaction @Update
-    public void markHasSoundDownloadingError(String itemId, String errorMsg) {
+    public void markAsSoundDownloadingError(String itemId, String errorMsg) {
         setSoundDownloadingState(itemId, OpState.ERROR);
         setSoundDownloadingError(itemId, errorMsg);
         setSoundFileName(itemId, null);

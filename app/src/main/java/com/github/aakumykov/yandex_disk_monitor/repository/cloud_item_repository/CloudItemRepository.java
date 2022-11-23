@@ -250,11 +250,20 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundUploadingError(itemId, errorMessage);
     }
 
+
     public void markAsSoundDownloadingBusy(String itemId) {
         mItemsDAO.markAsSoundDownloadingBusy(itemId);
     }
 
     public void markHasNoSound(String itemId) {
         mItemsDAO.markHasNoSoundFile(itemId);
+    }
+
+    public void markAsSoundDownloadingError(String itemId, String errorMsg) {
+        mItemsDAO.markAsSoundDownloadingError(itemId, errorMsg);
+    }
+
+    public void markAsSoundDownloadingSuccess(String itemId, String fileName) {
+        mItemsDAO.markAsSoundDownloadingSuccess(itemId, fileName);
     }
 }

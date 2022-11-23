@@ -39,7 +39,7 @@ public class SoundUploadingWorker extends Worker {
                                         @NonNull CloudItem targetCloudItem
     ) {
         final String remoteFileName = targetCloudItem.id + "." + RecorderConfig.FILE_EXTENSION;
-        final String remoteDirName = DirsConfig.REMOTE_SOUND_DIR_NAME;
+        final String remoteDirName = DirsConfig.SOUND_DIR_NAME;
 
         return new Data.Builder()
                 .putString(WorkerDataConfig.AUTH_TOKEN, authToken)
