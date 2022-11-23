@@ -40,6 +40,7 @@ dependencies {
     implementation project(path: ':rx_file_downloader')
     implementation project(path: ':yandex_disk_file_uploader')
     implementation project(path: ':yandex_auth_helper')
+    implementation project(path: ':yandex_disk_file_checker')
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
 
     implementation 'androidx.appcompat:appcompat:1.5.0'
