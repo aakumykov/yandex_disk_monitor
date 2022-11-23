@@ -209,9 +209,23 @@ public abstract class CloudItemsDAO {
     protected abstract void setSoundDownloadingError(String itemId, String errorMsg);
 
 
+    public void markAsSoundDownloadingBusy(String itemId) {
+        setSoundDownloadingState(itemId, OpState.BUSY);
+        setSoundFileName(itemId, null);
+        setSoundDownloadingError(itemId, null);
+    }
+
+    @Transaction @Update
+    public void markHasNoSoundFile(String itemId) {
+        setSoundDownloadingState(itemId, OpState.SUCCESS);
+        setSoundFileName(itemId, null);
+        setSoundDownloadingError(itemId, null);
+    }
+
     @Transaction @Update
     public void markHasDownloadedSoundFile(String itemId, String fileName) {
         setSoundDownloadingState(itemId, OpState.SUCCESS);
+        setSoundDownloadingError(itemId, null);
         setSoundFileName(itemId, fileName);
     }
 
@@ -219,5 +233,6 @@ public abstract class CloudItemsDAO {
     public void markHasSoundDownloadingError(String itemId, String errorMsg) {
         setSoundDownloadingState(itemId, OpState.ERROR);
         setSoundDownloadingError(itemId, errorMsg);
+        setSoundFileName(itemId, null);
     }
 }

@@ -289,6 +289,7 @@ public class ListViewModel extends ViewModel {
         mCloudItemRepository.getDownloadLinkNeedingItems().observeForever(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
         mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
+        mCloudItemRepository.getSoundInfoNeedingItem().observeForever(this::onSoundFileNeedingListChanged);
     }
 
     private void unsubscribeFromListChanges() {
