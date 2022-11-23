@@ -147,12 +147,12 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         final OpState previewState = cloudItem.getPreviewState();
         final OpState imageState = cloudItem.getImageState();
-        final OpState soundState = cloudItem.getSoundState();
+//        final OpState soundState = cloudItem.getSoundState();
 
         displayLinkState(downloadLinkState);
         displayPreviewState(previewState);
         displayImageState(imageState);
-        displaySoundState(soundState);
+//        displaySoundState(soundState);
     }
 
     private void displayLinkState(OpState downloadLinkState) {

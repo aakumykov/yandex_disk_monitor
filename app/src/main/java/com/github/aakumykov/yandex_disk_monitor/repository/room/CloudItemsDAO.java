@@ -14,7 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 
 import java.util.List;
 
@@ -164,7 +164,7 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_downloading_state IN ('IDLE','ERROR') LIMIT :limit")
-    public abstract LiveData<List<CloudItemSoundInfo>> getItemWithoutSoundInfoLiveData(int limit);
+    public abstract LiveData<List<CloudItemSoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
 
 
     @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
@@ -193,19 +193,31 @@ public abstract class CloudItemsDAO {
         setSoundUploadingError(itemId, errorMsg);
     }
 
-    @Query("UPDATE cloud_items SET sound_state = :opState WHERE id = :itemId")
+    @Query("UPDATE cloud_items SET sound_uploading_state = :opState WHERE id = :itemId")
     protected abstract void setSoundUploadingState(String itemId, OpState opState);
 
-    @Query("UPDATE cloud_items SET sound_error = :errorMsg WHERE id = :itemId")
+    @Query("UPDATE cloud_items SET sound_uploading_error = :errorMsg WHERE id = :itemId")
     protected abstract void setSoundUploadingError(String itemId, String errorMsg);
 
     @Query("UPDATE cloud_items SET sound_file_name = :fileName WHERE id = :itemId")
     protected abstract void setSoundFileName(String itemId, String fileName);
 
+    @Query("UPDATE cloud_items SET sound_downloading_state = :opState WHERE id = :itemId")
+    protected abstract void setSoundDownloadingState(String itemId, OpState opState);
+
+    @Query("UPDATE cloud_items SET sound_downloading_error = :errorMsg WHERE id = :itemId")
+    protected abstract void setSoundDownloadingError(String itemId, String errorMsg);
+
 
     @Transaction @Update
-    public void markAsHasNoSound(String itemId) {
-//        setSoundDownloadingState(itemId, OpState.SUCCESS);
-//        setSoundFileName(itemId, null);
+    public void markHasDownloadedSoundFile(String itemId, String fileName) {
+        setSoundDownloadingState(itemId, OpState.SUCCESS);
+        setSoundFileName(itemId, fileName);
+    }
+
+    @Transaction @Update
+    public void markHasSoundDownloadingError(String itemId, String errorMsg) {
+        setSoundDownloadingState(itemId, OpState.ERROR);
+        setSoundDownloadingError(itemId, errorMsg);
     }
 }

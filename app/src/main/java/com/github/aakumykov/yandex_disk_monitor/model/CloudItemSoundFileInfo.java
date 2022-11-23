@@ -6,7 +6,7 @@ import androidx.room.ColumnInfo;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 
-public class CloudItemSoundInfo {
+public class CloudItemSoundFileInfo {
 
     @NonNull
     public final String name;
@@ -14,45 +14,45 @@ public class CloudItemSoundInfo {
     @NonNull
     public final String id;
 
-    @NonNull
-    @ColumnInfo(name = "sound_state")
-    private final OpState mSoundState;
-
     @Nullable
     @ColumnInfo(name = "sound_file_name")
     private final String mSoundFileName;
 
+    @NonNull
+    @ColumnInfo(name = "sound_downloading_state")
+    private final OpState mSoundDownloadingState;
+
     @Nullable
-    @ColumnInfo(name = "sound_error")
-    private final String mSoundError;
+    @ColumnInfo(name = "sound_downloading_error")
+    private final String mSoundDownloadingError;
 
 
-    public CloudItemSoundInfo(@NonNull String name
+    public CloudItemSoundFileInfo(@NonNull String name
             , @NonNull String id
-            , @NonNull OpState soundState
             , @Nullable String soundFileName
-            , @Nullable String soundError
+            , @NonNull OpState soundDownloadingState
+            , @Nullable String soundDownloadingError
     ) {
         this.name = name;
         this.id = id;
-        mSoundState = soundState;
         mSoundFileName = soundFileName;
-        mSoundError = soundError;
+        mSoundDownloadingState = soundDownloadingState;
+        mSoundDownloadingError = soundDownloadingError;
     }
 
-
-    @NonNull
-    public OpState getSoundState() {
-        return mSoundState;
-    }
 
     @Nullable
     public String getSoundFileName() {
         return mSoundFileName;
     }
 
+    @NonNull
+    public OpState getSoundDownloadingState() {
+        return mSoundDownloadingState;
+    }
+
     @Nullable
-    public String getSoundError() {
-        return mSoundError;
+    public String getSoundDownloadingError() {
+        return mSoundDownloadingError;
     }
 }
