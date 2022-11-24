@@ -15,9 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
@@ -47,33 +45,22 @@ public class SoundDownloadingWorker extends Worker {
         mYandexDiskCloudAdapter = new YandexDiskCloudAdapter();
     }
 
-    public static Data prepareInputData(CloudItemSoundFileInfo cloudItemSoundFileInfo) {
-
-        final String soundFileName = cloudItemSoundFileInfo.id + "." + RecorderConfig.FILE_EXTENSION;
-
-        return new Data.Builder()
-                .putString(WorkerDataConfig.ITEM_ID, cloudItemSoundFileInfo.id)
-                .putString(WorkerDataConfig.SOUND_FILE_NAME, soundFileName)
-                .build();
-    }
-
     @NonNull @Override
     public Result doWork() {
 
         final Data inputData = getInputData();
+        final String itemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
         final String itemId = inputData.getString(WorkerDataConfig.ITEM_ID);
-        final String soundFileName = inputData.getString(WorkerDataConfig.SOUND_FILE_NAME);
+        final String remoteSoundFilePath = inputData.getString(WorkerDataConfig.REMOTE_SOUND_FILE_PATH);
 
         checkNotNull(itemId);
-        checkNotNull(soundFileName);
+        checkNotNull(remoteSoundFilePath);
 
         final String resourceKey = mAppPreferences.getResourceKey();
         if (null == resourceKey) {
             Log.e(TAG, "resourceKey is null");
             return Result.failure();
         }
-
-        final String remoteSoundFilePath = DirsConfig.SOUND_DIR_NAME + "/" + soundFileName;
 
         mCloudItemRepository.markAsSoundDownloadingBusy(itemId);
 
@@ -93,11 +80,11 @@ public class SoundDownloadingWorker extends Worker {
 
             final File targetFile = new File(
                     mContext.getCacheDir()+"/"+DirsConfig.SOUND_DIR_NAME,
-                    soundFileName);
+                    remoteSoundFilePath);
 
             mRxFileDownloader.loadFile(soundDownloadLink, targetFile).blockingGet();
 
-            mCloudItemRepository.markAsSoundDownloadingSuccess(itemId, soundFileName);
+            mCloudItemRepository.markAsSoundDownloadingSuccess(itemId, remoteSoundFilePath);
             return Result.success();
         }
         catch (BadResponseException | IOException e) {

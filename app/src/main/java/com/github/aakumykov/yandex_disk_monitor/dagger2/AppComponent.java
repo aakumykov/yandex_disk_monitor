@@ -5,6 +5,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
@@ -23,7 +24,8 @@ import dagger.Component;
         ViewModelsModule.class,
         WorkManagerModule.class,
         UpdatesFetcherModule.class,
-        DAOModule.class
+        DAOModule.class,
+        DataSourcesModule.class
 })
 public interface AppComponent {
 
