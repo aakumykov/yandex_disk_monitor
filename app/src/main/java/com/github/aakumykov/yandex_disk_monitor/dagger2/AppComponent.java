@@ -11,6 +11,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherMo
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkManagerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkerStartersModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 
 import dagger.Component;
@@ -25,7 +26,8 @@ import dagger.Component;
         WorkManagerModule.class,
         UpdatesFetcherModule.class,
         DAOModule.class,
-        DataSourcesModule.class
+        DataSourcesModule.class,
+        YandexDiskModule.class
 })
 public interface AppComponent {
 
