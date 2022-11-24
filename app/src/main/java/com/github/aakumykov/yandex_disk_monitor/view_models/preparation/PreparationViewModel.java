@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.gitlab.aakumykov.yandex_disk_utils.YandexDiskShareInfoFetcher;
 
 import java.util.List;
 
@@ -92,7 +93,13 @@ public class PreparationViewModel extends ViewModel {
                         requestParams,
                         mCurrentOffset,
                         LimitsConfig.PREPARATION_LOADING_PORTION_SIZE,
-                        true)
+                        true
+                )
+
+                .doOnTerminate(() -> {
+                    String shareName = new YandexDiskShareInfoFetcher().getShareName(key);
+                    mAppPreferences.setShareName(shareName);
+                })
 
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
