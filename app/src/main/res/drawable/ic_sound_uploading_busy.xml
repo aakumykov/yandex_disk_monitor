@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="m7.747,2.88v9.28c-0.47,-0.17 -0.97,-0.28 -1.5,-0.28 -2.49,0 -4.5,2.01 -4.5,4.5 0,2.49 2.01,4.5 4.5,4.5 2.31,0 4.2,-1.75 4.45,-4h0.05V5.88h4v-3z"
+      android:fillColor="@color/state_icon_busy"/>
+  <path
+      android:pathData="M19.05,20.744V4.69"
+      android:strokeLineJoin="miter"
+      android:strokeWidth="1.2"
+      android:fillColor="@color/state_icon_busy"
+      android:strokeColor="#00000000"
+      android:fillType="nonZero"
+      android:strokeLineCap="butt"/>
+  <path
+      android:pathData="M18.449,4.689L18.449,20.744L19.65,20.744L19.65,4.689L18.449,4.689z"
+      android:strokeLineJoin="miter"
+      android:fillColor="@color/state_icon_busy"
+      android:strokeColor="#00000000"
+      android:fillType="nonZero"
+      android:strokeLineCap="butt"/>
+  <path
+      android:pathData="m16.146,10.967 l2.893,-7.867 2.893,7.867c-1.708,-1.257 -4.045,-1.25 -5.786,0z"
+      android:strokeLineJoin="round"
+      android:strokeWidth="0.45"
+      android:fillColor="@color/state_icon_busy"
+      android:strokeColor="#00000000"
+      android:fillType="evenOdd"
+      android:strokeLineCap="butt"/>
+  <path
+      android:pathData="M19.033,2.875A0.225,0.225 0,0 0,18.828 3.023L15.936,10.889A0.225,0.225 0,0 0,16.277 11.15C17.941,9.956 20.17,9.95 21.799,11.148A0.225,0.225 0,0 0,22.143 10.889L19.25,3.023A0.225,0.225 0,0 0,19.033 2.875zM19.039,3.752L21.523,10.508C19.977,9.639 18.118,9.646 16.553,10.514L19.039,3.752z"
+      android:strokeLineJoin="round"
+      android:fillColor="@color/state_icon_busy"
+      android:strokeColor="#00000000"
+      android:fillType="evenOdd"
+      android:strokeLineCap="butt"/>
+</vector>
