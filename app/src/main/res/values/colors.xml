@@ -23,6 +23,8 @@
     <color name="state_icon_no">#ccc</color>
     <color name="state_icon_yes">@color/black</color>
     <color name="state_icon_error">#C62828</color>
+    <color name="state_icon_busy">#FF9800</color>
+
     <color name="recorder_button_stop">#1E88E5</color>
     <color name="recorder_button_start">#D81B60</color>
 </resources>
