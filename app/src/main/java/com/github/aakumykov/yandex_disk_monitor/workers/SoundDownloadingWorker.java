@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.FilesystemConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -79,7 +80,7 @@ public class SoundDownloadingWorker extends Worker {
             }
 
             final File targetFile = new File(
-                    mContext.getCacheDir()+"/"+DirsConfig.SOUND_DIR_NAME,
+                    mContext.getCacheDir() + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME,
                     remoteSoundFilePath);
 
             mRxFileDownloader.loadFile(soundDownloadLink, targetFile).blockingGet();
