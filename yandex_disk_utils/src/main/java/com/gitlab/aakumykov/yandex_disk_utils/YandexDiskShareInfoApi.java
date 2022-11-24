@@ -6,7 +6,7 @@ import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-public interface YandexDiskShareInfoApi {
+interface YandexDiskShareInfoApi {
 
     @GET("public/resources")
     Call<Resource> getPublicResourceInfo(@Query("public_key") String publicKey);
