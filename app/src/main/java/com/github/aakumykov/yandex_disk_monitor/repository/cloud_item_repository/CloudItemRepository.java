@@ -263,7 +263,7 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundDownloadingError(itemId, errorMsg);
     }
 
-    public void markAsSoundDownloadingSuccess(String itemId, String fileName) {
-        mItemsDAO.markAsSoundDownloadingSuccess(itemId, fileName);
+    public void markAsSoundDownloadingSuccess(String itemId) {
+        mItemsDAO.markAsSoundDownloadingSuccess(itemId);
     }
 }

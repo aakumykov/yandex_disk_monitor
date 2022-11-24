@@ -7,6 +7,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 
 @Entity(tableName = "cloud_items")
 public class CloudItem {
@@ -90,25 +91,13 @@ public class CloudItem {
     private String mImageError;
 
 
-    @Nullable
-    @ColumnInfo(name = "sound_file_name")
-    private String mSoundFileName;
-
     @NonNull
-    @ColumnInfo(name = "sound_uploading_state")
-    private OpState mSoundUploadingState;
+    @ColumnInfo(name = "sound_state")
+    private SoundState mSoundState;
 
     @Nullable
-    @ColumnInfo(name = "sound_uploading_error")
-    private String mSoundUploadingError;
-
-    @NonNull
-    @ColumnInfo(name = "sound_downloading_state")
-    private OpState mSoundDownloadingState;
-
-    @Nullable
-    @ColumnInfo(name = "sound_downloading_error")
-    private String mSoundDownloadingError;
+    @ColumnInfo(name = "sound_error")
+    private String mSoundError;
 
 
     public CloudItem(@NonNull String name,
@@ -136,8 +125,7 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
-        mSoundUploadingState = OpState.IDLE;
-        mSoundDownloadingState = OpState.IDLE;
+        mSoundState = SoundState.NOT_EXISTS;
     }
 
     @Override
@@ -229,50 +217,22 @@ public class CloudItem {
     }
 
 
-    @Nullable
-    public String getSoundFileName() {
-        return mSoundFileName;
-    }
-
-    public void setSoundFileName(@NonNull String soundFileName) {
-        mSoundFileName = soundFileName;
-    }
-
-
-    public OpState getSoundUploadingState() {
-        return mSoundUploadingState;
-    }
-
-    public void setSoundUploadingState(@NonNull OpState soundState) {
-        mSoundUploadingState = soundState;
-    }
-
-    @Nullable
-    public String getSoundUploadingError() {
-        return mSoundUploadingError;
-    }
-
-    public void setSoundUploadingError(@NonNull String errorMsg) {
-        mSoundUploadingError = errorMsg;
-    }
-
-
     @NonNull
-    public OpState getSoundDownloadingState() {
-        return mSoundDownloadingState;
+    public SoundState getSoundState() {
+        return mSoundState;
     }
 
-    public void setSoundDownloadingState(@NonNull OpState soundDownloadingState) {
-        mSoundDownloadingState = soundDownloadingState;
+    public void setSoundState(@NonNull SoundState soundState) {
+        mSoundState = soundState;
     }
 
     @Nullable
-    public String getSoundDownloadingError() {
-        return mSoundDownloadingError;
+    public String getSoundError() {
+        return mSoundError;
     }
 
-    public void setSoundDownloadingError(@Nullable String soundDownloadingError) {
-        mSoundDownloadingError = soundDownloadingError;
+    public void setSoundError(@Nullable String soundError) {
+        mSoundError = soundError;
     }
 
 

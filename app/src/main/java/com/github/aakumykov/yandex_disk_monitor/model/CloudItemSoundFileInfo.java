@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 
 public class CloudItemSoundFileInfo {
 
@@ -14,45 +14,34 @@ public class CloudItemSoundFileInfo {
     @NonNull
     public final String id;
 
-    @Nullable
-    @ColumnInfo(name = "sound_file_name")
-    private final String mSoundFileName;
-
     @NonNull
-    @ColumnInfo(name = "sound_downloading_state")
-    private final OpState mSoundDownloadingState;
+    @ColumnInfo(name = "sound_state")
+    private final SoundState mSoundState;
 
     @Nullable
-    @ColumnInfo(name = "sound_downloading_error")
-    private final String mSoundDownloadingError;
+    @ColumnInfo(name = "sound_error")
+    private final String mSoundError;
 
 
     public CloudItemSoundFileInfo(@NonNull String name
             , @NonNull String id
-            , @Nullable String soundFileName
-            , @NonNull OpState soundDownloadingState
-            , @Nullable String soundDownloadingError
+            , @NonNull SoundState soundState
+            , @Nullable String soundError
     ) {
         this.name = name;
         this.id = id;
-        mSoundFileName = soundFileName;
-        mSoundDownloadingState = soundDownloadingState;
-        mSoundDownloadingError = soundDownloadingError;
+        mSoundState = soundState;
+        mSoundError = soundError;
     }
 
-
-    @Nullable
-    public String getSoundFileName() {
-        return mSoundFileName;
-    }
 
     @NonNull
-    public OpState getSoundDownloadingState() {
-        return mSoundDownloadingState;
+    public SoundState getSoundState() {
+        return mSoundState;
     }
 
     @Nullable
-    public String getSoundDownloadingError() {
-        return mSoundDownloadingError;
+    public String getSoundError() {
+        return mSoundError;
     }
 }

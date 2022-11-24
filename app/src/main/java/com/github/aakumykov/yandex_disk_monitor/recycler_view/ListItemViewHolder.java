@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -147,16 +148,13 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         final OpState previewState = cloudItem.getPreviewState();
         final OpState imageState = cloudItem.getImageState();
-        final OpState soundDownloadingState = cloudItem.getSoundDownloadingState();
-        final OpState soundUploadingState = cloudItem.getSoundUploadingState();
+        final SoundState soundState = cloudItem.getSoundState();
 
         displayLinkState(downloadLinkState);
         displayPreviewState(previewState);
         displayImageState(imageState);
 
-        // FIXME: сделать эти соятояния взаимоисключающими
-        displaySoundDownloadingState(soundDownloadingState);
-        displaySoundUploadingState(soundUploadingState);
+        displaySoundState(soundState);
     }
 
     private void displayLinkState(OpState downloadLinkState) {
@@ -216,44 +214,29 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         this.imageStateView.setImageResource(imageResource);
     }
 
-    private void displaySoundDownloadingState(OpState opState) {
+    private void displaySoundState(SoundState soundState) {
         int imageResource = -1;
-        switch (opState) {
-            case IDLE:
-                imageResource = R.drawable.ic_sound_idle;
+        switch (soundState) {
+            case NOT_EXISTS:
+                imageResource = R.drawable.ic_sound_not_exists;
                 break;
-            case BUSY:
-                imageResource = R.drawable.ic_sound_downloading_busy;
+            case EXISTS:
+                imageResource = R.drawable.ic_sound_exists;
                 break;
-            case SUCCESS:
-                imageResource = R.drawable.ic_sound_downloading_success;
+            case DOWNLOADING_NOW:
+                imageResource = R.drawable.ic_sound_downloading_now;
                 break;
-            case ERROR:
+            case DOWNLOADING_ERROR:
                 imageResource = R.drawable.ic_sound_downloading_error;
                 break;
-            default:
-                EnumUtils.throwUnknownValue(opState);
-        }
-        this.soundStateView.setImageResource(imageResource);
-    }
-
-    private void displaySoundUploadingState(OpState opState) {
-        int imageResource = -1;
-        switch (opState) {
-            case IDLE:
-                imageResource = R.drawable.ic_sound_idle;
+            case UPLOADING_NOW:
+                imageResource = R.drawable.ic_sound_uploading_now;
                 break;
-            case BUSY:
-                imageResource = R.drawable.ic_sound_uploading_busy;
-                break;
-            case SUCCESS:
-                imageResource = R.drawable.ic_sound_uploading_success;
-                break;
-            case ERROR:
+            case UPLOADING_ERROR:
                 imageResource = R.drawable.ic_sound_uploading_error;
                 break;
             default:
-                EnumUtils.throwUnknownValue(opState);
+                EnumUtils.throwUnknownValue(soundState);
         }
         this.soundStateView.setImageResource(imageResource);
     }

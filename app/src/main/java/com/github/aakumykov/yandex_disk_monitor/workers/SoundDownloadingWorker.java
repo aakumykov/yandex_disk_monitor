@@ -70,7 +70,7 @@ public class SoundDownloadingWorker extends Worker {
             final File targetFile = mSoundLocalDataSource.fileFor(itemId);
             File soundFile = mSoundRemoteDataSource.getSoundFile(itemId, targetFile);
 
-            mCloudItemRepository.markAsSoundDownloadingSuccess(itemId, soundFile.getAbsolutePath());
+            mCloudItemRepository.markAsSoundDownloadingSuccess(itemId);
             return Result.success();
         }
         catch (BadResponseException | IOException e) {
