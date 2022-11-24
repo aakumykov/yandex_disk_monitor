@@ -217,6 +217,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private void displaySoundState(SoundState soundState) {
         int imageResource = -1;
         switch (soundState) {
+            case UNKNOWN:
             case NOT_EXISTS:
                 imageResource = R.drawable.ic_sound_not_exists;
                 break;

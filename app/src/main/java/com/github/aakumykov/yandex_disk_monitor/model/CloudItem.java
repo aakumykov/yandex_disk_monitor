@@ -125,7 +125,7 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
-        mSoundState = SoundState.NOT_EXISTS;
+        mSoundState = SoundState.UNKNOWN;
     }
 
     @Override
