@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.yandex_disk_utils;
+package com.gitlab.aakumykov.yandex_disk_utils.share_info_fetcher;
 
 import com.yandex.disk.rest.json.Resource;
 

@@ -1,9 +1,11 @@
-package com.gitlab.aakumykov.yandex_disk_utils;
+package com.gitlab.aakumykov.yandex_disk_utils.share_info_fetcher;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import androidx.annotation.NonNull;
 
+import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
+import com.gitlab.aakumykov.yandex_disk_utils.utils.ResponseUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import java.io.IOException;
