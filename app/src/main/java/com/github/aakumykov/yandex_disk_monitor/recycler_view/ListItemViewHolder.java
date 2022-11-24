@@ -220,7 +220,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         int imageResource = -1;
         switch (opState) {
             case IDLE:
-                imageResource = R.drawable.ic_sound_downloading_idle;
+                imageResource = R.drawable.ic_sound_idle;
                 break;
             case BUSY:
                 imageResource = R.drawable.ic_sound_downloading_busy;
@@ -241,7 +241,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         int imageResource = -1;
         switch (opState) {
             case IDLE:
-                imageResource = R.drawable.ic_sound_uploading_idle;
+                imageResource = R.drawable.ic_sound_idle;
                 break;
             case BUSY:
                 imageResource = R.drawable.ic_sound_uploading_busy;
