@@ -121,6 +121,18 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
 
+    @Override
+    public String getShareName() {
+        return mSharedPreferences.getString(
+                string(R.string.PREF_KEY_share_name), null);
+    }
+
+    @Override
+    public void setShareName(String name) {
+        mSharedPreferences.edit().putString(string(R.string.PREF_KEY_share_name), name).apply();
+    }
+
+
     private String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);
     }

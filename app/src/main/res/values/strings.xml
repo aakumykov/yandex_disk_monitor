@@ -90,5 +90,6 @@
     <string name="auth_error">Ошибка авторизации: %1$s</string>
 
     <string name="PREF_KEY_yandex_auth_token">yandex_auth_token</string>
+    <string name="PREF_KEY_share_name">share_name</string>
 
 </resources>

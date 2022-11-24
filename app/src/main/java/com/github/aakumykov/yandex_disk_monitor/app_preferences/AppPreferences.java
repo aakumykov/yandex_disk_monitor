@@ -24,4 +24,7 @@ public interface AppPreferences {
     boolean hasYandexAuthToken();
 
     LiveData<String> getAuthTokenLiveData();
+
+    String getShareName();
+    void setShareName(String name);
 }
