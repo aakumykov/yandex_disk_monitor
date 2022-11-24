@@ -41,6 +41,17 @@ public class SoundRemoteDataSource {
     }
 
 
+    // Временный метод
+    public String remoteDirName() {
+        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME;
+    }
+
+    // Временный метод
+    public String remoteFileName(String itemId) {
+        return itemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
+    }
+
+
     public boolean fileExists(String itemId) throws BadResponseException, IOException {
         return fileExists(mResourceKey, getFilePathFor(itemId));
     }
@@ -75,4 +86,5 @@ public class SoundRemoteDataSource {
     private boolean fileExists(String resourceKey, String remoteSoundFilePath) throws IOException, BadResponseException {
         return mYandexDiskFileChecker.fileExists(resourceKey, remoteSoundFilePath);
     }
+
 }
