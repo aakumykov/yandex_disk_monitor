@@ -5,12 +5,12 @@ import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.FilesystemConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 
-public class RemoteSoundDataSource {
+public class SoundRemoteDataSource {
 
     // TODO: заменить на какой-нибудь ShareNameProvider
     private final AppPreferences mAppPreferences;
 
-    public RemoteSoundDataSource(AppPreferences appPreferences) {
+    public SoundRemoteDataSource(AppPreferences appPreferences) {
         mAppPreferences = appPreferences;
     }
 
