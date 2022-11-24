@@ -23,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
+import com.github.aakumykov.yandex_disk_monitor.other.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
@@ -33,7 +34,6 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.view_models.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;

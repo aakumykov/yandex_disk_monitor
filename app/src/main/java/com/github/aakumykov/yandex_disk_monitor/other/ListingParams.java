@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_models;
+package com.github.aakumykov.yandex_disk_monitor.other;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 
