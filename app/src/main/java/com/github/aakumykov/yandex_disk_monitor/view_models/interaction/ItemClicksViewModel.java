@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model.interaction;
+package com.github.aakumykov.yandex_disk_monitor.view_models.interaction;
 
 import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 

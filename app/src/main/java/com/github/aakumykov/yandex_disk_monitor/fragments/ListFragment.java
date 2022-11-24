@@ -32,8 +32,8 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.interaction.ItemClicksViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 

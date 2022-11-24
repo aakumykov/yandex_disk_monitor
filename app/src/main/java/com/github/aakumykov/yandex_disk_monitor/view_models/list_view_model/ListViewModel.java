@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model;
+package com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model;
 
 import android.util.Log;
 
@@ -33,7 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ListingParams;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;

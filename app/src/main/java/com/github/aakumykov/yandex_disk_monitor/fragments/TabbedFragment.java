@@ -29,7 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;

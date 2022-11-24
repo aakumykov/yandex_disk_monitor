@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.view_model.preparation;
+package com.github.aakumykov.yandex_disk_monitor.view_models.preparation;
 
 import android.util.Log;
 

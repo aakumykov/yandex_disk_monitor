@@ -6,7 +6,7 @@ import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.view_model.ViewModelsFactory;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 
 public abstract class BasicFragment extends Fragment {
 

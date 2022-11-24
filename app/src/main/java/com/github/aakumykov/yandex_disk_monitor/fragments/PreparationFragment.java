@@ -19,7 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_model.preparation.PreparationViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 
 public class PreparationFragment extends Fragment implements HasCustomTitle {
 
