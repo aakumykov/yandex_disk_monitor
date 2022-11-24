@@ -1,8 +1,8 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
-import com.gitlab.aakumykov.yandex_disk_file_checker.YandexDiskFileChecker;
-import com.gitlab.aakumykov.yandex_disk_file_uploader.YandexDiskFileUploader;
+import com.gitlab.aakumykov.yandex_disk_utils.file_checker.YandexDiskFileChecker;
 import com.gitlab.aakumykov.yandex_disk_utils.file_downloader.YandexDiskFileDownloader;
+import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
 
 import dagger.Module;
 import dagger.Provides;

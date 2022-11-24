@@ -23,7 +23,7 @@ public class DataSourcesModule {
                                                        YandexDiskFileDownloader yandexDiskFileDownloader,
                                                        YandexDiskFileChecker yandexDiskFileChecker) {
         return new SoundRemoteDataSource(appPreferences,
-                yandexDiskFileUploader, yandexDiskFileDownloader, yandexDiskFileChecker);
+                yandexDiskFileChecker, yandexDiskFileDownloader, yandexDiskFileUploader);
     }
 
     @AppScope

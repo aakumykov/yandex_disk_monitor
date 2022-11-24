@@ -16,7 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.yandex_disk_file_uploader.YandexDiskFileUploader;
+import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
 
 import java.io.File;
 

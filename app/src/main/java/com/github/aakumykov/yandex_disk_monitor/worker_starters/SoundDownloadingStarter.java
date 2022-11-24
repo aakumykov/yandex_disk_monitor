@@ -27,10 +27,10 @@ public class SoundDownloadingStarter {
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConfig.ITEM_NAME, cloudItemSoundFileInfo.name)
                 .putString(WorkerDataConfig.ITEM_ID, cloudItemSoundFileInfo.id)
-                .putString(WorkerDataConfig.REMOTE_SOUND_FILE_PATH, mSoundRemoteDataSource.getFilePathFor(cloudItemSoundFileInfo.id))
                 .build();
 
-        final OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(SoundDownloadingWorker.class)
+        final OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest
+                .Builder(SoundDownloadingWorker.class)
                 .setInputData(inputData)
                 .addTag(SOUND_INFO_DOWNLOADING_TAG)
                 .build();
