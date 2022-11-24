@@ -12,6 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkManagerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkerStartersModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 
 import dagger.Component;
@@ -33,4 +35,6 @@ public interface AppComponent {
 
     ViewModelsFactory getViewModelsFactory();
     AppPreferences getAppPreferences();
+    SoundLocalDataSource getSoundLocalDataSource();
+    SoundRemoteDataSource getSoundRemoteDataSource();
 }

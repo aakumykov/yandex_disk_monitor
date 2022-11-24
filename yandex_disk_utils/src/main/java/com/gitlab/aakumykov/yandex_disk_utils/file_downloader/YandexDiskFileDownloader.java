@@ -5,6 +5,7 @@ import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 import androidx.annotation.NonNull;
 
 import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
+import com.gitlab.aakumykov.yandex_disk_utils.RetrofitHolderForYandexDisk;
 import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 import com.gitlab.aakumykov.yandex_disk_utils.exceptions.NullBodyException;
 import com.gitlab.aakumykov.yandex_disk_utils.utils.ResponseUtils;
@@ -15,7 +16,7 @@ import java.io.IOException;
 
 import retrofit2.Response;
 
-public class YandexDiskFileDownloader extends YandexDiskAdapter {
+public class YandexDiskFileDownloader extends RetrofitHolderForYandexDisk {
 
     public File downloadFile(@NonNull String resourceKey, @NonNull String filePath, @NonNull File targetFile)
             throws IOException, BadResponseException {

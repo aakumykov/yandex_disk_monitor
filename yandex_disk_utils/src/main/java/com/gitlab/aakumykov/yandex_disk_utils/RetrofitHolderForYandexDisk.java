@@ -1,4 +1,4 @@
-package com.gitlab.aakumykov.yandex_disk_utils.file_downloader;
+package com.gitlab.aakumykov.yandex_disk_utils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -10,7 +10,7 @@ import okhttp3.Request;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-public abstract class YandexDiskAdapter {
+public abstract class RetrofitHolderForYandexDisk {
 
     protected final static String API_BASE_URL = "https://cloud-api.yandex.net/v1/disk/";
     private final static Map<String,String> DEFAULT_HEADERS = new HashMap<String,String>(){

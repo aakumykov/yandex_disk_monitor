@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
+import com.gitlab.aakumykov.yandex_disk_file_checker.YandexDiskFileChecker;
 import com.gitlab.aakumykov.yandex_disk_file_uploader.YandexDiskFileUploader;
 import com.gitlab.aakumykov.yandex_disk_utils.file_downloader.YandexDiskFileDownloader;
 
@@ -17,5 +18,10 @@ public class YandexDiskModule {
     @Provides
     YandexDiskFileDownloader provideYandexDiskFileDownloader() {
         return new YandexDiskFileDownloader();
+    }
+
+    @Provides
+    YandexDiskFileChecker provideYandexDiskFileChecker() {
+        return new YandexDiskFileChecker();
     }
 }

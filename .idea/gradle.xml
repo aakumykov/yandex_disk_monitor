@@ -14,8 +14,6 @@
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/rx_file_downloader" />
             <option value="$PROJECT_DIR$/yandex_auth_helper" />
-            <option value="$PROJECT_DIR$/yandex_disk_file_checker" />
-            <option value="$PROJECT_DIR$/yandex_disk_file_uploader" />
             <option value="$PROJECT_DIR$/yandex_disk_utils" />
           </set>
         </option>
