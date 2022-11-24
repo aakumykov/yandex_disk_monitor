@@ -9,7 +9,7 @@ import retrofit2.http.Headers;
 import retrofit2.http.PUT;
 import retrofit2.http.Query;
 
-public interface YandexDiskFileUploadingAPI {
+interface YandexDiskFileUploadingAPI {
 
     @GET("/v1/disk/resources/upload")
     @Headers({"Content-Type: application/json"})
