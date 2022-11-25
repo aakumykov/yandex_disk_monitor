@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkerStartersMo
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 
 import dagger.Component;
@@ -37,4 +38,5 @@ public interface AppComponent {
     AppPreferences getAppPreferences();
     SoundLocalDataSource getSoundLocalDataSource();
     SoundRemoteDataSource getSoundRemoteDataSource();
+    CloudItemRepository getCloudItemRepository();
 }
