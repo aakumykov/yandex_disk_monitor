@@ -536,9 +536,7 @@ public class MainActivity
 
         hideAmplitudeView();
 
-        final String yandexAuthToken = mAppPreferences.getYandexAuthToken();
-
-        mSoundUploadingStarter.uploadSoundForItem(yandexAuthToken, recordedFile, cloudItem);
+        mSoundUploadingStarter.uploadSoundForItem(recordedFile, cloudItem);
     }
 
     @Override

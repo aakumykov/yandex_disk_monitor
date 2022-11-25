@@ -18,7 +18,6 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSour
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
 
 import java.io.File;
 
@@ -28,25 +27,21 @@ public class SoundUploadingWorker extends Worker {
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final SoundRemoteDataSource mSoundRemoteDataSource;
-    private final YandexDiskFileUploader mYandexDiskFileUploader;
 
     public SoundUploadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
-        mCloudItemRepository = CloudItemRepository.getInstance(context);
 
         final AppComponent appComponent = App.getAppComponentStatic();
         mAppPreferences = appComponent.getAppPreferences();
         mSoundRemoteDataSource = appComponent.getSoundRemoteDataSource();
-        mYandexDiskFileUploader = new YandexDiskFileUploader();
+        mCloudItemRepository = appComponent.getCloudItemRepository();
     }
 
 
-    public static Data prepareInputData(@NonNull String authToken,
-                                        @NonNull File sourceFile,
+    public static Data prepareInputData(@NonNull File sourceFile,
                                         @NonNull CloudItem targetCloudItem
     ) {
         return new Data.Builder()
-                .putString(WorkerDataConfig.AUTH_TOKEN, authToken)
                 .putString(WorkerDataConfig.ITEM_ID, targetCloudItem.id)
                 .putString(WorkerDataConfig.SOURCE_FILE_PATH, sourceFile.getAbsolutePath())
                 .build();
@@ -57,28 +52,25 @@ public class SoundUploadingWorker extends Worker {
     public Result doWork() {
 
         final Data data = getInputData();
-        final String authToken = data.getString(WorkerDataConfig.AUTH_TOKEN);
         final String itemId = data.getString(WorkerDataConfig.ITEM_ID);
         final String sourceFilePath = data.getString(WorkerDataConfig.SOURCE_FILE_PATH);
 
+        checkNotNull(itemId);
+        checkNotNull(sourceFilePath);
+
         try {
+            final String authToken = mAppPreferences.getYandexAuthToken();
             checkNotNull(authToken);
-            checkNotNull(itemId);
-            checkNotNull(sourceFilePath);
 
             mCloudItemRepository.markAsSoundUploadingBusy(itemId);
 
-            final String remoteDirName = mSoundRemoteDataSource.remoteDirName();
-            final String remoteFileName = mSoundRemoteDataSource.remoteFileName(itemId);
-
-            mYandexDiskFileUploader.uploadFile(
+            mSoundRemoteDataSource.putSoundFile(
                     authToken,
+                    itemId,
                     new File(sourceFilePath),
-                    remoteDirName,
-                    remoteFileName,
                     true);
 
-            mCloudItemRepository.markAsSoundUploadingSuccess(itemId, remoteFileName);
+            mCloudItemRepository.markAsSoundUploadingSuccess(itemId);
 
             return Result.success();
         }

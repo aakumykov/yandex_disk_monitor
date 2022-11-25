@@ -242,8 +242,8 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundUploadingBUSY(itemId);
     }
 
-    public void markAsSoundUploadingSuccess(String itemId, String fileName) {
-        mItemsDAO.markAsSoundUploadingSuccess(itemId, fileName);
+    public void markAsSoundUploadingSuccess(String itemId) {
+        mItemsDAO.markAsSoundUploadingSuccess(itemId);
     }
 
     public void markAsSoundUploadingError(String itemId, String errorMessage) {

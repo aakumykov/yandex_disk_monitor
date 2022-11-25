@@ -41,20 +41,11 @@ public class SoundRemoteDataSource {
     }
 
 
-    // Временный метод
-    public String remoteDirName() {
-        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME;
-    }
-
-    // Временный метод
-    public String remoteFileName(String itemId) {
-        return itemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
-    }
-
-
     public boolean fileExists(String itemId) throws BadResponseException, IOException {
-        return fileExists(mResourceKey, getFilePathFor(itemId));
+        final String filePath = getFilePathFor(itemId);
+        return fileExists(mResourceKey, filePath);
     }
+
 
     public File getSoundFile(@NonNull String cloudItemId, @NonNull File targetFile) throws BadResponseException, IOException {
 
@@ -71,17 +62,33 @@ public class SoundRemoteDataSource {
         return targetFile;
     }
 
-    public void putSoundFile(@NonNull File sourceFile, @NonNull String cloidItemId) {
 
+    public void putSoundFile(@NonNull String authToken,
+                             @NonNull String cloudItemId,
+                             @NonNull File sourceFile,
+                             boolean overwriteIfExists)
+            throws IOException, BadResponseException
+    {
+        final String remoteFileName = remoteFileNameFor(cloudItemId);
+        final String remoteDirName = remoteDirName();
+
+        mYandexDiskFileUploader.uploadFile(authToken, sourceFile,
+                remoteDirName, remoteFileName, overwriteIfExists);
     }
 
 
     String getFilePathFor(String cloudItemId) {
-        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR +
-                DirsConfig.SOUND_DIR_NAME + FilesystemConfig.DIRECTORY_SEPARATOR +
-                cloudItemId + FilesystemConfig.EXTENSION_SEPERATOR +
-                RecorderConfig.FILE_EXTENSION;
+        return remoteDirName() + FilesystemConfig.DIRECTORY_SEPARATOR + remoteFileNameFor(cloudItemId);
     }
+
+    private String remoteDirName() {
+        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME;
+    }
+
+    private String remoteFileNameFor(String itemId) {
+        return itemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
+    }
+
 
     private boolean fileExists(String resourceKey, String remoteSoundFilePath) throws IOException, BadResponseException {
         return mYandexDiskFileChecker.fileExists(resourceKey, remoteSoundFilePath);

@@ -22,15 +22,13 @@ public class SoundUploadingStarter {
         mWorkManager = workManager;
     }
 
-    public void uploadSoundForItem(@NonNull String authToken,
-                                   @NonNull File soundFile,
+    public void uploadSoundForItem(@NonNull File soundFile,
                                    @NonNull CloudItem cloudItem
     ) {
-        checkNotNull(authToken);
         checkNotNull(soundFile);
         checkNotNull(cloudItem);
 
-        final Data inputData = SoundUploadingWorker.prepareInputData(authToken, soundFile, cloudItem);
+        final Data inputData = SoundUploadingWorker.prepareInputData(soundFile, cloudItem);
 
         final OneTimeWorkRequest soundFileUploadRequest = new OneTimeWorkRequest
                 .Builder(SoundUploadingWorker.class)
