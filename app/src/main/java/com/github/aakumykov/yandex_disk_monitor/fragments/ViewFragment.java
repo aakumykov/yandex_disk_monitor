@@ -9,12 +9,15 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
+import com.github.aakumykov.yandex_disk_monitor.view_models.item_view.ItemViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
 
@@ -22,12 +25,12 @@ import java.io.File;
 
 public class ViewFragment extends BasicFragment {
 
-    public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
-    public static final String IMAGE_NAME = "IMAGE_FILE_NAME";
     private static final String TAG = ViewFragment.class.getSimpleName();
+    private static final String ITEM_ID = "ITEM_ID";
 
     private FragmentViewBinding mViewBinding;
     private Navigator mNavigator;
+    private ItemViewViewModel mViewModel;
 
 
     public static ViewFragment create() {
@@ -41,6 +44,9 @@ public class ViewFragment extends BasicFragment {
         mViewBinding = FragmentViewBinding.inflate(inflater, container, false);
 
         mNavigator = (Navigator) requireActivity();
+
+        mViewModel = new ViewModelProvider(getViewModelStore(), App.getAppComponentStatic().getViewModelsFactory())
+                .get(ItemViewViewModel.class);
 
         return mViewBinding.getRoot();
     }
@@ -57,9 +63,8 @@ public class ViewFragment extends BasicFragment {
 
         Bundle arguments = getArguments();
         if (null != arguments) {
-            String filePath = arguments.getString(IMAGE_FILE_PATH, null);
-            String imageName = arguments.getString(IMAGE_NAME, null);
-            displayImageFile(filePath, imageName);
+            String itemId = arguments.getString(ITEM_ID, null);
+            mViewModel.startDisplayingItem(itemId);
         }
     }
 

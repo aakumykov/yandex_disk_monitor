@@ -50,8 +50,12 @@ public abstract class CloudItemsDAO {
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
     public abstract boolean hasItem(String name);
 
+    // TODO: переименовать в getItemByName()
     @Query("SELECT * FROM cloud_items WHERE name = :name")
     public abstract CloudItem getItem(String name);
+
+    @Query("SELECT * FROM cloud_items WHERE id = :itemId")
+    public abstract CloudItem getItemById(String itemId);
 
     // TODO: RxJava
     // TODO: убрать "allowMainThreadQueries"
@@ -222,5 +226,7 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET sound_error = :errorMsg WHERE id = :itemId")
     protected abstract void setSoundError(String itemId, String errorMsg);
+
+
 
 }

@@ -10,7 +10,6 @@ import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
@@ -30,10 +29,8 @@ public class ImageDownloadingWorker extends Worker {
     public ImageDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
 
-        final File imageFilesDir = new File(context.getCacheDir(), DirsConfig.IMAGE_DIR_NAME);
-
         mCloudItemRepository = CloudItemRepository.getInstance(context);
-        mImageFileRepository = new ImageFileRepository(imageFilesDir);
+        mImageFileRepository = ImageFileRepository.getInstance(context);
         mRxFileDownloader = RxFileDownloader.createDefault();
     }
 

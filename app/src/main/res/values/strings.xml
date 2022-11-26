@@ -92,5 +92,7 @@
     <string name="PREF_KEY_yandex_auth_token">yandex_auth_token</string>
     <string name="PREF_KEY_share_name">share_name</string>
     <string name="description_sound_state_view">Состояние голосового комментария</string>
+    <string name="error_item_not_found">Элемент не найден</string>
+    <string name="loading_image">Загрузка...</string>
 
 </resources>

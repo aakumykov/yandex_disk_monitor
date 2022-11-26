@@ -266,4 +266,9 @@ public class CloudItemRepository {
     public void markAsSoundDownloadingSuccess(String itemId) {
         mItemsDAO.markAsSoundDownloadingSuccess(itemId);
     }
+
+    @Nullable
+    public CloudItem getItem(String itemId) {
+        return mItemsDAO.getItemById(itemId);
+    }
 }
