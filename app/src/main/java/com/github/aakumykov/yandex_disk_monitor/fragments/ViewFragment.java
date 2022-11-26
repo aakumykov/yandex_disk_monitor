@@ -63,6 +63,7 @@ public class ViewFragment extends BasicFragment {
         }
     }
 
+
     private void displayImageFile(@Nullable String filePath, @Nullable String imageName) {
 
         if (null == filePath) {
@@ -82,7 +83,7 @@ public class ViewFragment extends BasicFragment {
         }
 
         Picasso.get().load(imageFile)
-                .into(mViewBinding.imageView, new PicassoLoadImageCallback() {
+                .into(mViewBinding.photoView, new PicassoLoadImageCallback() {
                     @Override
                     public void onError(Exception e) {
                         showToast(ExceptionUtils.getErrorMessage(e));
@@ -92,7 +93,7 @@ public class ViewFragment extends BasicFragment {
     }
 
     private void displayImageError(@StringRes int errorMsgRes) {
-        mViewBinding.imageView.setImageResource(R.drawable.ic_image_error);
+        mViewBinding.photoView.setImageResource(R.drawable.ic_image_error);
         showToast(getString(errorMsgRes));
     }
 }
