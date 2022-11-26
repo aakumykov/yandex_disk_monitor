@@ -57,6 +57,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding = FragmentListBinding.inflate(inflater, container, false);
 
+        // FIXME: какой ViewModelStoreOwner использовать?
         mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
