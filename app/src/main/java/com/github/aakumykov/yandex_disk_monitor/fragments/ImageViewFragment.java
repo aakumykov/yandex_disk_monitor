@@ -15,9 +15,11 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVideModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
@@ -113,5 +115,45 @@ public class ImageViewFragment extends BasicFragment {
 
     private void onCloudItemChanged(CloudItem cloudItem) {
 
+        if (null == cloudItem) {
+            Log.e(TAG, "CloudItem is null");
+            showToast(R.string.error);
+            return;
+        }
+
+
+        displaySoundState(cloudItem.getSoundState());
+    }
+
+    private void displaySoundState(SoundState soundState) {
+        switch (soundState) {
+            case UNKNOWN:
+            case NOT_EXISTS:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_not_exists);
+                break;
+
+            case EXISTS:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_image_view_sound_exists);
+                break;
+
+            case UPLOADING_NOW:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_uploading_now);
+                break;
+
+            case DOWNLOADING_NOW:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_downloading_now);
+                break;
+
+            case DOWNLOADING_ERROR:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_downloading_error);
+                break;
+
+            case UPLOADING_ERROR:
+                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_uploading_error);
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(soundState);
+        }
     }
 }

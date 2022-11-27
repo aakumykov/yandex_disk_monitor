@@ -27,4 +27,5 @@
 
     <color name="recorder_button_stop">#1E88E5</color>
     <color name="recorder_button_start">#D81B60</color>
+    <color name="image_view_sound_exists">#4CAF50</color>
 </resources>
