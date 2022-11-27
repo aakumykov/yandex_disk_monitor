@@ -9,36 +9,44 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVideModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ViewFragment extends BasicFragment {
+public class ImageViewFragment extends BasicFragment {
 
+    public static final String ITEM_ID = "ITEM_ID";
     public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
     public static final String IMAGE_NAME = "IMAGE_FILE_NAME";
-    private static final String TAG = ViewFragment.class.getSimpleName();
+    private static final String TAG = ImageViewFragment.class.getSimpleName();
 
-    private FragmentViewBinding mViewBinding;
+    private FragmentImageViewBinding mViewBinding;
+    private ImageViewVideModel mViewModel;
     private Navigator mNavigator;
 
 
-    public static ViewFragment create() {
-        return new ViewFragment();
+    public static ImageViewFragment create() {
+        return new ImageViewFragment();
     }
 
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewBinding = FragmentViewBinding.inflate(inflater, container, false);
+        mViewModel = new ViewModelProvider(getViewModelStore(),
+                App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewVideModel.class);
+
+        mViewBinding = FragmentImageViewBinding.inflate(inflater, container, false);
 
         mNavigator = (Navigator) requireActivity();
 

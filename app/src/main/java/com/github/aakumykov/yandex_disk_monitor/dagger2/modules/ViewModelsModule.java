@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVideModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -36,6 +37,7 @@ public class ViewModelsModule {
     ) {
         return new PreparationViewModel(appPreferences, yandexDiskCloudAdapter, cloudItemRepository);
     }
+
 
     // ListViewModel
     @Provides
@@ -67,11 +69,21 @@ public class ViewModelsModule {
         );
     }
 
+
     // RecorderViewModel
     @Provides
     @IntoMap
     @ViewModelKey(RecorderViewModel.class)
     ViewModel provideRecorderViewModel() {
         return new RecorderViewModel();
+    }
+
+
+    // ImageViewViewModel
+    @Provides
+    @IntoMap
+    @ViewModelKey(ImageViewVideModel.class)
+    ViewModel provideImageViewViewModel() {
+        return new ImageViewVideModel();
     }
 }
