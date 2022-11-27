@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVideModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -46,6 +47,8 @@ public class ImageViewFragment extends BasicFragment {
         mViewModel = new ViewModelProvider(getViewModelStore(),
                 App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewVideModel.class);
 
+        mViewModel.getCloudItemLiveData().observe(getViewLifecycleOwner(), this::onCloudItemChanged);
+
         mViewBinding = FragmentImageViewBinding.inflate(inflater, container, false);
 
         mNavigator = (Navigator) requireActivity();
@@ -65,13 +68,16 @@ public class ImageViewFragment extends BasicFragment {
 
         Bundle arguments = getArguments();
         if (null != arguments) {
-            String filePath = arguments.getString(IMAGE_FILE_PATH, null);
-            String imageName = arguments.getString(IMAGE_NAME, null);
-            displayImageFile(filePath, imageName);
+            final String itemId = arguments.getString(ITEM_ID, null);
+            final String filePath = arguments.getString(IMAGE_FILE_PATH, null);
+
+            displayImageFile(filePath);
+
+            mViewModel.startWork(itemId);
         }
     }
 
-    private void displayImageFile(@Nullable String filePath, @Nullable String imageName) {
+    private void displayImageFile(@Nullable String filePath) {
 
         if (null == filePath) {
             displayImageError(R.string.FRAGMENT_VIEW_no_imag_file_path);
@@ -102,5 +108,10 @@ public class ImageViewFragment extends BasicFragment {
     private void displayImageError(@StringRes int errorMsgRes) {
         mViewBinding.imageView.setImageResource(R.drawable.ic_image_error);
         showToast(getString(errorMsgRes));
+    }
+
+
+    private void onCloudItemChanged(CloudItem cloudItem) {
+
     }
 }

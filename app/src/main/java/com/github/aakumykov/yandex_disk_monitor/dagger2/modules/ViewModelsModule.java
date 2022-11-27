@@ -83,7 +83,7 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ImageViewVideModel.class)
-    ViewModel provideImageViewViewModel() {
-        return new ImageViewVideModel();
+    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository) {
+        return new ImageViewVideModel(cloudItemRepository);
     }
 }
