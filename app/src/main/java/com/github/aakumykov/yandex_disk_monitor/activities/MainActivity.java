@@ -487,8 +487,7 @@ public class MainActivity
     private void displayImage(CloudItem cloudItem) {
 
         Bundle arguments = new Bundle();
-        arguments.putString(ViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
-        arguments.putString(ViewFragment.IMAGE_NAME, cloudItem.name);
+        arguments.putString(ViewFragment.ITEM_ID, cloudItem.id);
 
         ViewFragment fragment = ViewFragment.create();
         fragment.setArguments(arguments);

@@ -15,8 +15,11 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
+import com.github.aakumykov.yandex_disk_monitor.page_state.PageState;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.item_view.ItemViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
@@ -25,8 +28,8 @@ import java.io.File;
 
 public class ViewFragment extends BasicFragment {
 
+    public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ViewFragment.class.getSimpleName();
-    private static final String ITEM_ID = "ITEM_ID";
 
     private FragmentViewBinding mViewBinding;
     private Navigator mNavigator;
@@ -41,14 +44,21 @@ public class ViewFragment extends BasicFragment {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
+        prepareViewModel();
+
         mViewBinding = FragmentViewBinding.inflate(inflater, container, false);
 
         mNavigator = (Navigator) requireActivity();
 
+        return mViewBinding.getRoot();
+    }
+
+    private void prepareViewModel() {
         mViewModel = new ViewModelProvider(getViewModelStore(), App.getAppComponentStatic().getViewModelsFactory())
                 .get(ItemViewViewModel.class);
 
-        return mViewBinding.getRoot();
+        mViewModel.getPageState().observe(getViewLifecycleOwner(), this::onPageStateChanged);
+        mViewModel.getImageFile().observe(getViewLifecycleOwner(), this::onImageFileChanged);
     }
 
     @Override
@@ -67,6 +77,52 @@ public class ViewFragment extends BasicFragment {
             mViewModel.startDisplayingItem(itemId);
         }
     }
+
+
+    private void onPageStateChanged(PageState pageState) {
+        final OpState mode = pageState.getMode();
+        switch (mode) {
+            case IDLE:
+            case SUCCESS:
+                hideProgress();
+                hideError();
+                break;
+            case BUSY:
+                showProgress((PageState.Busy) pageState);
+                hideError();
+                break;
+            case ERROR:
+                hideProgress();
+                showError((PageState.Error) pageState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(mode);
+        }
+    }
+
+    private void showError(PageState.Error errorPageState) {
+        mViewBinding.errorView.setText(errorPageState.getErrorMsg(requireContext()));
+        mViewBinding.errorView.setVisibility(View.VISIBLE);
+    }
+
+    private void hideError() {
+        mViewBinding.errorView.setText("");
+        mViewBinding.errorView.setVisibility(View.GONE);
+    }
+
+    private void showProgress(PageState.Busy busyPageState) {
+        mViewBinding.progressBar.setVisibility(View.VISIBLE);
+    }
+
+    private void hideProgress() {
+        mViewBinding.progressBar.setVisibility(View.GONE);
+    }
+
+
+    private void onImageFileChanged(File imageFile) {
+
+    }
+
 
 
     private void displayImageFile(@Nullable String filePath, @Nullable String imageName) {
