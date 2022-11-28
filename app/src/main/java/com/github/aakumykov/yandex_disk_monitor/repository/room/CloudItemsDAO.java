@@ -178,6 +178,25 @@ public abstract class CloudItemsDAO {
     public abstract CloudItem getFirstItemFromReverseSortedList();
 
 
+    // Звук
+
+    // TODO: убрать стирание ошибки в методах
+    @Transaction @Update
+    public void markAsSoundCheckingNow(String itemId) {
+        setSoundState(itemId, SoundState.CHECKING_NOW);
+        setSoundError(itemId, null);
+    }
+
+    @Transaction @Update
+    public void markAsSoundCheckingError(String itemId, String errorMessage) {
+        setSoundState(itemId, SoundState.CHECKING_ERROR);
+        setSoundError(itemId, errorMessage);
+    }
+
+    public void markHasRemoteSound(String itemId) {
+        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
+    }
+
     @Transaction @Update
     public void markAsSoundUploadingBUSY(String itemId) {
         setSoundState(itemId, SoundState.UPLOADING_NOW);
@@ -187,7 +206,7 @@ public abstract class CloudItemsDAO {
     // FIXME: спорная логика
     @Transaction @Update
     public void markAsSoundUploadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS);
+        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
         setSoundError(itemId, null);
     }
 
@@ -204,13 +223,14 @@ public abstract class CloudItemsDAO {
 
     @Transaction @Update
     public void markHasNoSoundFile(String itemId) {
-        setSoundState(itemId, SoundState.NOT_EXISTS);
+        setSoundState(itemId, SoundState.NOT_EXISTS_REMOTELY);
         setSoundError(itemId, null);
     }
 
     @Transaction @Update
     public void markAsSoundDownloadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS);
+        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
+        setSoundError(itemId, null);
     }
 
     @Transaction @Update
@@ -225,4 +245,6 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET sound_error = :errorMsg WHERE id = :itemId")
     protected abstract void setSoundError(String itemId, String errorMsg);
+
+
 }

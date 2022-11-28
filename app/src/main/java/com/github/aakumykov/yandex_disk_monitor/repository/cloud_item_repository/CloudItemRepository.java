@@ -51,6 +51,12 @@ public class CloudItemRepository {
     }
 
 
+    // Один элемент
+    public CloudItem getItem(@NonNull String itemId) {
+        return mItemsDAO.getItemById(itemId);
+    }
+
+
     // Список всех элементов
     public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
         switch (sortingMode) {
@@ -267,7 +273,15 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundDownloadingSuccess(itemId);
     }
 
-    public CloudItem getItem(@NonNull String itemId) {
-        return mItemsDAO.getItemById(itemId);
+    public void markAsSoundCheckingNow(String itemId) {
+        mItemsDAO.markAsSoundCheckingNow(itemId);
+    }
+
+    public void markHasRemoteSound(String itemId) {
+        mItemsDAO.markHasRemoteSound(itemId);
+    }
+
+    public void markAsSoundCheckingError(String itemId, String errorMessage) {
+        mItemsDAO.markAsSoundCheckingError(itemId, errorMessage);
     }
 }

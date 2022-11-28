@@ -130,10 +130,10 @@ public class ImageViewFragment extends BasicFragment {
 
         switch (soundState) {
             case UNKNOWN:
-            case NOT_EXISTS:
+            case NOT_EXISTS_REMOTELY:
                 break;
 
-            case EXISTS:
+            case EXISTS_REMOTELY:
                 imageResource = R.drawable.ic_image_view_sound_exists;
                 break;
 

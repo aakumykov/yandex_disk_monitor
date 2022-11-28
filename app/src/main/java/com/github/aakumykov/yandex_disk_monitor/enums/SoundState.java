@@ -2,10 +2,18 @@ package com.github.aakumykov.yandex_disk_monitor.enums;
 
 public enum SoundState {
     UNKNOWN,
-    NOT_EXISTS,
-    EXISTS,
+
+    CHECKING_NOW,
+    CHECKING_ERROR,
+
+    EXISTS_REMOTELY,
+    NOT_EXISTS_REMOTELY,
+    EXISTS_LOCALLY,
+    NOT_EXISTS_LOCALLY,
+
     DOWNLOADING_NOW,
     DOWNLOADING_ERROR,
+
     UPLOADING_NOW,
     UPLOADING_ERROR,
 }

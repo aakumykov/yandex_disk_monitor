@@ -218,24 +218,43 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         int imageResource = -1;
         switch (soundState) {
             case UNKNOWN:
-            case NOT_EXISTS:
-//                imageResource = R.drawable.ic_sound_not_exists;
+                // Значёк будет скрыт.
                 break;
-            case EXISTS:
+
+            case CHECKING_NOW:
+                imageResource = R.drawable.ic_sound_checking_now;
+                break;
+
+            case CHECKING_ERROR:
+                imageResource = R.drawable.ic_sound_checking_error;
+                break;
+
+            case EXISTS_REMOTELY:
                 imageResource = R.drawable.ic_sound_exists;
                 break;
+
+            case EXISTS_LOCALLY:
+            case NOT_EXISTS_REMOTELY:
+            case NOT_EXISTS_LOCALLY:
+                // Значёк будет скрыт...
+                break;
+
             case DOWNLOADING_NOW:
                 imageResource = R.drawable.ic_sound_downloading_now;
                 break;
+
             case DOWNLOADING_ERROR:
                 imageResource = R.drawable.ic_sound_downloading_error;
                 break;
+
             case UPLOADING_NOW:
                 imageResource = R.drawable.ic_sound_uploading_now;
                 break;
+
             case UPLOADING_ERROR:
                 imageResource = R.drawable.ic_sound_uploading_error;
                 break;
+
             default:
                 EnumUtils.throwUnknownValue(soundState);
         }

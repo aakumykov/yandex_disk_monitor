@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSour
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
@@ -28,6 +29,11 @@ public class WorkerStartersModule {
     @Provides
     ImageDownloadingStarter provideImageDownloadingStarter(WorkManager workManager) {
         return new ImageDownloadingStarter(workManager);
+    }
+
+    @Provides
+    SoundCheckerStarter provideSoundCheckerStarter(WorkManager workManager) {
+        return new SoundCheckerStarter(workManager);
     }
 
     @Provides

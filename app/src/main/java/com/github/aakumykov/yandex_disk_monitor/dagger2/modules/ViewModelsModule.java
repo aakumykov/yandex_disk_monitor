@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.Preparat
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
@@ -52,6 +53,7 @@ public class ViewModelsModule {
             PreviewDownloadStarter previewDownloadStarter,
             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
             ImageDownloadingStarter imageDownloadingStarter,
+            SoundCheckerStarter soundCheckerStarter,
             SoundDownloadingStarter soundDownloadingStarter,
             SoundUploadingStarter soundUploadingStarter
     ) {
@@ -64,6 +66,7 @@ public class ViewModelsModule {
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 imageDownloadingStarter,
+                soundCheckerStarter,
                 soundDownloadingStarter,
                 soundUploadingStarter
         );

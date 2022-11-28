@@ -37,6 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -81,6 +82,7 @@ public class ListViewModel extends ViewModel {
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
+    private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundUploadingStarter mSoundUploadingStarter;
 
     private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
@@ -103,6 +105,7 @@ public class ListViewModel extends ViewModel {
                          PreviewDownloadStarter previewDownloadStarter,
                          DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                          ImageDownloadingStarter imageDownloadingStarter,
+                         SoundCheckerStarter soundCheckerStarter,
                          SoundDownloadingStarter soundDownloadingStarter,
                          SoundUploadingStarter soundUploadingStarter
     ) {
@@ -113,6 +116,7 @@ public class ListViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mSoundCheckerStarter = soundCheckerStarter;
         mImageDownloadingStarter = imageDownloadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
         mSoundUploadingStarter = soundUploadingStarter;
@@ -316,8 +320,10 @@ public class ListViewModel extends ViewModel {
     }
 
     private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {
-        for (CloudItemSoundFileInfo cloudItemSoundFileInfo : list)
-            mSoundDownloadingStarter.getSoundInfo(cloudItemSoundFileInfo);
+        for (CloudItemSoundFileInfo cloudItemSoundFileInfo : list) {
+//            mSoundDownloadingStarter.getSoundInfo(cloudItemSoundFileInfo);
+            mSoundCheckerStarter.checkSoundExists(cloudItemSoundFileInfo);
+        }
     }
 
     private void processInitialList(List<CloudItem> cloudItemList) {
