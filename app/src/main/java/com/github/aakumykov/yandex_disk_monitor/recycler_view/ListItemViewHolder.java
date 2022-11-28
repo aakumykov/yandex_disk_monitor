@@ -219,7 +219,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         switch (soundState) {
             case UNKNOWN:
             case NOT_EXISTS:
-                imageResource = R.drawable.ic_sound_not_exists;
+//                imageResource = R.drawable.ic_sound_not_exists;
                 break;
             case EXISTS:
                 imageResource = R.drawable.ic_sound_exists;
@@ -239,7 +239,14 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
             default:
                 EnumUtils.throwUnknownValue(soundState);
         }
-        this.soundStateView.setImageResource(imageResource);
+
+        if (-1 == imageResource) {
+            this.soundStateView.setVisibility(View.GONE);
+        }
+        else {
+            this.soundStateView.setImageResource(imageResource);
+            this.soundStateView.setVisibility(View.VISIBLE);
+        }
     }
 
 
