@@ -125,34 +125,44 @@ public class ImageViewFragment extends BasicFragment {
     }
 
     private void displaySoundState(SoundState soundState) {
+
+        int imageResource = -1;
+
         switch (soundState) {
             case UNKNOWN:
             case NOT_EXISTS:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_not_exists);
                 break;
 
             case EXISTS:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_image_view_sound_exists);
+                imageResource = R.drawable.ic_image_view_sound_exists;
                 break;
 
             case UPLOADING_NOW:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_uploading_now);
+                imageResource = R.drawable.ic_sound_uploading_now;
                 break;
 
             case DOWNLOADING_NOW:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_downloading_now);
+                imageResource = R.drawable.ic_sound_downloading_now;
                 break;
 
             case DOWNLOADING_ERROR:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_downloading_error);
+                imageResource = R.drawable.ic_sound_downloading_error;
                 break;
 
             case UPLOADING_ERROR:
-                mViewBinding.soundView.setImageResource(R.drawable.ic_sound_uploading_error);
+                imageResource = R.drawable.ic_sound_uploading_error;
                 break;
 
             default:
                 EnumUtils.throwUnknownValue(soundState);
+        }
+
+        if (-1 == imageResource) {
+            mViewBinding.soundView.setVisibility(View.GONE);
+        }
+        else {
+            mViewBinding.soundView.setImageResource(imageResource);
+            mViewBinding.soundView.setVisibility(View.VISIBLE);
         }
     }
 }
