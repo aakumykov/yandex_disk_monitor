@@ -120,7 +120,6 @@ public class ImageViewFragment extends BasicFragment {
             return;
         }
 
-
         displaySoundState(cloudItem.getSoundState());
     }
 

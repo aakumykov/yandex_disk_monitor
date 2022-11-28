@@ -7,7 +7,6 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundDownloadingWorker;
 
 public class SoundDownloadingStarter {
@@ -22,11 +21,10 @@ public class SoundDownloadingStarter {
         mSoundRemoteDataSource = soundRemoteDataSource;
     }
 
-    public void getSoundInfo(CloudItemSoundFileInfo cloudItemSoundFileInfo) {
+    public void loadSoundFile(String itemId) {
 
         final Data inputData = new Data.Builder()
-                .putString(WorkerDataConfig.ITEM_NAME, cloudItemSoundFileInfo.name)
-                .putString(WorkerDataConfig.ITEM_ID, cloudItemSoundFileInfo.id)
+                .putString(WorkerDataConfig.ITEM_ID, itemId)
                 .build();
 
         final OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest

@@ -48,7 +48,6 @@ public class SoundDownloadingWorker extends Worker {
     public Result doWork() {
 
         final Data inputData = getInputData();
-        final String itemName = inputData.getString(WorkerDataConfig.ITEM_NAME);
         final String itemId = inputData.getString(WorkerDataConfig.ITEM_ID);
 
         checkNotNull(itemId);
@@ -62,10 +61,10 @@ public class SoundDownloadingWorker extends Worker {
         mCloudItemRepository.markAsSoundDownloadingBusy(itemId);
 
         try {
-            if (!mSoundRemoteDataSource.fileExists(itemId)) {
+            /*if (!mSoundRemoteDataSource.fileExists(itemId)) {
                 mCloudItemRepository.markHasNoSound(itemId);
                 return Result.success();
-            }
+            }*/
 
             final File targetFile = mSoundLocalDataSource.fileFor(itemId);
             File soundFile = mSoundRemoteDataSource.getSoundFile(itemId, targetFile);

@@ -321,7 +321,7 @@ public class ListViewModel extends ViewModel {
 
     private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {
         for (CloudItemSoundFileInfo cloudItemSoundFileInfo : list) {
-//            mSoundDownloadingStarter.getSoundInfo(cloudItemSoundFileInfo);
+//            mSoundDownloadingStarter.loadSoundFile(cloudItemSoundFileInfo);
             mSoundCheckerStarter.checkSoundExists(cloudItemSoundFileInfo);
         }
     }

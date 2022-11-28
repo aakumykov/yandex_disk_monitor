@@ -15,4 +15,9 @@ public class CloudItemSoundFileInfo {
         this.name = name;
         this.id = id;
     }
+
+    public CloudItemSoundFileInfo(@NonNull CloudItem cloudItem) {
+        this.name = cloudItem.name;
+        this.id = cloudItem.id;
+    }
 }

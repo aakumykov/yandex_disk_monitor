@@ -86,7 +86,8 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ImageViewViewModel.class)
-    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository) {
-        return new ImageViewViewModel(cloudItemRepository);
+    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository,
+                                        SoundDownloadingStarter soundDownloadingStarter) {
+        return new ImageViewViewModel(cloudItemRepository, soundDownloadingStarter);
     }
 }
