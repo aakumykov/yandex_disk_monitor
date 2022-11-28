@@ -78,11 +78,13 @@ public class SoundRemoteDataSource {
 
 
     String getFilePathFor(String cloudItemId) {
-        return remoteDirName() + FilesystemConfig.DIRECTORY_SEPARATOR + remoteFileNameFor(cloudItemId);
+        // Путь должен начинаться с "/"
+        return FilesystemConfig.DIRECTORY_SEPARATOR + remoteDirName() +
+                FilesystemConfig.DIRECTORY_SEPARATOR + remoteFileNameFor(cloudItemId);
     }
 
     private String remoteDirName() {
-        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME;
+        return DirsConfig.SOUND_DIR_NAME;
     }
 
     private String remoteFileNameFor(String itemId) {
