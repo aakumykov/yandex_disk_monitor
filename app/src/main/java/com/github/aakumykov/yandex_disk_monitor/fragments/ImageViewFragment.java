@@ -20,7 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVideModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
 
@@ -33,7 +33,7 @@ public class ImageViewFragment extends BasicFragment {
     private static final String TAG = ImageViewFragment.class.getSimpleName();
 
     private FragmentImageViewBinding mViewBinding;
-    private ImageViewVideModel mViewModel;
+    private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
 
 
@@ -46,7 +46,7 @@ public class ImageViewFragment extends BasicFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mViewModel = new ViewModelProvider(getViewModelStore(),
-                App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewVideModel.class);
+                App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getCloudItemLiveData().observe(getViewLifecycleOwner(), this::onCloudItemChanged);
 

@@ -10,14 +10,14 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
-public class ImageViewVideModel extends ViewModel {
+public class ImageViewViewModel extends ViewModel {
 
-    private static final String TAG = ImageViewVideModel.class.getSimpleName();
+    private static final String TAG = ImageViewViewModel.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     private final MutableLiveData<CloudItem> mCloudItemMutableLiveData = new MutableLiveData<>();
 
 
-    public ImageViewVideModel(CloudItemRepository cloudItemRepository) {
+    public ImageViewViewModel(CloudItemRepository cloudItemRepository) {
         mCloudItemRepository = cloudItemRepository;
         Log.d(TAG, "");
     }
