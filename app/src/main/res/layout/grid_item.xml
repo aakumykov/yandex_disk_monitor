@@ -50,10 +50,12 @@
         android:id="@+id/imageStateView"
         style="@style/item_state_view"
         android:contentDescription="@string/description_cloud_item_image_state"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="@id/imageView"
         app:layout_constraintTop_toTopOf="@id/imageView"
         app:srcCompat="@drawable/ic_state_image_no"
-        tools:ignore="ImageContrastCheck" />
+        tools:ignore="ImageContrastCheck"
+        tools:visibility="gone" />
 
     <ImageView
         android:id="@+id/recorderButton"

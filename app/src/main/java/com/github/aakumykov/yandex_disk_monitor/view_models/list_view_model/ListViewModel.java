@@ -292,14 +292,14 @@ public class ListViewModel extends ViewModel {
     private void subscribeToListChanges() {
         mCloudItemRepository.getDownloadLinkNeedingItems().observeForever(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().observeForever(this::onPreviewNeedingListChanged);
-        mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
+//        mCloudItemRepository.getImageNeedingItems().observeForever(this::onImageNeedingListChanged);
         mCloudItemRepository.getSoundInfoNeedingItem().observeForever(this::onSoundFileNeedingListChanged);
     }
 
     private void unsubscribeFromListChanges() {
         mCloudItemRepository.getDownloadLinkNeedingItems().removeObserver(this::onDownloadLinkNeedingListChanged);
         mCloudItemRepository.getPreviewNeedingItems().removeObserver(this::onPreviewNeedingListChanged);
-        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
+//        mCloudItemRepository.getImageNeedingItems().removeObserver(this::onImageNeedingListChanged);
         mCloudItemRepository.getSoundInfoNeedingItem().removeObserver(this::onSoundFileNeedingListChanged);
     }
 
@@ -315,8 +315,9 @@ public class ListViewModel extends ViewModel {
     }
 
     private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
-        for (CloudItemImageInfo cloudItemImageInfo : list)
-            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
+        throw new RuntimeException("Отключено");
+        /*for (CloudItemImageInfo cloudItemImageInfo : list)
+            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);*/
     }
 
     private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {
