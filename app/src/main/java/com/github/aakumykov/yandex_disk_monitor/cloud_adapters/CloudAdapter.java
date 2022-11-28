@@ -19,5 +19,5 @@ public interface CloudAdapter<SourceObjectType> {
 
     CloudItem object2cloudItem(@NonNull SourceObjectType resource);
 
-    @NonNull String fileNameForResource(@NonNull SourceObjectType resource);
+    @NonNull String hashFromNameAndCreationTime(@NonNull SourceObjectType resource);
 }

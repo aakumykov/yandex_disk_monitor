@@ -11,7 +11,6 @@ import com.yandex.disk.rest.json.Resource;
 
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import io.reactivex.Single;
@@ -77,7 +76,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         final long fetchTime = new Date().getTime();
 
-        final String id = UUID.randomUUID().toString();
+        final String id = hashFromNameAndCreationTime(resource);
+        final String fileName = id;
 
         return new CloudItem(
                 resource.getName(),
@@ -89,13 +89,13 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
                 resource.getCreated().getTime(),
                 resource.getModified().getTime(),
                 fetchTime,
-                fileNameForResource(resource)
+                fileName
         );
     }
 
     @NonNull @Override
-    public String fileNameForResource(@NonNull Resource resource) {
-        return MD5.hash(resource.getName() + resource.getModified());
+    public String hashFromNameAndCreationTime(@NonNull Resource resource) {
+        return MD5.hash(resource.getName() + resource.getCreated());
     }
 
 
