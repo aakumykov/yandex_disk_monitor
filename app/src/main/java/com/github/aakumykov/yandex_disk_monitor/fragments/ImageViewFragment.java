@@ -30,7 +30,6 @@ public class ImageViewFragment extends BasicFragment {
 
     public static final String ITEM_ID = "ITEM_ID";
     public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
-    public static final String IMAGE_NAME = "IMAGE_FILE_NAME";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
 
     private FragmentImageViewBinding mViewBinding;

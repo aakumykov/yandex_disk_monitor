@@ -19,6 +19,8 @@
         android:id="@+id/soundView"
         android:layout_width="@dimen/image_view_sound_icon_size"
         android:layout_height="@dimen/image_view_sound_icon_size"
+        android:padding="3dp"
+        android:background="@drawable/sound_view_background"
         app:srcCompat="@drawable/ic_sound_not_exists"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
