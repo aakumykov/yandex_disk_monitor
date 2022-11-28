@@ -42,14 +42,14 @@ public class SoundRemoteDataSource {
 
 
     public boolean fileExists(String itemId) throws BadResponseException, IOException {
-        final String filePath = getFilePathFor(itemId);
+        final String filePath = getFilePathForDownloading(itemId);
         return fileExists(mResourceKey, filePath);
     }
 
 
     public File getSoundFile(@NonNull String cloudItemId, @NonNull File targetFile) throws BadResponseException, IOException {
 
-        final String filePath = getFilePathFor(cloudItemId);
+        final String filePath = getFilePathForDownloading(cloudItemId);
 
         checkNotNull(targetFile);
         checkNotNull(filePath);
@@ -69,25 +69,24 @@ public class SoundRemoteDataSource {
                              boolean overwriteIfExists)
             throws IOException, BadResponseException
     {
-        final String remoteFileName = remoteFileNameFor(cloudItemId);
-        final String remoteDirName = remoteDirName();
+        final String remoteFileName = itemId2fileName(cloudItemId);
+        final String remoteDirName = remoteDirNameForUploading();
 
         mYandexDiskFileUploader.uploadFile(authToken, sourceFile,
                 remoteDirName, remoteFileName, overwriteIfExists);
     }
 
-
-    String getFilePathFor(String cloudItemId) {
+    String getFilePathForDownloading(String cloudItemId) {
         // Путь должен начинаться с "/"
-        return FilesystemConfig.DIRECTORY_SEPARATOR + remoteDirName() +
-                FilesystemConfig.DIRECTORY_SEPARATOR + remoteFileNameFor(cloudItemId);
+        return FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME +
+                FilesystemConfig.DIRECTORY_SEPARATOR + itemId2fileName(cloudItemId);
     }
 
-    private String remoteDirName() {
-        return DirsConfig.SOUND_DIR_NAME;
+    private String remoteDirNameForUploading() {
+        return mShareName + FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME;
     }
 
-    private String remoteFileNameFor(String itemId) {
+    private String itemId2fileName(String itemId) {
         return itemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
     }
 
