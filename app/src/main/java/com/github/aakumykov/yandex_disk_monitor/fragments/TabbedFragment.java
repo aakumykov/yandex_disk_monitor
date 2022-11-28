@@ -320,17 +320,22 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void storeSortingMode(SortingMode sortingMode) {
+
+        final boolean isDirect = SortingMode.TIME_DIRECT.equals(sortingMode);
+
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                .putString(getString(R.string.PREF_KEY_is_direct_sort_order), sortingMode.name())
+                .putBoolean(getString(R.string.PREF_KEY_is_direct_sort_order), isDirect)
                 .apply();
     }
 
     private void restoreSortingMode() {
-        final String storedSortingMode = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .getString(getString(R.string.PREF_KEY_is_direct_sort_order),
-                        ListSortingConfig.DEFAULT_SORTING_MODE.name());
 
-        SortingMode sortingMode = SortingMode.valueOf(storedSortingMode);
+        final boolean defaultIsDirect = SortingMode.TIME_DIRECT.equals(ListSortingConfig.DEFAULT_SORTING_MODE);
+
+        final boolean isDirect = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getBoolean(getString(R.string.PREF_KEY_is_direct_sort_order), defaultIsDirect);
+
+        final SortingMode sortingMode = (isDirect) ? SortingMode.TIME_DIRECT : SortingMode.TIME_REVERSE;
 
         mListViewModel.setSortingMode(sortingMode);
     }
