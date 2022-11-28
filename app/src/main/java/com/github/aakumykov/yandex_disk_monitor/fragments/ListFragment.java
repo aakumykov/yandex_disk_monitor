@@ -203,10 +203,10 @@ public abstract class ListFragment extends BasicFragment implements
     // Реализация интерфейса ItemClickListener
     @Override
     public void onItemClicked(CloudItem cloudItem) {
-        if (cloudItem.hasImage())
+//        if (cloudItem.hasImage())
             mItemClicksViewModel.sendItemClick(cloudItem);
-        else
-            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
+//        else
+//            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);
     }
 
     @Override
