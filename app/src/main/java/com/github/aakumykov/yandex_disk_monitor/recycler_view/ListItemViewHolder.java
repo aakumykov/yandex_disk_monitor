@@ -17,6 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -215,57 +216,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void displaySoundState(SoundState soundState) {
-        int imageResource = -1;
-        switch (soundState) {
-            case UNKNOWN:
-                // Значёк будет скрыт.
-                break;
-
-            case CHECKING_NOW:
-                imageResource = R.drawable.ic_sound_checking_now;
-                break;
-
-            case CHECKING_ERROR:
-                imageResource = R.drawable.ic_sound_checking_error;
-                break;
-
-            case EXISTS_REMOTELY:
-                imageResource = R.drawable.ic_sound_exists;
-                break;
-
-            case EXISTS_LOCALLY:
-            case NOT_EXISTS_REMOTELY:
-            case NOT_EXISTS_LOCALLY:
-                // Значёк будет скрыт...
-                break;
-
-            case DOWNLOADING_NOW:
-                imageResource = R.drawable.ic_sound_downloading_now;
-                break;
-
-            case DOWNLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_downloading_error;
-                break;
-
-            case UPLOADING_NOW:
-                imageResource = R.drawable.ic_sound_uploading_now;
-                break;
-
-            case UPLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_uploading_error;
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(soundState);
-        }
-
-        if (-1 == imageResource) {
-            this.soundStateView.setVisibility(View.GONE);
-        }
-        else {
-            this.soundStateView.setImageResource(imageResource);
-            this.soundStateView.setVisibility(View.VISIBLE);
-        }
+        SoundStateHelper.displaySoundState(soundState, soundStateView);
     }
 
 

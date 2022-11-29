@@ -15,21 +15,19 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Picasso;
-
-import java.io.File;
 
 public class ImageViewFragment extends BasicFragment {
 
     public static final String ITEM_ID = "ITEM_ID";
     public static final String IMAGE_FILE_PATH = "IMAGE_FILE_PATH";
+    public static final String IMAGE_URL = "IMAGE_URL";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
 
     private FragmentImageViewBinding mViewBinding;
@@ -60,6 +58,7 @@ public class ImageViewFragment extends BasicFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        Picasso.get().cancelRequest(mViewBinding.imageView);
         mViewBinding = null;
     }
 
@@ -70,36 +69,40 @@ public class ImageViewFragment extends BasicFragment {
         Bundle arguments = getArguments();
         if (null != arguments) {
             final String itemId = arguments.getString(ITEM_ID, null);
-            final String filePath = arguments.getString(IMAGE_FILE_PATH, null);
+            final String imageURL = arguments.getString(IMAGE_URL);
 
-            displayImageFile(filePath);
+            displayImage(imageURL);
 
             mViewModel.startWork(itemId);
         }
     }
 
-    private void displayImageFile(@Nullable String filePath) {
+    private void displayImage(@Nullable String imageURL) {
 
-        if (null == filePath) {
-            displayImageError(R.string.FRAGMENT_VIEW_no_image_file_path);
-            Log.e(TAG, "There is no image file path.");
+        if (null == imageURL) {
+            displayImageError(R.string.FRAGMENT_VIEW_no_image_url);
+            Log.e(TAG, "There is no image url.");
             mNavigator.goBack();
             return;
         }
 
-        File imageFile = new File(filePath);
+        mViewBinding.progressBar.setVisibility(View.VISIBLE);
 
-        if (!imageFile.exists()) {
-            displayImageError(R.string.FRAGMENT_VIEW_image_file_not_found);
-            Log.e(TAG, "Image file not found at: "+filePath);
-            mNavigator.goBack();
-            return;
-        }
-
-        Picasso.get().load(imageFile)
+        Picasso.get().load(imageURL)
+                .error(R.drawable.ic_image_error)
                 .into(mViewBinding.imageView, new PicassoLoadImageCallback() {
                     @Override
+                    public void onSuccess() {
+                        super.onSuccess();
+                        mViewBinding.progressBar.setVisibility(View.GONE);
+                        mViewBinding.imageView.setVisibility(View.VISIBLE);
+                    }
+
+                    @Override
                     public void onError(Exception e) {
+                        mViewBinding.progressBar.setVisibility(View.GONE);
+                        mViewBinding.imageView.setVisibility(View.VISIBLE);
+
                         showToast(ExceptionUtils.getErrorMessage(e));
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
@@ -120,48 +123,6 @@ public class ImageViewFragment extends BasicFragment {
             return;
         }
 
-        displaySoundState(cloudItem.getSoundState());
-    }
-
-    private void displaySoundState(SoundState soundState) {
-
-        int imageResource = -1;
-
-        switch (soundState) {
-            case UNKNOWN:
-            case NOT_EXISTS_REMOTELY:
-                break;
-
-            case EXISTS_REMOTELY:
-                imageResource = R.drawable.ic_image_view_sound_exists;
-                break;
-
-            case UPLOADING_NOW:
-                imageResource = R.drawable.ic_sound_uploading_now;
-                break;
-
-            case DOWNLOADING_NOW:
-                imageResource = R.drawable.ic_sound_downloading_now;
-                break;
-
-            case DOWNLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_downloading_error;
-                break;
-
-            case UPLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_uploading_error;
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(soundState);
-        }
-
-        if (-1 == imageResource) {
-            mViewBinding.soundView.setVisibility(View.GONE);
-        }
-        else {
-            mViewBinding.soundView.setImageResource(imageResource);
-            mViewBinding.soundView.setVisibility(View.VISIBLE);
-        }
+        SoundStateHelper.displaySoundState(cloudItem.getSoundState(), mViewBinding.soundView);
     }
 }

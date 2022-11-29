@@ -315,8 +315,8 @@ public class ListViewModel extends ViewModel {
     }
 
     private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
-        for (CloudItemImageInfo cloudItemImageInfo : list)
-            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
+//        for (CloudItemImageInfo cloudItemImageInfo : list)
+//            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
     }
 
     private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {
