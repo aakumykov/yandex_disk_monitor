@@ -12,7 +12,7 @@
     <string name="description_cloud_item_download_link_state">Состояние ссылки на загрузку картинки</string>
     <string name="description_cloud_item_preview_state">Состояние предпросмотра</string>
     <string name="description_fragment_view_image_view">Просмотр картинки во весь экран</string>
-    <string name="FRAGMENT_VIEW_no_imag_file_path">Нет пути к файлу</string>
+    <string name="FRAGMENT_VIEW_no_image_file_path">Нет пути к файлу</string>
     <string name="FRAGMENT_VIEW_image_file_not_found">Не найден файл изображения</string>
     <string name="LIST_FRAGMENT_image_not_loaded_yet">Картинка ещё не загружена</string>
     <string name="MENU_ITEM_sorting">Сортировка</string>

@@ -81,7 +81,7 @@ public class ImageViewFragment extends BasicFragment {
     private void displayImageFile(@Nullable String filePath) {
 
         if (null == filePath) {
-            displayImageError(R.string.FRAGMENT_VIEW_no_imag_file_path);
+            displayImageError(R.string.FRAGMENT_VIEW_no_image_file_path);
             Log.e(TAG, "There is no image file path.");
             mNavigator.goBack();
             return;
