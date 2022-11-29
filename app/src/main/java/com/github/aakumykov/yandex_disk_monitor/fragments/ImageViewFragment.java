@@ -5,10 +5,10 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -21,6 +21,8 @@ import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.google.android.material.snackbar.Snackbar;
 import com.squareup.picasso.Picasso;
 
 public class ImageViewFragment extends BasicFragment {
@@ -33,6 +35,7 @@ public class ImageViewFragment extends BasicFragment {
     private FragmentImageViewBinding mViewBinding;
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
+    private String mImageURL;
 
 
     public static ImageViewFragment create() {
@@ -77,41 +80,46 @@ public class ImageViewFragment extends BasicFragment {
         }
     }
 
+
     private void displayImage(@Nullable String imageURL) {
 
         if (null == imageURL) {
-            displayImageError(R.string.FRAGMENT_VIEW_no_image_url);
+            showToast(R.string.FRAGMENT_VIEW_no_image_url);
             Log.e(TAG, "There is no image url.");
             mNavigator.goBack();
             return;
         }
 
+        mImageURL = imageURL;
+
+        loadAndShowImage();
+    }
+
+    private void loadAndShowImage() {
+
         mViewBinding.progressBar.setVisibility(View.VISIBLE);
 
-        Picasso.get().load(imageURL)
+        Picasso.get().load(mImageURL)
                 .error(R.drawable.ic_image_error)
                 .into(mViewBinding.imageView, new PicassoLoadImageCallback() {
                     @Override
                     public void onSuccess() {
                         super.onSuccess();
                         mViewBinding.progressBar.setVisibility(View.GONE);
+                        mViewBinding.imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                         mViewBinding.imageView.setVisibility(View.VISIBLE);
                     }
 
                     @Override
                     public void onError(Exception e) {
                         mViewBinding.progressBar.setVisibility(View.GONE);
+                        mViewBinding.imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
                         mViewBinding.imageView.setVisibility(View.VISIBLE);
 
-                        showToast(ExceptionUtils.getErrorMessage(e));
+                        showError(ExceptionUtils.getErrorMessage(e));
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
                 });
-    }
-
-    private void displayImageError(@StringRes int errorMsgRes) {
-        mViewBinding.imageView.setImageResource(R.drawable.ic_image_error);
-        showToast(getString(errorMsgRes));
     }
 
 
@@ -124,5 +132,12 @@ public class ImageViewFragment extends BasicFragment {
         }
 
         SoundStateHelper.displaySoundState(cloudItem.getSoundState(), mViewBinding.soundView);
+    }
+
+    private void showError(String errorMessage) {
+        Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_INDEFINITE)
+                .setTextColor(getResources().getColor(R.color.image_view_error_snackbar_text))
+                .setAction(R.string.one_more_time, v -> loadAndShowImage())
+                .show();
     }
 }
