@@ -81,9 +81,20 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private void displayAsImage(Context context, CloudItem cloudItem) {
 //        adjustLayoutForImage();
         showState(cloudItem);
-        displayPreview(cloudItem);
+
+//        displayPreview(cloudItem);
+        loadPreview(cloudItem.previewURL);
+
         showRecordButton();
 //        loadMainImage(cloudItem);
+    }
+
+    private void loadPreview(String previewURL) {
+//        Picasso.get().load(previewURL).into(imageView);
+    }
+
+    public void stopLoadingPreview() {
+//        Picasso.get().cancelRequest(imageView);
     }
 
 
@@ -348,4 +359,5 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     public View getRecorderButton() {
         return recorderButton;
     }
+
 }

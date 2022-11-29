@@ -305,8 +305,8 @@ public class ListViewModel extends ViewModel {
 
 
     private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> list) {
-        for (CloudItemPreviewInfo cloudItemPreviewInfo : list)
-            mPreviewDownloadStarter.loadPreviewFor(cloudItemPreviewInfo);
+        /*for (CloudItemPreviewInfo cloudItemPreviewInfo : list)
+            mPreviewDownloadStarter.loadPreviewFor(cloudItemPreviewInfo);*/
     }
 
     private void onDownloadLinkNeedingListChanged(List<CloudItemDownloadLinkInfo> list) {
@@ -315,8 +315,8 @@ public class ListViewModel extends ViewModel {
     }
 
     private void onImageNeedingListChanged(List<CloudItemImageInfo> list) {
-        for (CloudItemImageInfo cloudItemImageInfo : list)
-            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
+        /*for (CloudItemImageInfo cloudItemImageInfo : list)
+            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);*/
     }
 
     private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {

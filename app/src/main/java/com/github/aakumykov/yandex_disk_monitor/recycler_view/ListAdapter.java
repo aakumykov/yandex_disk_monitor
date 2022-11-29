@@ -49,6 +49,23 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
     @Override
+    public void onViewRecycled(@NonNull ListItemViewHolder holder) {
+        super.onViewRecycled(holder);
+
+        holder.stopLoadingPreview();
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView);
+    }
+
+    @Override
     public int getItemCount() {
         return mItemList.size();
     }
