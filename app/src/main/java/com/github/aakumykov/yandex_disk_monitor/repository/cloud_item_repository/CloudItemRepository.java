@@ -169,6 +169,7 @@ public class CloudItemRepository {
         mItemsDAO.markDownloadLinkAsError(cloudItem.name, errorMessage);
     }
 
+
     public void markAsImageLoadingBusy(CloudItem cloudItem) {
         mItemsDAO.markAsImageLoadingBusy(cloudItem.name);
     }

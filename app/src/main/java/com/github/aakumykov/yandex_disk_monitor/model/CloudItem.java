@@ -80,6 +80,9 @@ public class CloudItem {
     @ColumnInfo(name = "download_link_error")
     private String mDownloadLinkError;
 
+    @ColumnInfo(name = "download_link_error_count")
+    private int mDownloadLinkErrorCount;
+
 
     @NonNull
     @ColumnInfo(name = "image_state")
@@ -224,6 +227,14 @@ public class CloudItem {
 
     public void setDownloadLinkError(@Nullable String downloadLinkError) {
         mDownloadLinkError = downloadLinkError;
+    }
+
+    public int getDownloadLinkErrorCount() {
+        return mDownloadLinkErrorCount;
+    }
+
+    public void setDownloadLinkErrorCount(int downloadLinkErrorCount) {
+        mDownloadLinkErrorCount = downloadLinkErrorCount;
     }
 
 
