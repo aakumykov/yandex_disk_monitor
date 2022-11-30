@@ -68,9 +68,7 @@ public class DownloadLinkDownloadingWorker extends Worker {
 
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
 
-            // TODO: объединить это в одном методе
             mCloudItemRepository.setDownloadLinkError(itemName, errorMsg);
-            mCloudItemRepository.setDownloadLinkState(itemName, OpState.ERROR);
 
             return Result.failure(WorkerDataHelper.error(errorMsg));
         }
