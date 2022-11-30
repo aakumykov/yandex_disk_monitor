@@ -11,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
@@ -24,8 +23,6 @@ import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
-import com.google.android.material.snackbar.BaseTransientBottomBar;
-import com.google.android.material.snackbar.Snackbar;
 import com.squareup.picasso.Picasso;
 
 public class ImageViewFragment extends BasicFragment
@@ -52,7 +49,7 @@ public class ImageViewFragment extends BasicFragment
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(getViewModelStore(), App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewViewModel.class);
+        mViewModel = new ViewModelProvider(getViewModelStore(), viewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getSoundURLLiveData().observe(getViewLifecycleOwner(), this::onSoundURL);
         mViewModel.getSoundErrorMessageLiveData().observe(getViewLifecycleOwner(), this::onSoundErrorMessage);
@@ -91,6 +88,10 @@ public class ImageViewFragment extends BasicFragment
 
     private void loadAndShowImage() {
 
+        // Защита от позднего применения действия в Snackbar.
+        if (null == mBinding)
+            return;
+
         mBinding.progressBar.setVisibility(View.VISIBLE);
 
         Picasso.get().load(mImageURL)
@@ -110,8 +111,7 @@ public class ImageViewFragment extends BasicFragment
                         mBinding.imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
                         mBinding.imageView.setVisibility(View.VISIBLE);
 
-                        final String errorMsg = getString(R.string.error_loading_image, ExceptionUtils.getErrorMessage(e));
-                        showImageError(errorMsg, () -> loadAndShowImage());
+                        showImageError(e);
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
                 });
@@ -149,11 +149,9 @@ public class ImageViewFragment extends BasicFragment
         setPlayerPanelError();
     }
 
-    private void showImageError(String errorMessage, Runnable tryAgainAction) {
-        Snackbar.make(mBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_LONG)
-                .setTextColor(getResources().getColor(R.color.image_view_error_snackbar_text))
-                .setAction(R.string.one_more_time, v -> tryAgainAction.run())
-                .show();
+    private void showImageError(Exception e) {
+        final String errorMessage = getString(R.string.error_loading_image, ExceptionUtils.getErrorMessage(e));
+        showErrorSnackbar(mBinding.getRoot(), errorMessage, this::loadAndShowImage);
     }
 
 
