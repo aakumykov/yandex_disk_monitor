@@ -57,9 +57,16 @@ public class ImageViewFragment extends BasicFragment
 
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
 
+        mBinding.soundView.setOnClickListener(this::onSoundClicked);
+
         mNavigator = (Navigator) requireActivity();
 
         return mBinding.getRoot();
+    }
+
+    private void onSoundClicked(View view) {
+        if (null != mPlayer)
+            mPlayer.play();
     }
 
     @Override
