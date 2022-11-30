@@ -64,6 +64,9 @@ public class CloudItem {
     @ColumnInfo(name = "preview_error")
     private String mPreviewError;
 
+    @ColumnInfo(name = "preview_error_count")
+    private int mPreviewErrorCount;
+
 
     @NonNull
     @ColumnInfo(name = "download_link_state")
@@ -184,6 +187,13 @@ public class CloudItem {
         mPreviewError = previewError;
     }
 
+    public int getPreviewErrorCount() {
+        return mPreviewErrorCount;
+    }
+
+    public void setPreviewErrorCount(int previewErrorCount) {
+        mPreviewErrorCount = previewErrorCount;
+    }
 
     public boolean hasDownloadLink() {
         return null != mDownloadLink;
