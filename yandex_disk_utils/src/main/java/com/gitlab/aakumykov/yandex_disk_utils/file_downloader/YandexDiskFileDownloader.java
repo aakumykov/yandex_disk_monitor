@@ -30,13 +30,7 @@ public class YandexDiskFileDownloader extends RetrofitHolderForYandexDisk {
     }
 
 
-    // TODO: убрать зависимость от RxFileDownloader
-    private File loadFileFromURL(String downloadLink, File targetFile) throws IOException, BadResponseException {
-        return RxFileDownloader.createDefault().loadFile(downloadLink, targetFile).blockingGet();
-    }
-
-
-    private String getDownloadLink(String resourceKey, String filePath)
+    public String getDownloadLink(String resourceKey, String filePath)
             throws IOException, BadResponseException {
         Response<Link> response = retrofit().create(YandexDiskFileDownloaderAPI.class)
                 .getPublicResourceDownloadLink(resourceKey, filePath).execute();
@@ -49,6 +43,12 @@ public class YandexDiskFileDownloader extends RetrofitHolderForYandexDisk {
             throw new NullBodyException();
 
         return link.getHref();
+    }
+
+
+    // TODO: убрать зависимость от RxFileDownloader
+    private File loadFileFromURL(String downloadLink, File targetFile) throws IOException, BadResponseException {
+        return RxFileDownloader.createDefault().loadFile(downloadLink, targetFile).blockingGet();
     }
 
 
