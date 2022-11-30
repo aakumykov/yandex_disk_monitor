@@ -170,7 +170,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT name, id, preview_state, preview_url, preview_file_path, preview_error FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
+    @Query("SELECT name, id FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
     public abstract LiveData<List<SoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
 
 
