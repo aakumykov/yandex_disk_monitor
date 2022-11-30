@@ -24,7 +24,7 @@ public class YandexDiskShareInfoFetcher {
 
         final Response<Resource> response = getWebApi().getPublicResourceInfo(resourceKey).execute();
         if (!response.isSuccessful())
-            throw new BadResponseException(ResponseUtils.getError(response));
+            throw new BadResponseException(ResponseUtils.codeAndMessage(response));
 
         final Resource resource = response.body();
         if (null == resource)

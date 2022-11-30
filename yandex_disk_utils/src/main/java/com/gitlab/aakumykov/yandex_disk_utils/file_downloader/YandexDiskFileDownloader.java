@@ -36,7 +36,7 @@ public class YandexDiskFileDownloader extends RetrofitHolderForYandexDisk {
                 .getPublicResourceDownloadLink(resourceKey, filePath).execute();
 
         if (!response.isSuccessful())
-            throw new BadResponseException(ResponseUtils.getError(response));
+            throw new BadResponseException(ResponseUtils.codeAndMessage(response));
 
         Link link = response.body();
         if (null == link)
