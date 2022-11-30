@@ -41,9 +41,11 @@
         android:background="@drawable/sound_view_background"
         android:contentDescription="@string/description_image_view_sound_icon"
         android:padding="3dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_sound_play" />
+        app:srcCompat="@drawable/ic_player_play"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

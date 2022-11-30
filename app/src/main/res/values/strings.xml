@@ -96,5 +96,7 @@
     <string name="one_more_time">Ещё раз</string>
     <string name="error_there_is_no_item_id">Отсутствует id элемента</string>
     <string name="error_there_is_no_item">Элемент не найден</string>
+    <string name="error_loading_image">Ошибка загрузки картинки (%1$s)</string>
+    <string name="error_loading_sound">Ошибка загрузки звука (%1$s)</string>
 
 </resources>
