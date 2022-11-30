@@ -110,13 +110,16 @@ public abstract class CloudItemsDAO {
 
     @Transaction @Update
     public void markDownloadLinkAsError(String cloudItemName, String errorMessage) {
-        setDownloadLinkState(cloudItemName, OpState.ERROR);
-        setDownloadLinkError(cloudItemName, errorMessage);
-        setDownloadLink(cloudItemName, null);
+        setDownloadLinkError(cloudItemName, OpState.ERROR, errorMessage);
     }
 
-    @Query("UPDATE cloud_items SET download_link_error = :errorMessage, download_link_error_count = download_link_error_count + 1 WHERE name = :cloudItemName")
-    protected abstract void setDownloadLinkError(String cloudItemName, String errorMessage);
+    @Query("UPDATE cloud_items SET " +
+            "download_link = null, " +
+            "download_link_state = :opState, " +
+            "download_link_error = :errorMessage, " +
+            "download_link_error_count = download_link_error_count + 1 " +
+            "WHERE name = :cloudItemName")
+    protected abstract void setDownloadLinkError(String cloudItemName, OpState opState, String errorMessage);
 
 
     @Transaction @Update
