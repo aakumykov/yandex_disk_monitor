@@ -12,7 +12,7 @@ public class ImageInfo {
     @NonNull
     public final String id;
 
-    @NonNull
+    @Nullable
     @ColumnInfo(name = "download_link")
     public final String downloadLink;
 
@@ -35,8 +35,8 @@ public class ImageInfo {
 
     public ImageInfo(@NonNull String name,
                      @NonNull String id,
-                     @NonNull String downloadLink,
                      @NonNull String fileName,
+                     @Nullable String downloadLink,
                      @NonNull String imageState,
                      @Nullable String imageFilePath,
                      @Nullable String imageError) {
