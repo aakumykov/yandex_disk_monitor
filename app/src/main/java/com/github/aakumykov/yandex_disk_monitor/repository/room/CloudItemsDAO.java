@@ -97,7 +97,7 @@ public abstract class CloudItemsDAO {
         setPreviewFilePath(cloudItemName, null);
     }
 
-    @Query("UPDATE cloud_items SET preview_error = :errorMessage WHERE name = :cloudItemName")
+    @Query("UPDATE cloud_items SET preview_error = :errorMessage, preview_error_count = preview_error_count + 1 WHERE name = :cloudItemName")
     protected abstract void setPreviewError(String cloudItemName, String errorMessage);
 
 
