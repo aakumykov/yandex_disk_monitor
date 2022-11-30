@@ -9,7 +9,7 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
-import com.github.aakumykov.yandex_disk_monitor.config.ErrorLimitConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -167,19 +167,35 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT name, id, download_link, file_name, image_state, image_file_path, image_error " +
             "FROM cloud_items " +
-            "WHERE download_link != 'null' " +
+            "WHERE is_dir = 0 " +
+            "AND download_link != 'null' " +
             "AND image_state IN ('IDLE','ERROR') " +
-            "AND image_error_count < " + ErrorLimitConfig.IMAGE_ERROR_LIMIT +
+            "AND image_error_count < " + ErrorCountConfig.IMAGE_ERROR_LIMIT +
             " LIMIT :limit")
     public abstract LiveData<List<ImageInfo>> getItemsWithoutImageLiveData(int limit);
 
-    @Query("SELECT name, id, download_link_state, resource_key, resource_path FROM cloud_items WHERE is_dir = 0 AND download_link_state IN ('IDLE','ERROR') AND download_link_error_count < " + ErrorLimitConfig.DOWNLOAD_LINK_ERROR_LIMIT + " LIMIT :limit")
+    @Query("SELECT name, id, download_link_state, resource_key, resource_path " +
+            "FROM cloud_items " +
+            "WHERE is_dir = 0 " +
+            "AND download_link_state IN ('IDLE','ERROR') " +
+            "AND download_link_error_count < " + ErrorCountConfig.DOWNLOAD_LINK_ERROR_LIMIT +
+            " LIMIT :limit")
     public abstract LiveData<List<DownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
-    @Query("SELECT name, id, preview_state, preview_url, preview_file_path, preview_error FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
+    @Query("SELECT name, id, preview_state, preview_url, preview_file_path, preview_error " +
+            "FROM cloud_items " +
+            "WHERE is_dir = 0 " +
+            "AND preview_state IN ('IDLE','ERROR') " +
+            "AND preview_error_count < " + ErrorCountConfig.PREVIEW_ERROR_LIMIT +
+            " LIMIT :limit")
     public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
-    @Query("SELECT name, id FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
+    @Query("SELECT name, id " +
+            "FROM cloud_items " +
+            "WHERE is_dir = 0 " +
+            "AND sound_state IN ('UNKNOWN', 'ERROR') " +
+            "AND sound_error_count < " + ErrorCountConfig.SOUND_ERROR_LIMIT +
+            " LIMIT :limit")
     public abstract LiveData<List<SoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
 
 
@@ -212,14 +228,14 @@ public abstract class CloudItemsDAO {
     @Transaction @Update
     public void markAsSoundUploadingBUSY(String itemId) {
         setSoundState(itemId, SoundState.UPLOADING_NOW);
-        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
 
     // FIXME: спорная логика
     @Transaction @Update
     public void markAsSoundUploadingSuccess(String itemId) {
         setSoundState(itemId, SoundState.EXISTS_REMOTELY);
-        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
 
     @Transaction @Update
@@ -230,19 +246,19 @@ public abstract class CloudItemsDAO {
 
     public void markAsSoundDownloadingBusy(String itemId) {
         setSoundState(itemId, SoundState.DOWNLOADING_NOW);
-        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markHasNoSoundFile(String itemId) {
         setSoundState(itemId, SoundState.NOT_EXISTS_REMOTELY);
-        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markAsSoundDownloadingSuccess(String itemId) {
         setSoundState(itemId, SoundState.EXISTS_REMOTELY);
-        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
 
     @Transaction @Update
@@ -255,8 +271,12 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET sound_state = :soundState WHERE id = :itemId")
     protected abstract void setSoundState(String itemId, SoundState soundState);
 
-    @Query("UPDATE cloud_items SET sound_error = :errorMsg WHERE id = :itemId")
+    @Query("UPDATE cloud_items SET " +
+            "sound_error = :errorMsg, " +
+            "sound_error_count = sound_error_count + 1 " +
+            "WHERE id = :itemId")
     protected abstract void setSoundError(String itemId, String errorMsg);
 
-
+    @Query("UPDATE cloud_items SET sound_error = null, sound_error_count = 0 WHERE id = :itemId")
+    protected abstract void clearSoundError(String itemId);
 }

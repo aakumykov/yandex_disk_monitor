@@ -108,6 +108,9 @@ public class CloudItem {
     @ColumnInfo(name = "sound_error")
     private String mSoundError;
 
+    @ColumnInfo(name = "sound_error_count")
+    private int mSoundErrorCount;
+
 
     public CloudItem(@NonNull String name,
                      @NonNull String id,
@@ -257,6 +260,14 @@ public class CloudItem {
 
     public void setSoundError(@Nullable String soundError) {
         mSoundError = soundError;
+    }
+
+    public int getSoundErrorCount() {
+        return mSoundErrorCount;
+    }
+
+    public void setSoundErrorCount(int soundErrorCount) {
+        mSoundErrorCount = soundErrorCount;
     }
 
 
