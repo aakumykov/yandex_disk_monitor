@@ -167,7 +167,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT name, id, download_link_state, resource_key, resource_path FROM cloud_items WHERE is_dir = 0 AND download_link_state IN ('IDLE','ERROR') AND download_link_error_count < " + ErrorLimitConfig.DOWNLOAD_LINK_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<DownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
+    @Query("SELECT name, id, preview_state, preview_url, preview_file_path, preview_error FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
