@@ -7,10 +7,10 @@ import androidx.room.ColumnInfo;
 public class ImageInfo {
 
     @NonNull
-    public final String id;
+    public final String name;
 
     @NonNull
-    public final String name;
+    public final String id;
 
     @NonNull
     @ColumnInfo(name = "download_link")
@@ -33,8 +33,8 @@ public class ImageInfo {
     public final String imageError;
 
 
-    public ImageInfo(@NonNull String id,
-                     @NonNull String name,
+    public ImageInfo(@NonNull String name,
+                     @NonNull String id,
                      @NonNull String downloadLink,
                      @NonNull String fileName,
                      @NonNull String imageState,
