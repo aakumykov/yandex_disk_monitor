@@ -162,7 +162,7 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<CloudItemImageInfo>> getItemsWithoutImageLiveData(int limit);
 
 //    @Query("SELECT * FROM cloud_items WHERE download_link == 'null' AND download_link_state IN ('IDLE','ERROR') LIMIT :limit")
-    @Query("SELECT * FROM cloud_items WHERE download_link_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE download_link_state IN ('IDLE','ERROR') AND download_link_error_count < " + ErrorLimitConfig.DOWNLOAD_LINK_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<CloudItemDownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
