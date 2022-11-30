@@ -49,7 +49,7 @@ public class ImageInfo {
         this.imageError = imageError;
     }
 
-    @Override
+    @Override @NonNull
     public String toString() {
         return "ImageInfo{" +
                 "id='" + id + '\'' +
