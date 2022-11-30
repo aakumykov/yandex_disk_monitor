@@ -20,4 +20,12 @@ public class SoundFileInfo {
         this.name = cloudItem.name;
         this.id = cloudItem.id;
     }
+
+    @Override @NonNull
+    public String toString() {
+        return "SoundFileInfo{" +
+                "name='" + name + '\'' +
+                ", id='" + id + '\'' +
+                '}';
+    }
 }
