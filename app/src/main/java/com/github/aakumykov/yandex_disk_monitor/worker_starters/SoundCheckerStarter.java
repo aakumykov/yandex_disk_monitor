@@ -6,7 +6,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundCheckerWorker;
 
@@ -20,9 +20,9 @@ public class SoundCheckerStarter {
         mWorkManager = workManager;
     }
 
-    public void checkSoundExists(CloudItemSoundFileInfo cloudItemSoundFileInfo) {
+    public void checkSoundExists(SoundFileInfo soundFileInfo) {
 
-        final String itemId = cloudItemSoundFileInfo.id;
+        final String itemId = soundFileInfo.id;
 
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConfig.ITEM_ID, itemId)

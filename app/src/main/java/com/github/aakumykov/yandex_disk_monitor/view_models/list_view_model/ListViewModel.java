@@ -19,10 +19,10 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -319,10 +319,10 @@ public class ListViewModel extends ViewModel {
 //            mImageDownloadingStarter.loadImageFor(cloudItemImageInfo);
     }
 
-    private void onSoundFileNeedingListChanged(List<CloudItemSoundFileInfo> list) {
-        for (CloudItemSoundFileInfo cloudItemSoundFileInfo : list) {
-//            mSoundDownloadingStarter.loadSoundFile(cloudItemSoundFileInfo);
-            mSoundCheckerStarter.checkSoundExists(cloudItemSoundFileInfo);
+    private void onSoundFileNeedingListChanged(List<SoundFileInfo> list) {
+        for (SoundFileInfo soundFileInfo : list) {
+//            mSoundDownloadingStarter.loadSoundFile(soundFileInfo);
+            mSoundCheckerStarter.checkSoundExists(soundFileInfo);
         }
     }
 

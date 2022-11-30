@@ -13,10 +13,10 @@ import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
@@ -234,7 +234,7 @@ public class CloudItemRepository {
         return mItemsDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
     }
 
-    public LiveData<List<CloudItemSoundFileInfo>> getSoundInfoNeedingItem() {
+    public LiveData<List<SoundFileInfo>> getSoundInfoNeedingItem() {
         return mItemsDAO.getItemWithoutSoundInfoLiveData(ConcurrencyConfig.SOUND_INFO_FETCHING_PARALLELISM);
     }
 

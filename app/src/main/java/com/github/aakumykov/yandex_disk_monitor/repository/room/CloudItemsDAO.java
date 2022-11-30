@@ -13,10 +13,10 @@ import com.github.aakumykov.yandex_disk_monitor.config.ErrorLimitConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 
 import java.util.List;
 
@@ -171,7 +171,7 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
-    public abstract LiveData<List<CloudItemSoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
+    public abstract LiveData<List<SoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
 
 
     @Query("SELECT * FROM cloud_items ORDER BY c_time DESC LIMIT 1")
