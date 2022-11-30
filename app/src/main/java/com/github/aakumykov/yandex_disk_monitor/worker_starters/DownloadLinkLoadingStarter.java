@@ -12,7 +12,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.DownloadLinkDownloadingWorker;
 
@@ -37,13 +37,13 @@ public class DownloadLinkLoadingStarter {
     }
 
 
-    public void getDownloadLinkFor(CloudItemDownloadLinkInfo cloudItemDownloadLinkInfo) {
+    public void getDownloadLinkFor(DownloadLinkInfo downloadLinkInfo) {
         getDownloadLink(
-                cloudItemDownloadLinkInfo.state,
-                cloudItemDownloadLinkInfo.id,
-                cloudItemDownloadLinkInfo.name,
-                cloudItemDownloadLinkInfo.resourceKey,
-                cloudItemDownloadLinkInfo.resourcePath
+                downloadLinkInfo.state,
+                downloadLinkInfo.id,
+                downloadLinkInfo.name,
+                downloadLinkInfo.resourceKey,
+                downloadLinkInfo.resourcePath
         );
     }
 

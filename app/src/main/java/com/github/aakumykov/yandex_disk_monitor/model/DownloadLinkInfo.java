@@ -6,7 +6,7 @@ import androidx.room.ColumnInfo;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 
-public class CloudItemDownloadLinkInfo {
+public class DownloadLinkInfo {
 
     @NonNull
     public final String name;
@@ -27,11 +27,11 @@ public class CloudItemDownloadLinkInfo {
     public final String resourcePath;
 
 
-    public CloudItemDownloadLinkInfo(@NonNull String name,
-                                     @NonNull String id,
-                                     @NonNull OpState state,
-                                     @NonNull String resourceKey,
-                                     @Nullable String resourcePath
+    public DownloadLinkInfo(@NonNull String name,
+                            @NonNull String id,
+                            @NonNull OpState state,
+                            @NonNull String resourceKey,
+                            @Nullable String resourcePath
     ) {
         this.name = name;
         this.id = id;
@@ -42,7 +42,7 @@ public class CloudItemDownloadLinkInfo {
 
     @NonNull @Override
     public String toString() {
-        return "CloudItemDownloadLinkInfo{" +
+        return "DownloadLinkInfo{" +
                 "name='" + name + '\'' +
                 ", id='" + id + '\'' +
                 ", state=" + state +
