@@ -1,14 +1,32 @@
 package com.github.aakumykov.yandex_disk_monitor.basics;
 
+import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
+import com.google.android.material.snackbar.BaseTransientBottomBar;
+import com.google.android.material.snackbar.Snackbar;
 
 public abstract class BasicFragment extends Fragment {
+
+    @Nullable
+    private Snackbar mSnackbar;
+
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        dismissSnackbar();
+    }
+
 
     protected ViewModelsFactory viewModelsFactory() {
         return ((App) requireActivity().getApplication()).getAppComponent().getViewModelsFactory();
@@ -24,5 +42,37 @@ public abstract class BasicFragment extends Fragment {
 
     protected void showLongToast(String text) {
         Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
+    }
+
+
+
+    protected void showErrorSnackbar(@NonNull View anchorView,
+                                       @NonNull String errorMsg, @Nullable Runnable action) {
+        showSnackbar(anchorView,
+                errorMsg,
+                action,
+                R.color.error_snackbar_text);
+    }
+
+    private void showSnackbar(@NonNull View anchorView,
+                                @NonNull String message,
+                                @Nullable Runnable action,
+                                @ColorRes int textColor
+    ) {
+        dismissSnackbar();
+
+        mSnackbar = Snackbar.make(anchorView, message, BaseTransientBottomBar.LENGTH_LONG)
+                .setTextColor(getResources().getColor(textColor));
+
+        if (null != action)
+                mSnackbar.setAction(R.string.one_more_time, v -> action.run());
+
+        mSnackbar.show();
+    }
+
+
+    private void dismissSnackbar() {
+//        if (null != mSnackbar)
+//            mSnackbar.dismiss();
     }
 }
