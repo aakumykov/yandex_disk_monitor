@@ -7,6 +7,7 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
+import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundDownloadingWorker;
 
 public class SoundDownloadingStarter {
@@ -30,6 +31,7 @@ public class SoundDownloadingStarter {
         final OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest
                 .Builder(SoundDownloadingWorker.class)
                 .setInputData(inputData)
+                .setConstraints(WorkerHelper.networkRequiredConstraint())
                 .addTag(SOUND_INFO_DOWNLOADING_TAG)
                 .build();
 

@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemDownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.DownloadLinkDownloadingWorker;
 
 public class DownloadLinkLoadingStarter {
@@ -71,6 +72,7 @@ public class DownloadLinkLoadingStarter {
         final OneTimeWorkRequest getDownloadLinkRequest = new OneTimeWorkRequest
                 .Builder(DownloadLinkDownloadingWorker.class)
                 .setInputData(inputData)
+                .setConstraints(WorkerHelper.networkRequiredConstraint())
                 .addTag(DOWNLOAD_LINK_GETTING_TAG)
                 .build();
 

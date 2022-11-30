@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundUploadingWorker;
 
 import java.io.File;
@@ -33,6 +34,7 @@ public class SoundUploadingStarter {
         final OneTimeWorkRequest soundFileUploadRequest = new OneTimeWorkRequest
                 .Builder(SoundUploadingWorker.class)
                 .setInputData(inputData)
+                .setConstraints(WorkerHelper.networkRequiredConstraint())
                 .addTag(SOUND_UPLOADING_TAG)
                 .build();
 

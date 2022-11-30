@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
+import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
 
 public class ImageDownloadingStarter {
@@ -56,6 +57,7 @@ public class ImageDownloadingStarter {
         final OneTimeWorkRequest oneTimeWorkRequest =
                 new OneTimeWorkRequest.Builder(ImageDownloadingWorker.class)
                         .setInputData(inputData)
+                        .setConstraints(WorkerHelper.networkRequiredConstraint())
                         .addTag(IMAGE_DOWNLOADING_TAG)
                         .build();
 

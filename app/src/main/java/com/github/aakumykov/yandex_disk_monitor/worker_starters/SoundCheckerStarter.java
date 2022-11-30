@@ -7,6 +7,7 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
+import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundCheckerWorker;
 
 public class SoundCheckerStarter {
@@ -30,6 +31,7 @@ public class SoundCheckerStarter {
         final OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest
                 .Builder(SoundCheckerWorker.class)
                 .setInputData(inputData)
+                .setConstraints(WorkerHelper.networkRequiredConstraint())
                 .addTag(WORKER_TAG)
                 .build();
 
