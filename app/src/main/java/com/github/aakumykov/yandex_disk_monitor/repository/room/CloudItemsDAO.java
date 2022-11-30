@@ -9,6 +9,7 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
+import com.github.aakumykov.yandex_disk_monitor.config.ErrorLimitConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -164,7 +165,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE download_link_state IN ('IDLE','ERROR') LIMIT :limit")
     public abstract LiveData<List<CloudItemDownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
-    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
