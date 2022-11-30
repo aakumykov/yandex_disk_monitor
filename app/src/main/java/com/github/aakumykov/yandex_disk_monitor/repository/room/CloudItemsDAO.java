@@ -112,7 +112,7 @@ public abstract class CloudItemsDAO {
         setDownloadLink(cloudItemName, null);
     }
 
-    @Query("UPDATE cloud_items SET download_link_error = :errorMessage WHERE name = :cloudItemName")
+    @Query("UPDATE cloud_items SET download_link_error = :errorMessage, download_link_error_count = download_link_error + 1 WHERE name = :cloudItemName")
     protected abstract void setDownloadLinkError(String cloudItemName, String errorMessage);
 
 
