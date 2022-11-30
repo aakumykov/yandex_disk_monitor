@@ -14,9 +14,9 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 
 import java.util.List;
 
@@ -168,7 +168,7 @@ public abstract class CloudItemsDAO {
     public abstract LiveData<List<DownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND preview_state IN ('IDLE','ERROR') AND preview_error_count < " + ErrorLimitConfig.PREVIEW_ERROR_LIMIT + " LIMIT :limit")
-    public abstract LiveData<List<CloudItemPreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
+    public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 AND sound_state IN ('UNKNOWN') LIMIT :limit")
     public abstract LiveData<List<CloudItemSoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);

@@ -6,7 +6,7 @@ import androidx.room.ColumnInfo;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 
-public class CloudItemPreviewInfo {
+public class PreviewInfo {
 
     @NonNull
     public final String name;
@@ -31,7 +31,7 @@ public class CloudItemPreviewInfo {
     public final String previewError;
 
 
-    public CloudItemPreviewInfo(@NonNull String name
+    public PreviewInfo(@NonNull String name
             , @NonNull String id
             , @NonNull OpState previewState
             , @Nullable String previewURL
@@ -48,7 +48,7 @@ public class CloudItemPreviewInfo {
 
     @NonNull @Override
     public String toString() {
-        return "CloudItemPreviewInfo{" +
+        return "PreviewInfo{" +
                 "name='" + name + '\'' +
                 ", previewState=" + previewState +
                 ", previewFilePath='" + previewFilePath + '\'' +

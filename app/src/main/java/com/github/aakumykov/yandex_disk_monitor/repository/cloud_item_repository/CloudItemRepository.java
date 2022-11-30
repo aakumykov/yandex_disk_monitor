@@ -14,9 +14,9 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
@@ -222,7 +222,7 @@ public class CloudItemRepository {
     }
 
 
-    public LiveData<List<CloudItemPreviewInfo>> getPreviewNeedingItems() {
+    public LiveData<List<PreviewInfo>> getPreviewNeedingItems() {
         return mItemsDAO.getItemsWithoutPreviewLiveData(ConcurrencyConfig.PREVIEW_DOWNLOADING_PARALLELISM);
     }
 

@@ -20,9 +20,9 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.ListingParams;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -304,9 +304,9 @@ public class ListViewModel extends ViewModel {
     }
 
 
-    private void onPreviewNeedingListChanged(List<CloudItemPreviewInfo> list) {
-        for (CloudItemPreviewInfo cloudItemPreviewInfo : list)
-            mPreviewDownloadStarter.loadPreviewFor(cloudItemPreviewInfo);
+    private void onPreviewNeedingListChanged(List<PreviewInfo> list) {
+        for (PreviewInfo previewInfo : list)
+            mPreviewDownloadStarter.loadPreviewFor(previewInfo);
     }
 
     private void onDownloadLinkNeedingListChanged(List<DownloadLinkInfo> list) {

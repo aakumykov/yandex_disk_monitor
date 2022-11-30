@@ -12,7 +12,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemPreviewInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.PreviewDownloadingWorker;
 
@@ -37,12 +37,12 @@ public class PreviewDownloadStarter {
         );
     }
 
-    public void loadPreviewFor(@NonNull CloudItemPreviewInfo cloudItemPreviewInfo) {
+    public void loadPreviewFor(@NonNull PreviewInfo previewInfo) {
         loadPreview(
-                cloudItemPreviewInfo.previewState,
-                cloudItemPreviewInfo.id,
-                cloudItemPreviewInfo.name,
-                cloudItemPreviewInfo.previewURL
+                previewInfo.previewState,
+                previewInfo.id,
+                previewInfo.name,
+                previewInfo.previewURL
         );
     }
 
