@@ -96,6 +96,9 @@ public class CloudItem {
     @ColumnInfo(name = "image_error")
     private String mImageError;
 
+    @ColumnInfo(name = "image_error_count")
+    private int mImageErrorCount;
+
 
     @NonNull
     @ColumnInfo(name = "sound_state")
@@ -289,5 +292,11 @@ public class CloudItem {
         mImageError = imageError;
     }
 
+    public int getImageErrorCount() {
+        return mImageErrorCount;
+    }
 
+    public void setImageErrorCount(int imageErrorCount) {
+        mImageErrorCount = imageErrorCount;
+    }
 }

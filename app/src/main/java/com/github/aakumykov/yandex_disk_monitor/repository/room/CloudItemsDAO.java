@@ -139,15 +139,19 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET image_file_path = :imageFilePath WHERE name = :cloudItemName")
     protected abstract void setImageFilePath(String cloudItemName, String imageFilePath);
 
-    @Transaction @Update
     public void markAsImageLoadingError(String cloudItemName, String errorMessage) {
-        setImageState(cloudItemName, OpState.ERROR);
-        setImageError(cloudItemName, errorMessage);
-        setImageFilePath(cloudItemName, null);
+        setImageError(cloudItemName, OpState.ERROR, errorMessage);
     }
 
-    @Query("UPDATE cloud_items SET image_error = :errorMessage WHERE name = :cloudItemName")
-    protected abstract void setImageError(String cloudItemName, String errorMessage);
+    @Query("UPDATE cloud_items SET " +
+            "image_state = :opState, " +
+            "image_error = :errorMessage, " +
+            "image_error_count = image_error_count + 1, " +
+            "image_file_path = null " +
+            "WHERE name = :cloudItemName")
+    protected abstract void setImageError(String cloudItemName,
+                                          OpState opState,
+                                          String errorMessage);
 
 
     @Deprecated
@@ -161,7 +165,12 @@ public abstract class CloudItemsDAO {
     public abstract Single<Integer> getItemsCountSingle();
 
 
-    @Query("SELECT name, id, download_link, file_name, image_state, image_file_path, image_error FROM cloud_items WHERE download_link != 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
+    @Query("SELECT name, id, download_link, file_name, image_state, image_file_path, image_error " +
+            "FROM cloud_items " +
+            "WHERE download_link != 'null' " +
+            "AND image_state IN ('IDLE','ERROR') " +
+            "AND image_error_count < " + ErrorLimitConfig.IMAGE_ERROR_LIMIT +
+            " LIMIT :limit")
     public abstract LiveData<List<ImageInfo>> getItemsWithoutImageLiveData(int limit);
 
     @Query("SELECT name, id, download_link_state, resource_key, resource_path FROM cloud_items WHERE is_dir = 0 AND download_link_state IN ('IDLE','ERROR') AND download_link_error_count < " + ErrorLimitConfig.DOWNLOAD_LINK_ERROR_LIMIT + " LIMIT :limit")
