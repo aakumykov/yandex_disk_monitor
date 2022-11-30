@@ -39,4 +39,15 @@ public class CloudItemDownloadLinkInfo {
         this.resourceKey = resourceKey;
         this.resourcePath = resourcePath;
     }
+
+    @NonNull @Override
+    public String toString() {
+        return "CloudItemDownloadLinkInfo{" +
+                "name='" + name + '\'' +
+                ", id='" + id + '\'' +
+                ", state=" + state +
+                ", resourceKey='" + resourceKey + '\'' +
+                ", resourcePath='" + resourcePath + '\'' +
+                '}';
+    }
 }
