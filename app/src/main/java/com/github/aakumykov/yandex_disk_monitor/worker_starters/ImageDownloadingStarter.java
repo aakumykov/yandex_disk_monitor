@@ -9,7 +9,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
 
@@ -36,11 +36,11 @@ public class ImageDownloadingStarter {
     }
 
 
-    public void loadImageFor(@NonNull CloudItemImageInfo cloudItemImageInfo) {
+    public void loadImageFor(@NonNull ImageInfo imageInfo) {
 
-        loadImage(cloudItemImageInfo.name,
-                cloudItemImageInfo.downloadLink,
-                cloudItemImageInfo.fileName);
+        loadImage(imageInfo.name,
+                imageInfo.downloadLink,
+                imageInfo.fileName);
     }
 
 

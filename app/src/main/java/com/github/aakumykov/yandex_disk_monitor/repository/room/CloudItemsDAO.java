@@ -13,9 +13,9 @@ import com.github.aakumykov.yandex_disk_monitor.config.ErrorLimitConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItemImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItemSoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
+import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 
 import java.util.List;
@@ -162,7 +162,7 @@ public abstract class CloudItemsDAO {
 
 
     @Query("SELECT * FROM cloud_items WHERE download_link != 'null' AND image_state IN ('IDLE','ERROR') LIMIT :limit")
-    public abstract LiveData<List<CloudItemImageInfo>> getItemsWithoutImageLiveData(int limit);
+    public abstract LiveData<List<ImageInfo>> getItemsWithoutImageLiveData(int limit);
 
     @Query("SELECT name, id, download_link_state, resource_key, resource_path FROM cloud_items WHERE is_dir = 0 AND download_link_state IN ('IDLE','ERROR') AND download_link_error_count < " + ErrorLimitConfig.DOWNLOAD_LINK_ERROR_LIMIT + " LIMIT :limit")
     public abstract LiveData<List<DownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);

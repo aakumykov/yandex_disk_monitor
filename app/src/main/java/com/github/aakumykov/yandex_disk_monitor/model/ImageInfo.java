@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 
-public class CloudItemImageInfo {
+public class ImageInfo {
 
     @NonNull
     public final String id;
@@ -33,13 +33,13 @@ public class CloudItemImageInfo {
     public final String imageError;
 
 
-    public CloudItemImageInfo(@NonNull String id,
-                              @NonNull String name,
-                              @NonNull String downloadLink,
-                              @NonNull String fileName,
-                              @NonNull String imageState,
-                              @Nullable String imageFilePath,
-                              @Nullable String imageError) {
+    public ImageInfo(@NonNull String id,
+                     @NonNull String name,
+                     @NonNull String downloadLink,
+                     @NonNull String fileName,
+                     @NonNull String imageState,
+                     @Nullable String imageFilePath,
+                     @Nullable String imageError) {
         this.id = id;
         this.name = name;
         this.downloadLink = downloadLink;
@@ -51,7 +51,7 @@ public class CloudItemImageInfo {
 
     @Override
     public String toString() {
-        return "CloudItemImageInfo{" +
+        return "ImageInfo{" +
                 "id='" + id + '\'' +
                 ", name='" + name + '\'' +
                 ", imageState='" + imageState + '\'' +
