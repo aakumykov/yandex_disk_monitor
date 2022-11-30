@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor;
+package com.github.aakumykov.yandex_disk_monitor.repository.time;
 
 import static android.content.Context.MODE_PRIVATE;
 

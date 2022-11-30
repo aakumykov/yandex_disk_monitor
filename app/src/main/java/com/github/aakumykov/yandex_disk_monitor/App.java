@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.DaggerAppComponent;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.repository.time.SharedPrefsTimeRepository;
 
 import java.io.File;
 
