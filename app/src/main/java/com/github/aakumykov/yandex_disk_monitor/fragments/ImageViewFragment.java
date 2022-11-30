@@ -16,9 +16,8 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PicassoLoadImageCallback;
-import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
@@ -36,6 +35,7 @@ public class ImageViewFragment extends BasicFragment {
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
     private String mImageURL;
+    private String mCurrentItemId;
 
 
     public static ImageViewFragment create() {
@@ -46,14 +46,16 @@ public class ImageViewFragment extends BasicFragment {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(getViewModelStore(),
-                App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewViewModel.class);
+        mViewModel = new ViewModelProvider(getViewModelStore(), App.getAppComponentStatic().getViewModelsFactory()).get(ImageViewViewModel.class);
 
-        mViewModel.getCloudItemLiveData().observe(getViewLifecycleOwner(), this::onCloudItemChanged);
+        mViewModel.getSoundURLLiveData().observe(getViewLifecycleOwner(), this::onSoundURL);
+        mViewModel.getSoundErrorMessageLiveData().observe(getViewLifecycleOwner(), this::onSoundErrorMessage);
+
 
         mViewBinding = FragmentImageViewBinding.inflate(inflater, container, false);
 
         mNavigator = (Navigator) requireActivity();
+
 
         return mViewBinding.getRoot();
     }
@@ -71,29 +73,14 @@ public class ImageViewFragment extends BasicFragment {
 
         Bundle arguments = getArguments();
         if (null != arguments) {
-            final String itemId = arguments.getString(ITEM_ID, null);
-            final String imageURL = arguments.getString(IMAGE_URL);
+            mCurrentItemId = arguments.getString(ITEM_ID, null);
+            mImageURL = arguments.getString(IMAGE_URL);
 
-            displayImage(imageURL);
-
-            mViewModel.startWork(itemId);
+            loadAndShowImage();
+            loadSound();
         }
     }
 
-
-    private void displayImage(@Nullable String imageURL) {
-
-        if (null == imageURL) {
-            showToast(R.string.FRAGMENT_VIEW_no_image_url);
-            Log.e(TAG, "There is no image url.");
-            mNavigator.goBack();
-            return;
-        }
-
-        mImageURL = imageURL;
-
-        loadAndShowImage();
-    }
 
     private void loadAndShowImage() {
 
@@ -116,28 +103,29 @@ public class ImageViewFragment extends BasicFragment {
                         mViewBinding.imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
                         mViewBinding.imageView.setVisibility(View.VISIBLE);
 
-                        showError(ExceptionUtils.getErrorMessage(e));
+                        showLoadingError(ExceptionUtils.getErrorMessage(e), () -> loadAndShowImage());
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
                 });
     }
 
-
-    private void onCloudItemChanged(CloudItem cloudItem) {
-
-        if (null == cloudItem) {
-            Log.e(TAG, "CloudItem is null");
-            showToast(R.string.error);
-            return;
-        }
-
-        SoundStateHelper.displaySoundState(cloudItem.getSoundState(), mViewBinding.soundView);
+    private void loadSound() {
+        mViewModel.startWork(mCurrentItemId);
     }
 
-    private void showError(String errorMessage) {
+
+    private void onSoundURL(String soundURL) {
+
+    }
+
+    private void onSoundErrorMessage(TextMessage textMessage) {
+        showLoadingError(textMessage.getText(requireContext()), this::loadSound);
+    }
+
+    private void showLoadingError(String errorMessage, Runnable tryAgainAction) {
         Snackbar.make(mViewBinding.getRoot(), errorMessage, BaseTransientBottomBar.LENGTH_INDEFINITE)
                 .setTextColor(getResources().getColor(R.color.image_view_error_snackbar_text))
-                .setAction(R.string.one_more_time, v -> loadAndShowImage())
+                .setAction(R.string.one_more_time, v -> tryAgainAction.run())
                 .show();
     }
 }

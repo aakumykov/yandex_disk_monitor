@@ -94,5 +94,7 @@
     <string name="description_image_view_sound_icon">Состояние звука</string>
     <string name="FRAGMENT_VIEW_no_image_url">Нет ссылки на изображение</string>
     <string name="one_more_time">Ещё раз</string>
+    <string name="error_there_is_no_item_id">Отсутствует id элемента</string>
+    <string name="error_there_is_no_item">Элемент не найден</string>
 
 </resources>

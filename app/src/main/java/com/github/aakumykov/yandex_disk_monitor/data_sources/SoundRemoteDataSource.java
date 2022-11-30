@@ -42,14 +42,14 @@ public class SoundRemoteDataSource {
 
 
     public boolean fileExists(String itemId) throws BadResponseException, IOException {
-        final String filePath = getFilePathForDownloading(itemId);
+        final String filePath = filePathForDownloading(itemId);
         return fileExists(mResourceKey, filePath);
     }
 
 
     public File getSoundFile(@NonNull String cloudItemId, @NonNull File targetFile) throws BadResponseException, IOException {
 
-        final String filePath = getFilePathForDownloading(cloudItemId);
+        final String filePath = filePathForDownloading(cloudItemId);
 
         checkNotNull(targetFile);
         checkNotNull(filePath);
@@ -62,6 +62,9 @@ public class SoundRemoteDataSource {
         return targetFile;
     }
 
+    public String getSoundDownloadingURL(String itemId)  throws BadResponseException, IOException {
+        return mYandexDiskFileDownloader.getDownloadLink(mResourceKey, filePathForDownloading(itemId));
+    }
 
     public void putSoundFile(@NonNull String authToken,
                              @NonNull String cloudItemId,
@@ -76,7 +79,9 @@ public class SoundRemoteDataSource {
                 remoteDirName, remoteFileName, overwriteIfExists);
     }
 
-    String getFilePathForDownloading(String cloudItemId) {
+
+
+    private String filePathForDownloading(String cloudItemId) {
         // Путь должен начинаться с "/"
         return FilesystemConfig.DIRECTORY_SEPARATOR + DirsConfig.SOUND_DIR_NAME +
                 FilesystemConfig.DIRECTORY_SEPARATOR + itemId2fileName(cloudItemId);
@@ -89,7 +94,6 @@ public class SoundRemoteDataSource {
     private String itemId2fileName(String itemId) {
         return itemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
     }
-
 
     private boolean fileExists(String resourceKey, String remoteSoundFilePath) throws IOException, BadResponseException {
         return mYandexDiskFileChecker.fileExists(resourceKey, remoteSoundFilePath);

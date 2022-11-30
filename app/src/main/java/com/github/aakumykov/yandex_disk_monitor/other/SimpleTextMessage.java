@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 public class SimpleTextMessage implements TextMessage {
 
@@ -25,6 +26,10 @@ public class SimpleTextMessage implements TextMessage {
         mStringRes = 0;
         mString = string;
         mFormatArguments = null;
+    }
+
+    public SimpleTextMessage(Throwable throwable) {
+        this(ExceptionUtils.getErrorMessage(throwable));
     }
 
     public SimpleTextMessage(@StringRes int stringRes, Object... formatArguments) {
