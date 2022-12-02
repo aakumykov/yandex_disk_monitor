@@ -35,7 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
@@ -487,11 +487,11 @@ public class MainActivity
     private void displayImage(CloudItem cloudItem) {
 
         Bundle arguments = new Bundle();
-        arguments.putString(ImageViewFragment.ITEM_ID, cloudItem.id);
+        arguments.putString(ImageViewFragment2.ITEM_ID, cloudItem.id);
 //        arguments.putString(ImageViewFragment.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
-        arguments.putString(ImageViewFragment.IMAGE_URL, cloudItem.getDownloadLink());
+//        arguments.putString(ImageViewFragment.IMAGE_URL, cloudItem.getDownloadLink());
 
-        ImageViewFragment fragment = ImageViewFragment.create();
+        ImageViewFragment2 fragment = ImageViewFragment2.create();
         fragment.setArguments(arguments);
 
         loadFragment(fragment);
