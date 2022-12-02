@@ -9,32 +9,133 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateError;
+import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateSuccess;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVM2;
+import com.squareup.picasso.Callback;
+import com.squareup.picasso.MemoryPolicy;
+import com.squareup.picasso.Picasso;
 
 public class ImageViewFragment2 extends BasicFragment {
 
-    private FragmentImageViewBinding mBinding;
+    public static final String ITEM_ID = "ITEM_ID";
+    private FragmentImageView2Binding mBinding;
     private ImageViewVM2 mViewModel;
+    private Navigator mNavigator;
+
+    public static ImageViewFragment2 create() {
+        return new ImageViewFragment2();
+    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
+
+        mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
+        mNavigator = (Navigator) requireActivity();
+
         prepareAndSubscribeToViewModel();
+
+        if (null == savedInstanceState)
+            startWork();
+
         return mBinding.getRoot();
     }
 
-    private void prepareAndSubscribeToViewModel() {
-        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
+    private void startWork() {
+        Bundle arguments = getArguments();
 
-//        mViewModel.getImageLiveData()
-//        mViewModel.getSoundLiveData()
+        if (null == arguments) {
+            showToast(R.string.error_there_is_no_item_id);
+            mNavigator.goBack();
+            return;
+        }
+
+        String itemId = arguments.getString(ITEM_ID);
+        if (null == itemId) {
+            showToast(R.string.error_there_item_id_is_null);
+            return;
+        }
+
+        mViewModel.startWork(itemId);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
+    }
+
+    private void prepareAndSubscribeToViewModel() {
+        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
+
+        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+    }
+
+    private void onImageStateChanged(AbstractState imageState) {
+
+        switch (imageState.getOpState()) {
+            case IDLE:
+            case BUSY:
+                hideImage();
+                hideImageError();
+                showImageProgressBar();
+                break;
+            case SUCCESS:
+                hideImageProgressBar();
+                showImage((ImageStateSuccess) imageState);
+                break;
+            case ERROR:
+                hideImageProgressBar();
+                showImageError((ImageStateError) imageState);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(imageState.getOpState());
+        }
+    }
+
+
+
+    private void showImage(ImageStateSuccess imageStateSuccess) {
+        Picasso.get().load(imageStateSuccess.getFilePath())
+                .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
+                .into(mBinding.imageView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+
+                    }
+                });
+    }
+
+    private void hideImage() {
+        mBinding.imageView.setVisibility(View.GONE);
+    }
+
+
+    private void showImageError(ImageStateError imageStateError) {
+        showErrorSnackbar(mBinding.getRoot(), imageStateError.getErrorMessage(), null);
+    }
+
+    private void hideImageError() {
+        hideSnackbar();
+    }
+
+
+    private void showImageProgressBar() {
+        mBinding.imageProgressBar.setVisibility(View.VISIBLE);
+    }
+
+    private void hideImageProgressBar() {
+        mBinding.imageProgressBar.setVisibility(View.GONE);
     }
 }
