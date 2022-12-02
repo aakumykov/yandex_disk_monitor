@@ -24,7 +24,7 @@ public abstract class BasicFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        dismissSnackbar();
+        hideSnackbar();
     }
 
 
@@ -59,7 +59,7 @@ public abstract class BasicFragment extends Fragment {
                                 @Nullable Runnable action,
                                 @ColorRes int textColor
     ) {
-        dismissSnackbar();
+        hideSnackbar();
 
         mSnackbar = Snackbar.make(anchorView, message, BaseTransientBottomBar.LENGTH_LONG)
                 .setTextColor(getResources().getColor(textColor));
@@ -71,8 +71,8 @@ public abstract class BasicFragment extends Fragment {
     }
 
 
-    private void dismissSnackbar() {
-//        if (null != mSnackbar)
-//            mSnackbar.dismiss();
+    protected void hideSnackbar() {
+        if (null != mSnackbar)
+            mSnackbar.dismiss();
     }
 }
