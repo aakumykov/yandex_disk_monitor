@@ -7,14 +7,15 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
-import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateError;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateSuccess;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVM2;
@@ -28,6 +29,7 @@ public class ImageViewFragment2 extends BasicFragment {
     private FragmentImageView2Binding mBinding;
     private ImageViewVM2 mViewModel;
     private Navigator mNavigator;
+    private HumorActionGenerator mHumorActionGenerator;
 
     public static ImageViewFragment2 create() {
         return new ImageViewFragment2();
@@ -38,6 +40,8 @@ public class ImageViewFragment2 extends BasicFragment {
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
         mNavigator = (Navigator) requireActivity();
+
+        mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
         prepareAndSubscribeToViewModel();
 
@@ -74,32 +78,52 @@ public class ImageViewFragment2 extends BasicFragment {
     private void prepareAndSubscribeToViewModel() {
         mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
 
-        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onNewImageState);
     }
 
-    private void onImageStateChanged(AbstractState imageState) {
+
+
+    private void onNewImageState(AbstractState imageState) {
 
         switch (imageState.getOpState()) {
             case IDLE:
-            case BUSY:
                 hideImage();
-                hideImageError();
+                hideImageProgressBar();
+
+                showImageMessage(R.string.FRAGMENT_VIEW_nothing_happens);
+                showImageActionButton(R.string.FRAGMENT_VIEW_do_anything, this::showHumorActionToast);
+                break;
+
+            case BUSY:
+                hideImageMessage();
+                hideImageActionButton();
+
                 showImageProgressBar();
                 break;
+
             case SUCCESS:
                 hideImageProgressBar();
+                hideImageMessage();
+                hideImageActionButton();
+
                 showImage((ImageStateSuccess) imageState);
                 break;
+
             case ERROR:
                 hideImageProgressBar();
-                showImageError((ImageStateError) imageState);
+
+                showImageMessage(R.string.error_loading_image);
+                showImageActionButton(R.string.try_again, this::reloadImage);
                 break;
+
             default:
                 EnumUtils.throwUnknownValue(imageState.getOpState());
         }
     }
 
+    private void reloadImage() {
 
+    }
 
     private void showImage(ImageStateSuccess imageStateSuccess) {
         Picasso.get().load(imageStateSuccess.getFilePath())
@@ -122,13 +146,13 @@ public class ImageViewFragment2 extends BasicFragment {
     }
 
 
-    private void showImageError(ImageStateError imageStateError) {
+    /*private void showImageError(ImageStateError imageStateError) {
         showErrorSnackbar(mBinding.getRoot(), imageStateError.getErrorMessage(), null);
     }
 
     private void hideImageError() {
         hideSnackbar();
-    }
+    }*/
 
 
     private void showImageProgressBar() {
@@ -137,5 +161,33 @@ public class ImageViewFragment2 extends BasicFragment {
 
     private void hideImageProgressBar() {
         mBinding.imageProgressBar.setVisibility(View.GONE);
+    }
+
+
+    private void showImageActionButton(@StringRes int textStringRes, @NonNull Runnable action) {
+        mBinding.imageActionButton.setText(textStringRes);
+        mBinding.imageActionButton.setOnClickListener(v -> action.run());
+        mBinding.imageActionButton.setVisibility(View.VISIBLE);
+    }
+
+    private void hideImageActionButton() {
+        mBinding.imageActionButton.setText(null);
+        mBinding.imageActionButton.setOnClickListener(null);
+        mBinding.imageActionButton.setVisibility(View.GONE);
+    }
+
+
+    private void showImageMessage(@StringRes int strRes) {
+        mBinding.imageMessage.setText(strRes);
+        mBinding.imageMessage.setVisibility(View.VISIBLE);
+    }
+
+    private void hideImageMessage() {
+        mBinding.imageMessage.setText(null);
+        mBinding.imageMessage.setVisibility(View.GONE);
+    }
+
+    private void showHumorActionToast() {
+        showToast(mHumorActionGenerator.getRandomMessage());
     }
 }

@@ -59,7 +59,7 @@ public class App extends Application {
 
     private void prepareCacheDirs() {
         createCacheDirIfNotExists(DirsConfig.PREVIEW_DIR_NAME);
-        createCacheDirIfNotExists(DirsConfig.IMAGE_DIR_NAME);
+        createCacheDirIfNotExists(DirsConfig.IMAGES_DIR_NAME);
     }
 
     private void saveLaunchTime() {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="humor_actions">
+        <item>Ракета на Марс запущена</item>
+        <item>Третья ГЭС на Оби заработала</item>
+        <item>Хомяк поглажен</item>
+        <item>Корм свиньям задан</item>
+    </string-array>
+</resources>
