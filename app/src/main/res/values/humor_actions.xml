@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="humor_actions">
-        <item>Ракета на Марс запущена</item>
-        <item>Третья ГЭС на Оби заработала</item>
-        <item>Хомяк поглажен</item>
-        <item>Корм свиньям задан</item>
+        <item>Вы отправили ракету на Марс</item>
+        <item>Запустили третью ГЭС на Оби</item>
+        <item>Погладили хомяка</item>
+        <item>Вы задали корм свиньям</item>
+        <item>Трактор поехал</item>
+        <item>Чайки поздоровались</item>
+        <item>Жук, наконец, пришёл</item>
+        <item>Интернет закрылся на обед</item>
     </string-array>
 </resources>
