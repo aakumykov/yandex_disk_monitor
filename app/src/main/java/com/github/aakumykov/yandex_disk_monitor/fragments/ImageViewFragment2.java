@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateSuccess;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
@@ -23,7 +24,7 @@ import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
 
-public class ImageViewFragment2 extends BasicFragment {
+public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle {
 
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
@@ -189,5 +190,10 @@ public class ImageViewFragment2 extends BasicFragment {
 
     private void showHumorActionToast() {
         showToast(mHumorActionGenerator.getRandomMessage());
+    }
+
+    @Override
+    public String getTitle() {
+        return getString(R.string.FRAGMENT_VIEW_page_title);
     }
 }
