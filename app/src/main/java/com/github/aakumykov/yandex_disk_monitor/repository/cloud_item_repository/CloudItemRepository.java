@@ -285,4 +285,8 @@ public class CloudItemRepository {
     public void markAsSoundCheckingError(String itemId, String errorMessage) {
         mItemsDAO.markAsSoundCheckingError(itemId, errorMessage);
     }
+
+    public LiveData<CloudItem> getItemAsLiveData(String itemId) {
+        return mItemsDAO.getItemAsLiveData(itemId);
+    }
 }

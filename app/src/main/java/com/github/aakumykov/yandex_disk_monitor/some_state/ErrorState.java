@@ -1,23 +1,18 @@
 package com.github.aakumykov.yandex_disk_monitor.some_state;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 
 public abstract class ErrorState extends AbstractState {
 
-    private final Throwable mError;
+    private final TextMessage mErrorMessage;
 
-    public ErrorState(Throwable error) {
+    public ErrorState(TextMessage errorMessage) {
         super(OpState.ERROR);
-        mError = error;
+        mErrorMessage = errorMessage;
     }
 
-    public Throwable getError() {
-        return mError;
+    public TextMessage getErrorMessage() {
+        return mErrorMessage;
     }
-
-    public String getErrorMessage() {
-        return ExceptionUtils.getErrorMessage(mError);
-    }
-
 }

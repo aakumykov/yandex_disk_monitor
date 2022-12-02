@@ -50,4 +50,9 @@ public abstract class BasicFileRepository  {
         checkNotNull(fileName);
         return new File(mRootDir, fileName);
     }
+
+    public boolean hasFile(@NonNull String fileName) {
+        checkNotNull(fileName);
+        return fileFor(fileName).exists();
+    }
 }

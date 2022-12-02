@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
-import com.github.aakumykov.yandex_disk_monitor.image_state.ImageStateSuccess;
+import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
@@ -55,15 +55,12 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     private void startWork() {
         Bundle arguments = getArguments();
 
-        if (null == arguments) {
-            showToast(R.string.error_there_is_no_item_id);
-            mNavigator.goBack();
-            return;
-        }
+        if (null == arguments)
+            throw new IllegalArgumentException("Fragment arguments is null");
 
         String itemId = arguments.getString(ITEM_ID);
         if (null == itemId) {
-            showToast(R.string.error_there_item_id_is_null);
+            showToast(R.string.error_there_is_no_item_id);
             return;
         }
 
@@ -107,7 +104,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
                 hideImageMessage();
                 hideImageActionButton();
 
-                showImage((ImageStateSuccess) imageState);
+                showImage((SuccessImageState) imageState);
                 break;
 
             case ERROR:
@@ -126,8 +123,8 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
 
     }
 
-    private void showImage(ImageStateSuccess imageStateSuccess) {
-        Picasso.get().load(imageStateSuccess.getFilePath())
+    private void showImage(SuccessImageState successImageState) {
+        Picasso.get().load(successImageState.getFilePath())
                 .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                 .into(mBinding.imageView, new Callback() {
                     @Override
@@ -147,7 +144,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
 
-    /*private void showImageError(ImageStateError imageStateError) {
+    /*private void showImageError(ErrorImageState imageStateError) {
         showErrorSnackbar(mBinding.getRoot(), imageStateError.getErrorMessage(), null);
     }
 

@@ -279,4 +279,7 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET sound_error = null, sound_error_count = 0 WHERE id = :itemId")
     protected abstract void clearSoundError(String itemId);
+
+    @Query("SELECT * FROM cloud_items WHERE id = :itemId")
+    public abstract LiveData<CloudItem> getItemAsLiveData(String itemId);
 }
