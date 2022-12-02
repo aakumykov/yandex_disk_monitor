@@ -38,7 +38,7 @@ public class NewItemsFragment extends ListFragment {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        mViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
+        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 

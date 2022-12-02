@@ -56,7 +56,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
+        mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
 
 /*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
             @Override

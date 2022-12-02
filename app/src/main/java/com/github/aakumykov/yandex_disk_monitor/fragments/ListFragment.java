@@ -57,11 +57,11 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding = FragmentListBinding.inflate(inflater, container, false);
 
-        mListViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ListViewModel.class);
+        mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
 
-        mRecorderViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(RecorderViewModel.class);
+        mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
 
         mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 

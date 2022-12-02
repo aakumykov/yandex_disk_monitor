@@ -28,7 +28,7 @@ public abstract class BasicFragment extends Fragment {
     }
 
 
-    protected ViewModelsFactory viewModelsFactory() {
+    protected ViewModelsFactory daggerViewModelsFactory() {
         return ((App) requireActivity().getApplication()).getAppComponent().getViewModelsFactory();
     }
 

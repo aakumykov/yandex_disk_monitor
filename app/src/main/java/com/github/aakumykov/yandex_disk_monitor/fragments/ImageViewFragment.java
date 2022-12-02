@@ -49,7 +49,7 @@ public class ImageViewFragment extends BasicFragment
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mViewModel = new ViewModelProvider(getViewModelStore(), viewModelsFactory()).get(ImageViewViewModel.class);
+        mViewModel = new ViewModelProvider(getViewModelStore(), daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getSoundURLLiveData().observe(getViewLifecycleOwner(), this::onSoundURL);
         mViewModel.getSoundErrorMessageLiveData().observe(getViewLifecycleOwner(), this::onSoundErrorMessage);

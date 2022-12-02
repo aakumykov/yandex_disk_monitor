@@ -26,7 +26,7 @@ public class ImageViewFragment2 extends BasicFragment {
     }
 
     private void prepareAndSubscribeToViewModel() {
-        mViewModel = new ViewModelProvider(requireActivity(), viewModelsFactory()).get(ImageViewVM2.class);
+        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
 
 //        mViewModel.getImageLiveData()
 //        mViewModel.getSoundLiveData()
