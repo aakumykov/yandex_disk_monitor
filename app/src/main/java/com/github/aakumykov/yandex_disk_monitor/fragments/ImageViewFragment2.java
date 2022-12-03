@@ -41,9 +41,10 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
         mNavigator = (Navigator) requireActivity();
+
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
-        prepareViewModel();
+        prepareAndSubscribeToViewModel();
 
         if (null == savedInstanceState)
             startWork();
@@ -63,8 +64,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
             return;
         }
 
-        setIdToViewModel(itemId);
-        subscribeToViewModel();
+        mViewModel.startWork(itemId);
     }
 
     @Override
@@ -73,15 +73,9 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
         mBinding = null;
     }
 
-    private void prepareViewModel() {
+    private void prepareAndSubscribeToViewModel() {
         mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
-    }
 
-    private void setIdToViewModel(String itemId) {
-        mViewModel.setItemId(itemId);
-    }
-
-    private void subscribeToViewModel() {
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onNewImageState);
     }
 

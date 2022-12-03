@@ -1,96 +1,54 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
-import androidx.arch.core.util.Function;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Transformations;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
-import com.github.aakumykov.yandex_disk_monitor.image_state.IdleImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 
+import java.io.File;
+
 public class ImageViewVM2 extends ViewModel {
 
     private static final String TAG = ImageViewVM2.class.getSimpleName();
+    private final ImageFileRepository mImageFileRepository;
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
+    private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private LiveData<CloudItem> mItemLiveData;
-    private LiveData<AbstractState> mImageStateVirtualLiveData;
 
 
     public ImageViewVM2(CloudItemRepository cloudItemRepository, ImageDownloadingStarter imageDownloadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
+        mImageFileRepository = new ImageFileRepository(new File(DirsConfig.IMAGES_DIR_NAME));
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
+        mItemLiveData.removeObserver(this::onCloudItemChanged);
     }
 
     public void startWork(String itemId) {
+        setImageState(new BusyImageState());
 
-        // Подписываюсь на CloudItem из репозитория
         mItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
 
-        // Формирую "виртуальный" статус картинки как совокупность статусов собственно
-        // изображения и ссылки на загрузку изображения.
-        mImageStateVirtualLiveData = Transformations.map(mItemLiveData, new Function<CloudItem, AbstractState>() {
-            @Override
-            public AbstractState apply(CloudItem cloudItem) {
-                if (OpState.IDLE.equals(cloudItem.getImageState()))
-                    return downloadLinkState2abstractState(cloudItem);
-                else
-                    return imageState2abstractState(cloudItem);
-            }
-        });
+        mItemLiveData.observeForever(this::onCloudItemChanged);
     }
 
-    private AbstractState downloadLinkState2abstractState(CloudItem cloudItem) {
-
-        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
-
-        switch (downloadLinkState) {
-            case IDLE:
-                return new IdleImageState();
-            case BUSY:
-                return new BusyImageState();
-            case SUCCESS:
-                // FIXME: здесб запускать загрузку изображения...
-                return new SuccessImageState(cloudItem.getImageFilePath());
-            case ERROR:
-                return new ErrorImageState(cloudItem.getDownloadLinkError());
-            default:
-                throw new EnumUtils.UnknownValueException(downloadLinkState);
-        }
-    }
-
-    private AbstractState imageState2abstractState(CloudItem cloudItem) {
-
-        final OpState imageOpState = cloudItem.getImageState();
-
-        switch (imageOpState) {
-            case IDLE:
-                return new IdleImageState();
-            case BUSY:
-                return new BusyImageState();
-            case SUCCESS:
-                return new SuccessImageState(cloudItem.getImageFilePath());
-            case ERROR:
-                return new ErrorImageState(cloudItem.getDownloadLinkError());
-            default:
-                throw new EnumUtils.UnknownValueException(imageOpState);
-        }
-    }
-
-/*
     private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
 
         if (null == cloudItem) {
@@ -116,7 +74,6 @@ public class ImageViewVM2 extends ViewModel {
         }
 
     }
-*/
 
     private void startLoadingImage(CloudItem cloudItem) {
         mImageDownloadingStarter.loadImageFor(cloudItem);
@@ -124,10 +81,10 @@ public class ImageViewVM2 extends ViewModel {
 
 
     public LiveData<AbstractState> getImageState() {
-        return mImageStateVirtualLiveData;
+        return mImageStateMutableLiveData;
     }
 
-    public void setItemId(String itemId) {
-
+    private void setImageState(AbstractState state) {
+        mImageStateMutableLiveData.setValue(state);
     }
 }
