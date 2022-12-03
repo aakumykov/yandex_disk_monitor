@@ -76,7 +76,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
         final long fetchTime = new Date().getTime();
 
-        final String id = hashFromNameAndCreationTime(resource);
+        final String id = hashFromName(resource);
 
         final String fileName = resource.getName();
 
@@ -95,8 +95,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     }
 
     @NonNull @Override
-    public String hashFromNameAndCreationTime(@NonNull Resource resource) {
-        return MD5.hash(resource.getName() + resource.getCreated());
+    public String hashFromName(@NonNull Resource resource) {
+        return MD5.hash(resource.getName());
     }
 
 
