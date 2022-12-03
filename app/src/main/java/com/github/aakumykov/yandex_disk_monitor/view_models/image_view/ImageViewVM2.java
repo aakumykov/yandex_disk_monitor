@@ -6,33 +6,35 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
-
-import java.io.File;
 
 public class ImageViewVM2 extends ViewModel {
 
     private static final String TAG = ImageViewVM2.class.getSimpleName();
-    private final ImageFileRepository mImageFileRepository;
+
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
-    private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+
     private LiveData<CloudItem> mItemLiveData;
+    private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
 
 
-    public ImageViewVM2(CloudItemRepository cloudItemRepository, ImageDownloadingStarter imageDownloadingStarter) {
+    public ImageViewVM2(CloudItemRepository cloudItemRepository,
+                        ImageDownloadingStarter imageDownloadingStarter,
+                        DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
-        mImageFileRepository = new ImageFileRepository(new File(DirsConfig.IMAGES_DIR_NAME));
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
     }
 
     @Override
@@ -42,7 +44,8 @@ public class ImageViewVM2 extends ViewModel {
     }
 
     public void startWork(String itemId) {
-        setImageState(new BusyImageState());
+
+//        setImageState(new BusyImageState());
 
         mItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
 
@@ -56,27 +59,55 @@ public class ImageViewVM2 extends ViewModel {
             return;
         }
 
-        switch (cloudItem.getImageState()) {
+        processImageState(cloudItem);
+    }
+
+    private void processImageState(CloudItem cloudItem) {
+        final OpState imageState = cloudItem.getImageState();
+        switch (imageState) {
             case SUCCESS:
                 setImageState(new SuccessImageState(cloudItem.getImageFilePath()));
                 break;
             case BUSY:
                 setImageState(new BusyImageState());
                 break;
-            case IDLE:
-                startLoadingImage(cloudItem);
-                break;
             case ERROR:
                 setImageState(new ErrorImageState(cloudItem.getImageError()));
                 break;
+            case IDLE:
+                processDownloadLinkState(cloudItem);
+                break;
             default:
-                EnumUtils.throwUnknownValue(cloudItem.getImageState());
+                EnumUtils.throwUnknownValue(imageState);
         }
+    }
 
+    private void processDownloadLinkState(CloudItem cloudItem) {
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        switch (downloadLinkState) {
+            case IDLE:
+                startGettingDownloadLink(cloudItem);
+                break;
+            case SUCCESS:
+                startLoadingImage(cloudItem);
+                break;
+            case BUSY:
+                setImageState(new BusyImageState());
+                break;
+            case ERROR:
+                setImageState(new ErrorImageState(cloudItem.getDownloadLinkError()));
+                break;
+            default:
+                EnumUtils.throwUnknownValue(downloadLinkState);
+        }
     }
 
     private void startLoadingImage(CloudItem cloudItem) {
         mImageDownloadingStarter.loadImageFor(cloudItem);
+    }
+
+    private void startGettingDownloadLink(CloudItem cloudItem) {
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
     }
 
 

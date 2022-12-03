@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -20,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVM2;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
@@ -76,42 +78,39 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     private void prepareAndSubscribeToViewModel() {
         mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
 
-        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onNewImageState);
+        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
     }
 
 
 
-    private void onNewImageState(AbstractState imageState) {
+    private void onImageStateChanged(AbstractState imageState) {
 
         switch (imageState.getOpState()) {
             case IDLE:
-                hideImage();
-                hideImageProgressBar();
+                hideImageError();
 
-                showImageMessage(R.string.FRAGMENT_VIEW_nothing_happens);
-                showImageActionButton(R.string.FRAGMENT_VIEW_do_anything, this::showHumorActionToast);
+                showImageIcon(R.drawable.ic_poker_face);
+                showImageErrorMessage(R.string.FRAGMENT_VIEW_nothing_happens);
+                showImageActionButton(R.string.FRAGMENT_VIEW_do_anything,
+                        R.drawable.ic_humor_action,
+                        this::showHumorActionToast);
                 break;
 
             case BUSY:
-                hideImageMessage();
-                hideImageActionButton();
+                hideImageError();
 
                 showImageProgressBar();
                 break;
 
             case SUCCESS:
                 hideImageProgressBar();
-                hideImageMessage();
-                hideImageActionButton();
-
+                hideImageError();
                 showImage((SuccessImageState) imageState);
                 break;
 
             case ERROR:
                 hideImageProgressBar();
-
-                showImageMessage(R.string.error_loading_image);
-                showImageActionButton(R.string.try_again, this::reloadImage);
+                showImageError();
                 break;
 
             default:
@@ -119,12 +118,36 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
         }
     }
 
+    private void showImageError() {
+        showImageIcon(R.drawable.ic_image_view_image_error);
+        showImageErrorMessage(R.string.error_loading_image);
+        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, this::reloadImage);
+    }
+
+    private void showImageError(@NonNull String errorMsg,
+                                @StringRes int buttonTextRes,
+                                @DrawableRes int buttonIconRes,
+                                @NonNull Runnable buttonClickAction) {
+        showImageIcon(R.drawable.ic_image_view_image_error);
+        showImageErrorMessage(errorMsg);
+        showImageActionButton(buttonTextRes, buttonIconRes, buttonClickAction);
+    }
+
+    private void hideImageError() {
+        hideImageIcon();
+        hideImageErrorMessage();
+        hideImageActionButton();
+    }
+
     private void reloadImage() {
 
     }
 
     private void showImage(SuccessImageState successImageState) {
-        Picasso.get().load(successImageState.getFilePath())
+
+        final String imageFilePath = successImageState.getFilePath();
+
+        Picasso.get().load(imageFilePath)
                 .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                 .into(mBinding.imageView, new Callback() {
                     @Override
@@ -134,7 +157,10 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
 
                     @Override
                     public void onError(Exception e) {
-
+                        showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
+                                R.string.go_back,
+                                R.drawable.ic_go_back,
+                                () -> mNavigator.goBack());
                     }
                 });
     }
@@ -162,8 +188,11 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
 
-    private void showImageActionButton(@StringRes int textStringRes, @NonNull Runnable action) {
+    private void showImageActionButton(@StringRes int textStringRes,
+                                       @DrawableRes int buttonIconRes,
+                                       @NonNull Runnable action) {
         mBinding.imageActionButton.setText(textStringRes);
+        mBinding.imageActionButton.setIconResource(buttonIconRes);
         mBinding.imageActionButton.setOnClickListener(v -> action.run());
         mBinding.imageActionButton.setVisibility(View.VISIBLE);
     }
@@ -175,19 +204,34 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
 
-    private void showImageMessage(@StringRes int strRes) {
-        mBinding.imageMessage.setText(strRes);
-        mBinding.imageMessage.setVisibility(View.VISIBLE);
+    private void showImageErrorMessage(@StringRes int strRes) {
+        showImageErrorMessage(getString(strRes));
     }
 
-    private void hideImageMessage() {
-        mBinding.imageMessage.setText(null);
-        mBinding.imageMessage.setVisibility(View.GONE);
+    private void showImageErrorMessage(String text) {
+        mBinding.imageErrorMessage.setText(text);
+        mBinding.imageErrorMessage.setVisibility(View.VISIBLE);
+    }
+
+    private void hideImageErrorMessage() {
+        mBinding.imageErrorMessage.setText(null);
+        mBinding.imageErrorMessage.setVisibility(View.GONE);
     }
 
     private void showHumorActionToast() {
         showToast(mHumorActionGenerator.getRandomMessage());
     }
+
+    private void showImageIcon(@DrawableRes int drawableRes) {
+        mBinding.imageIcon.setImageResource(drawableRes);
+        mBinding.imageIcon.setVisibility(View.VISIBLE);
+    }
+
+    private void hideImageIcon() {
+        mBinding.imageIcon.setImageDrawable(null);
+        mBinding.imageIcon.setVisibility(View.GONE);
+    }
+
 
     @Override
     public String getTitle() {

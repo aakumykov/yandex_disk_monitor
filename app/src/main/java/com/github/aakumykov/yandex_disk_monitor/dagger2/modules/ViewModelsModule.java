@@ -98,7 +98,8 @@ public class ViewModelsModule {
     @IntoMap
     @ViewModelKey(ImageViewVM2.class)
     ViewModel provideImageViewVM2(CloudItemRepository cloudItemRepository,
-                                  ImageDownloadingStarter imageDownloadingStarter) {
-        return new ImageViewVM2(cloudItemRepository, imageDownloadingStarter);
+                                  ImageDownloadingStarter imageDownloadingStarter,
+                                  DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+        return new ImageViewVM2(cloudItemRepository, imageDownloadingStarter, downloadLinkLoadingStarter);
     }
 }
