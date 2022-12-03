@@ -77,7 +77,8 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         final long fetchTime = new Date().getTime();
 
         final String id = hashFromNameAndCreationTime(resource);
-        final String fileName = id;
+
+        final String fileName = resource.getName();
 
         return new CloudItem(
                 resource.getName(),

@@ -26,6 +26,8 @@ import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
 
+import java.io.File;
+
 public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle {
 
     public static final String ITEM_ID = "ITEM_ID";
@@ -144,19 +146,19 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
     private void showImage(SuccessImageState successImageState) {
-
-        final String imageFilePath = successImageState.getFilePath();
-
-        Picasso.get().load(imageFilePath)
+        
+        Picasso.get().load(new File(successImageState.getFilePath()))
                 .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                 .into(mBinding.imageView, new Callback() {
                     @Override
                     public void onSuccess() {
-
+                        mBinding.imageView.setVisibility(View.VISIBLE);
                     }
 
                     @Override
                     public void onError(Exception e) {
+                        mBinding.imageView.setVisibility(View.GONE);
+
                         showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
                                 R.string.go_back,
                                 R.drawable.ic_go_back,
