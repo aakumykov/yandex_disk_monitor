@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
+import android.util.Log;
+
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -25,7 +27,7 @@ public class ImageViewVM2 extends ViewModel {
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
-    private LiveData<CloudItem> mItemLiveData;
+    private LiveData<CloudItem> mCloudItemLiveData;
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
 
 
@@ -40,17 +42,33 @@ public class ImageViewVM2 extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        mItemLiveData.removeObserver(this::onCloudItemChanged);
+        mCloudItemLiveData.removeObserver(this::onCloudItemChanged);
     }
+
 
     public void startWork(String itemId) {
 
 //        setImageState(new BusyImageState());
 
-        mItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
+        mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
 
-        mItemLiveData.observeForever(this::onCloudItemChanged);
+        mCloudItemLiveData.observeForever(this::onCloudItemChanged);
     }
+
+    public void reloadImage() {
+        CloudItem cloudItem = mCloudItemLiveData.getValue();
+
+        if (null == cloudItem) {
+            Log.e(TAG, "Cloid item is null");
+            return;
+        }
+
+        if (cloudItem.hasDownloadLink())
+            startLoadingImage(cloudItem);
+        else
+            startGettingDownloadLink(cloudItem);
+    }
+
 
     private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
 
@@ -118,4 +136,6 @@ public class ImageViewVM2 extends ViewModel {
     private void setImageState(AbstractState state) {
         mImageStateMutableLiveData.setValue(state);
     }
+
+
 }

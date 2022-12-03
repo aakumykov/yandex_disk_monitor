@@ -14,9 +14,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -112,7 +114,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
 
             case ERROR:
                 hideImageProgressBar();
-                showImageError();
+                showImageError((ErrorImageState) imageState);
                 break;
 
             default:
@@ -120,10 +122,18 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
         }
     }
 
-    private void showImageError() {
+    private void showImageError(ErrorImageState errorImageState) {
         showImageIcon(R.drawable.ic_image_view_image_error);
-        showImageErrorMessage(R.string.error_loading_image);
+        showImageErrorMessage(errorImageState.getErrorMessage());
         showImageActionButton(R.string.try_again, R.drawable.ic_refresh, this::reloadImage);
+    }
+
+    private void showImageErrorMessage(TextMessage textMessage) {
+        showImageErrorMessage(
+                getString(R.string.error_loading_image,
+                        textMessage.getText(requireContext())
+                )
+        );
     }
 
     private void showImageError(@NonNull String errorMsg,
@@ -142,7 +152,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
     private void reloadImage() {
-
+        mViewModel.reloadImage();
     }
 
     private void showImage(SuccessImageState successImageState) {

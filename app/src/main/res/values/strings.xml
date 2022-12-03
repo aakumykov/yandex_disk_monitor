@@ -97,7 +97,7 @@
     <string name="error_there_is_no_item_id">Отсутствует id элемента</string>
     <string name="error_item_id_is_null">Пустой Id элемента</string>
     <string name="error_there_is_no_item">Элемент не найден</string>
-    <string name="error_loading_image">Ошибка загрузки изображения</string>
+    <string name="error_loading_image">Ошибка загрузки изображения:\n%1$s</string>
     <string name="error_loading_sound">Ошибка загрузки звука (%1$s)</string>
     <string name="FRAGMENT_VIEW_nothing_happens">Ничего не происходит ¯\_(ツ)_/¯</string>
     <string name="FRAGMENT_VIEW_do_anything">Сделать что-нибудь</string>
