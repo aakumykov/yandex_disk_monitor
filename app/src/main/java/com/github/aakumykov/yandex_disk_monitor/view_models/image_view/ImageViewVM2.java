@@ -66,7 +66,7 @@ public class ImageViewVM2 extends ViewModel {
         final OpState imageState = cloudItem.getImageState();
         switch (imageState) {
             case SUCCESS:
-                setImageState(new SuccessImageState(cloudItem.getImageFilePath()));
+                setImageState(new SuccessImageState(cloudItem.fileName, cloudItem.getImageFilePath()));
                 break;
             case BUSY:
                 setImageState(new BusyImageState());
