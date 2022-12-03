@@ -146,8 +146,12 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
     private void showImage(SuccessImageState successImageState) {
-        
-        Picasso.get().load(new File(successImageState.getFilePath()))
+
+        final String filePath = successImageState.getFilePath();
+
+        final File imageFile = new File(filePath);
+
+        Picasso.get().load(imageFile)
                 .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                 .into(mBinding.imageView, new Callback() {
                     @Override
