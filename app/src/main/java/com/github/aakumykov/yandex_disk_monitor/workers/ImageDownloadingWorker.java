@@ -38,7 +38,7 @@ public class ImageDownloadingWorker extends Worker {
 
         mCloudItemRepository = CloudItemRepository.getInstance(context);
         mImageFileRepository = new ImageFileRepository(imageFilesDir);
-        mOkHttpDownloadingHelper = new OkHttpDownloadingHelper(new File(context.getCacheDir(), "temp"));
+        mOkHttpDownloadingHelper = new OkHttpDownloadingHelper();
     }
 
     @NonNull @Override
