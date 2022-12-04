@@ -18,10 +18,17 @@ public abstract class BasicFileRepository  {
     }
 
 
-    @Nullable
-    public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) {
+    public File putFile(@NonNull File sourceFile, @NonNull String targetFileName) throws IOException {
+
         File targetFile = fileInRepo(targetFileName);
-        return (sourceFile.renameTo(targetFile)) ? targetFile : null;
+
+        if (!sourceFile.renameTo(targetFile)) {
+            final String sourceFilePath = sourceFile.getAbsolutePath();
+            final String targetFilePath = targetFile.getAbsolutePath();
+            throw new IOException("Failed to rename file from '"+sourceFilePath+"' to '"+targetFilePath+"'");
+        }
+
+        return targetFile;
     }
 
     @Nullable
