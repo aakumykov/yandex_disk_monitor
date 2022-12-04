@@ -21,7 +21,7 @@ public class OkHttpFileDownloader implements AutoCloseable {
     }
 
 
-    public void download(String url) throws IOException, BadResponseException {
+    public void download(String url) throws IOException, BadResponseException, EmptyBodyException {
 
         final Request request = new Request.Builder().url(url).build();
         final Response response = mOkHttpClient.newCall(request).execute();
@@ -32,7 +32,7 @@ public class OkHttpFileDownloader implements AutoCloseable {
         final ResponseBody responseBody = response.body();
 
         if (null == responseBody)
-            throw new EmptyBodyException(response);
+            throw new EmptyBodyException();
 
         mOkHttpFileWriter.write(responseBody);
     }
