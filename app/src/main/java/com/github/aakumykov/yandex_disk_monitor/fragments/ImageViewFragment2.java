@@ -80,7 +80,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
     private void prepareAndSubscribeToViewModel() {
-        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ImageViewVM2.class);
+        mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewVM2.class);
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
     }
