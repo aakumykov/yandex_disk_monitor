@@ -16,16 +16,20 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.ImageFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
 
 import java.io.File;
+import java.io.IOException;
+
+import a.b.okhttp_file_downloader.OkHttpDownloadingHelper;
+import a.b.okhttp_file_downloader.exceptions.BadResponseException;
+import a.b.okhttp_file_downloader.exceptions.EmptyBodyException;
 
 public class ImageDownloadingWorker extends Worker {
 
     private static final String TAG = ImageDownloadingWorker.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     private final ImageFileRepository mImageFileRepository;
-    private final RxFileDownloader mRxFileDownloader;
+    private final OkHttpDownloadingHelper mOkHttpDownloadingHelper;
 
     public ImageDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -34,7 +38,7 @@ public class ImageDownloadingWorker extends Worker {
 
         mCloudItemRepository = CloudItemRepository.getInstance(context);
         mImageFileRepository = new ImageFileRepository(imageFilesDir);
-        mRxFileDownloader = RxFileDownloader.createDefault();
+        mOkHttpDownloadingHelper = new OkHttpDownloadingHelper(new File(context.getCacheDir(), "temp"));
     }
 
     @NonNull @Override
@@ -52,14 +56,12 @@ public class ImageDownloadingWorker extends Worker {
         mCloudItemRepository.markAsImageLoadingBusy(itemName);
 
         try {
-            final File loadedFile = mRxFileDownloader.loadFile(sourceURL).blockingGet();
+            final File loadedFile = mOkHttpDownloadingHelper.downloadFile(sourceURL);
             final File savedFile = mImageFileRepository.putFile(loadedFile, targetFileName);
-            if (null == savedFile)
-                throw new RuntimeException("Saved file is null");
             mCloudItemRepository.markAsImageLoadingSuccess(itemName, savedFile);
             return Result.success();
-
-        } catch (RuntimeException e) {
+        }
+        catch (EmptyBodyException | IOException | BadResponseException e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
             mCloudItemRepository.markAsImageLoadingError(itemName, errorMsg);
             Log.e(TAG, errorMsg, e);
