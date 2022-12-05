@@ -6,13 +6,11 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
-import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVM2;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -83,15 +81,6 @@ public class ViewModelsModule {
         return new RecorderViewModel();
     }
 
-
-    // ImageViewViewModel
-    @Provides
-    @IntoMap
-    @ViewModelKey(ImageViewViewModel.class)
-    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository,
-                                        SoundRemoteDataSource soundRemoteDataSource) {
-        return new ImageViewViewModel(cloudItemRepository, soundRemoteDataSource);
-    }
 
     // ImageViewVM2
     @Provides
