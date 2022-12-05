@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -33,7 +33,7 @@ import java.io.File;
 public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
     public static final String ITEM_ID = "ITEM_ID";
-    private FragmentImageView2Binding mBinding;
+    private FragmentImageViewBinding mBinding;
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
     private HumorActionGenerator mHumorActionGenerator;
@@ -45,7 +45,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
+        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
         mNavigator = (Navigator) requireActivity();
 
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
