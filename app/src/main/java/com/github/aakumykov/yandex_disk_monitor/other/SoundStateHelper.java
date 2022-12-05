@@ -19,15 +19,15 @@ public class SoundStateHelper {
                 break;
 
             case CHECKING_NOW:
-                imageResource = R.drawable.ic_sound_checking_now;
+                imageResource = R.drawable.ic_list_view_sound_checking_now;
                 break;
 
             case CHECKING_ERROR:
-                imageResource = R.drawable.ic_sound_checking_error;
+                imageResource = R.drawable.ic_list_view_sound_checking_error;
                 break;
 
             case EXISTS_BOTH:
-                imageResource = R.drawable.ic_sound_exists;
+                imageResource = R.drawable.ic_list_view_sound_exists;
                 break;
 
             case EXISTS_LOCALLY:
@@ -44,19 +44,19 @@ public class SoundStateHelper {
                 break;
 
             case DOWNLOADING_NOW:
-                imageResource = R.drawable.ic_sound_downloading_now;
+                imageResource = R.drawable.ic_list_view_sound_downloading_now;
                 break;
 
             case DOWNLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_downloading_error;
+                imageResource = R.drawable.ic_list_view_sound_downloading_error;
                 break;
 
             case UPLOADING_NOW:
-                imageResource = R.drawable.ic_sound_uploading_now;
+                imageResource = R.drawable.ic_list_view_sound_uploading_now;
                 break;
 
             case UPLOADING_ERROR:
-                imageResource = R.drawable.ic_sound_uploading_error;
+                imageResource = R.drawable.ic_list_view_sound_uploading_error;
                 break;
 
             default:
