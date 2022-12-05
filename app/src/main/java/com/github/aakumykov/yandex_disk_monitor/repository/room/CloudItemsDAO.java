@@ -234,7 +234,7 @@ public abstract class CloudItemsDAO {
     // FIXME: спорная логика
     @Transaction @Update
     public void markAsSoundUploadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
+        setSoundState(itemId, SoundState.EXISTS_BOTH);
         clearSoundError(itemId);
     }
 

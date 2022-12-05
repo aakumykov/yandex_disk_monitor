@@ -6,6 +6,8 @@ public enum SoundState {
     CHECKING_NOW,
     CHECKING_ERROR,
 
+    EXISTS_BOTH,
+
     EXISTS_REMOTELY,
     NOT_EXISTS_REMOTELY,
 

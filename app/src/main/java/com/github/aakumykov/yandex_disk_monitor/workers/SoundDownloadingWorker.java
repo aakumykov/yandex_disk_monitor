@@ -66,7 +66,7 @@ public class SoundDownloadingWorker extends Worker {
                 return Result.success();
             }*/
 
-            final File targetFile = mSoundLocalDataSource.fileFor(itemId);
+            final File targetFile = mSoundLocalDataSource.tempFileFor(itemId);
             File soundFile = mSoundRemoteDataSource.getSoundFile(itemId, targetFile);
 
             mCloudItemRepository.markAsSoundDownloadingSuccess(itemId);

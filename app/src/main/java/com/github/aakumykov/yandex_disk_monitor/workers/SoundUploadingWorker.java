@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -27,14 +28,16 @@ public class SoundUploadingWorker extends Worker {
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final SoundRemoteDataSource mSoundRemoteDataSource;
+    private final SoundLocalDataSource mSoundLocalDataSource;
 
     public SoundUploadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
 
         final AppComponent appComponent = App.getAppComponentStatic();
         mAppPreferences = appComponent.getAppPreferences();
-        mSoundRemoteDataSource = appComponent.getSoundRemoteDataSource();
         mCloudItemRepository = appComponent.getCloudItemRepository();
+        mSoundRemoteDataSource = appComponent.getSoundRemoteDataSource();
+        mSoundLocalDataSource = appComponent.getSoundLocalDataSource();
     }
 
 
@@ -62,13 +65,20 @@ public class SoundUploadingWorker extends Worker {
             final String authToken = mAppPreferences.getYandexAuthToken();
             checkNotNull(authToken);
 
+            final File sourceFile = new File(sourceFilePath);
+
             mCloudItemRepository.markAsSoundUploadingBusy(itemId);
 
             mSoundRemoteDataSource.putSoundFile(
                     authToken,
                     itemId,
-                    new File(sourceFilePath),
+                    sourceFile,
                     true);
+
+            mSoundLocalDataSource.putSoundFile(
+                    sourceFile,
+                    mSoundLocalDataSource.persistentFileFor(itemId)
+            );
 
             mCloudItemRepository.markAsSoundUploadingSuccess(itemId);
 

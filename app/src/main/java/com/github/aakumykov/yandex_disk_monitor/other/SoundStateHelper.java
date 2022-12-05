@@ -26,11 +26,18 @@ public class SoundStateHelper {
                 imageResource = R.drawable.ic_sound_checking_error;
                 break;
 
-            case EXISTS_REMOTELY:
+            case EXISTS_BOTH:
                 imageResource = R.drawable.ic_sound_exists;
                 break;
 
             case EXISTS_LOCALLY:
+                imageResource = R.drawable.ic_list_view_sound_exists_locally;
+                break;
+
+            case EXISTS_REMOTELY:
+                imageResource = R.drawable.ic_list_view_sound_exists_remotely;
+                break;
+
             case NOT_EXISTS_REMOTELY:
             case NOT_EXISTS_LOCALLY:
                 // Значёк будет скрыт...
