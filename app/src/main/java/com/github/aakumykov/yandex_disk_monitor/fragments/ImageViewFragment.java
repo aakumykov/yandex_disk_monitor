@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -83,8 +84,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
-    }
 
+        mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
+    }
 
 
     private void onImageStateChanged(AbstractState imageState) {
@@ -252,5 +254,67 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     @Override
     public String getTitle() {
         return getString(R.string.FRAGMENT_VIEW_page_title);
+    }
+
+
+    private void onSoundStateChanged(SoundState soundState) {
+
+        @DrawableRes int soundIcon = -1;
+        boolean soundViewVisible = true;
+
+        switch (soundState) {
+            case UNKNOWN:
+                soundIcon = R.drawable.ic_player_unknown;
+                break;
+
+            case PLAYING_NOW:
+                soundIcon = R.drawable.ic_player_pause;
+                break;
+
+            case PAUSED:
+                soundIcon = R.drawable.ic_player_play;
+                break;
+
+            case CHECKING_NOW:
+                soundIcon = R.drawable.ic_player_waiting;
+                break;
+
+            case CHECKING_ERROR:
+            case UPLOADING_ERROR:
+            case DOWNLOADING_ERROR:
+                soundIcon = R.drawable.ic_player_error;
+                break;
+
+            case DOWNLOADING_NOW:
+                soundIcon = R.drawable.ic_sound_state_downloading;
+                break;
+
+            case UPLOADING_NOW:
+                soundIcon = R.drawable.ic_sound_state_uploading;
+                break;
+
+            case EXISTS_REMOTELY:
+                soundIcon = R.drawable.ic_sound_state_exists_remotely;
+                break;
+
+            case NOT_EXISTS_REMOTELY:
+            case NOT_EXISTS_LOCALLY:
+                soundViewVisible = false;
+                break;
+
+            case EXISTS_LOCALLY:
+                soundIcon = R.drawable.ic_sound_state_exists_locally;
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(soundState);
+        }
+
+        if (soundViewVisible) {
+            mBinding.soundView.setImageResource(soundIcon);
+            mBinding.soundView.setVisibility(View.VISIBLE);
+        }
+        else
+            mBinding.soundView.setVisibility(View.GONE);
     }
 }

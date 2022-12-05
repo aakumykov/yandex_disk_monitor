@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
@@ -18,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
 public class ImageViewViewModel extends ViewModel {
 
@@ -26,17 +28,22 @@ public class ImageViewViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<SoundState> mSoundStateMutableLiveData = new MutableLiveData<>();
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
-                              DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              SoundDownloadingStarter soundDownloadingStarter
+    ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mSoundDownloadingStarter = soundDownloadingStarter;
     }
 
     @Override
@@ -78,7 +85,9 @@ public class ImageViewViewModel extends ViewModel {
         }
 
         processImageState(cloudItem);
+        processSoundState(cloudItem);
     }
+
 
     private void processImageState(CloudItem cloudItem) {
         final OpState imageState = cloudItem.getImageState();
@@ -129,6 +138,50 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
+    private void processSoundState(CloudItem cloudItem) {
+        
+        final SoundState soundState = cloudItem.getSoundState();
+
+        setSoundState(soundState);
+        
+        switch (soundState) {
+            case UNKNOWN:
+
+                break;
+
+            case PLAYING_NOW:
+                break;
+
+            case PAUSED:
+                break;
+
+            case CHECKING_NOW:
+                break;
+            case CHECKING_ERROR:
+                break;
+
+            case EXISTS_LOCALLY:
+                break;
+            case NOT_EXISTS_LOCALLY:
+                break;
+            case EXISTS_REMOTELY:
+                break;
+            case NOT_EXISTS_REMOTELY:
+                break;
+            case DOWNLOADING_NOW:
+                break;
+            case DOWNLOADING_ERROR:
+                break;
+            case UPLOADING_NOW:
+                break;
+            case UPLOADING_ERROR:
+                break;
+            default:
+                EnumUtils.throwUnknownValue(soundState);
+        }
+    }
+
+
     public LiveData<AbstractState> getImageState() {
         return mImageStateMutableLiveData;
     }
@@ -138,4 +191,11 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
+    public LiveData<SoundState> getSoundState() {
+        return mSoundStateMutableLiveData;
+    }
+
+    private void setSoundState(SoundState soundState) {
+        mSoundStateMutableLiveData.setValue(soundState);
+    }
 }
