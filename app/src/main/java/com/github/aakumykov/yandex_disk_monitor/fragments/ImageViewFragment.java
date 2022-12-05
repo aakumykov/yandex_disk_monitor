@@ -22,7 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewVM2;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
@@ -30,16 +30,16 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle {
+public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
-    private ImageViewVM2 mViewModel;
+    private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
     private HumorActionGenerator mHumorActionGenerator;
 
-    public static ImageViewFragment2 create() {
-        return new ImageViewFragment2();
+    public static ImageViewFragment create() {
+        return new ImageViewFragment();
     }
 
     @Nullable @Override
@@ -80,7 +80,7 @@ public class ImageViewFragment2 extends BasicFragment implements HasCustomTitle 
     }
 
     private void prepareAndSubscribeToViewModel() {
-        mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewVM2.class);
+        mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
     }

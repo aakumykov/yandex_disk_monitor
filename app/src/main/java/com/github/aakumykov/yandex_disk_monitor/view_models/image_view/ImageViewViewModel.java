@@ -19,9 +19,9 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 
-public class ImageViewVM2 extends ViewModel {
+public class ImageViewViewModel extends ViewModel {
 
-    private static final String TAG = ImageViewVM2.class.getSimpleName();
+    private static final String TAG = ImageViewViewModel.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -31,9 +31,9 @@ public class ImageViewVM2 extends ViewModel {
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
 
 
-    public ImageViewVM2(CloudItemRepository cloudItemRepository,
-                        ImageDownloadingStarter imageDownloadingStarter,
-                        DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+    public ImageViewViewModel(CloudItemRepository cloudItemRepository,
+                              ImageDownloadingStarter imageDownloadingStarter,
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
