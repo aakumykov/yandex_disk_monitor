@@ -111,11 +111,13 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
             case SUCCESS:
                 hideImageProgressBar();
                 hideImageError();
+
                 showImage((SuccessImageState) imageState);
                 break;
 
             case ERROR:
                 hideImageProgressBar();
+
                 showImageError((ErrorImageState) imageState);
                 break;
 
@@ -127,7 +129,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     private void showImageError(ErrorImageState errorImageState) {
         showImageIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorImageState.getErrorMessage());
-        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, this::reloadImage);
+        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mViewModel.reloadImage());
     }
 
     private void showImageErrorMessage(TextMessage textMessage) {
@@ -153,10 +155,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         hideImageActionButton();
     }
 
-    private void reloadImage() {
-        mViewModel.reloadImage();
-    }
-
     private void showImage(SuccessImageState successImageState) {
 
         final String filePath = successImageState.getFilePath();
@@ -176,9 +174,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
                         mBinding.imageView.setVisibility(View.GONE);
 
                         showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
-                                R.string.go_back,
-                                R.drawable.ic_go_back,
-                                () -> mNavigator.goBack());
+                                R.string.try_again,
+                                R.drawable.ic_refresh,
+                                () -> mViewModel.reloadImage());
                     }
                 });
     }
