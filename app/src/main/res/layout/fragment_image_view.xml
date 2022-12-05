@@ -92,6 +92,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_player_play"
+        tools:ignore="ImageContrastCheck"
         tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
