@@ -8,6 +8,7 @@ public enum SoundState {
 
     EXISTS_REMOTELY,
     NOT_EXISTS_REMOTELY,
+
     EXISTS_LOCALLY,
     NOT_EXISTS_LOCALLY,
 
@@ -16,4 +17,7 @@ public enum SoundState {
 
     UPLOADING_NOW,
     UPLOADING_ERROR,
+
+    PLAYING_NOW,
+    PAUSED,
 }
