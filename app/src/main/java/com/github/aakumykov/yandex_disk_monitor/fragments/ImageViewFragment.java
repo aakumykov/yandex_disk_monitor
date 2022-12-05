@@ -155,6 +155,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         hideImageActionButton();
     }
 
+
     private void showImage(SuccessImageState successImageState) {
 
         final String filePath = successImageState.getFilePath();
@@ -180,19 +181,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
                     }
                 });
     }
-
-    private void hideImage() {
-        mBinding.imageView.setVisibility(View.GONE);
-    }
-
-
-    /*private void showImageError(ErrorImageState imageStateError) {
-        showErrorSnackbar(mBinding.getRoot(), imageStateError.getErrorMessage(), null);
-    }
-
-    private void hideImageError() {
-        hideSnackbar();
-    }*/
 
 
     private void showImageProgressBar() {
