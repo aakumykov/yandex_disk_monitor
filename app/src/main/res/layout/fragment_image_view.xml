@@ -62,7 +62,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/imageProgressBar"
-        tools:text="Сообщение о картинке"
+        tools:text="Сообщение об ошибке картинки"
         tools:visibility="visible" />
 
     <com.google.android.material.button.MaterialButton
