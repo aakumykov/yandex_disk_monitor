@@ -160,6 +160,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
         final String filePath = successImageState.getFilePath();
 
+        // FIXME: костыль. Почему-то при первом открытии ещё не загруженной картинки приходит null
+        if (null == filePath) {
+            showToast("filePath == null");
+            return;
+        }
+
         final File imageFile = new File(filePath);
 
         Picasso.get().load(imageFile)
