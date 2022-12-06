@@ -16,18 +16,19 @@ public class SoundLocalDataSource {
 
     private static final String TAG = SoundLocalDataSource.class.getSimpleName();
     private final File mTempSoundDirectory;
-    private final File mPersistentSoundDirectory;
+//    private final File mPersistentSoundDirectory;
 
 
     public SoundLocalDataSource(@NonNull Context appContext) {
+
         mTempSoundDirectory = new File(appContext.getCacheDir(), DirsConfig.SOUND_DIR_NAME);
-        mPersistentSoundDirectory = new File(appContext.getFilesDir(), DirsConfig.SOUND_DIR_NAME);
+//        mPersistentSoundDirectory = new File(appContext.getFilesDir(), DirsConfig.SOUND_DIR_NAME);
 
         if (!mTempSoundDirectory.exists() && !mTempSoundDirectory.mkdirs())
             Log.e(TAG, "Ошабка создания каталога '"+mTempSoundDirectory+"'");
 
-        if (!mPersistentSoundDirectory.exists() && !mPersistentSoundDirectory.mkdirs())
-            Log.e(TAG, "Ошабка создания каталога '"+mPersistentSoundDirectory+"'");
+//        if (!mPersistentSoundDirectory.exists() && !mPersistentSoundDirectory.mkdirs())
+//            Log.e(TAG, "Ошабка создания каталога '"+mPersistentSoundDirectory+"'");
     }
 
 
@@ -35,9 +36,9 @@ public class SoundLocalDataSource {
         return new File(mTempSoundDirectory, fileNameForId(cloudItemId));
     }
 
-    public File persistentFileFor(String cloudItemId) {
+    /*public File persistentFileFor(String cloudItemId) {
         return new File(mPersistentSoundDirectory, fileNameForId(cloudItemId));
-    }
+    }*/
 
     public void putSoundFile(File sourceFile, File destinationFile) throws IOException {
         if (!sourceFile.renameTo(destinationFile))
