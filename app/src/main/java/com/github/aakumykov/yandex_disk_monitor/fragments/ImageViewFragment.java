@@ -263,37 +263,37 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
         switch (soundState) {
             case UNKNOWN:
-                soundIcon = R.drawable.ic_player_unknown;
+                soundIcon = R.drawable.ic_image_view_player_unknown;
                 break;
 
             case PLAYING_NOW:
-                soundIcon = R.drawable.ic_player_pause;
+                soundIcon = R.drawable.ic_image_view_player_pause;
                 break;
 
             case PAUSED:
-                soundIcon = R.drawable.ic_player_play;
+                soundIcon = R.drawable.ic_image_view_player_play;
                 break;
 
             case CHECKING_NOW:
-                soundIcon = R.drawable.ic_player_waiting;
+                soundIcon = R.drawable.ic_image_view_player_waiting;
                 break;
 
             case CHECKING_ERROR:
             case UPLOADING_ERROR:
             case DOWNLOADING_ERROR:
-                soundIcon = R.drawable.ic_player_error;
+                soundIcon = R.drawable.ic_image_view_player_error;
                 break;
 
             case DOWNLOADING_NOW:
-                soundIcon = R.drawable.ic_sound_state_downloading;
+                soundIcon = R.drawable.ic_image_view_sound_state_downloading;
                 break;
 
             case UPLOADING_NOW:
-                soundIcon = R.drawable.ic_sound_state_uploading;
+                soundIcon = R.drawable.ic_image_view_sound_state_uploading;
                 break;
 
             case EXISTS_REMOTELY:
-                soundIcon = R.drawable.ic_sound_state_exists_remotely;
+                soundIcon = R.drawable.ic_image_view_sound_state_exists_remotely;
                 break;
 
             case NOT_EXISTS_REMOTELY:
@@ -303,7 +303,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
-                soundIcon = R.drawable.ic_sound_state_exists_locally;
+                soundIcon = R.drawable.ic_image_view_sound_state_exists_locally;
                 break;
 
             default:
