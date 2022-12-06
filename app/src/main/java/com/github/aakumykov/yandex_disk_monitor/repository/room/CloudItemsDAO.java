@@ -257,7 +257,7 @@ public abstract class CloudItemsDAO {
 
     @Transaction @Update
     public void markAsSoundDownloadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
+        setSoundState(itemId, SoundState.EXISTS_LOCALLY);
         clearSoundError(itemId);
     }
 
