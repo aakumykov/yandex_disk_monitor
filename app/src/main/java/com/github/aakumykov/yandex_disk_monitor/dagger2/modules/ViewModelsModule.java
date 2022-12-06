@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
@@ -87,11 +88,13 @@ public class ViewModelsModule {
     @IntoMap
     @ViewModelKey(ImageViewViewModel.class)
     ViewModel provideImageViewVM2(CloudItemRepository cloudItemRepository,
+                                  SoundLocalDataSource soundLocalDataSource,
                                   ImageDownloadingStarter imageDownloadingStarter,
                                   DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                   SoundDownloadingStarter soundDownloadingStarter
     ) {
         return new ImageViewViewModel(cloudItemRepository,
+                soundLocalDataSource,
                 imageDownloadingStarter,
                 downloadLinkLoadingStarter,
                 soundDownloadingStarter);

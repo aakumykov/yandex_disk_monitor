@@ -32,6 +32,8 @@ public class SoundLocalDataSource {
     }
 
 
+    @Deprecated
+    // TODO: переименовать в "fileOf", чтобы не казалось, что файл создаётся.
     public File tempFileFor(String cloudItemId) {
         return new File(mTempSoundDirectory, fileNameForId(cloudItemId));
     }

@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
@@ -25,11 +26,14 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoad
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
+import java.io.File;
+
 public class ImageViewViewModel extends ViewModel {
 
     private static final String TAG = ImageViewViewModel.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
+    private final SoundLocalDataSource mSoundLocalDataSource;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
@@ -38,18 +42,22 @@ public class ImageViewViewModel extends ViewModel {
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundState> mSoundStateMutableLiveData = new MutableLiveData<>();
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
-    private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
+    private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent = new SingleLiveEvent<>();
+    // TODO: объединить это с SoundState?
+    private final SingleLiveEvent<String> mSoundFilePathSingleLiveEvent = new SingleLiveEvent<>();
 
     // Костыль против перерисовки изображения при изменении статуса звука.
     private OpState mCurrentImageState;
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
+                              SoundLocalDataSource soundLocalDataSource,
                               ImageDownloadingStarter imageDownloadingStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               SoundDownloadingStarter soundDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
+        mSoundLocalDataSource = soundLocalDataSource;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
@@ -174,7 +182,10 @@ public class ImageViewViewModel extends ViewModel {
                 break;
 
             case EXISTS_LOCALLY:
+            case EXISTS_BOTH:
+                publishSoundFilePath(cloudItem.id);
                 break;
+
             case NOT_EXISTS_LOCALLY:
                 break;
             case EXISTS_REMOTELY:
@@ -188,8 +199,6 @@ public class ImageViewViewModel extends ViewModel {
             case UPLOADING_NOW:
                 break;
             case UPLOADING_ERROR:
-                break;
-            case EXISTS_BOTH:
                 break;
 
             default:
@@ -251,7 +260,7 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public LiveData<PlayerCmd> getPlayerCommandLiveData() {
+    public LiveData<PlayerCmd> getPlayerCommandLiveEvent() {
         return mPlayerCmdSingleLiveEvent;
     }
 
@@ -259,12 +268,23 @@ public class ImageViewViewModel extends ViewModel {
         mPlayerCmdSingleLiveEvent.setValue(playerCmd);
     }
 
-    public LiveData<TextMessage> getToastLiveData() {
+    public LiveData<TextMessage> getToastLiveEvent() {
         return mToastSingleLiveEvent;
     }
 
     private void sendErrorToast(String errorMsg) {
         mToastSingleLiveEvent.setValue(new SimpleTextMessage(errorMsg));
         Log.e(TAG, errorMsg);
+    }
+
+
+    public LiveData<String> getSoundFilePathLiveEvent() {
+        return mSoundFilePathSingleLiveEvent;
+    }
+
+    private void publishSoundFilePath(String itemId) {
+        final File file = mSoundLocalDataSource.tempFileFor(itemId);
+        final String filePath = file.getAbsolutePath();
+        mSoundFilePathSingleLiveEvent.setValue(filePath);
     }
 }

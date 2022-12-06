@@ -24,7 +24,11 @@ import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PlayerCmd;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.MediaItem;
+import com.google.android.exoplayer2.Player;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
@@ -39,6 +43,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
     private HumorActionGenerator mHumorActionGenerator;
+    private Player mPlayer;
 
     public static ImageViewFragment create() {
         return new ImageViewFragment();
@@ -54,6 +59,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
         prepareAndSubscribeToViewModel();
+        createPlayer();
 
         if (null == savedInstanceState)
             startWork();
@@ -79,24 +85,58 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mPlayer.release();
         mBinding = null;
     }
 
     private void prepareAndSubscribeToViewModel() {
         mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
-        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onNewImageState);
 
         mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
 
-        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+        mViewModel.getToastLiveEvent().observe(getViewLifecycleOwner(), this::onNewToast);
+
+        mViewModel.getSoundFilePathLiveEvent().observe(getViewLifecycleOwner(), this::onNewSoundFilePath);
+
+        mViewModel.getPlayerCommandLiveEvent().observe(getViewLifecycleOwner(), this::onNewPlayerCommand);
+    }
+
+    private void createPlayer() {
+        mPlayer = new ExoPlayer.Builder(requireContext()).build();
+    }
+
+    private void onNewSoundFilePath(String filePath) {
+        final MediaItem mediaItem = MediaItem.fromUri(filePath);
+        mPlayer.setMediaItem(mediaItem);
+        mPlayer.prepare();
+    }
+
+    private void onNewPlayerCommand(PlayerCmd playerCmd) {
+        switch (playerCmd) {
+            case PLAY:
+                mPlayer.play();
+                break;
+
+            case PAUSE:
+                mPlayer.pause();
+                break;
+
+            case STOP:
+                mPlayer.stop();
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(playerCmd);
+        }
     }
 
     private void onNewToast(TextMessage textMessage) {
         showToast(textMessage.getText(requireContext()));
     }
 
-    private void onImageStateChanged(AbstractState imageState) {
+    private void onNewImageState(AbstractState imageState) {
 
         switch (imageState.getOpState()) {
             case IDLE:
