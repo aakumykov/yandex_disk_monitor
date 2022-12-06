@@ -34,6 +34,7 @@ import java.io.File;
 public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
     public static final String ITEM_ID = "ITEM_ID";
+    private static final String TAG = ImageViewFragment.class.getSimpleName();
     private FragmentImageViewBinding mBinding;
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
@@ -47,8 +48,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
-        mNavigator = (Navigator) requireActivity();
+        mBinding.soundView.setOnClickListener(v -> mViewModel.onSoundClicked());
 
+        mNavigator = (Navigator) requireActivity();
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
         prepareAndSubscribeToViewModel();
@@ -86,8 +88,13 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
 
         mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
+
+        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
     }
 
+    private void onNewToast(TextMessage textMessage) {
+        showToast(textMessage.getText(requireContext()));
+    }
 
     private void onImageStateChanged(AbstractState imageState) {
 
@@ -295,6 +302,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
                 break;
 
             case EXISTS_LOCALLY:
+            case EXISTS_BOTH:
                 soundIcon = R.drawable.ic_sound_state_exists_locally;
                 break;
 

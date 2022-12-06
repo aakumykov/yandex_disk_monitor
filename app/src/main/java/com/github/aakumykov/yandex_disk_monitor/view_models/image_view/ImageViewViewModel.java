@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -13,7 +14,10 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
+import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -33,6 +37,11 @@ public class ImageViewViewModel extends ViewModel {
     private LiveData<CloudItem> mCloudItemLiveData;
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundState> mSoundStateMutableLiveData = new MutableLiveData<>();
+    private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
+    private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
+
+    // Костыль против перерисовки изображения при изменении статуса звука.
+    private OpState mCurrentImageState;
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
@@ -54,8 +63,6 @@ public class ImageViewViewModel extends ViewModel {
 
 
     public void startWork(String itemId) {
-
-//        setImageState(new BusyImageState());
 
         mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
 
@@ -90,7 +97,13 @@ public class ImageViewViewModel extends ViewModel {
 
 
     private void processImageState(CloudItem cloudItem) {
+
         final OpState imageState = cloudItem.getImageState();
+
+        if (imageState.equals(mCurrentImageState))
+            return;
+        mCurrentImageState = imageState;
+
         switch (imageState) {
             case SUCCESS:
                 setImageState(new SuccessImageState(cloudItem.fileName, cloudItem.getImageFilePath()));
@@ -176,6 +189,9 @@ public class ImageViewViewModel extends ViewModel {
                 break;
             case UPLOADING_ERROR:
                 break;
+            case EXISTS_BOTH:
+                break;
+
             default:
                 EnumUtils.throwUnknownValue(soundState);
         }
@@ -197,5 +213,58 @@ public class ImageViewViewModel extends ViewModel {
 
     private void setSoundState(SoundState soundState) {
         mSoundStateMutableLiveData.setValue(soundState);
+    }
+
+
+    public void onSoundClicked() {
+
+        final CloudItem cloudItem = mCloudItemLiveData.getValue();
+        if (null == cloudItem) {
+            sendErrorToast("CloudItem is null");
+            return;
+        }
+
+        final SoundState soundState = cloudItem.getSoundState();
+        switch (soundState) {
+
+            case PLAYING_NOW:
+                sendPlayerCmd(PlayerCmd.PAUSE);
+                break;
+
+            case PAUSED:
+            case EXISTS_LOCALLY:
+            case EXISTS_BOTH:
+                sendPlayerCmd(PlayerCmd.PLAY);
+                break;
+
+            case EXISTS_REMOTELY:
+                startDownloadingSound(cloudItem);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void startDownloadingSound(@NonNull CloudItem cloudItem) {
+        mSoundDownloadingStarter.loadSoundFile(cloudItem.id);
+    }
+
+
+    public LiveData<PlayerCmd> getPlayerCommandLiveData() {
+        return mPlayerCmdSingleLiveEvent;
+    }
+
+    private void sendPlayerCmd(PlayerCmd playerCmd) {
+        mPlayerCmdSingleLiveEvent.setValue(playerCmd);
+    }
+
+    public LiveData<TextMessage> getToastLiveData() {
+        return mToastSingleLiveEvent;
+    }
+
+    private void sendErrorToast(String errorMsg) {
+        mToastSingleLiveEvent.setValue(new SimpleTextMessage(errorMsg));
+        Log.e(TAG, errorMsg);
     }
 }

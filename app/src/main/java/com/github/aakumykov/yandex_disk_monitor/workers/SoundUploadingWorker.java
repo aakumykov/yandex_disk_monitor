@@ -77,7 +77,7 @@ public class SoundUploadingWorker extends Worker {
 
             mSoundLocalDataSource.putSoundFile(
                     sourceFile,
-                    mSoundLocalDataSource.persistentFileFor(itemId)
+                    mSoundLocalDataSource.tempFileFor(itemId)
             );
 
             mCloudItemRepository.markAsSoundUploadingSuccess(itemId);

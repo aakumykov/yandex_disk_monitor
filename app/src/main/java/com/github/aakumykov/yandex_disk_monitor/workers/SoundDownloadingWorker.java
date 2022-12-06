@@ -61,11 +61,6 @@ public class SoundDownloadingWorker extends Worker {
         mCloudItemRepository.markAsSoundDownloadingBusy(itemId);
 
         try {
-            /*if (!mSoundRemoteDataSource.fileExists(itemId)) {
-                mCloudItemRepository.markHasNoSound(itemId);
-                return Result.success();
-            }*/
-
             final File targetFile = mSoundLocalDataSource.tempFileFor(itemId);
             File soundFile = mSoundRemoteDataSource.getSoundFile(itemId, targetFile);
 
