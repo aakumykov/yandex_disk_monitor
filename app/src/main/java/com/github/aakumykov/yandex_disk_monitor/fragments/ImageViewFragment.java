@@ -345,7 +345,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case EXISTS_BOTH:
                 // Использовать статус плеера.
                 // FIXME: если убрать это назначение, падает с ошибкой "неизвестный ресурс"
-                soundIcon = R.drawable.ic_image_view_sound_state_exists_remotely;
+                soundIcon = R.drawable.ic_image_view_sound_state_exists_locally;
                 break;
 
             default:
