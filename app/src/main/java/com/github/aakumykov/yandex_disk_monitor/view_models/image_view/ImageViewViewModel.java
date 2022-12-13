@@ -209,7 +209,7 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public void onSoundClicked() {
+    public void onLoadSound() {
 
         final CloudItem cloudItem = mCloudItemLiveData.getValue();
         if (null == cloudItem) {
@@ -271,5 +271,12 @@ public class ImageViewViewModel extends ViewModel {
     @Nullable
     public CloudItem getCurrentItem() {
         return mCloudItemLiveData.getValue();
+    }
+
+    public boolean soundExists() {
+        final CloudItem currentItem = getCurrentItem();
+        if (null == currentItem)
+            return false;
+        return SoundFileState.EXISTS_LOCALLY.equals(currentItem.getSoundFileState());
     }
 }

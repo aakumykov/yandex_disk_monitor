@@ -307,18 +307,26 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPrimarySoundButtonClicked() {
+
+        if (mViewModel.soundExists())
+            processClickWithPlayer();
+        else
+            mViewModel.onLoadSound();
+    }
+
+    private void processClickWithPlayer() {
+
         if (null == mSoundPlayer)
             return;
 
         if (mSoundPlayer.isStopped())
-            mViewModel.onSoundClicked();
+            mSoundPlayer.playAgain();
         else {
             if (mSoundPlayer.isPlaying())
                 mSoundPlayer.pause();
             else
-                mSoundPlayer.resume();
+                mSoundPlayer.play(soundItemFromCloudItem());
         }
-
     }
 
     private void onSecondarySoundButtonClicked() {
