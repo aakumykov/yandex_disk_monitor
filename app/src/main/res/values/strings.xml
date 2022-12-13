@@ -91,7 +91,6 @@
 
     <string name="PREF_KEY_yandex_auth_token">yandex_auth_token</string>
     <string name="PREF_KEY_share_name">share_name</string>
-    <string name="description_image_view_sound_icon">Состояние звука</string>
     <string name="FRAGMENT_VIEW_no_image_url">Нет ссылки на изображение</string>
     <string name="one_more_time">Ещё раз</string>
     <string name="error_there_is_no_item_id">Отсутствует id элемента</string>
@@ -106,5 +105,6 @@
     <string name="description_image_view_image_error_icon">Значок ошибки изображения</string>
     <string name="go_back">Вернуться назад</string>
     <string name="error_displaying_image">Ошибка отображения:\n%1$s</string>
-
+    <string name="description_primary_sound_button">Главная кнопка плеера</string>
+    <string name="description_secondary_sound_button">Вспомогательная кнопка плеера</string>
 </resources>

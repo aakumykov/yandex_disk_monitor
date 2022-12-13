@@ -60,7 +60,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
-        mBinding.soundView.setOnClickListener(v -> mViewModel.onSoundClicked());
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPrimarySoundButtonClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onSecondarySoundButtonClicked());
 
         mNavigator = (Navigator) requireActivity();
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
@@ -305,6 +306,29 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
+    private void onPrimarySoundButtonClicked() {
+        if (null == mSoundPlayer)
+            return;
+
+        if (mSoundPlayer.isStopped())
+            mViewModel.onSoundClicked();
+        else {
+            if (mSoundPlayer.isPlaying())
+                mSoundPlayer.pause();
+            else
+                mSoundPlayer.resume();
+        }
+
+    }
+
+    private void onSecondarySoundButtonClicked() {
+        if (null == mSoundPlayer)
+            return;
+        mSoundPlayer.stop();
+    }
+
+
+
     private void onSoundFileStateChanged(SoundFileState soundFileState) {
         @DrawableRes int soundIcon = -1;
         boolean soundViewVisible = true;
@@ -353,11 +377,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
 
         if (soundViewVisible) {
-            mBinding.soundView.setImageResource(soundIcon);
-            mBinding.soundView.setVisibility(View.VISIBLE);
+            mBinding.primaryPlayerButton.setImageResource(soundIcon);
+            mBinding.primaryPlayerButton.setVisibility(View.VISIBLE);
         }
         else
-            mBinding.soundView.setVisibility(View.GONE);
+            mBinding.primaryPlayerButton.setVisibility(View.GONE);
     }
 
     private void onPlayerStateChanged(PlayerState playerState) {
@@ -389,26 +413,39 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void showPlayerWaiting() {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_waiting);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_waiting);
     }
 
 
     private void showPlayerStopped() {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_play);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_play);
+        hideSecondaryPlayerButton();
     }
 
     private void showPlayerPlaying(PlayerState.Playing playingPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_pause);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_pause);
+        showSecondaryPlayerButton();
     }
 
     private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_resume);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_resume);
+        showSecondaryPlayerButton();
     }
 
     private void showPlayerError(PlayerState.Error errorPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_error);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_error);
         showToast(ExceptionUtils.getErrorMessage(errorPlayerState.getError()));
     }
+
+
+    private void showSecondaryPlayerButton() {
+        mBinding.secondaryPlayerButton.setVisibility(View.VISIBLE);
+    }
+
+    private void hideSecondaryPlayerButton() {
+        mBinding.secondaryPlayerButton.setVisibility(View.GONE);
+    }
+
 
     private void onNewPlayerCommand(PlayerCmd playerCmd) {
 

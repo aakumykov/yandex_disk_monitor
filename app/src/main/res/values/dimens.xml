@@ -11,6 +11,9 @@
     <dimen name="item_height_grid_mode">200dp</dimen>
 
     <dimen name="preparation_screen_elements_margin">12dp</dimen>
+
     <dimen name="recorder_button_size">36dp</dimen>
-    <dimen name="image_view_sound_icon_size">48dp</dimen>
+
+    <dimen name="sound_player_primary_button_size">48dp</dimen>
+    <dimen name="sound_player_secondary_button_size">36dp</dimen>
 </resources>

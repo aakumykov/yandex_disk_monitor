@@ -7,15 +7,11 @@
 
     <com.github.chrisbanes.photoview.PhotoView
         android:id="@+id/imageView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="411dp"
+        android:layout_height="731dp"
         android:contentDescription="@string/description_fragment_view_image_view"
         android:scaleType="centerInside"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
         tools:scaleType="centerCrop"
         tools:visibility="visible" />
 
@@ -25,12 +21,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/image_error_message"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
+        tools:layout_editor_absoluteX="182dp"
+        tools:layout_editor_absoluteY="294dp"
         tools:visibility="visible" />
 
     <ImageView
@@ -39,17 +31,15 @@
         android:layout_height="48dp"
         android:contentDescription="@string/description_image_view_image_error_icon"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/image_error_message"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:srcCompat="@drawable/ic_image_view_image_error"
+        tools:layout_editor_absoluteX="182dp"
+        tools:layout_editor_absoluteY="294dp"
         tools:visibility="visible" />
 
     <TextView
         android:id="@+id/image_error_message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
         android:background="@drawable/image_message_bg"
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp"
@@ -57,11 +47,8 @@
         android:textColor="@color/error"
         android:textSize="18sp"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/imageActionButton"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imageProgressBar"
+        tools:layout_editor_absoluteX="54dp"
+        tools:layout_editor_absoluteY="342dp"
         tools:text="Сообщение об ошибке картинки"
         tools:visibility="visible" />
 
@@ -70,27 +57,41 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/image_error_message"
         tools:icon="@drawable/ic_refresh"
+        tools:layout_editor_absoluteX="74dp"
+        tools:layout_editor_absoluteY="390dp"
         tools:text="Действие с картинкой"
         tools:visibility="visible" />
 
     <ImageView
-        android:id="@+id/soundView"
-        android:layout_width="@dimen/image_view_sound_icon_size"
-        android:layout_height="@dimen/image_view_sound_icon_size"
+        android:id="@+id/primaryPlayerButton"
+        android:layout_width="@dimen/sound_player_primary_button_size"
+        android:layout_height="@dimen/sound_player_primary_button_size"
         android:layout_marginEnd="10dp"
         android:background="@drawable/sound_view_background"
-        android:contentDescription="@string/description_image_view_sound_icon"
+        android:contentDescription="@string/description_primary_sound_button"
         android:padding="3dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/secondaryPlayerButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         app:srcCompat="@drawable/ic_image_view_player_unknown"
-        tools:ignore="ImageContrastCheck" />
+        tools:visibility="visible" />
 
+    <ImageView
+        android:id="@+id/secondaryPlayerButton"
+        android:layout_width="@dimen/sound_player_secondary_button_size"
+        android:layout_height="@dimen/sound_player_secondary_button_size"
+        android:background="@drawable/sound_view_background"
+        android:contentDescription="@string/description_secondary_sound_button"
+        android:padding="3dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/primaryPlayerButton"
+        app:layout_constraintStart_toStartOf="@+id/primaryPlayerButton"
+        app:layout_constraintTop_toBottomOf="@+id/primaryPlayerButton"
+        app:srcCompat="@drawable/ic_image_view_player_stop"
+        tools:visibility="visible" />
+    
 </androidx.constraintlayout.widget.ConstraintLayout>
