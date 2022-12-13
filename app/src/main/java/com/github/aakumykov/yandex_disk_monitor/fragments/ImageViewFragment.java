@@ -319,13 +319,16 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         if (null == mSoundPlayer)
             return;
 
-        if (mSoundPlayer.isStopped())
-            mSoundPlayer.playAgain();
-        else {
-            if (mSoundPlayer.isPlaying())
-                mSoundPlayer.pause();
-            else
-                mSoundPlayer.play(soundItemFromCloudItem());
+        if (mSoundPlayer.isStopped()) {
+            mSoundPlayer.play(soundItemFromCloudItem());
+            return;
+        }
+        else if (mSoundPlayer.isPlaying()) {
+            mSoundPlayer.pause();
+        }
+        else /*if (mSoundPlayer.isPaused())*/ {
+//            mSoundPlayer.resume();
+            mSoundPlayer.play(soundItemFromCloudItem());
         }
     }
 
