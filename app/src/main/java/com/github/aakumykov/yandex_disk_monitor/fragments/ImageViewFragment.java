@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,9 +17,11 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.player_service.PlayerService;
 import com.github.aakumykov.player_service.PlayerState;
+import com.github.aakumykov.player_service.SoundItem;
 import com.github.aakumykov.player_service.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
@@ -26,10 +29,12 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PlayerCmd;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
@@ -104,45 +109,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
     }
 
-    private void onPlayerStateChanged(PlayerState playerState) {
-        switch (playerState.getMode()) {
-            case STOPPED:
-                showPlayerStopped();
-                break;
-
-            case PLAYING:
-                showPlayerPlaying((PlayerState.Playing) playerState);
-                break;
-
-            case PAUSED:
-                showPlayerPaused((PlayerState.Paused) playerState);
-                break;
-
-            case ERROR:
-                showPlayerError((PlayerState.Error) playerState);
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(playerState.getMode());
-        }
-    }
-
-    private void showPlayerStopped() {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_play);
-    }
-
-    private void showPlayerPlaying(PlayerState.Playing playingPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_pause);
-    }
-
-    private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_resume);
-    }
-
-    private void showPlayerError(PlayerState.Error errorPlayerState) {
-        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_error);
-    }
-
 
     private void startLoadingItem() {
         Bundle arguments = getArguments();
@@ -169,6 +135,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
 
         mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
+
+        mViewModel.getPlayerCommands().observe(getViewLifecycleOwner(), this::onNewPlayerCommand);
 
         mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
     }
@@ -338,7 +306,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onSoundFileStateChanged(SoundFileState soundFileState) {
-
         @DrawableRes int soundIcon = -1;
         boolean soundViewVisible = true;
 
@@ -376,7 +343,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
-                soundIcon = R.drawable.ic_image_view_sound_state_exists_locally;
+                // Использовать статус плеера.
+                // FIXME: если убрать это назначение, падает с ошибкой "неизвестный ресурс"
+                soundIcon = R.drawable.ic_image_view_sound_state_exists_remotely;
                 break;
 
             default:
@@ -389,5 +358,102 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
         else
             mBinding.soundView.setVisibility(View.GONE);
+    }
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+        switch (playerState.getMode()) {
+
+            case WAITING:
+                showPlayerWaiting();
+                break;
+
+            case STOPPED:
+                showPlayerStopped();
+                break;
+
+            case PLAYING:
+                showPlayerPlaying((PlayerState.Playing) playerState);
+                break;
+
+            case PAUSED:
+                showPlayerPaused((PlayerState.Paused) playerState);
+                break;
+
+            case ERROR:
+                showPlayerError((PlayerState.Error) playerState);
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(playerState.getMode());
+        }
+    }
+
+    private void showPlayerWaiting() {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_waiting);
+    }
+
+
+    private void showPlayerStopped() {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_play);
+    }
+
+    private void showPlayerPlaying(PlayerState.Playing playingPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_pause);
+    }
+
+    private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_resume);
+    }
+
+    private void showPlayerError(PlayerState.Error errorPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_error);
+        showToast(ExceptionUtils.getErrorMessage(errorPlayerState.getError()));
+    }
+
+    private void onNewPlayerCommand(PlayerCmd playerCmd) {
+
+        if (null == mSoundPlayer) {
+            Log.e(TAG, "Sound player is null");
+            return;
+        }
+
+        switch (playerCmd) {
+            case PLAY:
+                mSoundPlayer.play(soundItemFromCloudItem());
+                break;
+
+            case PAUSE:
+                mSoundPlayer.pause();
+                break;
+
+            case RESUME:
+                mSoundPlayer.resume();
+                break;
+
+            case STOP:
+                mSoundPlayer.stop();
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(playerCmd);
+        }
+    }
+
+    @Nullable
+    private SoundItem soundItemFromCloudItem() {
+
+        SoundLocalDataSource soundLocalDataSource = new SoundLocalDataSource(requireContext());
+
+        final CloudItem cloudItem = mViewModel.getCurrentItem();
+        if (null == cloudItem) {
+            Log.e(TAG, "Current CloudItem from ViewModel is null.");
+            return null;
+        }
+
+        return new SoundItem(
+                    cloudItem.id,
+                    cloudItem.name,
+                    soundLocalDataSource.getSoundFile(cloudItem.id)
+        );
     }
 }

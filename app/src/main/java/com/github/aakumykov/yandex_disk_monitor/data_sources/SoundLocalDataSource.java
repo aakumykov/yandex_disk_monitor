@@ -46,6 +46,16 @@ public class SoundLocalDataSource {
                     "не перемещён (точнее, переименован) в файл назначения ("+destinationFile.getAbsolutePath()+").");
     }
 
+//    @Nullable
+    public File getSoundFile(String cloudItemId) {
+        final File file = new File(mTempSoundDirectory, fileNameForId(cloudItemId));
+//        if (file.exists())
+            return file;
+//        else {
+//            Log.e(TAG, "Файл не найден: "+file.getAbsolutePath()+" (cloudItemId: "+cloudItemId+")");
+//            return null;
+//        }
+    }
 
     private String fileNameForId(String cloudItemId) {
         return cloudItemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;

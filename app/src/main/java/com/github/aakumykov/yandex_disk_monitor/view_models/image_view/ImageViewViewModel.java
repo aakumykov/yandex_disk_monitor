@@ -214,23 +214,35 @@ public class ImageViewViewModel extends ViewModel {
         final CloudItem cloudItem = mCloudItemLiveData.getValue();
         if (null == cloudItem) {
             sendErrorToast("CloudItem is null");
-            return;
-        }
+            return; }
 
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
+
         switch (soundFileState) {
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
-                sendPlayerCmd(PlayerCmd.PLAY);
+                sendPlayerCommand(PlayerCmd.PLAY);
                 break;
 
             case EXISTS_REMOTELY:
                 startDownloadingSound(cloudItem);
                 break;
 
-            default:
+            case NOT_EXISTS_LOCALLY:
+            case NOT_EXISTS_REMOTELY:
+            case UPLOADING_NOW:
+            case UPLOADING_ERROR:
+            case DOWNLOADING_NOW:
+            case DOWNLOADING_ERROR:
+            case CHECKING_NOW:
+            case CHECKING_ERROR:
+            case UNKNOWN:
+                Log.w(TAG, "Значёк плеера при SoundFileState = "+soundFileState+" не реагирует на нажатия.");
                 break;
+
+            default:
+                EnumUtils.throwUnknownValue(soundFileState);
         }
     }
 
@@ -239,11 +251,11 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public LiveData<PlayerCmd> getPlayerCommandLiveData() {
+    public LiveData<PlayerCmd> getPlayerCommands() {
         return mPlayerCmdSingleLiveEvent;
     }
 
-    private void sendPlayerCmd(PlayerCmd playerCmd) {
+    private void sendPlayerCommand(PlayerCmd playerCmd) {
         mPlayerCmdSingleLiveEvent.setValue(playerCmd);
     }
 
@@ -254,5 +266,10 @@ public class ImageViewViewModel extends ViewModel {
     private void sendErrorToast(String errorMsg) {
         mToastSingleLiveEvent.setValue(new SimpleTextMessage(errorMsg));
         Log.e(TAG, errorMsg);
+    }
+
+    @Nullable
+    public CloudItem getCurrentItem() {
+        return mCloudItemLiveData.getValue();
     }
 }
