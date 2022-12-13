@@ -7,7 +7,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
 @Entity(tableName = "cloud_items")
 public class CloudItem {
@@ -101,8 +101,8 @@ public class CloudItem {
 
 
     @NonNull
-    @ColumnInfo(name = "sound_state")
-    private SoundState mSoundState;
+    @ColumnInfo(name = "sound_file_state")
+    private SoundFileState mSoundFileState;
 
     @Nullable
     @ColumnInfo(name = "sound_error")
@@ -137,7 +137,7 @@ public class CloudItem {
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
-        mSoundState = SoundState.UNKNOWN;
+        mSoundFileState = SoundFileState.UNKNOWN;
     }
 
     @Override
@@ -245,12 +245,12 @@ public class CloudItem {
 
 
     @NonNull
-    public SoundState getSoundState() {
-        return mSoundState;
+    public SoundFileState getSoundFileState() {
+        return mSoundFileState;
     }
 
-    public void setSoundState(@NonNull SoundState soundState) {
-        mSoundState = soundState;
+    public void setSoundFileState(@NonNull SoundFileState soundFileState) {
+        mSoundFileState = soundFileState;
     }
 
     @Nullable

@@ -20,7 +20,7 @@ import com.github.aakumykov.player_service.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -145,7 +145,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
 
-//        mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
+//        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
 
         mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
     }
@@ -314,12 +314,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void onSoundStateChanged(SoundState soundState) {
+    private void onSoundStateChanged(SoundFileState soundFileState) {
 
         @DrawableRes int soundIcon = -1;
         boolean soundViewVisible = true;
 
-        switch (soundState) {
+        switch (soundFileState) {
             case UNKNOWN:
                 soundIcon = R.drawable.ic_image_view_player_unknown;
                 break;
@@ -365,7 +365,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 break;
 
             default:
-                EnumUtils.throwUnknownValue(soundState);
+                EnumUtils.throwUnknownValue(soundFileState);
         }
 
         if (soundViewVisible) {

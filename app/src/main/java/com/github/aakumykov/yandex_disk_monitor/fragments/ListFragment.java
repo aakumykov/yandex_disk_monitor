@@ -237,7 +237,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onSoundIconClicked(CloudItem cloudItem) {
-        /*if (OpState.ERROR.equals(cloudItem.getSoundState()))
+        /*if (OpState.ERROR.equals(cloudItem.getSoundFileState()))
             showLongToast(cloudItem.getSoundError());*/
         showToast(R.string.not_implemented_yet);
     }

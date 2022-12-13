@@ -11,7 +11,7 @@ import androidx.room.Update;
 
 import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
@@ -193,7 +193,7 @@ public abstract class CloudItemsDAO {
     @Query("SELECT name, id " +
             "FROM cloud_items " +
             "WHERE is_dir = 0 " +
-            "AND sound_state IN ('UNKNOWN', 'ERROR') " +
+            "AND sound_file_state IN ('UNKNOWN', 'ERROR') " +
             "AND sound_error_count < " + ErrorCountConfig.SOUND_ERROR_LIMIT +
             " LIMIT :limit")
     public abstract LiveData<List<SoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
@@ -211,66 +211,66 @@ public abstract class CloudItemsDAO {
     // TODO: убрать стирание ошибки в методах
     @Transaction @Update
     public void markAsSoundCheckingNow(String itemId) {
-        setSoundState(itemId, SoundState.CHECKING_NOW);
+        setSoundState(itemId, SoundFileState.CHECKING_NOW);
         setSoundError(itemId, null);
     }
 
     @Transaction @Update
     public void markAsSoundCheckingError(String itemId, String errorMessage) {
-        setSoundState(itemId, SoundState.CHECKING_ERROR);
+        setSoundState(itemId, SoundFileState.CHECKING_ERROR);
         setSoundError(itemId, errorMessage);
     }
 
     public void markHasRemoteSound(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS_REMOTELY);
+        setSoundState(itemId, SoundFileState.EXISTS_REMOTELY);
     }
 
     @Transaction @Update
     public void markAsSoundUploadingBUSY(String itemId) {
-        setSoundState(itemId, SoundState.UPLOADING_NOW);
+        setSoundState(itemId, SoundFileState.UPLOADING_NOW);
         clearSoundError(itemId);
     }
 
     // FIXME: спорная логика
     @Transaction @Update
     public void markAsSoundUploadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS_BOTH);
+        setSoundState(itemId, SoundFileState.EXISTS_BOTH);
         clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markAsSoundUploadingError(String itemId, String errorMsg) {
-        setSoundState(itemId, SoundState.UPLOADING_ERROR);
+        setSoundState(itemId, SoundFileState.UPLOADING_ERROR);
         setSoundError(itemId, errorMsg);
     }
 
     public void markAsSoundDownloadingBusy(String itemId) {
-        setSoundState(itemId, SoundState.DOWNLOADING_NOW);
+        setSoundState(itemId, SoundFileState.DOWNLOADING_NOW);
         clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markHasNoSoundFile(String itemId) {
-        setSoundState(itemId, SoundState.NOT_EXISTS_REMOTELY);
+        setSoundState(itemId, SoundFileState.NOT_EXISTS_REMOTELY);
         clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markAsSoundDownloadingSuccess(String itemId) {
-        setSoundState(itemId, SoundState.EXISTS_LOCALLY);
+        setSoundState(itemId, SoundFileState.EXISTS_LOCALLY);
         clearSoundError(itemId);
     }
 
     @Transaction @Update
     public void markAsSoundDownloadingError(String itemId, String errorMsg) {
-        setSoundState(itemId, SoundState.DOWNLOADING_ERROR);
+        setSoundState(itemId, SoundFileState.DOWNLOADING_ERROR);
         setSoundError(itemId, errorMsg);
     }
 
 
 
-    @Query("UPDATE cloud_items SET sound_state = :soundState WHERE id = :itemId")
-    protected abstract void setSoundState(String itemId, SoundState soundState);
+    @Query("UPDATE cloud_items SET sound_file_state = :soundFileState WHERE id = :itemId")
+    protected abstract void setSoundState(String itemId, SoundFileState soundFileState);
 
     @Query("UPDATE cloud_items SET " +
             "sound_error = :errorMsg, " +

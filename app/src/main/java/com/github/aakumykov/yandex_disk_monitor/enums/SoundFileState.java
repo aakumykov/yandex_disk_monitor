@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.enums;
 
-public enum SoundState {
+public enum SoundFileState {
     UNKNOWN,
 
     CHECKING_NOW,

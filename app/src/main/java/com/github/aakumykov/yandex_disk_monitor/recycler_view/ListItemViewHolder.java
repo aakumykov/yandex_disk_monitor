@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -149,13 +149,13 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         final OpState previewState = cloudItem.getPreviewState();
         final OpState imageState = cloudItem.getImageState();
-        final SoundState soundState = cloudItem.getSoundState();
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
         displayLinkState(downloadLinkState);
         displayPreviewState(previewState);
         displayImageState(imageState);
 
-        displaySoundState(soundState);
+        displaySoundState(soundFileState);
     }
 
     private void displayLinkState(OpState downloadLinkState) {
@@ -215,8 +215,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         this.imageStateView.setImageResource(imageResource);
     }
 
-    private void displaySoundState(SoundState soundState) {
-        SoundStateHelper.displaySoundState(soundState, soundStateView);
+    private void displaySoundState(SoundFileState soundFileState) {
+        SoundStateHelper.displaySoundState(soundFileState, soundStateView);
     }
 
 

@@ -4,16 +4,16 @@ import android.view.View;
 import android.widget.ImageView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 public class SoundStateHelper {
 
-    public static void displaySoundState(SoundState soundState, ImageView soundStateView) {
+    public static void displaySoundState(SoundFileState soundFileState, ImageView soundStateView) {
 
         int imageResource = -1;
 
-        switch (soundState) {
+        switch (soundFileState) {
             case UNKNOWN:
                 // Значёк будет скрыт.
                 break;
@@ -60,7 +60,7 @@ public class SoundStateHelper {
                 break;
 
             default:
-                EnumUtils.throwUnknownValue(soundState);
+                EnumUtils.throwUnknownValue(soundFileState);
         }
 
         if (-1 == imageResource) {

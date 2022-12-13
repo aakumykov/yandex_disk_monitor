@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
@@ -36,7 +36,7 @@ public class ImageViewViewModel extends ViewModel {
 
     private LiveData<CloudItem> mCloudItemLiveData;
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
-    private final MutableLiveData<SoundState> mSoundStateMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<SoundFileState> mSoundStateMutableLiveData = new MutableLiveData<>();
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
 
@@ -153,11 +153,11 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processSoundState(CloudItem cloudItem) {
         
-        final SoundState soundState = cloudItem.getSoundState();
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
-        setSoundState(soundState);
+        setSoundState(soundFileState);
         
-        switch (soundState) {
+        switch (soundFileState) {
             case UNKNOWN:
 
                 break;
@@ -193,7 +193,7 @@ public class ImageViewViewModel extends ViewModel {
                 break;
 
             default:
-                EnumUtils.throwUnknownValue(soundState);
+                EnumUtils.throwUnknownValue(soundFileState);
         }
     }
 
@@ -207,12 +207,12 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public LiveData<SoundState> getSoundState() {
+    public LiveData<SoundFileState> getSoundState() {
         return mSoundStateMutableLiveData;
     }
 
-    private void setSoundState(SoundState soundState) {
-        mSoundStateMutableLiveData.setValue(soundState);
+    private void setSoundState(SoundFileState soundFileState) {
+        mSoundStateMutableLiveData.setValue(soundFileState);
     }
 
 
@@ -224,8 +224,8 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        final SoundState soundState = cloudItem.getSoundState();
-        switch (soundState) {
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+        switch (soundFileState) {
 
             case PLAYING_NOW:
                 sendPlayerCmd(PlayerCmd.PAUSE);
