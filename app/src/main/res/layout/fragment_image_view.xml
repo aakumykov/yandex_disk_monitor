@@ -12,7 +12,12 @@
         android:contentDescription="@string/description_fragment_view_image_view"
         android:scaleType="centerInside"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         tools:scaleType="centerCrop"
+        tools:srcCompat="@tools:sample/backgrounds/scenic"
         tools:visibility="visible" />
 
     <ProgressBar
@@ -21,19 +26,26 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        tools:layout_editor_absoluteX="182dp"
-        tools:layout_editor_absoluteY="294dp"
+        app:layout_constraintBottom_toTopOf="@+id/image_error_icon"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         tools:visibility="visible" />
 
     <ImageView
-        android:id="@+id/image_icon"
+        android:id="@+id/image_error_icon"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="@string/description_image_view_image_error_icon"
         android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/image_error_message"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageProgressBar"
         app:srcCompat="@drawable/ic_image_view_image_error"
-        tools:layout_editor_absoluteX="182dp"
-        tools:layout_editor_absoluteY="294dp"
         tools:visibility="visible" />
 
     <TextView
@@ -47,8 +59,11 @@
         android:textColor="@color/error"
         android:textSize="18sp"
         android:visibility="gone"
-        tools:layout_editor_absoluteX="54dp"
-        tools:layout_editor_absoluteY="342dp"
+        app:layout_constraintBottom_toTopOf="@+id/imageActionButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/image_error_icon"
         tools:text="Сообщение об ошибке картинки"
         tools:visibility="visible" />
 
@@ -57,9 +72,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/image_error_message"
         tools:icon="@drawable/ic_refresh"
-        tools:layout_editor_absoluteX="74dp"
-        tools:layout_editor_absoluteY="390dp"
         tools:text="Действие с картинкой"
         tools:visibility="visible" />
 

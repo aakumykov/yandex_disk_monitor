@@ -152,7 +152,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case IDLE:
                 hideImageError();
 
-                showImageIcon(R.drawable.ic_poker_face);
+                showImageErrorIcon(R.drawable.ic_poker_face);
                 showImageErrorMessage(R.string.FRAGMENT_VIEW_nothing_happens);
                 showImageActionButton(R.string.FRAGMENT_VIEW_do_anything,
                         R.drawable.ic_humor_action,
@@ -184,7 +184,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void showImageError(ErrorImageState errorImageState) {
-        showImageIcon(R.drawable.ic_image_view_image_error);
+        showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorImageState.getErrorMessage());
         showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mViewModel.reloadImage());
     }
@@ -201,13 +201,13 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                                 @StringRes int buttonTextRes,
                                 @DrawableRes int buttonIconRes,
                                 @NonNull Runnable buttonClickAction) {
-        showImageIcon(R.drawable.ic_image_view_image_error);
+        showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorMsg);
         showImageActionButton(buttonTextRes, buttonIconRes, buttonClickAction);
     }
 
     private void hideImageError() {
-        hideImageIcon();
+        hideImageErrorIcon();
         hideImageErrorMessage();
         hideImageActionButton();
     }
@@ -289,14 +289,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         showToast(mHumorActionGenerator.getRandomMessage());
     }
 
-    private void showImageIcon(@DrawableRes int drawableRes) {
-        mBinding.imageIcon.setImageResource(drawableRes);
-        mBinding.imageIcon.setVisibility(View.VISIBLE);
+    private void showImageErrorIcon(@DrawableRes int drawableRes) {
+        mBinding.imageErrorIcon.setImageResource(drawableRes);
+        mBinding.imageErrorIcon.setVisibility(View.VISIBLE);
     }
 
-    private void hideImageIcon() {
-        mBinding.imageIcon.setImageDrawable(null);
-        mBinding.imageIcon.setVisibility(View.GONE);
+    private void hideImageErrorIcon() {
+        mBinding.imageErrorIcon.setImageDrawable(null);
+        mBinding.imageErrorIcon.setVisibility(View.GONE);
     }
 
 
