@@ -36,7 +36,7 @@ public class ImageViewViewModel extends ViewModel {
 
     private LiveData<CloudItem> mCloudItemLiveData;
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
-    private final MutableLiveData<SoundFileState> mSoundStateMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
 
@@ -92,7 +92,7 @@ public class ImageViewViewModel extends ViewModel {
         }
 
         processImageState(cloudItem);
-//        processSoundState(cloudItem);
+        processSoundFileState(cloudItem);
     }
 
 
@@ -151,11 +151,11 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    private void processSoundState(CloudItem cloudItem) {
+    private void processSoundFileState(CloudItem cloudItem) {
         
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
-        setSoundState(soundFileState);
+        setSoundFileState(soundFileState);
         
         switch (soundFileState) {
             case UNKNOWN:
@@ -200,12 +200,12 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public LiveData<SoundFileState> getSoundState() {
-        return mSoundStateMutableLiveData;
+    public LiveData<SoundFileState> getSoundFileState() {
+        return mSoundFileStateMutableLiveData;
     }
 
-    private void setSoundState(SoundFileState soundFileState) {
-        mSoundStateMutableLiveData.setValue(soundFileState);
+    private void setSoundFileState(SoundFileState soundFileState) {
+        mSoundFileStateMutableLiveData.setValue(soundFileState);
     }
 
 

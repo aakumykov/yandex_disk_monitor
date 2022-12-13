@@ -107,19 +107,42 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private void onPlayerStateChanged(PlayerState playerState) {
         switch (playerState.getMode()) {
             case STOPPED:
-
+                showPlayerStopped();
                 break;
 
             case PLAYING:
+                showPlayerPlaying((PlayerState.Playing) playerState);
                 break;
+
             case PAUSED:
+                showPlayerPaused((PlayerState.Paused) playerState);
                 break;
+
             case ERROR:
+                showPlayerError((PlayerState.Error) playerState);
                 break;
+
             default:
                 EnumUtils.throwUnknownValue(playerState.getMode());
         }
     }
+
+    private void showPlayerStopped() {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_play);
+    }
+
+    private void showPlayerPlaying(PlayerState.Playing playingPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_pause);
+    }
+
+    private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_resume);
+    }
+
+    private void showPlayerError(PlayerState.Error errorPlayerState) {
+        mBinding.soundView.setImageResource(R.drawable.ic_image_view_player_error);
+    }
+
 
     private void startLoadingItem() {
         Bundle arguments = getArguments();
@@ -145,7 +168,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
 
-//        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
+        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
 
         mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
     }
@@ -314,7 +337,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void onSoundStateChanged(SoundFileState soundFileState) {
+    private void onSoundFileStateChanged(SoundFileState soundFileState) {
 
         @DrawableRes int soundIcon = -1;
         boolean soundViewVisible = true;
