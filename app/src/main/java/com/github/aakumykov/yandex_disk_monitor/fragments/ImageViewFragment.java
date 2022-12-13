@@ -385,7 +385,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void onPlayerStateChanged(PlayerState playerState) {
-        switch (playerState.getMode()) {
+
+        final PlayerState.Mode mode = playerState.getMode();
+
+        switch (mode) {
+
+            case IDLE:
+                Log.d(TAG, "");
+                break;
 
             case WAITING:
                 showPlayerWaiting();
@@ -408,7 +415,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 break;
 
             default:
-                EnumUtils.throwUnknownValue(playerState.getMode());
+                EnumUtils.throwUnknownValue(mode);
         }
     }
 
