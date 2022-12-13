@@ -159,13 +159,6 @@ public class ImageViewViewModel extends ViewModel {
         
         switch (soundFileState) {
             case UNKNOWN:
-
-                break;
-
-            case PLAYING_NOW:
-                break;
-
-            case PAUSED:
                 break;
 
             case CHECKING_NOW:
@@ -227,11 +220,6 @@ public class ImageViewViewModel extends ViewModel {
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
         switch (soundFileState) {
 
-            case PLAYING_NOW:
-                sendPlayerCmd(PlayerCmd.PAUSE);
-                break;
-
-            case PAUSED:
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
                 sendPlayerCmd(PlayerCmd.PLAY);

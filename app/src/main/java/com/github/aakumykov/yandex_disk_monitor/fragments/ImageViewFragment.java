@@ -324,14 +324,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 soundIcon = R.drawable.ic_image_view_player_unknown;
                 break;
 
-            case PLAYING_NOW:
-                soundIcon = R.drawable.ic_image_view_player_pause;
-                break;
-
-            case PAUSED:
-                soundIcon = R.drawable.ic_image_view_player_play;
-                break;
-
             case CHECKING_NOW:
                 soundIcon = R.drawable.ic_image_view_player_waiting;
                 break;

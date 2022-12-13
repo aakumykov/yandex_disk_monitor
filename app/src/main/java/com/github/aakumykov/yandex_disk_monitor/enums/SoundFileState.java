@@ -20,6 +20,4 @@ public enum SoundFileState {
     UPLOADING_NOW,
     UPLOADING_ERROR,
 
-    PLAYING_NOW,
-    PAUSED,
 }
