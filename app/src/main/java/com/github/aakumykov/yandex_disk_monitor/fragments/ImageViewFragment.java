@@ -1,6 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.content.ComponentName;
+import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +14,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.player_service.PlayerService;
+import com.github.aakumykov.player_service.PlayerState;
+import com.github.aakumykov.player_service.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
@@ -31,7 +37,7 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
+public class ImageViewFragment extends BasicFragment implements HasCustomTitle, ServiceConnection {
 
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
@@ -39,6 +45,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
     private ImageViewViewModel mViewModel;
     private Navigator mNavigator;
     private HumorActionGenerator mHumorActionGenerator;
+    @Nullable private SoundPlayer mSoundPlayer;
 
     public static ImageViewFragment create() {
         return new ImageViewFragment();
@@ -55,13 +62,66 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
         prepareAndSubscribeToViewModel();
 
-        if (null == savedInstanceState)
-            startWork();
+        if (null == savedInstanceState) {
+            startLoadingItem();
+            startPlayerService();
+        }
 
         return mBinding.getRoot();
     }
 
-    private void startWork() {
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mBinding = null;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        requireContext().bindService(PlayerService.getIntent(requireContext()), this, 0);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        requireContext().unbindService(this);
+    }
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder binder) {
+
+        mSoundPlayer = PlayerService.getSoundPlayer(binder);
+        mSoundPlayer.getPlayerStateLiveData().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        if (null != mSoundPlayer) {
+            mSoundPlayer.getPlayerStateLiveData().removeObserver(this::onPlayerStateChanged);
+            mSoundPlayer.release();
+            mSoundPlayer = null;
+        }
+    }
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+        switch (playerState.getMode()) {
+            case STOPPED:
+
+                break;
+
+            case PLAYING:
+                break;
+            case PAUSED:
+                break;
+            case ERROR:
+                break;
+            default:
+                EnumUtils.throwUnknownValue(playerState.getMode());
+        }
+    }
+
+    private void startLoadingItem() {
         Bundle arguments = getArguments();
 
         if (null == arguments)
@@ -76,10 +136,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
         mViewModel.startWork(itemId);
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        mBinding = null;
+    private void startPlayerService() {
+        requireContext().startService(PlayerService.getIntent(requireContext()));
     }
 
     private void prepareAndSubscribeToViewModel() {
@@ -87,7 +145,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle {
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
 
-        mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
+//        mViewModel.getSoundState().observe(getViewLifecycleOwner(), this::onSoundStateChanged);
 
         mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
     }

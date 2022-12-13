@@ -268,6 +268,7 @@ public abstract class CloudItemsDAO {
     }
 
 
+
     @Query("UPDATE cloud_items SET sound_state = :soundState WHERE id = :itemId")
     protected abstract void setSoundState(String itemId, SoundState soundState);
 

@@ -92,7 +92,7 @@ public class ImageViewViewModel extends ViewModel {
         }
 
         processImageState(cloudItem);
-        processSoundState(cloudItem);
+//        processSoundState(cloudItem);
     }
 
 
