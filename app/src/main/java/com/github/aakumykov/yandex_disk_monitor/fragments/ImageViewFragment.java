@@ -470,11 +470,19 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void showSecondaryPlayerButton() {
-        mBinding.secondaryPlayerButton.setVisibility(View.VISIBLE);
+//        mBinding.secondaryPlayerButton.setVisibility(View.VISIBLE);
+        mBinding.secondaryPlayerButton.animate()
+                .scaleX(1f).scaleY(1f)
+                .setDuration(200)
+                .start();
     }
 
     private void hideSecondaryPlayerButton() {
-        mBinding.secondaryPlayerButton.setVisibility(View.GONE);
+//        mBinding.secondaryPlayerButton.setVisibility(View.GONE);
+        mBinding.secondaryPlayerButton.animate()
+                .scaleX(0f).scaleY(0f)
+                .setDuration(400)
+                .start();
     }
 
 
