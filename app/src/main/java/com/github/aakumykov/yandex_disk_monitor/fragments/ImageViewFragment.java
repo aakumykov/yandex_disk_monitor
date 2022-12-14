@@ -358,13 +358,13 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 break;
 
             case CHECKING_NOW:
-                soundIcon = R.drawable.ic_image_view_player_waiting;
+                soundIcon = R.drawable.ic_player_waiting;
                 break;
 
             case CHECKING_ERROR:
             case UPLOADING_ERROR:
             case DOWNLOADING_ERROR:
-                soundIcon = R.drawable.ic_image_view_player_error;
+                soundIcon = R.drawable.ic_player_error;
                 break;
 
             case DOWNLOADING_NOW:
@@ -388,7 +388,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case EXISTS_BOTH:
                 // Использовать статус плеера.
                 // FIXME: если убрать это назначение, падает с ошибкой "неизвестный ресурс"
-                soundIcon = R.drawable.ic_image_view_sound_state_exists_locally;
+                soundIcon = R.drawable.ic_player_play;
 //                playSound();
                 break;
 
@@ -415,7 +415,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 break;
 
             case WAITING:
-                showPlayerWaiting();
+//                showPlayerWaiting();
                 break;
 
             case STOPPED:
@@ -444,27 +444,27 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void showPlayerWaiting() {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_waiting);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_waiting);
     }
 
 
     private void showPlayerStopped() {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_play);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_play);
         hideSecondaryPlayerButton();
     }
 
     private void showPlayerPlaying(PlayerState playerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_pause);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_pause);
         showSecondaryPlayerButton();
     }
 
     private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_resume);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_resume);
         showSecondaryPlayerButton();
     }
 
     private void showPlayerError(PlayerState.Error errorPlayerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_error);
+        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_error);
         showToast(ExceptionUtils.getErrorMessage(errorPlayerState.getError()));
     }
 
