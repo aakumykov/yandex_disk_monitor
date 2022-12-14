@@ -60,8 +60,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
-        mBinding.primaryPlayerButton.setOnClickListener(v -> onPrimarySoundButtonClicked());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> onSecondarySoundButtonClicked());
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
 
         mNavigator = (Navigator) requireActivity();
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
@@ -306,7 +306,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void onPrimarySoundButtonClicked() {
+    private void onPlayerPlayPauseClicked() {
 
         if (mViewModel.soundExists())
             processClickWithPlayer();
@@ -314,33 +314,41 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             mViewModel.onLoadSound();
     }
 
-    private void processClickWithPlayer() {
-
-        if (null == mSoundPlayer)
-            return;
-
-        if (mSoundPlayer.isStopped()) {
-            mSoundPlayer.play(soundItemFromCloudItem());
-            return;
-        }
-        else if (mSoundPlayer.isPlaying()) {
-            mSoundPlayer.pause();
-        }
-        else /*if (mSoundPlayer.isPaused())*/ {
-//            mSoundPlayer.resume();
-            mSoundPlayer.play(soundItemFromCloudItem());
-        }
-    }
-
-    private void onSecondarySoundButtonClicked() {
+    private void onPlayerStopClicked() {
         if (null == mSoundPlayer)
             return;
         mSoundPlayer.stop();
     }
 
 
+    private void processClickWithPlayer() {
+
+        if (null == mSoundPlayer)
+            return;
+
+        if (mSoundPlayer.isStopped()) {
+            playSound();
+        }
+        else if (mSoundPlayer.isPlaying()) {
+            mSoundPlayer.pause();
+        }
+        else if (mSoundPlayer.isPaused()) {
+            mSoundPlayer.resume();
+        }
+        else {
+            playSound();
+        }
+    }
+
+    private void playSound() {
+        if (null != mSoundPlayer)
+            mSoundPlayer.play(soundItemFromCloudItem());
+    }
+
+
 
     private void onSoundFileStateChanged(SoundFileState soundFileState) {
+
         @DrawableRes int soundIcon = -1;
         boolean soundViewVisible = true;
 
@@ -381,6 +389,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 // Использовать статус плеера.
                 // FIXME: если убрать это назначение, падает с ошибкой "неизвестный ресурс"
                 soundIcon = R.drawable.ic_image_view_sound_state_exists_locally;
+//                playSound();
                 break;
 
             default:
@@ -414,11 +423,15 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 break;
 
             case PLAYING:
-                showPlayerPlaying((PlayerState.Playing) playerState);
+                showPlayerPlaying(playerState);
                 break;
 
             case PAUSED:
                 showPlayerPaused((PlayerState.Paused) playerState);
+                break;
+
+            case RESUMED:
+                showPlayerPlaying(playerState);
                 break;
 
             case ERROR:
@@ -440,7 +453,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         hideSecondaryPlayerButton();
     }
 
-    private void showPlayerPlaying(PlayerState.Playing playingPlayerState) {
+    private void showPlayerPlaying(PlayerState playerState) {
         mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_image_view_player_pause);
         showSecondaryPlayerButton();
     }
