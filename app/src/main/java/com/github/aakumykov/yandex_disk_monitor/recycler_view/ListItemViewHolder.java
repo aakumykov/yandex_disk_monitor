@@ -83,7 +83,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
-        showRecordButton();
+//        showRecordButton();
 //        loadMainImage(cloudItem);
     }
 

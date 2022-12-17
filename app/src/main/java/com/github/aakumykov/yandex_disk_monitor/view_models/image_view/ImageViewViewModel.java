@@ -152,42 +152,7 @@ public class ImageViewViewModel extends ViewModel {
 
 
     private void processSoundFileState(CloudItem cloudItem) {
-        
-        final SoundFileState soundFileState = cloudItem.getSoundFileState();
-
-        setSoundFileState(soundFileState);
-        
-        switch (soundFileState) {
-            case UNKNOWN:
-                break;
-
-            case CHECKING_NOW:
-                break;
-            case CHECKING_ERROR:
-                break;
-
-            case EXISTS_LOCALLY:
-                break;
-            case NOT_EXISTS_LOCALLY:
-                break;
-            case EXISTS_REMOTELY:
-                break;
-            case NOT_EXISTS_REMOTELY:
-                break;
-            case DOWNLOADING_NOW:
-                break;
-            case DOWNLOADING_ERROR:
-                break;
-            case UPLOADING_NOW:
-                break;
-            case UPLOADING_ERROR:
-                break;
-            case EXISTS_BOTH:
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(soundFileState);
-        }
+        setSoundFileState(cloudItem.getSoundFileState());
     }
 
 
@@ -209,7 +174,7 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-    public void onLoadSound() {
+    public void loadSound() {
 
         final CloudItem cloudItem = mCloudItemLiveData.getValue();
         if (null == cloudItem) {
@@ -233,6 +198,7 @@ public class ImageViewViewModel extends ViewModel {
             case NOT_EXISTS_REMOTELY:
             case UPLOADING_NOW:
             case UPLOADING_ERROR:
+            case RECORDING_NOW:
             case DOWNLOADING_NOW:
             case DOWNLOADING_ERROR:
             case CHECKING_NOW:

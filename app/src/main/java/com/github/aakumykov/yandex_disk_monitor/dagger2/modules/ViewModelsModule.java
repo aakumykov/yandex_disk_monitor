@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
@@ -104,8 +105,9 @@ public class ViewModelsModule {
     @IntoMap
     @ViewModelKey(RecorderViewModel2.class)
     ViewModel provideRecorderViewModel2(AppPreferences appPreferences,
+                                        CloudItemRecorderDAO cloudItemRecorderDAO,
                                         SoundUploadingStarter soundUploadingStarter
     ) {
-        return new RecorderViewModel2(appPreferences, soundUploadingStarter);
+        return new RecorderViewModel2(appPreferences, cloudItemRecorderDAO, soundUploadingStarter);
     }
 }

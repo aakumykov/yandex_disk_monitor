@@ -9,8 +9,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,16 +20,16 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final Context mContext;
-    private final ItemClickListener mItemClickListener;
+    private final ItemInteractionListener mItemInteractionListener;
     private boolean mIsAuthorized;
 
 
     public ListAdapter(Context context,
                        boolean isAuthorized,
-                       ItemClickListener itemClickListener) {
+                       ItemInteractionListener itemInteractionListener) {
         mContext = context;
         mIsAuthorized = isAuthorized;
-        mItemClickListener = itemClickListener;
+        mItemInteractionListener = itemInteractionListener;
     }
 
     @NonNull @Override
@@ -45,7 +46,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         viewHolder.fill(mContext, cloudItem);
 
         configureClickListeners(viewHolder, cloudItem);
-        showHideRecordButton(viewHolder, cloudItem);
+
+//        showHideRecordButton(viewHolder, cloudItem);
     }
 
     @Override
@@ -68,20 +70,38 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private void configureClickListeners(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
         if (cloudItem.isDir)
-            configureClickListenersToDir(viewHolder, cloudItem);
+            configureClickListenersForDir(viewHolder, cloudItem);
         else
-            configureClickListenersToFile(viewHolder, cloudItem);
+            configureClickListenersForFile(viewHolder, cloudItem);
     }
 
-    private void configureClickListenersToFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
-        viewHolder.getItemView().setOnClickListener(v -> mItemClickListener.onItemClicked(cloudItem));
+    private void configureClickListenersForFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
 
-        viewHolder.getRecorderButton().setOnClickListener(v -> mItemClickListener.onRecordClicked(cloudItem));
+//        viewHolder.getItemView().setOnClickListener(v -> mItemInteractionListener.onItemClicked(cloudItem));
 
-        viewHolder.getSoundStateView().setOnClickListener(v -> mItemClickListener.onSoundIconClicked(cloudItem));
+        viewHolder.getItemView().setOnTouchListener(new CustomTouchListener() {
+            @Override
+            public void onTouchDown() {
+                mItemInteractionListener.onItemTouchedDown(cloudItem);
+            }
+
+            @Override
+            public void onTouchMove() {
+
+            }
+
+            @Override
+            public void onTouchUp() {
+                mItemInteractionListener.onItemTouchedUp(cloudItem);
+            }
+        });
+
+//        viewHolder.getRecorderButton().setOnClickListener(v -> mItemInteractionListener.onRecordClicked(cloudItem));
+
+//        viewHolder.getSoundStateView().setOnClickListener(v -> mItemInteractionListener.onSoundIconClicked(cloudItem));
     }
 
-    private void configureClickListenersToDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+    private void configureClickListenersForDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
         viewHolder.getRecorderButton().setOnClickListener(null);
 
         viewHolder.getSoundStateView().setOnClickListener(null);

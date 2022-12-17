@@ -311,7 +311,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         if (mViewModel.soundExists())
             processClickWithPlayer();
         else
-            mViewModel.onLoadSound();
+            mViewModel.loadSound();
     }
 
     private void onPlayerStopClicked() {
@@ -365,6 +365,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case UPLOADING_ERROR:
             case DOWNLOADING_ERROR:
                 soundIcon = R.drawable.ic_player_error;
+                break;
+
+            case RECORDING_NOW:
+                soundIcon = R.drawable.ic_image_view_sound_state_recording_now;
                 break;
 
             case DOWNLOADING_NOW:

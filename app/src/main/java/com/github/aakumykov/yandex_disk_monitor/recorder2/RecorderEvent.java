@@ -10,7 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public abstract class RecorderEvent {
 
     public static RecorderEvent STOP(@NonNull CloudItem targetCloudItem) {
-        return new RecorderEvent.StopRecording(targetCloudItem);
+        return new StopRecordingCmd(targetCloudItem);
     }
 
     public static RecorderEvent ERROR(TextMessage errorMsg, @NonNull CloudItem targetCloudItem) {
@@ -18,7 +18,7 @@ public abstract class RecorderEvent {
     }
 
     public static RecorderEvent START(@NonNull CloudItem targetCloudItem) {
-        return new RecorderEvent.StartRecording(targetCloudItem);
+        return new StartRecordingCmd(targetCloudItem);
     }
 
     public static RecorderEvent IS_STARTED(@NonNull CloudItem targetCloudItem) {
@@ -30,9 +30,11 @@ public abstract class RecorderEvent {
     }
 
 
+    @NonNull private final Mode mMode;
     @NonNull private final CloudItem mTargetCloudItem;
 
-    protected RecorderEvent(@NonNull CloudItem targetCloudItem) {
+    protected RecorderEvent(@NonNull Mode mode, @NonNull CloudItem targetCloudItem) {
+        mMode = mode;
         mTargetCloudItem = targetCloudItem;
     }
 
@@ -41,28 +43,32 @@ public abstract class RecorderEvent {
         return mTargetCloudItem;
     }
 
+    @NonNull
+    public Mode getMode() {
+        return mMode;
+    }
 
-    public static class StartRecording extends RecorderEvent {
-        public StartRecording(@NonNull CloudItem cloudItem) {
-            super(cloudItem);
+    public static class StartRecordingCmd extends RecorderEvent {
+        public StartRecordingCmd(@NonNull CloudItem cloudItem) {
+            super(Mode.START_REQUESTED, cloudItem);
         }
     }
 
-    public static class StopRecording extends RecorderEvent {
-        public StopRecording(@NonNull CloudItem cloudItem) {
-            super(cloudItem);
+    public static class StopRecordingCmd extends RecorderEvent {
+        public StopRecordingCmd(@NonNull CloudItem cloudItem) {
+            super(Mode.STOP_REQUESTED, cloudItem);
         }
     }
 
     public static class RecordingIsStarted extends RecorderEvent {
         public RecordingIsStarted(@NonNull CloudItem targetCloudItem) {
-            super(targetCloudItem);
+            super(Mode.IS_STARTED, targetCloudItem);
         }
     }
 
     public static class RecordingIsStopped extends RecorderEvent {
         public RecordingIsStopped(@NonNull CloudItem targetCloudItem) {
-            super(targetCloudItem);
+            super(Mode.IS_STOPPED, targetCloudItem);
         }
     }
 
@@ -71,12 +77,21 @@ public abstract class RecorderEvent {
         private final TextMessage mTextMessage;
 
         public Error(TextMessage errorMessage, @NonNull CloudItem cloudItem) {
-            super(cloudItem);
+            super(Mode.ERROR, cloudItem);
             mTextMessage = errorMessage;
         }
 
         public String getErrorMessage(Context context) {
             return mTextMessage.getText(context);
         }
+    }
+
+
+    public enum Mode {
+        START_REQUESTED,
+        STOP_REQUESTED,
+        IS_STARTED,
+        IS_STOPPED,
+        ERROR
     }
 }

@@ -107,5 +107,5 @@
     <string name="error_displaying_image">Ошибка отображения:\n%1$s</string>
     <string name="description_primary_sound_button">Главная кнопка плеера</string>
     <string name="description_secondary_sound_button">Вспомогательная кнопка плеера</string>
-    <string name="RECORDER_not_authorized">Не авторизованы</string>
+    <string name="RECORDER_not_authorized">Не авторизованы, чтобы записывать</string>
 </resources>

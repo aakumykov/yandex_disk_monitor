@@ -1,6 +1,8 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,15 +19,20 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemClickListener;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
+import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderEvent;
+import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -37,19 +44,24 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.List
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.io.File;
 import java.util.List;
 
 public abstract class ListFragment extends BasicFragment implements
-        ItemClickListener, HasCustomTitle {
+        ItemInteractionListener, HasCustomTitle, CommentRecorderCallbacks {
 
+    private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
+    private RecorderViewModel2 mRecorderViewModel2;
     private ListAdapter mListAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
     @Nullable private CloudItem mLastItemInList;
     private AppPreferences mAppPreferences;
+    private CommentRecorder mCommentRecorder;
+    private int mCurrentScreenOrientation;
 
 
     @Nullable @Override
@@ -62,6 +74,10 @@ public abstract class ListFragment extends BasicFragment implements
         mListViewModel.setNavigator((Navigator) requireActivity());
 
         mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
+
+        prepareCommentRecorder();
+
+        prepareRecorderViewModel2();
 
         mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
@@ -95,6 +111,51 @@ public abstract class ListFragment extends BasicFragment implements
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
 
         return mViewBinding.getRoot();
+    }
+
+    private void prepareCommentRecorder() {
+        mCommentRecorder = new CommentRecorder(new File(requireContext().getCacheDir(), RecorderConfig.CACHE_DIR_NAME));
+        mCommentRecorder.setCallbacks(this);
+    }
+
+    private void prepareRecorderViewModel2() {
+        mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
+        mRecorderViewModel2.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
+    }
+
+    private void onNewRecorderEvent(RecorderEvent recorderEvent) {
+
+        final RecorderEvent.Mode mode = recorderEvent.getMode();
+
+        switch (mode) {
+            case START_REQUESTED:
+//                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
+                showToast("Старт записи");
+                Log.d(TAG, "Старт записи");
+                break;
+
+            case STOP_REQUESTED:
+//                mCommentRecorder.stopRecording();
+                showToast("Стоп записи");
+                Log.d(TAG, "Стоп записи");
+                break;
+
+            // FIXME: дублирующаяся функциональность?...
+            case IS_STARTED:
+            case IS_STOPPED:
+                break;
+
+            case ERROR:
+                showRecorderError((RecorderEvent.Error) recorderEvent);
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(mode);
+        }
+    }
+
+    private void showRecorderError(RecorderEvent.Error recorderEvent) {
+        showToast(recorderEvent.getErrorMessage(requireContext()));
     }
 
     private void prepareListAdapter() {
@@ -200,7 +261,7 @@ public abstract class ListFragment extends BasicFragment implements
 
 
 
-    // Реализация интерфейса ItemClickListener
+    // Реализация интерфейса ItemInteractionListener
     @Override
     public void onItemClicked(CloudItem cloudItem) {
 //        if (cloudItem.hasImage())
@@ -242,6 +303,16 @@ public abstract class ListFragment extends BasicFragment implements
         showToast(R.string.not_implemented_yet);
     }
 
+    @Override
+    public void onItemTouchedDown(CloudItem cloudItem) {
+        mRecorderViewModel2.onStartRecordingRequested(cloudItem);
+    }
+
+    @Override
+    public void onItemTouchedUp(CloudItem cloudItem) {
+        mRecorderViewModel2.onStopRecordingRequested();
+    }
+
 
     // Другие методы
     private void onRefreshRequested() {
@@ -255,4 +326,48 @@ public abstract class ListFragment extends BasicFragment implements
         return mLastItemInList;
     }
 
+
+    // CommentRecorder.Callbacks
+    @Override
+    public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
+        disablePageRefreshListener();
+        lockScreenOrientation();
+    }
+
+    @Override
+    public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
+        enablePageRefreshListener();
+        unlockScreenOrientation();
+    }
+
+    @Override
+    public void onCommentRecordingError(@NonNull CloudItem cloudItem, @NonNull Throwable error) {
+        enablePageRefreshListener();
+        unlockScreenOrientation();
+    }
+
+    @Override
+    public void onCommentSoundAmplitudeChanged(double amplitudeValue) {
+
+    }
+
+
+    private void disablePageRefreshListener() {
+        mViewBinding.swipeRefreshLayout.setEnabled(false);
+        mViewBinding.swipeRefreshLayout.setRefreshing(false);
+    }
+
+    private void enablePageRefreshListener() {
+        mViewBinding.swipeRefreshLayout.setEnabled(true);
+        mViewBinding.swipeRefreshLayout.setRefreshing(true);
+    }
+
+    private void lockScreenOrientation() {
+        mCurrentScreenOrientation = requireActivity().getRequestedOrientation();
+        requireActivity().setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
+    }
+
+    private void unlockScreenOrientation() {
+        requireActivity().setRequestedOrientation(mCurrentScreenOrientation);
+    }
 }

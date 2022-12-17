@@ -63,7 +63,7 @@ public class CommentRecorder {
         mCallbacks = checkNotNull(callbacks);
     }
 
-    public void startRecordingFor(@NonNull CloudItem cloudItem) {
+    public void startRecording(@NonNull CloudItem cloudItem) {
 
         if (mAudioRecorder.isRecordingNow())
             return;
@@ -82,7 +82,7 @@ public class CommentRecorder {
         }
     }
 
-    public void finishRecording() {
+    public void stopRecording() {
 
         if (!mAudioRecorder.isRecordingNow())
             return;

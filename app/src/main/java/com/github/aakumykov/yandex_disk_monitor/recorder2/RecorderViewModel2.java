@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.recorder2;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -8,6 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import java.io.File;
@@ -15,16 +17,24 @@ import java.io.File;
 public class RecorderViewModel2 extends ViewModel {
 
     private final AppPreferences mAppPreferences;
-    private CloudItem mTargetCloudItem;
     private final SoundUploadingStarter mSoundUploadingStarter;
+    private final CloudItemRecorderDAO mCloudItemRecorderDAO;
     // TODO: предоставлять SingleLiveEvent<RecorderEvent> через Dagger...
     private final SingleLiveEvent<RecorderEvent> mRecorderEventSingleLiveEvent = new SingleLiveEvent<>();
+    private CloudItem mTargetCloudItem;
 
 
     public RecorderViewModel2(AppPreferences appPreferences,
+                              CloudItemRecorderDAO cloudItemRecorderDAO,
                               SoundUploadingStarter soundUploadingStarter) {
         mAppPreferences = appPreferences;
+        mCloudItemRecorderDAO = cloudItemRecorderDAO;
         mSoundUploadingStarter = soundUploadingStarter;
+    }
+
+
+    public LiveData<RecorderEvent> getRecorderEventLiveData() {
+        return mRecorderEventSingleLiveEvent;
     }
 
     public void onStartRecordingRequested(@NonNull CloudItem cloudItem) {
@@ -42,6 +52,7 @@ public class RecorderViewModel2 extends ViewModel {
 
 
     public void onRecordingStarted() {
+        mCloudItemRecorderDAO.markItemIsRecording(mTargetCloudItem.id);
         sendRecorderCommand(RecorderEvent.IS_STARTED(mTargetCloudItem));
     }
 

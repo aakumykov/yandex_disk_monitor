@@ -14,6 +14,8 @@ public enum SoundFileState {
     EXISTS_LOCALLY,
     NOT_EXISTS_LOCALLY,
 
+    RECORDING_NOW,
+
     DOWNLOADING_NOW,
     DOWNLOADING_ERROR,
 

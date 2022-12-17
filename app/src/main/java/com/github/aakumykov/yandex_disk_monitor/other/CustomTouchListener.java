@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -23,6 +24,7 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         mMovementThreshold = movementThreshold;
     }
 
+    private static final String TAG = CustomTouchListener.class.getSimpleName();
     private static final long LONG_PRESS_TIMEOUT = ViewConfiguration.getLongPressTimeout();
     private final static float DEFAULT_MOVEMENT_THRESHOLD = 5f;
     private final float mMovementThreshold;
@@ -43,6 +45,7 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         switch (event.getAction()) {
 
             case (MotionEvent.ACTION_DOWN):
+                Log.d(TAG, "ACTION_DOWN");
                 resetState();
                 rememberInitialXY(event);
                 onTouchDown();
@@ -50,6 +53,7 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
                 return true;
 
             case (MotionEvent.ACTION_MOVE):
+                Log.d(TAG, "ACTION_MOVE");
                 if (!longClickOccurred && moveThresholdExceeded(event)) {
                     isMoved = true;
                     onTouchMove();
@@ -57,18 +61,22 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
                 return true;
 
             case (MotionEvent.ACTION_UP) :
+                Log.d(TAG, "ACTION_UP");
                 isUpped = true;
                 if (!longClickOccurred) {
-                    if (!moveThresholdExceeded(event)) {
+                    if (!moveThresholdExceeded(event) && v.hasOnClickListeners())
                         v.performClick();
-                    }
                     else
                         onTouchUp();
                 }
                 return true;
 
-            case (MotionEvent.ACTION_CANCEL) :
-            case (MotionEvent.ACTION_OUTSIDE) :
+            case (MotionEvent.ACTION_CANCEL):
+                Log.d(TAG, "ACTION_CANCEL");
+                return true;
+
+            case (MotionEvent.ACTION_OUTSIDE):
+                Log.d(TAG, "ACTION_OUTSIDE");
                 return true;
 
             default :
@@ -85,8 +93,10 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
     private void startWaitingForLongClick(View view) {
         view.postDelayed(() -> {
             if (!isMoved && !isUpped) {
-                longClickOccurred = true;
-                view.performLongClick();
+                if (view.isLongClickable()) {
+                    longClickOccurred = true;
+                    view.performLongClick();
+                }
             }
         }, LONG_PRESS_TIMEOUT);
     }

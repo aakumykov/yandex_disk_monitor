@@ -1,9 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
-import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -27,13 +25,9 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.enums.RecorderButton;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
@@ -44,29 +38,19 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
-import com.github.aakumykov.yandex_disk_monitor.other.Event;
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
-import java.io.File;
-
-import permissions.dispatcher.NeedsPermission;
-import permissions.dispatcher.RuntimePermissions;
-
-@RuntimePermissions
 public class MainActivity
         extends BasicActivity
         implements
             Navigator,
-            SharedPreferences.OnSharedPreferenceChangeListener,
-            CommentRecorderCallbacks
+            SharedPreferences.OnSharedPreferenceChangeListener
 {
     public static final String TAG = MainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -79,7 +63,6 @@ public class MainActivity
     private ItemClicksViewModel mItemClicksViewModel;
     private AppPreferences mAppPreferences;
     private RecorderViewModel mRecorderViewModel;
-    private CommentRecorder mCommentRecorder;
     private SoundUploadingStarter mSoundUploadingStarter;
     private YandexAuthHelper mYandexAuthHelper;
 
@@ -98,10 +81,6 @@ public class MainActivity
 
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
-
-        mRecorderViewModel.getRecorderControlEventLiveData().observe(this, this::onRecorderCommandEvent);
-
-        prepareCommentRecorder();
 
         mFragmentManager = getSupportFragmentManager();
 
@@ -157,7 +136,6 @@ public class MainActivity
     @Override
     protected void onStop() {
         super.onStop();
-        mCommentRecorder.cancelRecording();
         PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
     }
 
@@ -228,67 +206,11 @@ public class MainActivity
         return true;
     }
 
-    @Override
+    /*@Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
-    }
-
-    private void prepareCommentRecorder() {
-        mCommentRecorder = new CommentRecorder(new File(getCacheDir(), RecorderConfig.CACHE_DIR_NAME));
-        mCommentRecorder.setCallbacks(this);
-    }
-
-    private void onRecorderCommandEvent(Event<RecorderButton> recorderCommandEvent) {
-
-        RecorderButton recorderButton = recorderCommandEvent.getIfNotConsumed();
-
-        if (null == recorderButton) {
-            Log.e(TAG, "onRecorderCommandEvent: событие уже потреблено");
-            return;
-        }
-
-        if (RecorderButton.Mode.START_STOP == recorderButton.getMode())
-            startStopRecorder(recorderButton.getCloudItem());
-        else
-            EnumUtils.throwUnknownValue(recorderButton);
-    }
-
-    private void lockScreenOrientation() {
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
-    }
-
-    private void unlockScreenOrientation() {
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR);
-    }
-
-
-/*
-    // Не нужно, так как взаимодействие с рекодером идёт напрямую через коллбеки.
-    private void onRecorderWorkEvent(Event<RecordingEvent> recordingEventEvent) {
-
-        final RecordingEvent recordingEvent = recordingEventEvent.getIfNotConsumed();
-        if (null == recordingEvent) {
-            Log.e(TAG, "События уже потреблено: "+recordingEventEvent);
-            return;
-        }
-
-        switch (recordingEvent.getEventType()) {
-            case START:
-                break;
-
-            case FINISH:
-                break;
-
-            case ERROR:
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(recordingEvent.getEventType());
-        }
-    }
-*/
-
+    }*/
 
     private void updatePageTitle(Fragment f) {
         if (f instanceof HasCustomTitle)
@@ -501,58 +423,6 @@ public class MainActivity
         Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + getPackageName()));
         startActivity(intent);
-    }
-
-
-
-    private void startStopRecorder(CloudItem cloudItem) {
-        if (mCommentRecorder.isRecordingNow()) {
-            mCommentRecorder.finishRecording();
-            unlockScreenOrientation();
-        }
-        else {
-            lockScreenOrientation();
-            MainActivityPermissionsDispatcher.startRecordingWithPermissionCheck(this, cloudItem);
-        }
-    }
-
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    void startRecording(@NonNull CloudItem cloudItem) {
-        mCommentRecorder.startRecordingFor(cloudItem);
-    }
-
-
-
-    // CommentRecorderCallbacks
-    @Override
-    public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
-        mRecorderViewModel.onRecordingStarted(cloudItem);
-        showAmplitudeView();
-    }
-
-    @Override
-    public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
-
-        mRecorderViewModel.onRecordingFinished(cloudItem, recordedFile);
-
-        hideAmplitudeView();
-
-        mSoundUploadingStarter.uploadSoundForItem(recordedFile, cloudItem);
-    }
-
-    @Override
-    public void onCommentRecordingError(@NonNull CloudItem cloudItem, @NonNull Throwable throwable) {
-        hideAmplitudeView();
-
-        showToast(R.string.recording_error);
-        Log.e(TAG, ExceptionUtils.getErrorMessage(throwable), throwable);
-
-        mRecorderViewModel.onRecordingError(cloudItem, throwable);
-    }
-
-    @Override
-    public void onCommentSoundAmplitudeChanged(double amplitudeValue) {
-        displayAmplitudeValue(amplitudeValue);
     }
 
 

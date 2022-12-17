@@ -43,6 +43,10 @@ public class SoundStateHelper {
                 // Значёк будет скрыт...
                 break;
 
+            case RECORDING_NOW:
+                imageResource = R.drawable.ic_list_view_sound_recording_now;
+                break;
+
             case DOWNLOADING_NOW:
                 imageResource = R.drawable.ic_list_view_sound_downloading_now;
                 break;
