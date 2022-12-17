@@ -7,6 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_mode
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
+import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
@@ -95,5 +96,16 @@ public class ViewModelsModule {
                 imageDownloadingStarter,
                 downloadLinkLoadingStarter,
                 soundDownloadingStarter);
+    }
+
+
+    // RecorderViewModel2
+    @Provides
+    @IntoMap
+    @ViewModelKey(RecorderViewModel2.class)
+    ViewModel provideRecorderViewModel2(AppPreferences appPreferences,
+                                        SoundUploadingStarter soundUploadingStarter
+    ) {
+        return new RecorderViewModel2(appPreferences, soundUploadingStarter);
     }
 }
