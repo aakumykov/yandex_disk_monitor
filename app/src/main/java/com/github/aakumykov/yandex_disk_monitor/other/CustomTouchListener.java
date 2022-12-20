@@ -16,6 +16,9 @@ import android.view.ViewConfiguration;
  */
 public abstract class CustomTouchListener implements View.OnTouchListener {
 
+    private static final String TAG = CustomTouchListener.class.getSimpleName();
+
+
     public CustomTouchListener() {
         mMovementThreshold = DEFAULT_MOVEMENT_THRESHOLD;
     }
@@ -24,7 +27,26 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         mMovementThreshold = movementThreshold;
     }
 
-    private static final String TAG = CustomTouchListener.class.getSimpleName();
+    public CustomTouchListener(boolean riseUpEventAfterClick,
+                               boolean riseUpEventAfterLongClick,
+                               boolean riseMoveEventAfterLongClick) {
+        mRiseUpEventAfterClick = riseUpEventAfterClick;
+        mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
+        mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
+        mMovementThreshold = DEFAULT_MOVEMENT_THRESHOLD;
+    }
+
+    public CustomTouchListener(float movementThreshold,
+                               boolean riseUpEventAfterClick,
+                               boolean riseUpEventAfterLongClick,
+                               boolean riseMoveEventAfterLongClick) {
+        mMovementThreshold = movementThreshold;
+        mRiseUpEventAfterClick = riseUpEventAfterClick;
+        mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
+        mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
+    }
+
+
     private static final long LONG_PRESS_TIMEOUT = ViewConfiguration.getLongPressTimeout();
     private final static float DEFAULT_MOVEMENT_THRESHOLD = 5f;
     private final float mMovementThreshold;
@@ -35,9 +57,17 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
     private boolean isUpped = false;
     private boolean longClickOccurred = false;
 
+    private boolean mRiseUpEventAfterClick = false;
+    private boolean mRiseUpEventAfterLongClick = false;
+    private boolean mRiseMoveEventAfterLongClick = false;
+
+
     public abstract void onTouchDown();
+
     public abstract void onTouchMove();
+
     public abstract void onTouchUp();
+
 
     @Override
     public boolean onTouch(View v, MotionEvent event) {
@@ -45,43 +75,68 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         switch (event.getAction()) {
 
             case (MotionEvent.ACTION_DOWN):
-                Log.d(TAG, "ACTION_DOWN");
                 resetState();
                 rememberInitialXY(event);
                 onTouchDown();
-                startWaitingForLongClick(v);
+                waitForLongClick(v);
                 return true;
 
             case (MotionEvent.ACTION_MOVE):
-                Log.d(TAG, "ACTION_MOVE");
-                if (!longClickOccurred && moveThresholdExceeded(event)) {
-                    isMoved = true;
-                    onTouchMove();
+                if (moveThresholdExceeded(event)) {
+                    if (!longClickOccurred) {
+                        isMoved = true;
+                        onTouchMove();
+                    }
+                    else {
+                        if (mRiseMoveEventAfterLongClick) {
+                            isMoved = true;
+                            onTouchMove();
+                        }
+                    }
                 }
                 return true;
 
-            case (MotionEvent.ACTION_UP) :
-                Log.d(TAG, "ACTION_UP");
+            case (MotionEvent.ACTION_UP):
+                Log.d(TAG, "MotionEvent.ACTION_UP");
+
                 isUpped = true;
-                if (!longClickOccurred) {
-                    if (!moveThresholdExceeded(event) && v.hasOnClickListeners())
+
+                if (longClickOccurred) {
+                    if (mRiseUpEventAfterLongClick)
+                        onTouchUp();
+                }
+                else {
+                    if (!moveThresholdExceeded(event) && v.hasOnClickListeners()) {
                         v.performClick();
+                        if (mRiseUpEventAfterClick)
+                            onTouchUp();
+                    }
                     else
                         onTouchUp();
                 }
+
                 return true;
 
             case (MotionEvent.ACTION_CANCEL):
-                Log.d(TAG, "ACTION_CANCEL");
-                return true;
-
             case (MotionEvent.ACTION_OUTSIDE):
-                Log.d(TAG, "ACTION_OUTSIDE");
                 return true;
 
-            default :
+            default:
                 return v.onTouchEvent(event);
         }
+    }
+
+
+    public void setRiseUpEventAfterClick(boolean riseUpEventAfterClick) {
+        this.mRiseUpEventAfterClick = riseUpEventAfterClick;
+    }
+
+    public void setRiseUpEventAfterLongClick(boolean riseUpEventAfterLongClick) {
+        this.mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
+    }
+
+    public void setRiseMoveEventAfterLongClick(boolean riseMoveEventAfterLongClick) {
+        mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
     }
 
 
@@ -90,7 +145,7 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         y1 = event.getY();
     }
 
-    private void startWaitingForLongClick(View view) {
+    private void waitForLongClick(View view) {
         view.postDelayed(() -> {
             if (!isMoved && !isUpped) {
                 if (view.isLongClickable()) {
