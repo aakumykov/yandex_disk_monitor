@@ -108,4 +108,5 @@
     <string name="description_primary_sound_button">Главная кнопка плеера</string>
     <string name="description_secondary_sound_button">Вспомогательная кнопка плеера</string>
     <string name="RECORDER_not_authorized">Не авторизованы, чтобы записывать</string>
+    <string name="description_recorder_view">Значёк состояния звукозаписи</string>
 </resources>

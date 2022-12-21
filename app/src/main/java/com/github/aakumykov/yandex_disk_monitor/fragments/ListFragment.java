@@ -13,7 +13,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -28,11 +27,13 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
 import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderEvent;
 import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -62,6 +63,7 @@ public abstract class ListFragment extends BasicFragment implements
     private AppPreferences mAppPreferences;
     private CommentRecorder mCommentRecorder;
     private int mCurrentScreenOrientation;
+    private RecyclerView.LayoutManager mLayoutManager;
 
 
     @Nullable @Override
@@ -91,8 +93,8 @@ public abstract class ListFragment extends BasicFragment implements
         final int colsCount = ScreenUtils.isPortraitMode(requireContext()) ?
                 mScreenPreferences.portraitColsCount() : mScreenPreferences.landscapeColsCount();
 
-        RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), colsCount);
-        mViewBinding.recyclerView.setLayoutManager(layoutManager);
+        mLayoutManager = new CustomGridLayoutManager(requireContext(), colsCount);
+        mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
 
         DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.HORIZONTAL);
@@ -110,7 +112,31 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
 
+        prepareButtons();
+
         return mViewBinding.getRoot();
+    }
+
+    private void prepareButtons() {
+        mViewBinding.touchDownButton.setOnClickListener(v -> {
+//            showToast("Старт записи");
+            mRecorderViewModel2.onStartRecordingRequested(mLastItemInList);
+
+                lockScreenOrientation();
+                disablePageRefreshing();
+                disablePageScrolling();
+                showRecorderView();
+        });
+
+        mViewBinding.touchUpButton.setOnClickListener(v -> {
+//            showToast("Стоп записи");
+            mRecorderViewModel2.onStopRecordingRequested();
+
+                unlockScreenOrientation();
+                enablePageRefreshing();
+                enablePageScrolling();
+                hideRecorderView();
+        });
     }
 
     private void prepareCommentRecorder() {
@@ -119,25 +145,37 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void prepareRecorderViewModel2() {
+        // FIXME: чтобы фрагменты общались, нужно хранить ViewModel в Activity. А нужен ли такой ЖЦ?
         mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
         mRecorderViewModel2.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
+
     private void onNewRecorderEvent(RecorderEvent recorderEvent) {
-
         final RecorderEvent.Mode mode = recorderEvent.getMode();
-
         switch (mode) {
             case START_REQUESTED:
 //                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
+
                 showToast("Старт записи");
                 Log.d(TAG, "Старт записи");
+
+//                lockScreenOrientation();
+//                disablePageRefreshing();
+//                disablePageScrolling();
+//                showRecorderView();
                 break;
 
             case STOP_REQUESTED:
 //                mCommentRecorder.stopRecording();
+
                 showToast("Стоп записи");
                 Log.d(TAG, "Стоп записи");
+
+//                unlockScreenOrientation();
+//                enablePageRefreshing();
+//                enablePageScrolling();
+//                hideRecorderView();
                 break;
 
             // FIXME: дублирующаяся функциональность?...
@@ -271,6 +309,25 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     @Override
+    public boolean onItemLongClicked(CloudItem cloudItem) {
+        Log.d(TAG, "onItemLongClicked");
+        mRecorderViewModel2.onStartRecordingRequested(cloudItem);
+        return true;
+    }
+
+    @Override
+    public void onItemTouchedDown(CloudItem cloudItem) {
+
+    }
+
+    @Override
+    public void onItemTouchedUp(CloudItem cloudItem) {
+        Log.d(TAG, "onItemTouchedUp");
+        mRecorderViewModel2.onStopRecordingRequested();
+    }
+
+
+    @Override
     public void onItemStateClicked(CloudItem cloudItem) {
 
         String errorMessage = null;
@@ -303,16 +360,6 @@ public abstract class ListFragment extends BasicFragment implements
         showToast(R.string.not_implemented_yet);
     }
 
-    @Override
-    public void onItemTouchedDown(CloudItem cloudItem) {
-        mRecorderViewModel2.onStartRecordingRequested(cloudItem);
-    }
-
-    @Override
-    public void onItemTouchedUp(CloudItem cloudItem) {
-        mRecorderViewModel2.onStopRecordingRequested();
-    }
-
 
     // Другие методы
     private void onRefreshRequested() {
@@ -330,19 +377,18 @@ public abstract class ListFragment extends BasicFragment implements
     // CommentRecorder.Callbacks
     @Override
     public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
-        disablePageRefreshListener();
-        lockScreenOrientation();
+
     }
 
     @Override
     public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
-        enablePageRefreshListener();
+        enablePageRefreshing();
         unlockScreenOrientation();
     }
 
     @Override
     public void onCommentRecordingError(@NonNull CloudItem cloudItem, @NonNull Throwable error) {
-        enablePageRefreshListener();
+        enablePageRefreshing();
         unlockScreenOrientation();
     }
 
@@ -352,15 +398,16 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
-    private void disablePageRefreshListener() {
+    private void disablePageRefreshing() {
         mViewBinding.swipeRefreshLayout.setEnabled(false);
         mViewBinding.swipeRefreshLayout.setRefreshing(false);
     }
 
-    private void enablePageRefreshListener() {
+    private void enablePageRefreshing() {
         mViewBinding.swipeRefreshLayout.setEnabled(true);
-        mViewBinding.swipeRefreshLayout.setRefreshing(true);
+        // .setRefreshing(true) делать не надо, ибо это отобразит "крутилку" ожидания.
     }
+
 
     private void lockScreenOrientation() {
         mCurrentScreenOrientation = requireActivity().getRequestedOrientation();
@@ -369,5 +416,24 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void unlockScreenOrientation() {
         requireActivity().setRequestedOrientation(mCurrentScreenOrientation);
+    }
+
+
+    private void disablePageScrolling() {
+        if (mLayoutManager instanceof ScrollStoppableLayoutManager)
+            ((ScrollStoppableLayoutManager) mLayoutManager).disableScroll();
+    }
+
+    private void enablePageScrolling() {
+        if (mLayoutManager instanceof ScrollStoppableLayoutManager)
+            ((ScrollStoppableLayoutManager) mLayoutManager).enableScroll();
+    }
+
+    private void showRecorderView() {
+        mViewBinding.recorderView.setVisibility(View.VISIBLE);
+    }
+
+    private void hideRecorderView() {
+        mViewBinding.recorderView.setVisibility(View.GONE);
     }
 }

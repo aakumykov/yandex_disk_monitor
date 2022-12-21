@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.recorder2;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -22,6 +23,7 @@ public class RecorderViewModel2 extends ViewModel {
     // TODO: предоставлять SingleLiveEvent<RecorderEvent> через Dagger...
     private final SingleLiveEvent<RecorderEvent> mRecorderEventSingleLiveEvent = new SingleLiveEvent<>();
     private CloudItem mTargetCloudItem;
+    private final MutableLiveData<Boolean> mRecorderIsActiveMutableLiveData = new MutableLiveData<>();
 
 
     public RecorderViewModel2(AppPreferences appPreferences,
@@ -41,6 +43,8 @@ public class RecorderViewModel2 extends ViewModel {
         if (isAuthorized()) {
             mTargetCloudItem = cloudItem;
             sendRecorderCommand(RecorderEvent.START(mTargetCloudItem));
+            // FIXME: убрать
+            mRecorderIsActiveMutableLiveData.setValue(true);
         }
         else
             sendRecorderCommand(RecorderEvent.ERROR(new SimpleTextMessage(R.string.RECORDER_not_authorized), mTargetCloudItem));
@@ -48,16 +52,20 @@ public class RecorderViewModel2 extends ViewModel {
 
     public void onStopRecordingRequested() {
         sendRecorderCommand(RecorderEvent.STOP(mTargetCloudItem));
+        // FIXME: убрать
+        mRecorderIsActiveMutableLiveData.setValue(false);
     }
 
 
     public void onRecordingStarted() {
         mCloudItemRecorderDAO.markItemIsRecording(mTargetCloudItem.id);
         sendRecorderCommand(RecorderEvent.IS_STARTED(mTargetCloudItem));
+        mRecorderIsActiveMutableLiveData.postValue(true);
     }
 
     public void onRecordingFinished(@NonNull File file) {
         sendRecorderCommand(RecorderEvent.IS_STOPPED(mTargetCloudItem));
+        mRecorderIsActiveMutableLiveData.postValue(false);
         processRecordedFile(file);
     }
 
@@ -72,5 +80,9 @@ public class RecorderViewModel2 extends ViewModel {
 
     private void processRecordedFile(File file) {
         mSoundUploadingStarter.uploadSoundForItem(file, mTargetCloudItem);
+    }
+
+    public LiveData<Boolean> getRecorderIsActiveLiveData() {
+        return mRecorderIsActiveMutableLiveData;
     }
 }

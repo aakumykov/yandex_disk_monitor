@@ -28,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
@@ -45,6 +46,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mListViewModel;
+    private RecorderViewModel2 mRecorderViewModel2;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
@@ -56,7 +58,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
+        // FIXME: заменить Activity на Fragment
         mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
+
+        // FIXME: чтобы фрагменты общались, нужно хранить ViewModel в Activity. А нужен ли такой ЖЦ?
+        mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
+
+        mRecorderViewModel2.getRecorderIsActiveLiveData().observe(getViewLifecycleOwner(), this::onRecorderIsActiveChanged);
 
 /*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
             @Override
@@ -119,6 +127,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         });
 
         return mViewBinding.getRoot();
+    }
+
+    private void onRecorderIsActiveChanged(Boolean isRecorderActive) {
+        mViewBinding.viewPager.setUserInputEnabled(!isRecorderActive);
     }
 
     private void updateNewItemsTabTitle() {

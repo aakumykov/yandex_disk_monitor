@@ -36,4 +36,7 @@
     <color name="white_alpha_50">#80FFFFFF</color>
     <color name="grey">#919191</color>
     <color name="recording_now">#D81B60</color>
+
+    <color name="recorder_view_border">@color/recording_now</color>
+    <color name="recorder_view_bg">#FFDDE9</color>
 </resources>

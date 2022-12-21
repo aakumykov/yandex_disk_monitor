@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,9 +76,11 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private void configureClickListenersForFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
 
-//        viewHolder.getItemView().setOnClickListener(v -> mItemInteractionListener.onItemClicked(cloudItem));
+        viewHolder.getItemView().setOnClickListener(v -> mItemInteractionListener.onItemClicked(cloudItem));
 
-        viewHolder.getItemView().setOnTouchListener(new CustomTouchListener() {
+//        viewHolder.getItemView().setOnLongClickListener(v -> mItemInteractionListener.onItemLongClicked(cloudItem));
+
+        /*viewHolder.getItemView().setOnTouchListener(new CustomTouchListener(false, true, false) {
             @Override
             public void onTouchDown() {
                 mItemInteractionListener.onItemTouchedDown(cloudItem);
@@ -94,10 +95,9 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
             public void onTouchUp() {
                 mItemInteractionListener.onItemTouchedUp(cloudItem);
             }
-        });
+        });*/
 
 //        viewHolder.getRecorderButton().setOnClickListener(v -> mItemInteractionListener.onRecordClicked(cloudItem));
-
 //        viewHolder.getSoundStateView().setOnClickListener(v -> mItemInteractionListener.onSoundIconClicked(cloudItem));
     }
 
