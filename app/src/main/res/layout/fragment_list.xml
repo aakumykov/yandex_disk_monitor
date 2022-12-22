@@ -85,32 +85,13 @@
             android:contentDescription="@string/description_recorder_view"
             android:paddingVertical="8dp"
             android:src="@drawable/ic_mic"
-            android:visibility="gone"
+            android:scaleX="0"
+            android:scaleY="0"
+            tools:scaleX="1"
+            tools:scaleY="1"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:visibility="visible" />
-
-        <ImageButton
-            android:id="@+id/touchDownButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@id/touchUpButton"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_chainStyle="packed"
-            app:srcCompat="@drawable/ic_touch_down" />
-
-        <ImageButton
-            android:id="@+id/touchUpButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/touchDownButton"
-            app:srcCompat="@drawable/ic_touch_up" />
+            app:layout_constraintStart_toStartOf="parent" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

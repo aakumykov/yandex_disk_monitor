@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -111,8 +112,6 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.loadMoreButton.setOnClickListener(this::onLoadMoreClicked);
 
-        prepareButtons();
-
         return mViewBinding.getRoot();
     }
 
@@ -121,28 +120,6 @@ public abstract class ListFragment extends BasicFragment implements
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         mPermissionDialogWasShown = true;
         ListFragmentPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
-    }
-
-    private void prepareButtons() {
-        mViewBinding.touchDownButton.setOnClickListener(v -> {
-//            showToast("Старт записи");
-            mRecorderViewModel.onStartRecordingRequested(mLastItemInList);
-
-                lockScreenOrientation();
-                disablePageRefreshing();
-                disablePageScrolling();
-                showRecorderView();
-        });
-
-        mViewBinding.touchUpButton.setOnClickListener(v -> {
-//            showToast("Стоп записи");
-            mRecorderViewModel.onStopRecordingRequested();
-
-                unlockScreenOrientation();
-                enablePageRefreshing();
-                enablePageScrolling();
-                hideRecorderView();
-        });
     }
 
     private void prepareCommentRecorder() {
@@ -424,10 +401,20 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void showRecorderView() {
-        mViewBinding.recorderView.setVisibility(View.VISIBLE);
+        mViewBinding.recorderView.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(300L)
+                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .start();
     }
 
     private void hideRecorderView() {
-        mViewBinding.recorderView.setVisibility(View.GONE);
+        mViewBinding.recorderView.animate()
+                .scaleX(0f)
+                .scaleY(0f)
+                .setDuration(300L)
+                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .start();
     }
 }
