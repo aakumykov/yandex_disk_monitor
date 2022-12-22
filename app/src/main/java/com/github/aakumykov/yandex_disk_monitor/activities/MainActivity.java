@@ -25,7 +25,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
@@ -63,7 +63,7 @@ public class MainActivity
     private FragmentManager mFragmentManager;
     private ItemClicksViewModel mItemClicksViewModel;
     private AppPreferences mAppPreferences;
-    private RecorderViewModel2 mRecorderViewModel2;
+    private RecorderViewModel mRecorderViewModel;
     private SoundUploadingStarter mSoundUploadingStarter;
     private YandexAuthHelper mYandexAuthHelper;
 
@@ -117,8 +117,8 @@ public class MainActivity
         mItemClicksViewModel.getItemClicks().observe(this, this::onItemClicked);
 
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
-        mRecorderViewModel2 = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel2.class);
-        mRecorderViewModel2.getRecorderIsActiveLiveData().observe(this, this::onRecorderIsActiveChanged);
+        mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
+        mRecorderViewModel.getRecorderIsActiveLiveData().observe(this, this::onRecorderIsActiveChanged);
     }
 
     private void onRecorderIsActiveChanged(Boolean isActive) {

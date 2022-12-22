@@ -18,7 +18,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
@@ -47,7 +47,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mListViewModel;
-    private RecorderViewModel2 mRecorderViewModel2;
+    private RecorderViewModel mRecorderViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
@@ -61,9 +61,9 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
 
-        mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
+        mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
 
-        mRecorderViewModel2.getRecorderIsActiveLiveData().observe(getViewLifecycleOwner(), this::onRecorderIsActiveChanged);
+        mRecorderViewModel.getRecorderIsActiveLiveData().observe(getViewLifecycleOwner(), this::onRecorderIsActiveChanged);
 
         restoreSortingMode();
 

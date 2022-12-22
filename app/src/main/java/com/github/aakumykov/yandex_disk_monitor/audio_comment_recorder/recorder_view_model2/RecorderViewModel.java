@@ -15,7 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingSt
 
 import java.io.File;
 
-public class RecorderViewModel2 extends ViewModel {
+public class RecorderViewModel extends ViewModel {
 
     private final AppPreferences mAppPreferences;
     private final SoundUploadingStarter mSoundUploadingStarter;
@@ -26,9 +26,9 @@ public class RecorderViewModel2 extends ViewModel {
     private final MutableLiveData<Boolean> mRecorderIsActiveMutableLiveData = new MutableLiveData<>();
 
 
-    public RecorderViewModel2(AppPreferences appPreferences,
-                              CloudItemRecorderDAO cloudItemRecorderDAO,
-                              SoundUploadingStarter soundUploadingStarter) {
+    public RecorderViewModel(AppPreferences appPreferences,
+                             CloudItemRecorderDAO cloudItemRecorderDAO,
+                             SoundUploadingStarter soundUploadingStarter) {
         mAppPreferences = appPreferences;
         mCloudItemRecorderDAO = cloudItemRecorderDAO;
         mSoundUploadingStarter = soundUploadingStarter;

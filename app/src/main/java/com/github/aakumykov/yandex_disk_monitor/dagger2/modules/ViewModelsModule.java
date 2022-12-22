@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
@@ -89,14 +89,14 @@ public class ViewModelsModule {
     }
 
 
-    // RecorderViewModel2
+    // RecorderViewModel
     @Provides
     @IntoMap
-    @ViewModelKey(RecorderViewModel2.class)
+    @ViewModelKey(RecorderViewModel.class)
     ViewModel provideRecorderViewModel2(AppPreferences appPreferences,
                                         CloudItemRecorderDAO cloudItemRecorderDAO,
                                         SoundUploadingStarter soundUploadingStarter
     ) {
-        return new RecorderViewModel2(appPreferences, cloudItemRecorderDAO, soundUploadingStarter);
+        return new RecorderViewModel(appPreferences, cloudItemRecorderDAO, soundUploadingStarter);
     }
 }

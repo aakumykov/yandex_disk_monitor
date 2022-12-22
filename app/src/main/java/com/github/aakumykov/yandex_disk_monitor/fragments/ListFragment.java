@@ -20,7 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderEvent;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
@@ -52,7 +52,7 @@ public abstract class ListFragment extends BasicFragment implements
     private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
-    private RecorderViewModel2 mRecorderViewModel2;
+    private RecorderViewModel mRecorderViewModel;
     private ListAdapter mListAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
@@ -116,7 +116,7 @@ public abstract class ListFragment extends BasicFragment implements
     private void prepareButtons() {
         mViewBinding.touchDownButton.setOnClickListener(v -> {
 //            showToast("Старт записи");
-            mRecorderViewModel2.onStartRecordingRequested(mLastItemInList);
+            mRecorderViewModel.onStartRecordingRequested(mLastItemInList);
 
                 lockScreenOrientation();
                 disablePageRefreshing();
@@ -126,7 +126,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding.touchUpButton.setOnClickListener(v -> {
 //            showToast("Стоп записи");
-            mRecorderViewModel2.onStopRecordingRequested();
+            mRecorderViewModel.onStopRecordingRequested();
 
                 unlockScreenOrientation();
                 enablePageRefreshing();
@@ -142,8 +142,8 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void prepareRecorderViewModel2() {
         // FIXME: чтобы фрагменты общались, нужно хранить ViewModel в Activity. А нужен ли такой ЖЦ?
-        mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
-        mRecorderViewModel2.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
+        mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
+        mRecorderViewModel.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
 
@@ -315,7 +315,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public boolean onItemLongClicked(CloudItem cloudItem) {
-        mRecorderViewModel2.onStartRecordingRequested(cloudItem);
+        mRecorderViewModel.onStartRecordingRequested(cloudItem);
         return true;
     }
 
@@ -326,7 +326,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onItemTouchedUp(CloudItem cloudItem) {
-        mRecorderViewModel2.onStopRecordingRequested();
+        mRecorderViewModel.onStopRecordingRequested();
     }
 
 
