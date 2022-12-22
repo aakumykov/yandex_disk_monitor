@@ -7,12 +7,14 @@ import android.view.ViewConfiguration;
 
 /**
  * Класс слушает события прикосновения к View, взывая методы onTouchDown(), onTouchMove(), onTouchUp()
- * в соответствующие фазы взаимодействия с View. Определяет события Click  и LongClick,
- * вызывая view.performClick() и view.performLongClick() соответственно.
+ * в соответствующие фазы взаимодействия с View. Выявляет условия возникновения событий Click и LongClick,
+ * вызывая view.performClick() и view.performLongClick() соответственно (если эти слушатели установлены).
  * Условие для Click - движение ("move") после события "down" не должно превышать порог
- * (по умолчанию 5 точек, меняется через конструктор). LongClick имеет те же ограничения, что Click
- * и вызывается через промежуток времени, определённый в системе
- * (и полученный методом ViewConfiguration.getLongPressTimeout()).
+ * (по умолчанию 5 точек, меняется через конструктор).
+ * LongClick имеет те же ограничения, что и Click, и вызывается через промежуток времени,
+ * определённый в системе (ViewConfiguration.getLongPressTimeout()).
+ * Имеет параметры конструктора, которые позволяют определить, вызывать ли событие UP после Click,
+ * LongClick; вызывать ли MOVE после LongClick.
  */
 public abstract class CustomTouchListener implements View.OnTouchListener {
 
