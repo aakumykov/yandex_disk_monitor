@@ -25,7 +25,6 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
@@ -38,7 +37,9 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.MenuUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
@@ -62,7 +63,7 @@ public class MainActivity
     private FragmentManager mFragmentManager;
     private ItemClicksViewModel mItemClicksViewModel;
     private AppPreferences mAppPreferences;
-    private RecorderViewModel mRecorderViewModel;
+    private RecorderViewModel2 mRecorderViewModel2;
     private SoundUploadingStarter mSoundUploadingStarter;
     private YandexAuthHelper mYandexAuthHelper;
 
@@ -74,13 +75,7 @@ public class MainActivity
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
 
-        final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
-
-        mItemClicksViewModel = viewModelProvider.get(ItemClicksViewModel.class);
-        mItemClicksViewModel.getItemClicks().observe(this, this::onItemClicked);
-
-        final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
-        mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
+        prepareViewModels();
 
         mFragmentManager = getSupportFragmentManager();
 
@@ -114,6 +109,22 @@ public class MainActivity
         prepareNotificationChannel();
         processInputIntent(getIntent());
     }
+
+    private void prepareViewModels() {
+        final ViewModelProvider viewModelProvider = new ViewModelProvider(this);
+
+        mItemClicksViewModel = viewModelProvider.get(ItemClicksViewModel.class);
+        mItemClicksViewModel.getItemClicks().observe(this, this::onItemClicked);
+
+        final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
+        mRecorderViewModel2 = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel2.class);
+        mRecorderViewModel2.getRecorderIsActiveLiveData().observe(this, this::onRecorderIsActiveChanged);
+    }
+
+    private void onRecorderIsActiveChanged(Boolean isActive) {
+        MenuUtils.setAllItemsEnabled(mViewBinding.toolbar.getMenu(), !isActive);
+    }
+
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
@@ -189,6 +200,7 @@ public class MainActivity
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
         final int itemId = item.getItemId();
 
         if (R.id.actionAppProperties == itemId) {
