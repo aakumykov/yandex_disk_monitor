@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recorder2;
+package com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2;
 
 import android.content.Context;
 

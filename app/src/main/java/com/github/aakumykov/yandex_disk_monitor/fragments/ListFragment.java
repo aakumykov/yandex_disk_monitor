@@ -16,11 +16,11 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorderCallbacks;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.view_model.RecorderViewModel;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderEvent;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
@@ -31,8 +31,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayout
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderEvent;
-import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
@@ -54,7 +52,6 @@ public abstract class ListFragment extends BasicFragment implements
     private static final String TAG = ListFragment.class.getSimpleName();
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
-    private RecorderViewModel mRecorderViewModel;
     private RecorderViewModel2 mRecorderViewModel2;
     private ListAdapter mListAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
@@ -75,8 +72,6 @@ public abstract class ListFragment extends BasicFragment implements
         mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
-
-        mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
 
         prepareCommentRecorder();
 
@@ -153,7 +148,9 @@ public abstract class ListFragment extends BasicFragment implements
 
 
     private void onNewRecorderEvent(RecorderEvent recorderEvent) {
+
         final RecorderEvent.Mode mode = recorderEvent.getMode();
+
         switch (mode) {
             case START_REQUESTED:
 //                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
@@ -318,7 +315,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public boolean onItemLongClicked(CloudItem cloudItem) {
-        Log.d(TAG, "onItemLongClicked");
         mRecorderViewModel2.onStartRecordingRequested(cloudItem);
         return true;
     }
@@ -330,7 +326,6 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public void onItemTouchedUp(CloudItem cloudItem) {
-        Log.d(TAG, "onItemTouchedUp");
         mRecorderViewModel2.onStopRecordingRequested();
     }
 
@@ -354,18 +349,6 @@ public abstract class ListFragment extends BasicFragment implements
         if (null != errorMessage)
             Snackbar.make(mViewBinding.getRoot(), errorMessage,
                     BaseTransientBottomBar.LENGTH_LONG).show();
-    }
-
-    @Override
-    public void onRecordClicked(CloudItem cloudItem) {
-        mRecorderViewModel.onRecorderStartStopButtonClicked(cloudItem);
-    }
-
-    @Override
-    public void onSoundIconClicked(CloudItem cloudItem) {
-        /*if (OpState.ERROR.equals(cloudItem.getSoundFileState()))
-            showLongToast(cloudItem.getSoundError());*/
-        showToast(R.string.not_implemented_yet);
     }
 
 

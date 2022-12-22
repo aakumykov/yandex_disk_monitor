@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,9 +79,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         viewHolder.getItemView().setOnClickListener(v -> mItemInteractionListener.onItemClicked(cloudItem));
 
-//        viewHolder.getItemView().setOnLongClickListener(v -> mItemInteractionListener.onItemLongClicked(cloudItem));
+        viewHolder.getItemView().setOnLongClickListener(v -> mItemInteractionListener.onItemLongClicked(cloudItem));
 
-/*
         viewHolder.getItemView().setOnTouchListener(new CustomTouchListener(false, true, false) {
             @Override
             public void onTouchDown() {
@@ -97,7 +97,6 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
                 mItemInteractionListener.onItemTouchedUp(cloudItem);
             }
         });
-*/
     }
 
     private void configureClickListenersForDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
