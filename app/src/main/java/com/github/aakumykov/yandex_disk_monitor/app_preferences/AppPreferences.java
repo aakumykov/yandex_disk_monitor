@@ -27,4 +27,7 @@ public interface AppPreferences {
 
     String getShareName();
     void setShareName(String name);
+
+//    boolean isAudioPermissionGranted();
+//    void setIsAudioPermissionGranted(boolean isGranted);
 }

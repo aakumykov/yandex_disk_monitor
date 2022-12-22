@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -99,8 +98,6 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
                 return true;
 
             case (MotionEvent.ACTION_UP):
-                Log.d(TAG, "MotionEvent.ACTION_UP");
-
                 isUpped = true;
 
                 if (longClickOccurred) {

@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
+import android.Manifest;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -43,6 +44,10 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.List
 import java.io.File;
 import java.util.List;
 
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public abstract class ListFragment extends BasicFragment implements
         ItemInteractionListener, HasCustomTitle, CommentRecorderCallbacks {
 
@@ -59,6 +64,7 @@ public abstract class ListFragment extends BasicFragment implements
     private int mCurrentScreenOrientation;
     private RecyclerView.LayoutManager mLayoutManager;
     private boolean mIsRecordingNow = false;
+    private boolean mPermissionDialogWasShown = false;
 
 
     @Nullable @Override
@@ -108,6 +114,13 @@ public abstract class ListFragment extends BasicFragment implements
         prepareButtons();
 
         return mViewBinding.getRoot();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        mPermissionDialogWasShown = true;
+        ListFragmentPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     private void prepareButtons() {
@@ -259,7 +272,8 @@ public abstract class ListFragment extends BasicFragment implements
 
     @Override
     public boolean onItemLongClicked(CloudItem cloudItem) {
-        mRecorderViewModel.onStartRecordingRequested(cloudItem);
+        if (!mCommentRecorder.isRecordingNow())
+            mRecorderViewModel.onStartRecordingRequested(cloudItem);
         return true;
     }
 
@@ -272,6 +286,7 @@ public abstract class ListFragment extends BasicFragment implements
     public void onItemTouchedUp(CloudItem cloudItem) {
         mRecorderViewModel.onStopRecordingRequested();
     }
+
 
 
     // Другие методы
@@ -293,11 +308,11 @@ public abstract class ListFragment extends BasicFragment implements
 
         switch (mode) {
             case START_REQUESTED:
-                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
+                ListFragmentPermissionsDispatcher.requestAudioRecordingWithPermissionCheck(this, recorderEvent.getTargetCloudItem());
                 break;
 
             case STOP_REQUESTED:
-                mCommentRecorder.stopRecording();
+                stopRecording();
                 break;
 
             // FIXME: дублирующаяся функциональность?...
@@ -313,6 +328,27 @@ public abstract class ListFragment extends BasicFragment implements
             default:
                 EnumUtils.throwUnknownValue(mode);
         }
+    }
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    void requestAudioRecording(CloudItem cloudItem) {
+        /* При отображении диалога запроса разрешений происходит событие ввода "TOUCHED UP",
+         * в результате которого останавливается работа рекодера. Инициирую долгое нажатие повторно. */
+        if (mPermissionDialogWasShown) {
+            mPermissionDialogWasShown = false;
+            onItemLongClicked(cloudItem);
+        }
+        else
+            startRecording(cloudItem);
+    }
+
+    private void startRecording(CloudItem cloudItem) {
+        if (!mCommentRecorder.isRecordingNow())
+            mCommentRecorder.startRecording(cloudItem);
+    }
+
+    void stopRecording() {
+        mCommentRecorder.stopRecording();
     }
 
 
