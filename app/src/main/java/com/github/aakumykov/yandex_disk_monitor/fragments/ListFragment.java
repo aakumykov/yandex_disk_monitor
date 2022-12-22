@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -73,7 +72,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         prepareCommentRecorder();
 
-        prepareRecorderViewModel2();
+        prepareRecorderViewModel();
 
         mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
@@ -138,65 +137,12 @@ public abstract class ListFragment extends BasicFragment implements
         mCommentRecorder.setCallbacks(this);
     }
 
-    private void prepareRecorderViewModel2() {
+    private void prepareRecorderViewModel() {
         // FIXME: чтобы фрагменты общались, нужно хранить ViewModel в Activity. А нужен ли такой ЖЦ?
         mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
         mRecorderViewModel.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
-
-    private void onNewRecorderEvent(RecorderEvent recorderEvent) {
-
-        final RecorderEvent.Mode mode = recorderEvent.getMode();
-
-        switch (mode) {
-            case START_REQUESTED:
-//                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
-
-//                showToast("Старт записи");
-                Log.d(TAG, "Старт записи");
-
-                // FIXME: временно
-                mIsRecordingNow = true;
-
-//                lockScreenOrientation();
-//                disablePageRefreshing();
-//                disablePageScrolling();
-//                showRecorderView();
-                break;
-
-            case STOP_REQUESTED:
-//                mCommentRecorder.stopRecording();
-
-//                showToast("Стоп записи");
-                Log.d(TAG, "Стоп записи");
-
-                // FIXME: временно
-                mIsRecordingNow = false;
-
-//                unlockScreenOrientation();
-//                enablePageRefreshing();
-//                enablePageScrolling();
-//                hideRecorderView();
-                break;
-
-            // FIXME: дублирующаяся функциональность?...
-            case IS_STARTED:
-            case IS_STOPPED:
-                break;
-
-            case ERROR:
-                showRecorderError((RecorderEvent.Error) recorderEvent);
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(mode);
-        }
-    }
-
-    private void showRecorderError(RecorderEvent.Error recorderEvent) {
-        showToast(recorderEvent.getErrorMessage(requireContext()));
-    }
 
     private void prepareListAdapter() {
 
@@ -341,27 +287,72 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
+    private void onNewRecorderEvent(RecorderEvent recorderEvent) {
+
+        final RecorderEvent.Mode mode = recorderEvent.getMode();
+
+        switch (mode) {
+            case START_REQUESTED:
+                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
+                break;
+
+            case STOP_REQUESTED:
+                mCommentRecorder.stopRecording();
+                break;
+
+            // FIXME: дублирующаяся функциональность?...
+            // И да, и нет. Нет, потому что эти события должны приходить после поворота экрана
+            case IS_STARTED:
+            case IS_STOPPED:
+                break;
+
+            case ERROR:
+                showToast(((RecorderEvent.Error) recorderEvent).getErrorMessage(requireContext()));
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(mode);
+        }
+    }
+
+
     // CommentRecorder.Callbacks
     @Override
     public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
-
+        mIsRecordingNow = true;
+        freezeScreen();
     }
 
     @Override
     public void onCommentRecordingFinished(@NonNull CloudItem cloudItem, @NonNull File recordedFile) {
-        enablePageRefreshing();
-        unlockScreenOrientation();
+        mIsRecordingNow = false;
+        unfreezeScreen();
     }
 
     @Override
     public void onCommentRecordingError(@NonNull CloudItem cloudItem, @NonNull Throwable error) {
-        enablePageRefreshing();
-        unlockScreenOrientation();
+        mIsRecordingNow = false;
+        unfreezeScreen();
     }
 
     @Override
     public void onCommentSoundAmplitudeChanged(double amplitudeValue) {
 
+    }
+
+
+    private void freezeScreen() {
+        lockScreenOrientation();
+        disablePageRefreshing();
+        disablePageScrolling();
+        showRecorderView();
+    }
+
+    private void unfreezeScreen() {
+        unlockScreenOrientation();
+        enablePageRefreshing();
+        enablePageScrolling();
+        hideRecorderView();
     }
 
 
