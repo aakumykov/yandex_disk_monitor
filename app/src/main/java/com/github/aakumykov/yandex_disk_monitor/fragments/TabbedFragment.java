@@ -5,6 +5,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,6 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.recorder2.RecorderViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
@@ -130,7 +132,27 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void onRecorderIsActiveChanged(Boolean isRecorderActive) {
+        Log.d(TAG, "onRecorderIsActiveChanged: "+isRecorderActive);
+
         mViewBinding.viewPager.setUserInputEnabled(!isRecorderActive);
+
+        //            disableTabs();
+        //            enableTabs();
+        TabLayoutUtils.enableTabs(mViewBinding.tabLayout, !isRecorderActive);
+    }
+
+    private void enableTabs() {
+        for (int i=0; i<mViewBinding.tabLayout.getChildCount(); i++) {
+            LinearLayout tabStrip = (LinearLayout) mViewBinding.tabLayout.getChildAt(i);
+//            tabStrip.setEnabled(true);
+        }
+    }
+
+    private void disableTabs() {
+        for (int i=0; i<mViewBinding.tabLayout.getChildCount(); i++) {
+            LinearLayout tabStrip = (LinearLayout) mViewBinding.tabLayout.getChildAt(i);
+//            tabStrip.setEnabled(false);
+        }
     }
 
     private void updateNewItemsTabTitle() {

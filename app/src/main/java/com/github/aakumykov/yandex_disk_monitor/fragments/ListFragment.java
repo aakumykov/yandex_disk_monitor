@@ -64,6 +64,7 @@ public abstract class ListFragment extends BasicFragment implements
     private CommentRecorder mCommentRecorder;
     private int mCurrentScreenOrientation;
     private RecyclerView.LayoutManager mLayoutManager;
+    private boolean mIsRecordingNow = false;
 
 
     @Nullable @Override
@@ -157,8 +158,11 @@ public abstract class ListFragment extends BasicFragment implements
             case START_REQUESTED:
 //                mCommentRecorder.startRecording(recorderEvent.getTargetCloudItem());
 
-                showToast("Старт записи");
+//                showToast("Старт записи");
                 Log.d(TAG, "Старт записи");
+
+                // FIXME: временно
+                mIsRecordingNow = true;
 
 //                lockScreenOrientation();
 //                disablePageRefreshing();
@@ -169,8 +173,11 @@ public abstract class ListFragment extends BasicFragment implements
             case STOP_REQUESTED:
 //                mCommentRecorder.stopRecording();
 
-                showToast("Стоп записи");
+//                showToast("Стоп записи");
                 Log.d(TAG, "Стоп записи");
+
+                // FIXME: временно
+                mIsRecordingNow = false;
 
 //                unlockScreenOrientation();
 //                enablePageRefreshing();
@@ -303,6 +310,7 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onItemClicked(CloudItem cloudItem) {
 //        if (cloudItem.hasImage())
+        if (!mIsRecordingNow)
             mItemClicksViewModel.sendItemClick(cloudItem);
 //        else
 //            showToast(R.string.LIST_FRAGMENT_image_not_loaded_yet);

@@ -80,7 +80,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
 //        viewHolder.getItemView().setOnLongClickListener(v -> mItemInteractionListener.onItemLongClicked(cloudItem));
 
-        /*viewHolder.getItemView().setOnTouchListener(new CustomTouchListener(false, true, false) {
+/*
+        viewHolder.getItemView().setOnTouchListener(new CustomTouchListener(false, true, false) {
             @Override
             public void onTouchDown() {
                 mItemInteractionListener.onItemTouchedDown(cloudItem);
@@ -95,10 +96,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
             public void onTouchUp() {
                 mItemInteractionListener.onItemTouchedUp(cloudItem);
             }
-        });*/
-
-//        viewHolder.getRecorderButton().setOnClickListener(v -> mItemInteractionListener.onRecordClicked(cloudItem));
-//        viewHolder.getSoundStateView().setOnClickListener(v -> mItemInteractionListener.onSoundIconClicked(cloudItem));
+        });
+*/
     }
 
     private void configureClickListenersForDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
