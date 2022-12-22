@@ -5,7 +5,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -60,26 +59,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        // FIXME: заменить Activity на Fragment
         mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
 
-        // FIXME: чтобы фрагменты общались, нужно хранить ViewModel в Activity. А нужен ли такой ЖЦ?
         mRecorderViewModel2 = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel2.class);
 
         mRecorderViewModel2.getRecorderIsActiveLiveData().observe(getViewLifecycleOwner(), this::onRecorderIsActiveChanged);
 
-/*        mViewModel.getSortingModeLiveData().observe(getViewLifecycleOwner(), new Observer<SortingMode>() {
-            @Override
-            public void onChanged(SortingMode sortingMode) {
-                Log.d(TAG, "режим сортировки: "+sortingMode);
-            }
-        });*/
-
         restoreSortingMode();
-
-//        mInteractionViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
-
-//        mInteractionViewModel.getTabSwitch().observe(getViewLifecycleOwner(), this::onTabModeChanged);
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
@@ -124,7 +110,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             @Override
             public void onTabReselected(TabLayout.Tab tab) {
                 final int position = tab.getPosition();
-                Log.d(TAG, "onTabReselected("+position+")");
             }
         });
 
@@ -132,27 +117,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void onRecorderIsActiveChanged(Boolean isRecorderActive) {
-        Log.d(TAG, "onRecorderIsActiveChanged: "+isRecorderActive);
-
         mViewBinding.viewPager.setUserInputEnabled(!isRecorderActive);
-
-        //            disableTabs();
-        //            enableTabs();
         TabLayoutUtils.enableTabs(mViewBinding.tabLayout, !isRecorderActive);
-    }
-
-    private void enableTabs() {
-        for (int i=0; i<mViewBinding.tabLayout.getChildCount(); i++) {
-            LinearLayout tabStrip = (LinearLayout) mViewBinding.tabLayout.getChildAt(i);
-//            tabStrip.setEnabled(true);
-        }
-    }
-
-    private void disableTabs() {
-        for (int i=0; i<mViewBinding.tabLayout.getChildCount(); i++) {
-            LinearLayout tabStrip = (LinearLayout) mViewBinding.tabLayout.getChildAt(i);
-//            tabStrip.setEnabled(false);
-        }
     }
 
     private void updateNewItemsTabTitle() {
