@@ -40,8 +40,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
-import com.google.android.material.snackbar.BaseTransientBottomBar;
-import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
 import java.util.List;
@@ -327,28 +325,6 @@ public abstract class ListFragment extends BasicFragment implements
     @Override
     public void onItemTouchedUp(CloudItem cloudItem) {
         mRecorderViewModel.onStopRecordingRequested();
-    }
-
-
-    @Override
-    public void onItemStateClicked(CloudItem cloudItem) {
-
-        String errorMessage = null;
-
-        final String imageError = cloudItem.getImageError();
-        final String previewError = cloudItem.getPreviewError();
-        final String downloadLinkError = cloudItem.getDownloadLinkError();
-
-        if (null != imageError)
-            errorMessage = imageError;
-        else if (null != previewError)
-            errorMessage = previewError;
-        else if (null != downloadLinkError)
-            errorMessage = downloadLinkError;
-
-        if (null != errorMessage)
-            Snackbar.make(mViewBinding.getRoot(), errorMessage,
-                    BaseTransientBottomBar.LENGTH_LONG).show();
     }
 
 

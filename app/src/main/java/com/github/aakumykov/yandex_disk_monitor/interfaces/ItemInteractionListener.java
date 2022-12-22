@@ -9,7 +9,4 @@ public interface ItemInteractionListener {
 
     void onItemTouchedDown(CloudItem cloudItem);
     void onItemTouchedUp(CloudItem cloudItem);
-
-    // TODO: выделить это в отдельный интерфейс
-    void onItemStateClicked(CloudItem cloudItem);
 }
