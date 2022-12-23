@@ -10,6 +10,86 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <TableLayout
+            android:id="@+id/inputIndicatorsPanel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TableRow
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:id="@+id/downView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#C8E6C9"
+                    android:paddingVertical="4dp"
+                    android:text="DOWN"
+                    android:textAlignment="center"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/moveView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#FFF9C4"
+                    android:paddingVertical="4dp"
+                    android:text="MOVE"
+                    android:textAlignment="center"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/upView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#FFCDD2"
+                    android:paddingVertical="4dp"
+                    android:text="UP"
+                    android:textAlignment="center"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+
+            </TableRow>
+
+            <TableRow
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <TextView
+                    android:id="@+id/clickView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#B2EBF2"
+                    android:paddingVertical="4dp"
+                    android:text="CLICK"
+                    android:textAlignment="center"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/longClickView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="#D1C4E9"
+                    android:paddingVertical="4dp"
+                    android:text="LONG CLICK"
+                    android:textAlignment="center"
+                    android:visibility="invisible"
+                    tools:visibility="visible" />
+            </TableRow>
+        </TableLayout>
+
         <TextView
             android:id="@+id/progressMessage"
             android:layout_width="0dp"
@@ -21,7 +101,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/inputIndicatorsPanel"
             tools:text="Сообщение о работе"
             tools:visibility="visible" />
 
