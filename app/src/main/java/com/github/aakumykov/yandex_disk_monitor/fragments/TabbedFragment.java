@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.DragEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
+import androidx.viewpager2.widget.ViewPager2;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.Operation;
 import androidx.work.WorkManager;
@@ -31,6 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
@@ -48,9 +51,11 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private FragmentTabbedBinding mViewBinding;
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
+    private InteractionViewModel mInteractionViewModel;
     private TabsPagerAdapter mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
+    private ViewPager2.OnPageChangeCallback mPageChangeCallback;
 
     public static TabbedFragment create() {
         return new TabbedFragment();
@@ -59,9 +64,11 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
+        final ViewModelProvider daggerViewModelProvider = new ViewModelProvider(requireActivity(), daggerViewModelsFactory());
 
-        mRecorderViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(RecorderViewModel.class);
+        mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
+        mRecorderViewModel = daggerViewModelProvider.get(RecorderViewModel.class);
+        mInteractionViewModel = daggerViewModelProvider.get(InteractionViewModel.class);
 
         mRecorderViewModel.getRecorderIsActiveLiveData().observe(getViewLifecycleOwner(), this::onRecorderIsActiveChanged);
 
@@ -113,6 +120,17 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
             }
         });
 
+        mViewBinding.viewPager.setOnDragListener(new View.OnDragListener() {
+            @Override
+            public boolean onDrag(View v, DragEvent event) {
+                return false;
+            }
+        });
+
+        mPageChangeCallback = new PageChangeCallback();
+
+        mViewBinding.viewPager.registerOnPageChangeCallback(mPageChangeCallback);
+
         return mViewBinding.getRoot();
     }
 
@@ -157,6 +175,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+
+        mViewBinding.viewPager.unregisterOnPageChangeCallback(mPageChangeCallback);
 
         mTabLayoutMediator.detach();
         mPagerAdapter = null;
@@ -342,5 +362,16 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private boolean isNewItemsTab(TabLayout.Tab tab) {
         return NEW_ITEMS_TAB_INDEX == tab.getPosition();
+    }
+
+
+    private class PageChangeCallback extends ViewPager2.OnPageChangeCallback {
+        @Override
+        public void onPageScrollStateChanged(int state) {
+            final Boolean isScrolledNow = ViewPager2.SCROLL_STATE_IDLE != state;
+            Log.d(TAG, "viewPager двигается: "+isScrolledNow);
+            mInteractionViewModel.setPageIsInTransition(isScrolledNow);
+            super.onPageScrollStateChanged(state);
+        }
     }
 }

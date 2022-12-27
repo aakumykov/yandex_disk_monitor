@@ -39,6 +39,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 
@@ -66,6 +67,7 @@ public abstract class ListFragment extends BasicFragment implements
     private RecyclerView.LayoutManager mLayoutManager;
     private boolean mIsRecordingNow = false;
     private boolean mPermissionDialogWasShown = false;
+    private InteractionViewModel mInteractionViewModel;
 
 
     @Nullable @Override
@@ -73,7 +75,10 @@ public abstract class ListFragment extends BasicFragment implements
 
         mViewBinding = FragmentListBinding.inflate(inflater, container, false);
 
-        mListViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
+        final ViewModelProvider daggerViewModelProvider = new ViewModelProvider(requireActivity(), daggerViewModelsFactory());
+
+        mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
+        mInteractionViewModel = daggerViewModelProvider.get(InteractionViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
 
@@ -138,7 +143,7 @@ public abstract class ListFragment extends BasicFragment implements
 
         mListAdapter = new ListAdapter(requireContext(),
                 null != mAppPreferences.getYandexAuthToken(),
-                this);
+                this, mInteractionViewModel, getViewLifecycleOwner());
 
         mViewBinding.recyclerView.setAdapter(mListAdapter);
     }

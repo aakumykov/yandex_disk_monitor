@@ -12,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -98,5 +99,16 @@ public class ViewModelsModule {
                                         SoundUploadingStarter soundUploadingStarter
     ) {
         return new RecorderViewModel(appPreferences, cloudItemRecorderDAO, soundUploadingStarter);
+    }
+
+
+    /**
+     * @see InteractionViewModel
+     */
+    @Provides
+    @IntoMap
+    @ViewModelKey(InteractionViewModel.class)
+    ViewModel provideInteractionViewModel() {
+        return new InteractionViewModel();
     }
 }

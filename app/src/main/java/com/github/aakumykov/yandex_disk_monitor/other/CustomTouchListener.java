@@ -62,6 +62,8 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
     private boolean mRiseUpEventAfterLongClick = false;
     private boolean mRiseMoveEventAfterLongClick = false;
 
+    private boolean mIsEnabled = true;
+
 
     public abstract void onTouchDown();
 
@@ -72,6 +74,10 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
 
     @Override
     public boolean onTouch(View v, MotionEvent event) {
+
+        if (!mIsEnabled)
+            return v.onTouchEvent(event);
+
 
         switch (event.getAction()) {
 
@@ -166,5 +172,9 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
         isMoved = false;
         isUpped = false;
         longClickOccurred = false;
+    }
+
+    public void setEnabled(boolean isEnabled) {
+        mIsEnabled = isEnabled;
     }
 }
