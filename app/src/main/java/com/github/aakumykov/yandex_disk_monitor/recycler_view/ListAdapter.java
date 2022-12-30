@@ -33,36 +33,21 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     public ListAdapter(Context context,
                        boolean isAuthorized,
                        ItemInteractionListener itemInteractionListener,
+                       CustomTouchListener customTouchListener,
                        InteractionViewModel interactionViewModel,
                        LifecycleOwner lifecycleOwner) {
         mContext = context;
         mIsAuthorized = isAuthorized;
         mItemInteractionListener = itemInteractionListener;
+        mCustomTouchListener = customTouchListener;
         mInteractionViewModel = interactionViewModel;
         mLifecycleOwner = lifecycleOwner;
-
-        mCustomTouchListener = new CustomTouchListener(false, true, false) {
-            @Override
-            public void onTouchDown() {
-                mItemInteractionListener.onItemTouchedDown(mCurrentCloudItem);
-            }
-
-            @Override
-            public void onTouchMove() {
-
-            }
-
-            @Override
-            public void onTouchUp() {
-                mItemInteractionListener.onItemTouchedUp(mCurrentCloudItem);
-            }
-        };
 
         mInteractionViewModel.getIsPageInTransition().observe(mLifecycleOwner, this::onPageIsInTransitionChanged);
     }
 
     private void onPageIsInTransitionChanged(Boolean pageIsInTransition) {
-        mCustomTouchListener.   setEnabled(!pageIsInTransition);
+        mCustomTouchListener.setEnabled(!pageIsInTransition);
     }
 
     @NonNull @Override

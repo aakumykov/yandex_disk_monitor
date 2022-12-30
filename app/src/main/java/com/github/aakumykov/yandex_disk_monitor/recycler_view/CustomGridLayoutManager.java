@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
 import android.content.Context;
-import android.util.AttributeSet;
 
 import androidx.recyclerview.widget.GridLayoutManager;
 
@@ -9,20 +8,15 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayout
 
 public class CustomGridLayoutManager extends GridLayoutManager implements ScrollStoppableLayoutManager {
 
-    private boolean mCanScrollVertically = false;
-    private boolean mCanScrollHorizontally = false;
+    private boolean mCanScrollVertically;
+    private final boolean mCanScrollHorizontally = false;
 
     public CustomGridLayoutManager(Context context, int spanCount) {
         super(context, spanCount);
+        mCanScrollVertically = true;
+//        mCanScrollHorizontally = false;
     }
 
-    public CustomGridLayoutManager(Context context, int spanCount, int orientation, boolean reverseLayout) {
-        super(context, spanCount, orientation, reverseLayout);
-    }
-
-    public CustomGridLayoutManager(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        super(context, attrs, defStyleAttr, defStyleRes);
-    }
 
     @Override
     public boolean canScrollHorizontally() {
@@ -36,13 +30,13 @@ public class CustomGridLayoutManager extends GridLayoutManager implements Scroll
 
     @Override
     public void disableScroll() {
-        mCanScrollHorizontally = false;
         mCanScrollVertically = false;
+//        mCanScrollHorizontally = false;
     }
 
     @Override
     public void enableScroll() {
-        mCanScrollHorizontally = true;
         mCanScrollVertically = true;
+//        mCanScrollHorizontally = true;
     }
 }

@@ -31,6 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
@@ -68,6 +69,7 @@ public abstract class ListFragment extends BasicFragment implements
     private boolean mIsRecordingNow = false;
     private boolean mPermissionDialogWasShown = false;
     private InteractionViewModel mInteractionViewModel;
+    private CustomTouchListener mCustomTouchListener;
 
 
     @Nullable @Override
@@ -89,6 +91,7 @@ public abstract class ListFragment extends BasicFragment implements
         mItemClicksViewModel = new ViewModelProvider(requireActivity()).get(ItemClicksViewModel.class);
 
         prepareAppPreferences();
+        prepareCustomTouchListener();
         prepareListAdapter();
 
         mScreenPreferences = new ScreenPreferences(
@@ -99,7 +102,18 @@ public abstract class ListFragment extends BasicFragment implements
                 mScreenPreferences.portraitColsCount() : mScreenPreferences.landscapeColsCount();
 
         mLayoutManager = new CustomGridLayoutManager(requireContext(), colsCount);
+
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
+
+        mViewBinding.recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                super.onScrollStateChanged(recyclerView, newState);
+
+                if (RecyclerView.SCROLL_STATE_IDLE != newState)
+                    mCustomTouchListener.onParentViewScrolled();
+            }
+        });
 
         DividerItemDecoration hItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.HORIZONTAL);
@@ -138,12 +152,19 @@ public abstract class ListFragment extends BasicFragment implements
         mRecorderViewModel.getRecorderEventLiveData().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
+    private void prepareCustomTouchListener() {
+        mCustomTouchListener = new CustomTouchListener(false,
+                true, false);
+    }
 
     private void prepareListAdapter() {
 
         mListAdapter = new ListAdapter(requireContext(),
                 null != mAppPreferences.getYandexAuthToken(),
-                this, mInteractionViewModel, getViewLifecycleOwner());
+                this,
+                mCustomTouchListener,
+                mInteractionViewModel,
+                getViewLifecycleOwner());
 
         mViewBinding.recyclerView.setAdapter(mListAdapter);
     }

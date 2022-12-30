@@ -1,83 +1,121 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Класс слушает события прикосновения к View, взывая методы onTouchDown(), onTouchMove(), onTouchUp()
  * в соответствующие фазы взаимодействия с View. Выявляет условия возникновения событий Click и LongClick,
  * вызывая view.performClick() и view.performLongClick() соответственно (если эти слушатели установлены).
+ *
  * Условие для Click - движение ("move") после события "down" не должно превышать порог
  * (по умолчанию 5 точек, меняется через конструктор).
+ *
  * LongClick имеет те же ограничения, что и Click, и вызывается через промежуток времени,
  * определённый в системе (ViewConfiguration.getLongPressTimeout()).
+ *
  * Имеет параметры конструктора, которые позволяют определить, вызывать ли событие UP после Click,
  * LongClick; вызывать ли MOVE после LongClick.
+ *
+ * Для предотврещения вызова LongClick при скролле списка, членами которого являются View,
+ * использующие этот класс, необходимо вызывать метод onParentViewScrolled().
  */
-public abstract class CustomTouchListener implements View.OnTouchListener {
+public class CustomTouchListener implements View.OnTouchListener {
 
     private static final String TAG = CustomTouchListener.class.getSimpleName();
+    private boolean mIsEnabled = true;
 
 
     public CustomTouchListener() {
-        mMovementThreshold = DEFAULT_MOVEMENT_THRESHOLD;
+        this(DEFAULT_MOVEMENT_THRESHOLD, DEFAULT_LONG_CLICK_TIMEOUT);
     }
 
-    public CustomTouchListener(float movementThreshold) {
-        mMovementThreshold = movementThreshold;
+    public CustomTouchListener(float movementThreshold, long longClickTimeout) {
+        this(movementThreshold,
+                longClickTimeout,
+                false,
+                false,
+                false);
     }
 
     public CustomTouchListener(boolean riseUpEventAfterClick,
                                boolean riseUpEventAfterLongClick,
                                boolean riseMoveEventAfterLongClick) {
-        mRiseUpEventAfterClick = riseUpEventAfterClick;
-        mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
-        mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
-        mMovementThreshold = DEFAULT_MOVEMENT_THRESHOLD;
+        this(DEFAULT_MOVEMENT_THRESHOLD,
+                DEFAULT_LONG_CLICK_TIMEOUT,
+                riseUpEventAfterClick,
+                riseUpEventAfterLongClick,
+                riseMoveEventAfterLongClick);
     }
 
     public CustomTouchListener(float movementThreshold,
+                               long longClickTimeout,
                                boolean riseUpEventAfterClick,
                                boolean riseUpEventAfterLongClick,
                                boolean riseMoveEventAfterLongClick) {
         mMovementThreshold = movementThreshold;
+        mLongClickTimeout = longClickTimeout;
         mRiseUpEventAfterClick = riseUpEventAfterClick;
         mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
         mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
     }
 
 
-    private static final long LONG_PRESS_TIMEOUT = ViewConfiguration.getLongPressTimeout();
-    private final static float DEFAULT_MOVEMENT_THRESHOLD = 5f;
-    private final float mMovementThreshold;
+    private static final long DEFAULT_LONG_CLICK_TIMEOUT = ViewConfiguration.getLongPressTimeout();
+    private static final float DEFAULT_MOVEMENT_THRESHOLD = 5f;
 
-    private float x1;
-    private float y1;
-    private boolean isMoved = false;
-    private boolean isUpped = false;
-    private boolean longClickOccurred = false;
+    private final boolean mRiseUpEventAfterClick;
+    private final boolean mRiseUpEventAfterLongClick;
+    private final boolean mRiseMoveEventAfterLongClick;
 
-    private boolean mRiseUpEventAfterClick = false;
-    private boolean mRiseUpEventAfterLongClick = false;
-    private boolean mRiseMoveEventAfterLongClick = false;
+    private float mMovementThreshold;
+    private long mLongClickTimeout;
 
-    private boolean mIsEnabled = true;
+    // Эти поля нужно сбрасывать в значения по умолчанию в методе resetState().
+    private float mTouchX1 = 0F;
+    private float mTouchY1 = 0F;
+    private boolean mIsMoved = false;
+    private boolean mIsUpped = false;
+    private final AtomicBoolean mIsLongClickOccurred = new AtomicBoolean(false);
+    private final AtomicBoolean mParentWasScrolled = new AtomicBoolean(false);
+
+    // Лист регистрации Runnable, которые навешиваются на View для отсчёта времени до длинного
+    // щелчка. Удаляются из своих View при скролле [родительского для них] RecyclerView.
+    private final ConcurrentHashMap<Runnable,View> mLongClickWaitersRegistry = new ConcurrentHashMap<>();
 
 
-    public abstract void onTouchDown();
+    public void onTouchDown() {
 
-    public abstract void onTouchMove();
+    }
 
-    public abstract void onTouchUp();
+    public void onTouchMove() {
+
+    }
+
+    public void onTouchUp() {
+
+    }
 
 
+    public void onParentViewScrolled() {
+        mParentWasScrolled.set(true);
+        resetLongClickWaiters();
+    }
+
+
+    // TODO: попробовать заменить расширение на делегирование...
     @Override
     public boolean onTouch(View v, MotionEvent event) {
 
-        if (!mIsEnabled)
-            return v.onTouchEvent(event);
-
+        if (!mIsEnabled) {
+            v.onTouchEvent(event);
+            return false;
+        }
 
         switch (event.getAction()) {
 
@@ -90,13 +128,13 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
 
             case (MotionEvent.ACTION_MOVE):
                 if (moveThresholdExceeded(event)) {
-                    if (!longClickOccurred) {
-                        isMoved = true;
+                    if (!mIsLongClickOccurred.get()) {
+                        mIsMoved = true;
                         onTouchMove();
                     }
                     else {
                         if (mRiseMoveEventAfterLongClick) {
-                            isMoved = true;
+                            mIsMoved = true;
                             onTouchMove();
                         }
                     }
@@ -104,9 +142,11 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
                 return true;
 
             case (MotionEvent.ACTION_UP):
-                isUpped = true;
+                Log.d(TAG, "MotionEvent.ACTION_UP");
 
-                if (longClickOccurred) {
+                mIsUpped = true;
+
+                if (mIsLongClickOccurred.get()) {
                     if (mRiseUpEventAfterLongClick)
                         onTouchUp();
                 }
@@ -132,46 +172,66 @@ public abstract class CustomTouchListener implements View.OnTouchListener {
     }
 
 
-    public void setRiseUpEventAfterClick(boolean riseUpEventAfterClick) {
-        this.mRiseUpEventAfterClick = riseUpEventAfterClick;
+    private void resetLongClickWaiters() {
+        for (Runnable runnable : mLongClickWaitersRegistry.keySet()) {
+            View view = mLongClickWaitersRegistry.get(runnable);
+            if (null != view)
+                view.removeCallbacks(runnable);
+        }
     }
-
-    public void setRiseUpEventAfterLongClick(boolean riseUpEventAfterLongClick) {
-        this.mRiseUpEventAfterLongClick = riseUpEventAfterLongClick;
-    }
-
-    public void setRiseMoveEventAfterLongClick(boolean riseMoveEventAfterLongClick) {
-        mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
-    }
-
 
     private void rememberInitialXY(MotionEvent event) {
-        x1 = event.getX();
-        y1 = event.getY();
+        mTouchX1 = event.getX();
+        mTouchY1 = event.getY();
     }
 
     private void waitForLongClick(View view) {
-        view.postDelayed(() -> {
-            if (!isMoved && !isUpped) {
-                if (view.isLongClickable()) {
-                    longClickOccurred = true;
-                    view.performLongClick();
-                }
+
+        if (!view.isLongClickable())
+            return;
+
+        final Runnable runnable = () -> {
+            if (!mIsMoved && !mIsUpped) {
+                view.performLongClick();
+                mIsLongClickOccurred.set(true);
+                removeRunnableFromRegistry(view);
             }
-        }, LONG_PRESS_TIMEOUT);
+        };
+
+        mLongClickWaitersRegistry.put(runnable, view);
+
+        view.postDelayed(runnable, mLongClickTimeout);
+    }
+
+    private void removeRunnableFromRegistry(View view) {
+        for (Runnable key : mLongClickWaitersRegistry.keySet()) {
+            View value = mLongClickWaitersRegistry.get(key);
+            if (view.equals(value))
+                mLongClickWaitersRegistry.remove(key);
+        }
     }
 
     private boolean moveThresholdExceeded(MotionEvent motionEvent) {
-        final float deltaX = Math.abs(motionEvent.getX() - x1);
-        final float deltaY = Math.abs(motionEvent.getY() - y1);
+        final float deltaX = Math.abs(motionEvent.getX() - mTouchX1);
+        final float deltaY = Math.abs(motionEvent.getY() - mTouchY1);
         return (deltaX > mMovementThreshold || deltaY > mMovementThreshold);
     }
 
     private void resetState() {
-        x1 = y1 = 0f;
-        isMoved = false;
-        isUpped = false;
-        longClickOccurred = false;
+        mTouchX1 = 0f;
+        mTouchY1 = 0f;
+        mIsMoved = false;
+        mIsUpped = false;
+        mIsLongClickOccurred.set(false);
+        mParentWasScrolled.set(false);
+    }
+
+    public void setLongClickTimeout(int timeoutMs) {
+        mLongClickTimeout = timeoutMs;
+    }
+
+    public void setMovementThreshold(float aFloat) {
+        mMovementThreshold = aFloat;
     }
 
     public void setEnabled(boolean isEnabled) {
