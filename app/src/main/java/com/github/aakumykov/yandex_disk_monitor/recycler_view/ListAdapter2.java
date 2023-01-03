@@ -34,6 +34,26 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
     public void onBindViewHolder(@NonNull ListItemViewHolder holder, int position) {
         final CloudItem cloudItem = mList.get(position);
         holder.fill(cloudItem);
+
+        // TODO: переделать это в наследование
+        if (cloudItem.isDir)
+            removeClickListeners(holder);
+        else
+            addClickListeners(holder, cloudItem);
+    }
+
+    private void addClickListeners(ListItemViewHolder holder, CloudItem cloudItem) {
+        holder.getItemView().setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mInteractionViewModel.onItemClicked(cloudItem);
+            }
+        });
+    }
+
+    private void removeClickListeners(ListItemViewHolder holder) {
+        holder.getItemView().setOnClickListener(null);
+        holder.getItemView().setOnLongClickListener(null);
     }
 
     @Override

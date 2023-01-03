@@ -17,6 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
+import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 
@@ -35,7 +36,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mBinding = FragmentList2Binding.inflate(inflater, container, false);
-        prepareView();
+        prepareViewDelegates();
         prepareRecyclerView();
         prepareViewModel();
         return mBinding.getRoot();
@@ -53,15 +54,12 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
 
-    private void prepareView() {
+    private void prepareViewDelegates() {
         mListStateProcessor = new ListStateProcessor(mBinding);
     }
 
     private void prepareRecyclerView() {
-        final InteractionViewModel interactionViewModel = new ViewModelProvider(getViewModelStore(), daggerViewModelsFactory())
-                .get(InteractionViewModel.class);
-
-        mListAdapter = new ListAdapter2(interactionViewModel);
+        mListAdapter = new ListAdapter2(DaggerViewModelsHelper.get(requireActivity(), InteractionViewModel.class));
 
         mBinding.recyclerView.setAdapter(mListAdapter);
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
