@@ -7,6 +7,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.room.Room;
 
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
@@ -25,6 +26,10 @@ public class App extends Application {
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
     private static AppComponent sAppComponent;
+
+    public static AppPreferences preferences() {
+        return getAppComponentStatic().getAppPreferences();
+    }
 
     @Override
     public void onCreate() {
