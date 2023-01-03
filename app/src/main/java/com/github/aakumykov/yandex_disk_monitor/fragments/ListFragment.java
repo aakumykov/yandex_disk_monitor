@@ -159,8 +159,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void prepareListAdapter() {
 
-        mListAdapter = new ListAdapter(requireContext(),
-                null != mAppPreferences.getYandexAuthToken(),
+        mListAdapter = new ListAdapter(null != mAppPreferences.getYandexAuthToken(),
                 this,
                 mCustomTouchListener,
                 mInteractionViewModel,

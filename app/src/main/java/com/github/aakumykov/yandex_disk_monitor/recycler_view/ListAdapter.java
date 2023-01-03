@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,7 +20,6 @@ import java.util.List;
 public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
-    private final Context mContext;
     private final ItemInteractionListener mItemInteractionListener;
     private final InteractionViewModel mInteractionViewModel;
     private final CustomTouchListener mCustomTouchListener;
@@ -30,13 +28,11 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     private CloudItem mCurrentCloudItem;
 
 
-    public ListAdapter(Context context,
-                       boolean isAuthorized,
+    public ListAdapter(boolean isAuthorized,
                        ItemInteractionListener itemInteractionListener,
                        CustomTouchListener customTouchListener,
                        InteractionViewModel interactionViewModel,
                        LifecycleOwner lifecycleOwner) {
-        mContext = context;
         mIsAuthorized = isAuthorized;
         mItemInteractionListener = itemInteractionListener;
         mCustomTouchListener = customTouchListener;
@@ -61,7 +57,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
         CloudItem cloudItem = mItemList.get(position);
 
-        viewHolder.fill(mContext, cloudItem);
+        viewHolder.fill(cloudItem);
 
         configureClickListeners(viewHolder, cloudItem);
 

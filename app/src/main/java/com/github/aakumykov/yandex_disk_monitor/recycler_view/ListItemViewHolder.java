@@ -60,18 +60,18 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    public void fill(Context context, CloudItem cloudItem) {
+    public void fill(CloudItem cloudItem) {
 
         titleView.setText(cloudItem.name);
 
         if (cloudItem.isDir)
-            displayAsDir(context);
+            displayAsDir();
         else
-            displayAsImage(context, cloudItem);
+            displayAsImage(cloudItem);
     }
 
 
-    private void displayAsDir(Context context) {
+    private void displayAsDir() {
         adjustLayoutForDir();
         hideStateViews();
         hideRecordButton();
@@ -79,7 +79,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         displayDirIcon();
     }
 
-    private void displayAsImage(Context context, CloudItem cloudItem) {
+    private void displayAsImage(CloudItem cloudItem) {
 //        adjustLayoutForImage();
         showState(cloudItem);
         displayPreview(cloudItem);
