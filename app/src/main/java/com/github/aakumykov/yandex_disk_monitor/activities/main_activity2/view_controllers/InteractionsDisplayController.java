@@ -32,28 +32,28 @@ public class InteractionsDisplayController {
     }
 
 
-    private void showDown() {
+    public void showDown() {
         resetIndicators();
         showView(mBinding.downView);
     }
 
-    private void showUp() {
+    public void showUp() {
         showView(mBinding.upView);
     }
 
-    private void showMove() {
+    public void showMove() {
         showView(mBinding.moveView);
     }
 
-    private void showClicked() {
+    public void showClick() {
         showView(mBinding.clickView);
     }
 
-    private void showLongClicked() {
+    public void showLongClick() {
         showView(mBinding.longClickView);
     }
 
-    private void resetIndicators() {
+    public void resetIndicators() {
         hideView(mBinding.downView);
         hideView(mBinding.upView);
         hideView(mBinding.moveView);

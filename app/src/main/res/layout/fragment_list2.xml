@@ -142,6 +142,23 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/errorView" />
 
+        <ImageView
+            android:id="@+id/recorderView"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/shape_recorder_view"
+            android:contentDescription="@string/description_recorder_view"
+            android:paddingVertical="8dp"
+            android:scaleX="0"
+            android:scaleY="0"
+            android:src="@drawable/ic_mic"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:scaleX="1"
+            tools:scaleY="1" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

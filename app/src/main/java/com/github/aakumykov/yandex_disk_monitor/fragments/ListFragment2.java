@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
@@ -42,6 +43,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     private ListStateProcessor mListStateProcessor;
     private InteractionsDisplayController mInteractionsDisplayController;
     private DisplayFreezeController mDisplayFreezeController;
+    private RecorderViewController mRecorderViewController;
 
 
     public static ListFragment2 create() {
@@ -81,8 +83,10 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     private void prepareInteractionViewModel() {
         mInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), InteractionViewModel.class);
+
+        mInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
+
         mInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
-        mInteractionViewModel.getItemTouchDownEvents().observe(getViewLifecycleOwner(), this::onItemTouchedDown);
         mInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
     }
 
@@ -90,6 +94,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mListStateProcessor = new ListStateProcessor(mBinding);
         mInteractionsDisplayController = new InteractionsDisplayController(mBinding);
         mDisplayFreezeController = new DisplayFreezeController(mBinding, mLayoutManager);
+        mRecorderViewController = new RecorderViewController(mBinding);
     }
 
     private void prepareRecyclerView() {
@@ -105,17 +110,20 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
 
-    private void onItemTouchedDown(CloudItem cloudItem) {
+    private void onListChanged(List<CloudItem> cloudItemList) {
+        mListAdapter.setList(cloudItemList);
+    }
+
+
+    private void onItemLongClicked(CloudItem cloudItem) {
         mDisplayFreezeController.freezeView();
+        mInteractionsDisplayController.showLongClick();
+        mRecorderViewController.showRecorderView();
     }
 
     private void onItemTouchedUp(CloudItem cloudItem) {
+        mRecorderViewController.hideRecorderView();
         mDisplayFreezeController.unfreezeView();
-    }
-
-
-    private void onListChanged(List<CloudItem> cloudItemList) {
-        mListAdapter.setList(cloudItemList);
     }
 
 }

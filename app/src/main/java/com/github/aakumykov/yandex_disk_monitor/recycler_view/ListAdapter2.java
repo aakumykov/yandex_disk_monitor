@@ -60,8 +60,8 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
             }
         });
 
-        holder.getItemView().setOnTouchListener(new CustomTouchListener(true,
-                true, true){
+        holder.getItemView().setOnTouchListener(new CustomTouchListener(false,
+                true, false){
             @Override
             public void onTouchDown() {
                 mInteractionViewModel.onItemTouchedDown(cloudItem);
