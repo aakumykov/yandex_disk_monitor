@@ -7,15 +7,16 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.GridLayoutManager;
 
+import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
@@ -25,20 +26,38 @@ import java.util.List;
 
 public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
+    private static final String TAG = ListFragment2.class.getSimpleName();
+
+    // ViewBinding
     private FragmentList2Binding mBinding;
+
+    // Компоненты RecyclerView
     private ListAdapter2 mListAdapter;
+    private CustomGridLayoutManager mLayoutManager;
+
+    // ViewModel
+    private InteractionViewModel mInteractionViewModel;
+
+    // Классы, инкапсулирующие операции над View
     private ListStateProcessor mListStateProcessor;
+    private InteractionsDisplayController mInteractionsDisplayController;
+    private DisplayFreezeController mDisplayFreezeController;
+
 
     public static ListFragment2 create() {
         return new ListFragment2();
     }
 
+
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mBinding = FragmentList2Binding.inflate(inflater, container, false);
-        prepareViewDelegates();
+
+        prepareListViewModel();
+        prepareInteractionViewModel();
         prepareRecyclerView();
-        prepareViewModel();
+        prepareViewControllers();
+
         return mBinding.getRoot();
     }
 
@@ -54,23 +73,44 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
 
-    private void prepareViewDelegates() {
+    private void prepareListViewModel() {
+        ListViewModel listViewModel = DaggerViewModelsHelper.get(this, ListViewModel.class);
+        listViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), listState -> mListStateProcessor.onListStateChanged(listState));
+        listViewModel.getAllItemsLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
+    }
+
+    private void prepareInteractionViewModel() {
+        mInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), InteractionViewModel.class);
+        mInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
+        mInteractionViewModel.getItemTouchDownEvents().observe(getViewLifecycleOwner(), this::onItemTouchedDown);
+        mInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
+    }
+
+    private void prepareViewControllers() {
         mListStateProcessor = new ListStateProcessor(mBinding);
+        mInteractionsDisplayController = new InteractionsDisplayController(mBinding);
+        mDisplayFreezeController = new DisplayFreezeController(mBinding, mLayoutManager);
     }
 
     private void prepareRecyclerView() {
-        mListAdapter = new ListAdapter2(DaggerViewModelsHelper.get(requireActivity(), InteractionViewModel.class));
 
+        mListAdapter = new ListAdapter2(mInteractionViewModel);
         mBinding.recyclerView.setAdapter(mListAdapter);
+
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
-        mBinding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+
+        mLayoutManager = new CustomGridLayoutManager(requireContext(), 2);
+        mBinding.recyclerView.setLayoutManager(mLayoutManager);
     }
 
-    private void prepareViewModel() {
-        ListViewModel listViewModel = new ViewModelProvider(getViewModelStore(), daggerViewModelsFactory()).get(ListViewModel.class);
-        listViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), listState -> mListStateProcessor.onListStateChanged(listState));
-        listViewModel.getAllItemsLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
+
+    private void onItemTouchedDown(CloudItem cloudItem) {
+        mDisplayFreezeController.freezeView();
+    }
+
+    private void onItemTouchedUp(CloudItem cloudItem) {
+        mDisplayFreezeController.unfreezeView();
     }
 
 

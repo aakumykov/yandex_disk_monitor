@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 
 import java.util.ArrayList;
@@ -37,21 +38,48 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
         // TODO: переделать это в наследование
         if (cloudItem.isDir)
-            removeClickListeners(holder);
+            removeInteractionListeners(holder);
         else
-            addClickListeners(holder, cloudItem);
+            addInteractionListeners(holder, cloudItem);
     }
 
-    private void addClickListeners(ListItemViewHolder holder, CloudItem cloudItem) {
+    private void addInteractionListeners(ListItemViewHolder holder, CloudItem cloudItem) {
+
         holder.getItemView().setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 mInteractionViewModel.onItemClicked(cloudItem);
             }
         });
+
+        holder.getItemView().setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                mInteractionViewModel.onItemLongClicked(cloudItem);
+                return true;
+            }
+        });
+
+        holder.getItemView().setOnTouchListener(new CustomTouchListener(true,
+                true, true){
+            @Override
+            public void onTouchDown() {
+                mInteractionViewModel.onItemTouchedDown(cloudItem);
+            }
+
+            @Override
+            public void onTouchMove() {
+                mInteractionViewModel.onItemTouchMove(cloudItem);
+            }
+
+            @Override
+            public void onTouchUp() {
+                mInteractionViewModel.onItemTouchedUp(cloudItem);
+            }
+        });
     }
 
-    private void removeClickListeners(ListItemViewHolder holder) {
+    private void removeInteractionListeners(ListItemViewHolder holder) {
         holder.getItemView().setOnClickListener(null);
         holder.getItemView().setOnLongClickListener(null);
     }
