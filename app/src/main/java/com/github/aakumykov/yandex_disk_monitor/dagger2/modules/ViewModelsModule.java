@@ -11,6 +11,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
@@ -110,5 +111,13 @@ public class ViewModelsModule {
     @ViewModelKey(InteractionViewModel.class)
     ViewModel provideInteractionViewModel() {
         return new InteractionViewModel();
+    }
+
+
+    @Provides
+    @IntoMap
+    @ViewModelKey(ListViewModel2.class)
+    ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository) {
+        return new ListViewModel2(cloudItemRepository);
     }
 }

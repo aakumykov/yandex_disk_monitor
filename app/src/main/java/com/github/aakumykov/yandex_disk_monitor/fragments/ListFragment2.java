@@ -20,8 +20,8 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 
 import java.util.List;
 
@@ -44,6 +44,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     private InteractionsDisplayController mInteractionsDisplayController;
     private DisplayFreezeController mDisplayFreezeController;
     private RecorderViewController mRecorderViewController;
+    private ListViewModel2 mListViewModel2;
 
 
     public static ListFragment2 create() {
@@ -76,9 +77,12 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
 
     private void prepareListViewModel() {
-        ListViewModel listViewModel = DaggerViewModelsHelper.get(this, ListViewModel.class);
-        listViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), listState -> mListStateProcessor.onListStateChanged(listState));
-        listViewModel.getAllItemsLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
+//        ListViewModel listViewModel = DaggerViewModelsHelper.get(this, ListViewModel.class);
+//        listViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), listState -> mListStateProcessor.onListStateChanged(listState));
+//        listViewModel.getAllItemsLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
+
+        mListViewModel2 = DaggerViewModelsHelper.get(this, ListViewModel2.class);
+        mListViewModel2.getList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
     private void prepareInteractionViewModel() {
