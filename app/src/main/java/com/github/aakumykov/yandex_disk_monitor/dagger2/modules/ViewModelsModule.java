@@ -113,6 +113,12 @@ public class ViewModelsModule {
         return new InteractionViewModel();
     }
 
+    /*@Provides
+    @AppScope
+    InteractionViewModel provideInteractionViewModelDirectly() {
+        return new InteractionViewModel();
+    }*/
+
 
     @Provides
     @IntoMap
@@ -120,4 +126,5 @@ public class ViewModelsModule {
     ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository) {
         return new ListViewModel2(cloudItemRepository);
     }
+
 }

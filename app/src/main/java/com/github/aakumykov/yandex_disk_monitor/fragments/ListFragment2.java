@@ -9,10 +9,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -20,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 
@@ -46,6 +50,9 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     private RecorderViewController mRecorderViewController;
     private ListViewModel2 mListViewModel2;
 
+    // CommentRecorder
+    private CommentRecorder2 mCommentRecorder;
+
 
     public static ListFragment2 create() {
         return new ListFragment2();
@@ -60,6 +67,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         prepareInteractionViewModel();
         prepareRecyclerView();
         prepareViewControllers();
+        prepareCommentRecorder();
 
         return mBinding.getRoot();
     }
@@ -92,6 +100,8 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
         mInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
         mInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
+
+        mInteractionViewModel.getRecorderEvents2().observe(getViewLifecycleOwner(), this::onNewRecorderEvent2);
     }
 
     private void prepareViewControllers() {
@@ -99,6 +109,16 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mInteractionsDisplayController = new InteractionsDisplayController(mBinding);
         mDisplayFreezeController = new DisplayFreezeController(mBinding, mLayoutManager);
         mRecorderViewController = new RecorderViewController(mBinding);
+    }
+
+    private void prepareCommentRecorder() {
+
+        mCommentRecorder = new CommentRecorder2(
+                App.getAppComponentStatic().getSoundLocalDataSource(),
+                App.getAppComponentStatic().getSoundRemoteDataSource(),
+                App.getAppComponentStatic().getAudioRecorder(),
+                mInteractionViewModel
+        );
     }
 
     private void prepareRecyclerView() {
@@ -121,13 +141,30 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     private void onItemLongClicked(CloudItem cloudItem) {
         mDisplayFreezeController.freezeView();
-        mInteractionsDisplayController.showLongClick();
-        mRecorderViewController.showRecorderView();
+         mInteractionsDisplayController.showLongClick();
+        mCommentRecorder.startRecordingComment(cloudItem);
     }
 
     private void onItemTouchedUp(CloudItem cloudItem) {
-        mRecorderViewController.hideRecorderView();
+        mCommentRecorder.finishRecordingComment();
         mDisplayFreezeController.unfreezeView();
     }
 
+
+    private void onNewRecorderEvent2(RecorderEvent2 event2) {
+        switch (event2.mode) {
+            case RECORDING_STARTED:
+                mRecorderViewController.showRecorderView();
+                break;
+            case RECORDING_FINISHED:
+                mRecorderViewController.hideRecorderView();
+                break;
+            case RECORDING_ERROR:
+                final String errorMsg = getString(R.string.recording_error, ((RecorderEvent2.Error) event2).getError());
+                showToast(errorMsg);
+                break;
+            default:
+                EnumUtils.throwUnknownValue(event2.mode);
+        }
+    }
 }

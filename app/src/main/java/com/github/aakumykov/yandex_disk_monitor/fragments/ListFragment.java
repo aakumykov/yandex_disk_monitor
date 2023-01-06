@@ -354,7 +354,7 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
 
-    // CommentRecorder.Callbacks
+    // CommentRecorder2.Callbacks
     @Override
     public void onCommentRecordingStarted(@NonNull CloudItem cloudItem) {
         mIsRecordingNow = true;

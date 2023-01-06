@@ -19,6 +19,7 @@ import com.github.aakumykov.player_service.PlayerService;
 import com.github.aakumykov.player_service.PlayerState;
 import com.github.aakumykov.player_service.SoundItem;
 import com.github.aakumykov.player_service.SoundPlayer;
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
@@ -522,7 +523,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Nullable
     private SoundItem soundItemFromCloudItem() {
 
-        SoundLocalDataSource soundLocalDataSource = new SoundLocalDataSource(requireContext());
+        SoundLocalDataSource soundLocalDataSource = App.getAppComponentStatic().getSoundLocalDataSource();
 
         final CloudItem cloudItem = mViewModel.getCurrentItem();
         if (null == cloudItem) {

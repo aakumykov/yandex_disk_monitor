@@ -1,8 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2;
 
+import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AudioRecorderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
@@ -30,7 +32,8 @@ import dagger.Component;
         UpdatesFetcherModule.class,
         DAOModule.class,
         DataSourcesModule.class,
-        YandexDiskModule.class
+        YandexDiskModule.class,
+        AudioRecorderModule.class
 })
 public interface AppComponent {
 
@@ -39,4 +42,5 @@ public interface AppComponent {
     SoundLocalDataSource getSoundLocalDataSource();
     SoundRemoteDataSource getSoundRemoteDataSource();
     CloudItemRepository getCloudItemRepository();
+    AudioRecorder getAudioRecorder();
 }

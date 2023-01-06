@@ -1,17 +1,28 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.interaction;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemTouchEvent;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
+
+import java.util.Random;
 
 /**
  * Используется как шина данных, для передачи событий вместо коллбеков.
  */
+@AppScope
 public class InteractionViewModel extends ViewModel {
+
+    private final int RANDOM_INT = new Random().nextInt(100);
+
+    private static final String TAG = InteractionViewModel.class.getSimpleName();
 
     private final MutableLiveData<Boolean> mIsPageInTransitionMutableLiveData = new MutableLiveData<>();
 
@@ -23,6 +34,12 @@ public class InteractionViewModel extends ViewModel {
     private final SingleLiveEvent<CloudItem> mItemTouchUpSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<CloudItem> mItemTouchMoveSingleLiveEvent = new SingleLiveEvent<>();
 
+    private final SingleLiveEvent<RecorderEvent2> mRecorderEventsSingleLiveEvent = new SingleLiveEvent<>();
+
+
+    public InteractionViewModel() {
+        Log.d(TAG, "InteractionViewModel()");
+    }
 
     public LiveData<Boolean> getIsPageInTransition() {
         return mIsPageInTransitionMutableLiveData;
@@ -83,5 +100,14 @@ public class InteractionViewModel extends ViewModel {
 
     public LiveData<ItemTouchEvent> getItemTouchEvents() {
         return mItemTouchEventsSingleLiveEvent;
+    }
+
+
+    public LiveData<RecorderEvent2> getRecorderEvents2() {
+        return mRecorderEventsSingleLiveEvent;
+    }
+
+    public void sendRecorderEvent2(RecorderEvent2 event) {
+        mRecorderEventsSingleLiveEvent.setValue(event);
     }
 }
