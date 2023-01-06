@@ -19,7 +19,9 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.comment_r
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.ScreenOrientationLockRequester;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -30,7 +32,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.Recorder
 
 import java.util.List;
 
-public class ListFragment2 extends BasicFragment implements HasCustomTitle {
+public class ListFragment2 extends BasicFragment implements HasCustomTitle, ScreenOrientationLockRequester {
 
     private static final String TAG = ListFragment2.class.getSimpleName();
 
@@ -54,6 +56,9 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     // CommentRecorder
     private CommentRecorder2 mCommentRecorder;
+
+    // ScreenOrientationLockRequester
+    private final SingleLiveEvent<Boolean> mScreenOrientationLockedSingleLiveEvent = new SingleLiveEvent<>();
 
 
     public static ListFragment2 create() {
@@ -167,5 +172,16 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
             default:
                 EnumUtils.throwUnknownValue(event2.mode);
         }
+    }
+
+
+    @Override
+    public SingleLiveEvent<Boolean> getScreenOrientationLockedRequest() {
+        return mScreenOrientationLockedSingleLiveEvent;
+    }
+
+    @Override
+    public void requestScreenOrientationLock(Boolean isLocked) {
+        mScreenOrientationLockedSingleLiveEvent.setValue(isLocked);
     }
 }
