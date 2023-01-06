@@ -13,7 +13,9 @@ import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorde
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -95,7 +97,7 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(RecorderViewModel.class)
-    ViewModel provideRecorderViewModel2(AppPreferences appPreferences,
+    ViewModel provideRecorderViewModel(AppPreferences appPreferences,
                                         CloudItemRecorderDAO cloudItemRecorderDAO,
                                         SoundUploadingStarter soundUploadingStarter
     ) {
@@ -103,21 +105,30 @@ public class ViewModelsModule {
     }
 
 
-    /**
-     * @see InteractionViewModel
-     */
+    // ItemInteractionViewModel
     @Provides
     @IntoMap
-    @ViewModelKey(InteractionViewModel.class)
+    @ViewModelKey(ItemInteractionViewModel.class)
     ViewModel provideInteractionViewModel() {
-        return new InteractionViewModel();
+        return new ItemInteractionViewModel();
     }
 
-    /*@Provides
-    @AppScope
-    InteractionViewModel provideInteractionViewModelDirectly() {
-        return new InteractionViewModel();
-    }*/
+
+    // RecorderInteractionViewModel
+    @Provides
+    @IntoMap
+    @ViewModelKey(RecorderInteractionViewModel.class)
+    ViewModel provideRecorderInteractionViewModel() {
+        return new RecorderInteractionViewModel();
+    }
+
+    // PageInteractionViewModel
+    @Provides
+    @IntoMap
+    @ViewModelKey(PageInteractionViewModel.class)
+    ViewModel providePageInteractionViewModel() {
+        return new PageInteractionViewModel();
+    }
 
 
     @Provides

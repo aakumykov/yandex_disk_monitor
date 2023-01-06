@@ -12,7 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +22,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final ItemInteractionListener mItemInteractionListener;
-    private final InteractionViewModel mInteractionViewModel;
+    private final ItemInteractionViewModel mItemInteractionViewModel;
+    private final PageInteractionViewModel mPageInteractionViewModel;
     private final CustomTouchListener mCustomTouchListener;
     private final LifecycleOwner mLifecycleOwner;
     private boolean mIsAuthorized;
@@ -31,15 +33,17 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     public ListAdapter(boolean isAuthorized,
                        ItemInteractionListener itemInteractionListener,
                        CustomTouchListener customTouchListener,
-                       InteractionViewModel interactionViewModel,
+                       ItemInteractionViewModel itemInteractionViewModel,
+                       PageInteractionViewModel pageInteractionViewModel,
                        LifecycleOwner lifecycleOwner) {
         mIsAuthorized = isAuthorized;
         mItemInteractionListener = itemInteractionListener;
         mCustomTouchListener = customTouchListener;
-        mInteractionViewModel = interactionViewModel;
+        mItemInteractionViewModel = itemInteractionViewModel;
+        mPageInteractionViewModel = pageInteractionViewModel;
         mLifecycleOwner = lifecycleOwner;
 
-        mInteractionViewModel.getIsPageInTransition().observe(mLifecycleOwner, this::onPageIsInTransitionChanged);
+        mPageInteractionViewModel.getIsPageInTransition().observe(mLifecycleOwner, this::onPageIsInTransitionChanged);
     }
 
     private void onPageIsInTransitionChanged(Boolean pageIsInTransition) {

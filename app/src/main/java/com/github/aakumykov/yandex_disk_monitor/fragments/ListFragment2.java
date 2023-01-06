@@ -25,7 +25,8 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
 
 import java.util.List;
 
@@ -41,7 +42,8 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     private CustomGridLayoutManager mLayoutManager;
 
     // ViewModel
-    private InteractionViewModel mInteractionViewModel;
+    private ItemInteractionViewModel mItemInteractionViewModel;
+    private RecorderInteractionViewModel mRecorderInteractionViewModel;
 
     // Классы, инкапсулирующие операции над View
     private ListStateProcessor mListStateProcessor;
@@ -64,7 +66,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mBinding = FragmentList2Binding.inflate(inflater, container, false);
 
         prepareListViewModel();
-        prepareInteractionViewModel();
+        prepareInteractionViewModels();
         prepareRecyclerView();
         prepareViewControllers();
         prepareCommentRecorder();
@@ -93,15 +95,14 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mListViewModel2.getList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
-    private void prepareInteractionViewModel() {
-        mInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), InteractionViewModel.class);
+    private void prepareInteractionViewModels() {
+        mItemInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), ItemInteractionViewModel.class);
+        mItemInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
+        mItemInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
+        mItemInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
 
-        mInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
-
-        mInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
-        mInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
-
-        mInteractionViewModel.getRecorderEvents2().observe(getViewLifecycleOwner(), this::onNewRecorderEvent2);
+        mRecorderInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), RecorderInteractionViewModel.class);
+        mRecorderInteractionViewModel.getRecorderEvents().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
     private void prepareViewControllers() {
@@ -117,13 +118,13 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
                 App.getAppComponentStatic().getSoundLocalDataSource(),
                 App.getAppComponentStatic().getSoundRemoteDataSource(),
                 App.getAppComponentStatic().getAudioRecorder(),
-                mInteractionViewModel
+                mRecorderInteractionViewModel
         );
     }
 
     private void prepareRecyclerView() {
 
-        mListAdapter = new ListAdapter2(mInteractionViewModel);
+        mListAdapter = new ListAdapter2(mItemInteractionViewModel);
         mBinding.recyclerView.setAdapter(mListAdapter);
 
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
@@ -151,7 +152,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
 
-    private void onNewRecorderEvent2(RecorderEvent2 event2) {
+    private void onNewRecorderEvent(RecorderEvent2 event2) {
         switch (event2.mode) {
             case RECORDING_STARTED:
                 mRecorderViewController.showRecorderView();

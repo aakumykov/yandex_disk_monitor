@@ -10,18 +10,18 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
-    private final InteractionViewModel mInteractionViewModel;
+    private final ItemInteractionViewModel mItemInteractionViewModel;
     private final List<CloudItem> mList = new ArrayList<>();
 
-    public ListAdapter2(InteractionViewModel interactionViewModel) {
-        mInteractionViewModel = interactionViewModel;
+    public ListAdapter2(ItemInteractionViewModel itemInteractionViewModel) {
+        mItemInteractionViewModel = itemInteractionViewModel;
     }
 
 
@@ -48,14 +48,14 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
         holder.getItemView().setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mInteractionViewModel.onItemClicked(cloudItem);
+                mItemInteractionViewModel.onItemClicked(cloudItem);
             }
         });
 
         holder.getItemView().setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                mInteractionViewModel.onItemLongClicked(cloudItem);
+                mItemInteractionViewModel.onItemLongClicked(cloudItem);
                 return true;
             }
         });
@@ -64,17 +64,17 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
                 true, false){
             @Override
             public void onTouchDown() {
-                mInteractionViewModel.onItemTouchedDown(cloudItem);
+                mItemInteractionViewModel.onItemTouchedDown(cloudItem);
             }
 
             @Override
             public void onTouchMove() {
-                mInteractionViewModel.onItemTouchMove(cloudItem);
+                mItemInteractionViewModel.onItemTouchMove(cloudItem);
             }
 
             @Override
             public void onTouchUp() {
-                mInteractionViewModel.onItemTouchedUp(cloudItem);
+                mItemInteractionViewModel.onItemTouchedUp(cloudItem);
             }
         });
     }

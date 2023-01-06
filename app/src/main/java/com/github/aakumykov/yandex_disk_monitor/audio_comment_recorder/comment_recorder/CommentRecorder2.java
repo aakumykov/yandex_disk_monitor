@@ -7,7 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderE
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
 
 /**
  * Задача класса - записать аудио-комментарий к предоставленной CloudItem.
@@ -17,24 +17,24 @@ public class CommentRecorder2 {
     private final SoundLocalDataSource mSoundLocalDataSource;
     private final SoundRemoteDataSource mSoundRemoteDataSource;
     private final AudioRecorder mAudioRecorder;
-    private final InteractionViewModel mInteractionViewModel;
+    private final RecorderInteractionViewModel mRecorderInteractionViewModel;
 
     public CommentRecorder2(SoundLocalDataSource soundLocalDataSource,
                             SoundRemoteDataSource soundRemoteDataSource,
                             AudioRecorder audioRecorder,
-                            InteractionViewModel interactionViewModel
+                            RecorderInteractionViewModel recorderInteractionViewModel
     ) {
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundRemoteDataSource = soundRemoteDataSource;
         mAudioRecorder = audioRecorder;
-        mInteractionViewModel = interactionViewModel;
+        mRecorderInteractionViewModel = recorderInteractionViewModel;
     }
 
     public void startRecordingComment(@NonNull CloudItem cloudItem) {
-        mInteractionViewModel.sendRecorderEvent2(RecorderEvent2.STARTED());
+        mRecorderInteractionViewModel.sendRecorderEvent2(RecorderEvent2.STARTED());
     }
 
     public void finishRecordingComment() {
-        mInteractionViewModel.sendRecorderEvent2(RecorderEvent2.FINISHED());
+        mRecorderInteractionViewModel.sendRecorderEvent2(RecorderEvent2.FINISHED());
     }
 }

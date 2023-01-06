@@ -40,8 +40,9 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorList
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.InteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
 
 import java.io.File;
@@ -68,7 +69,8 @@ public abstract class ListFragment extends BasicFragment implements
     private RecyclerView.LayoutManager mLayoutManager;
     private boolean mIsRecordingNow = false;
     private boolean mPermissionDialogWasShown = false;
-    private InteractionViewModel mInteractionViewModel;
+    private ItemInteractionViewModel mItemInteractionViewModel;
+    private PageInteractionViewModel mPageInteractionViewModel;
     private CustomTouchListener mCustomTouchListener;
 
 
@@ -80,7 +82,8 @@ public abstract class ListFragment extends BasicFragment implements
         final ViewModelProvider daggerViewModelProvider = new ViewModelProvider(requireActivity(), daggerViewModelsFactory());
 
         mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
-        mInteractionViewModel = daggerViewModelProvider.get(InteractionViewModel.class);
+        mItemInteractionViewModel = daggerViewModelProvider.get(ItemInteractionViewModel.class);
+        mPageInteractionViewModel = daggerViewModelProvider.get(PageInteractionViewModel.class);
 
         mListViewModel.setNavigator((Navigator) requireActivity());
 
@@ -162,7 +165,8 @@ public abstract class ListFragment extends BasicFragment implements
         mListAdapter = new ListAdapter(null != mAppPreferences.getYandexAuthToken(),
                 this,
                 mCustomTouchListener,
-                mInteractionViewModel,
+                mItemInteractionViewModel,
+                mPageInteractionViewModel,
                 getViewLifecycleOwner());
 
         mViewBinding.recyclerView.setAdapter(mListAdapter);
