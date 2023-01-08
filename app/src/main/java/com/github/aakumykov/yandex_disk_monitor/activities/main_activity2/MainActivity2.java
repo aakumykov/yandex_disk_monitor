@@ -9,15 +9,21 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
+import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 public class MainActivity2 extends BasicActivity {
 
-    private ActivityMain2Binding mBinding;
     private FragmentManager mFragmentManager;
+    private ScreenOrientationLocker mScreenOrientationLocker;
+    private final EventBus mEventBus = EventBus.getDefault();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -25,11 +31,25 @@ public class MainActivity2 extends BasicActivity {
 
         prepareLayout();
         prepareFragments(savedInstanceState);
+
+        mScreenOrientationLocker = new ScreenOrientationLocker(this);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mEventBus.register(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        mEventBus.unregister(this);
     }
 
     private void prepareLayout() {
-        mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
-        setContentView(mBinding.getRoot());
+        com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding binding = ActivityMain2Binding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
@@ -54,5 +74,19 @@ public class MainActivity2 extends BasicActivity {
         mFragmentManager.beginTransaction()
                 .replace(R.id.fragmentContainerView, fragment, null)
                 .commit();
+    }
+
+
+    @Subscribe(sticky = true)
+    public void onStartAudioRecording(RecorderEvent2.Started event) {
+        mScreenOrientationLocker.lockOrientation();
+        mEventBus.removeStickyEvent(event);
+
+    }
+
+    @Subscribe(sticky = true)
+    public void onFinishAudioRecording(RecorderEvent2.Finished event) {
+        mScreenOrientationLocker.restoreOrientation();
+        mEventBus.removeStickyEvent(event);
     }
 }

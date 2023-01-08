@@ -7,34 +7,47 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderE
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
+
+import org.greenrobot.eventbus.EventBus;
 
 /**
  * Задача класса - записать аудио-комментарий к предоставленной CloudItem.
  */
 public class CommentRecorder2 {
 
+    private static final String TAG = CommentRecorder2.class.getSimpleName();
     private final SoundLocalDataSource mSoundLocalDataSource;
     private final SoundRemoteDataSource mSoundRemoteDataSource;
     private final AudioRecorder mAudioRecorder;
-    private final RecorderInteractionViewModel mRecorderInteractionViewModel;
+    private final EventBus mEventBus = EventBus.getDefault();
 
     public CommentRecorder2(SoundLocalDataSource soundLocalDataSource,
                             SoundRemoteDataSource soundRemoteDataSource,
-                            AudioRecorder audioRecorder,
-                            RecorderInteractionViewModel recorderInteractionViewModel
+                            AudioRecorder audioRecorder
     ) {
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundRemoteDataSource = soundRemoteDataSource;
         mAudioRecorder = audioRecorder;
-        mRecorderInteractionViewModel = recorderInteractionViewModel;
     }
 
     public void startRecordingComment(@NonNull CloudItem cloudItem) {
-        mRecorderInteractionViewModel.sendRecorderEvent2(RecorderEvent2.STARTED());
+        /*if (mAudioRecorder.isRecordingNow()) {
+            Log.w(TAG, "Запись уже идёт.");
+            return;
+        }*/
+        postEvent(RecorderEvent2.STARTED());
     }
 
     public void finishRecordingComment() {
-        mRecorderInteractionViewModel.sendRecorderEvent2(RecorderEvent2.FINISHED());
+        /*if (!mAudioRecorder.isRecordingNow()) {
+            Log.w(TAG, "Запись неактивна.");
+            return;
+        }*/
+        postEvent(RecorderEvent2.FINISHED());
+    }
+
+
+    private void postEvent(RecorderEvent2 recorderEvent) {
+        mEventBus.postSticky(recorderEvent);
     }
 }

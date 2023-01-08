@@ -26,7 +26,9 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 import java.util.List;
 
@@ -43,7 +45,6 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     // ViewModel
     private ItemInteractionViewModel mItemInteractionViewModel;
-    private RecorderInteractionViewModel mRecorderInteractionViewModel;
 
     // Классы, инкапсулирующие операции над View
     private ListStateProcessor mListStateProcessor;
@@ -66,12 +67,24 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mBinding = FragmentList2Binding.inflate(inflater, container, false);
 
         prepareListViewModel();
-        prepareInteractionViewModels();
+        prepareItemInteractionViewModel();
         prepareRecyclerView();
         prepareViewControllers();
         prepareCommentRecorder();
 
         return mBinding.getRoot();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        EventBus.getDefault().register(this);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        EventBus.getDefault().unregister(this);
     }
 
     @Override
@@ -86,6 +99,17 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
 
+    @Subscribe
+    public void onRecordingStarted(RecorderEvent2.Started startedEvent) {
+        mRecorderViewController.showRecorderView();
+    }
+
+    @Subscribe
+    public void onRecordingFinished(RecorderEvent2.Finished finishedEvent) {
+        mRecorderViewController.hideRecorderView();
+    }
+
+
     private void prepareListViewModel() {
 //        ListViewModel listViewModel = DaggerViewModelsHelper.get(this, ListViewModel.class);
 //        listViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), listState -> mListStateProcessor.onListStateChanged(listState));
@@ -95,14 +119,12 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mListViewModel2.getList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
-    private void prepareInteractionViewModels() {
+    private void prepareItemInteractionViewModel() {
         mItemInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), ItemInteractionViewModel.class);
+        mItemInteractionViewModel.getItemClickEvents().observe(requireActivity(), this::onItemClicked);
         mItemInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
         mItemInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
         mItemInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
-
-        mRecorderInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), RecorderInteractionViewModel.class);
-        mRecorderInteractionViewModel.getRecorderEvents().observe(getViewLifecycleOwner(), this::onNewRecorderEvent);
     }
 
     private void prepareViewControllers() {
@@ -117,8 +139,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mCommentRecorder = new CommentRecorder2(
                 App.getAppComponentStatic().getSoundLocalDataSource(),
                 App.getAppComponentStatic().getSoundRemoteDataSource(),
-                App.getAppComponentStatic().getAudioRecorder(),
-                mRecorderInteractionViewModel
+                App.getAppComponentStatic().getAudioRecorder()
         );
     }
 
@@ -139,6 +160,10 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
         mListAdapter.setList(cloudItemList);
     }
 
+
+    private void onItemClicked(CloudItem cloudItem) {
+
+    }
 
     private void onItemLongClicked(CloudItem cloudItem) {
         mDisplayFreezeController.freezeView();

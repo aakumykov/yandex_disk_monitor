@@ -17,6 +17,8 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.time.SharedPrefsTimeRepository;
 
+import org.greenrobot.eventbus.EventBus;
+
 import java.io.File;
 
 public class App extends Application {
@@ -34,6 +36,7 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        prepareEventBus();
         prepareDagger();
         prepareRoom(this);
         prepareCacheDirs();
@@ -46,6 +49,11 @@ public class App extends Application {
 
     public static AppComponent getAppComponentStatic() {
         return sAppComponent;
+    }
+
+
+    private void prepareEventBus() {
+        EventBus.builder().throwSubscriberException(true).installDefaultEventBus();
     }
 
     private void prepareDagger() {
