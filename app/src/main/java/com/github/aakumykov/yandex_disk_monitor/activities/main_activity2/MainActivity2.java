@@ -12,8 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 
 import org.greenrobot.eventbus.EventBus;
@@ -59,7 +59,7 @@ public class MainActivity2 extends BasicActivity {
             if (!App.preferences().getPreparationIsDone())
                 setFragment(PreparationFragment.create());
             else
-                setFragment(ListFragment2.create());
+                setFragment(TabbedFragment2.create());
         }
     }
 

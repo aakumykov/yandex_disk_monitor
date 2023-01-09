@@ -1,0 +1,127 @@
+package com.github.aakumykov.yandex_disk_monitor.fragments;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Lifecycle;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
+import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+
+public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
+
+    private FragmentTabbedBinding mBinding;
+    private TabLayoutMediator mTabLayoutMediator;
+    private ViewPagerAdapter mViewPagerAdapter;
+    private final EventBus mEventBus = EventBus.getDefault();
+
+    public static Fragment create() {
+        return new TabbedFragment2();
+    }
+
+
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
+
+        mViewPagerAdapter = new ViewPagerAdapter(getParentFragmentManager(), getLifecycle());
+        mBinding.viewPager.setAdapter(mViewPagerAdapter);
+
+        mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
+        mTabLayoutMediator.attach();
+
+        return mBinding.getRoot();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mBinding = null;
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        mEventBus.register(this);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        mEventBus.unregister(this);
+    }
+
+
+    @Subscribe(sticky = true)
+    public void onRecorderStartEvent(RecorderEvent2.Started event) {
+        mBinding.viewPager.setUserInputEnabled(false);
+        TabLayoutUtils.enableTabs(mBinding.tabLayout, false);
+    }
+
+    @Subscribe(sticky = true)
+    public void onRecorderStopEvent(RecorderEvent2.Started event) {
+        mBinding.viewPager.setUserInputEnabled(true);
+        TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
+    }
+
+
+    @Override
+    public String getTitle() {
+        return getString(R.string.TABBED_FRAGMENT_page_title);
+    }
+
+
+    private void onConfigureTab(TabLayout.Tab tab, int position) {
+        tab.setText(mViewPagerAdapter.getTabTitle(position));
+    }
+
+
+    private static class ViewPagerAdapter extends FragmentStateAdapter {
+
+        public ViewPagerAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle) {
+            super(fragmentManager, lifecycle);
+        }
+
+        @NonNull @Override
+        public Fragment createFragment(int position) {
+            switch (position) {
+                case 0:
+                case 1:
+                    return ListFragment2.create();
+                default:
+                    throw new IllegalArgumentException("Некорректная позициия: "+position);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return 2;
+        }
+
+        public int getTabTitle(int position) {
+            switch (position) {
+                case 0:
+                case 1:
+                    return R.string.TAB_all_items_title;
+                default:
+                    throw new IllegalArgumentException("Некорректная позициия: "+position);
+            }
+        }
+    }
+}
