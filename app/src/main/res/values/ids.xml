@@ -10,4 +10,6 @@
     <item name="actionDelete" type="id" />
     <item name="actionPreferences" type="id" />
     <item name="actionAuthorization" type="id" />
+    <item name="customTouchListenerTag" type="id" />
+
 </resources>

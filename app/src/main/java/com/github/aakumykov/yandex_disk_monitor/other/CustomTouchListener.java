@@ -5,6 +5,11 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.ItemTouchCallback;
+
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -23,12 +28,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * LongClick; вызывать ли MOVE после LongClick.
  *
  * Для предотврещения вызова LongClick при скролле списка, членами которого являются View,
- * использующие этот класс, необходимо вызывать метод onParentViewScrolled().
+ * использующие этот класс, необходимо вызывать метод {@link #onParentViewScrolling()}.
  */
 public class CustomTouchListener implements View.OnTouchListener {
 
     private static final String TAG = CustomTouchListener.class.getSimpleName();
-    private boolean mIsEnabled = true;
 
 
     public CustomTouchListener() {
@@ -83,14 +87,24 @@ public class CustomTouchListener implements View.OnTouchListener {
     private boolean mIsUpped = false;
     private final AtomicBoolean mIsLongClickOccurred = new AtomicBoolean(false);
     private final AtomicBoolean mParentWasScrolled = new AtomicBoolean(false);
+    @Nullable private ItemTouchCallback mItemTouchCallback;
 
     // Лист регистрации Runnable, которые навешиваются на View для отсчёта времени до длинного
     // щелчка. Удаляются из своих View при скролле [родительского для них] RecyclerView.
     private final ConcurrentHashMap<Runnable,View> mLongClickWaitersRegistry = new ConcurrentHashMap<>();
 
+    public CustomTouchListener(boolean riseUpEventAfterClick,
+                               boolean riseUpEventAfterLongClick,
+                               boolean riseMoveEventAfterLongClick,
+                               @NonNull ItemTouchCallback itemTouchCallback) {
+        this(riseUpEventAfterClick, riseUpEventAfterLongClick, riseMoveEventAfterLongClick);
+        mItemTouchCallback = itemTouchCallback;
+    }
+
 
     public void onTouchDown() {
-
+        if (null != mItemTouchCallback)
+            mItemTouchCallback.onItemTouchedDown();
     }
 
     public void onTouchMove() {
@@ -101,8 +115,14 @@ public class CustomTouchListener implements View.OnTouchListener {
 
     }
 
-
-    public void onParentViewScrolled() {
+    /**
+     * Устанавливает флаг, означающий, что View был прокручен внутри родительского View, а значит,
+     * цикл событий прикосновения touch down-[move]-up нарушен.
+     * Останавливает отсчёт времени до длинного щелчка (событие LongClick), которое начинается
+     * в фазе "touched down".
+     */
+    public void onParentViewScrolling() {
+        Log.d(TAG, "onParentViewScrolling()");
         mParentWasScrolled.set(true);
         resetLongClickWaiters();
     }
@@ -111,11 +131,6 @@ public class CustomTouchListener implements View.OnTouchListener {
     // TODO: попробовать заменить расширение на делегирование...
     @Override
     public boolean onTouch(View v, MotionEvent event) {
-
-        if (!mIsEnabled) {
-            v.onTouchEvent(event);
-            return false;
-        }
 
         switch (event.getAction()) {
 
@@ -142,7 +157,7 @@ public class CustomTouchListener implements View.OnTouchListener {
                 return true;
 
             case (MotionEvent.ACTION_UP):
-                Log.d(TAG, "MotionEvent.ACTION_UP");
+//                Log.d(TAG, "MotionEvent.ACTION_UP");
 
                 mIsUpped = true;
 
@@ -226,15 +241,13 @@ public class CustomTouchListener implements View.OnTouchListener {
         mParentWasScrolled.set(false);
     }
 
+    @Deprecated
     public void setLongClickTimeout(int timeoutMs) {
         mLongClickTimeout = timeoutMs;
     }
 
+    @Deprecated
     public void setMovementThreshold(float aFloat) {
         mMovementThreshold = aFloat;
-    }
-
-    public void setEnabled(boolean isEnabled) {
-        mIsEnabled = isEnabled;
     }
 }

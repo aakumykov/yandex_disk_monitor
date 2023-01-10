@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
@@ -20,7 +21,9 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.ItemTouchCallback;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -48,13 +51,36 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     // Классы, инкапсулирующие операции над View
     private ListStateProcessor mListStateProcessor;
-    private InteractionsDisplayController mInteractionsDisplayController;
     private DisplayFreezeController mDisplayFreezeController;
     private RecorderViewController mRecorderViewController;
     private ListViewModel2 mListViewModel2;
 
+    // Временное
+    private InteractionsDisplayController mInteractionsDisplayController;
+
+    // CustomTouchListener
+    private CustomTouchListener mCustomTouchListener;
+
     // CommentRecorder
     private CommentRecorder2 mCommentRecorder;
+
+
+    private final ItemTouchCallback mItemTouchCallback = new ItemTouchCallback() {
+        @Override
+        public void onItemTouchedDown(CloudItem cloudItem) {
+            mItemInteractionViewModel.onItemTouchedDown(cloudItem);
+        }
+
+        @Override
+        public void onItemTouchMove(CloudItem cloudItem) {
+            mItemInteractionViewModel.onItemTouchMove(cloudItem);
+        }
+
+        @Override
+        public void onItemTouchedUp(CloudItem cloudItem) {
+            mItemInteractionViewModel.onItemTouchedUp(cloudItem);
+        }
+    };
 
 
     public static ListFragment2 create() {
@@ -145,7 +171,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     private void prepareRecyclerView() {
 
-        mListAdapter = new ListAdapter2(mItemInteractionViewModel);
+        mListAdapter = new ListAdapter2(mItemInteractionViewModel, mItemTouchCallback);
         mBinding.recyclerView.setAdapter(mListAdapter);
 
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
@@ -153,6 +179,18 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
         mLayoutManager = new CustomGridLayoutManager(requireContext(), 2);
         mBinding.recyclerView.setLayoutManager(mLayoutManager);
+
+        mBinding.recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                super.onScrollStateChanged(recyclerView, newState);
+
+                ListAdapter2 listAdapter2 = (ListAdapter2) recyclerView.getAdapter();
+
+            if (RecyclerView.SCROLL_STATE_IDLE != newState)
+                    mCustomTouchListener.onParentViewScrolling();
+            }
+        });
     }
 
 

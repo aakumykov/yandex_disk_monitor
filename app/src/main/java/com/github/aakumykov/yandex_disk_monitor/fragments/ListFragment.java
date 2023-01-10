@@ -114,7 +114,7 @@ public abstract class ListFragment extends BasicFragment implements
                 super.onScrollStateChanged(recyclerView, newState);
 
                 if (RecyclerView.SCROLL_STATE_IDLE != newState)
-                    mCustomTouchListener.onParentViewScrolled();
+                    mCustomTouchListener.onParentViewScrolling();
             }
         });
 

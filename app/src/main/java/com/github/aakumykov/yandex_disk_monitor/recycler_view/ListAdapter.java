@@ -47,7 +47,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
     private void onPageIsInTransitionChanged(Boolean pageIsInTransition) {
-        mCustomTouchListener.setEnabled(!pageIsInTransition);
+//        mCustomTouchListener.setEnabled(!pageIsInTransition);
     }
 
     @NonNull @Override

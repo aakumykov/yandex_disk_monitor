@@ -19,9 +19,11 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private final ItemInteractionViewModel mItemInteractionViewModel;
     private final List<CloudItem> mList = new ArrayList<>();
+    private final CustomTouchListener mCustomTouchListener;
 
-    public ListAdapter2(ItemInteractionViewModel itemInteractionViewModel) {
+    public ListAdapter2(ItemInteractionViewModel itemInteractionViewModel, ItemTouchCallback itemTouchCallback) {
         mItemInteractionViewModel = itemInteractionViewModel;
+        mCustomTouchListener = new CustomTouchListener(false, true, false, itemTouchCallback);
     }
 
 
@@ -45,14 +47,16 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
     private void addInteractionListeners(ListItemViewHolder holder, CloudItem cloudItem) {
 
-        holder.getItemView().setOnClickListener(new View.OnClickListener() {
+        final View itemView = holder.getItemView();
+
+        itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 mItemInteractionViewModel.onItemClicked(cloudItem);
             }
         });
 
-        holder.getItemView().setOnLongClickListener(new View.OnLongClickListener() {
+        itemView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
                 mItemInteractionViewModel.onItemLongClicked(cloudItem);
@@ -60,23 +64,8 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
             }
         });
 
-        holder.getItemView().setOnTouchListener(new CustomTouchListener(false,
-                true, false){
-            @Override
-            public void onTouchDown() {
-                mItemInteractionViewModel.onItemTouchedDown(cloudItem);
-            }
 
-            @Override
-            public void onTouchMove() {
-                mItemInteractionViewModel.onItemTouchMove(cloudItem);
-            }
-
-            @Override
-            public void onTouchUp() {
-                mItemInteractionViewModel.onItemTouchedUp(cloudItem);
-            }
-        });
+        itemView.setOnTouchListener(mCustomTouchListener);
     }
 
     private void removeInteractionListeners(ListItemViewHolder holder) {
