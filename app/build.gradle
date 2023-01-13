@@ -109,7 +109,5 @@ dependencies {
 
     implementation 'com.github.aakumykov:player_service_619:0.0.16'
 
-    implementation 'com.github.aakumykov:custom_touch_listener:0.0.1'
-
     implementation "org.greenrobot:eventbus:3.3.1"
 }

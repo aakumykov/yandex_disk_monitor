@@ -1,0 +1,59 @@
+package com.github.aakumykov.yandex_disk_monitor.other;
+
+
+import android.content.Context;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.View;
+
+public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, GestureDetector.OnGestureListener {
+
+    private static final String TAG = LongClickUpDownTouchListener.class.getSimpleName();
+    private final GestureDetector mGestureDetector;
+    private final Callbacks<T> mCallbacks;
+    private final T mPayload;
+
+    public LongClickUpDownTouchListener(Context context, T payload, Callbacks<T> callbacks) {
+        mPayload = payload;
+        mCallbacks = callbacks;
+        mGestureDetector = new GestureDetector(context, this);
+    }
+
+    @Override
+    public boolean onTouch(View v, MotionEvent event) {
+
+        final int action = event.getActionMasked();
+
+        if (MotionEvent.ACTION_UP == action) {
+            mCallbacks.onTouchedUp(mPayload);
+        }
+
+        return mGestureDetector.onTouchEvent(event);
+    }
+
+
+    // GestureDetector.OnGestureListener (начало)
+    @Override
+    public boolean onDown(MotionEvent e) {
+        mCallbacks.onTouchedDown(mPayload);
+        return true;
+    }
+
+    @Override
+    public void onLongPress(MotionEvent e) {
+        mCallbacks.onLongClicked(mPayload);
+    }
+
+    @Override public void onShowPress(MotionEvent e) {}
+    @Override public boolean onSingleTapUp(MotionEvent e) {return false;}
+    @Override public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {return false;}
+    @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {return false;}
+    // GestureDetector.OnGestureListener (конец)
+
+
+    public interface Callbacks<T> {
+        void onTouchedDown(T payload);
+        void onTouchedUp(T payload);
+        void onLongClicked(T payload);
+    }
+}

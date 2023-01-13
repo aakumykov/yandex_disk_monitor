@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
@@ -21,10 +20,9 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.ItemTouchCallback;
+import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
@@ -35,7 +33,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.List;
 
-public class ListFragment2 extends BasicFragment implements HasCustomTitle {
+public class ListFragment2 extends BasicFragment implements HasCustomTitle, LongClickUpDownTouchListener.Callbacks<CloudItem> {
 
     private static final String TAG = ListFragment2.class.getSimpleName();
 
@@ -44,7 +42,7 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     // Компоненты RecyclerView
     private ListAdapter2 mListAdapter;
-    private CustomGridLayoutManager mLayoutManager;
+    private StoppableGridLayoutManager mLayoutManager;
 
     // ViewModel
     private ItemInteractionViewModel mItemInteractionViewModel;
@@ -58,30 +56,8 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     // Временное
     private InteractionsDisplayController mInteractionsDisplayController;
 
-    // CustomTouchListener
-    private CustomTouchListener mCustomTouchListener;
-
     // CommentRecorder
     private CommentRecorder2 mCommentRecorder;
-
-
-    private final ItemTouchCallback mItemTouchCallback = new ItemTouchCallback() {
-        @Override
-        public void onItemTouchedDown(CloudItem cloudItem) {
-            mItemInteractionViewModel.onItemTouchedDown(cloudItem);
-        }
-
-        @Override
-        public void onItemTouchMove(CloudItem cloudItem) {
-            mItemInteractionViewModel.onItemTouchMove(cloudItem);
-        }
-
-        @Override
-        public void onItemTouchedUp(CloudItem cloudItem) {
-            mItemInteractionViewModel.onItemTouchedUp(cloudItem);
-        }
-    };
-
 
     public static ListFragment2 create() {
         return new ListFragment2();
@@ -148,9 +124,10 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
     private void prepareItemInteractionViewModel() {
         mItemInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), ItemInteractionViewModel.class);
         mItemInteractionViewModel.getItemClickEvents().observe(requireActivity(), this::onItemClicked);
-        mItemInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
-        mItemInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
-        mItemInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
+
+//        mItemInteractionViewModel.getItemLongClickEvents().observe(getViewLifecycleOwner(), this::onItemLongClicked);
+//        mItemInteractionViewModel.getItemTouchEvents().observe(getViewLifecycleOwner(), itemTouchEvent -> mInteractionsDisplayController.onItemTouchEvent(itemTouchEvent));
+//        mItemInteractionViewModel.getItemTouchUpEvents().observe(getViewLifecycleOwner(), this::onItemTouchedUp);
     }
 
     private void prepareViewControllers() {
@@ -171,26 +148,14 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
 
     private void prepareRecyclerView() {
 
-        mListAdapter = new ListAdapter2(mItemInteractionViewModel, mItemTouchCallback);
+        mListAdapter = new ListAdapter2(requireContext(), this);
         mBinding.recyclerView.setAdapter(mListAdapter);
 
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
 
-        mLayoutManager = new CustomGridLayoutManager(requireContext(), 2);
+        mLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
         mBinding.recyclerView.setLayoutManager(mLayoutManager);
-
-        mBinding.recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
-                super.onScrollStateChanged(recyclerView, newState);
-
-                ListAdapter2 listAdapter2 = (ListAdapter2) recyclerView.getAdapter();
-
-            if (RecyclerView.SCROLL_STATE_IDLE != newState)
-                    mCustomTouchListener.onParentViewScrolling();
-            }
-        });
     }
 
 
@@ -230,5 +195,24 @@ public class ListFragment2 extends BasicFragment implements HasCustomTitle {
             default:
                 EnumUtils.throwUnknownValue(event2.mode);
         }
+    }
+
+
+    // LongClickUpDownTouchListener.Callbacks
+    @Override
+    public void onTouchedDown(CloudItem payload) {
+        mInteractionsDisplayController.showDown();
+    }
+
+    @Override
+    public void onTouchedUp(CloudItem payload) {
+        mInteractionsDisplayController.showUp();
+        mDisplayFreezeController.unfreezeView();
+    }
+
+    @Override
+    public void onLongClicked(CloudItem payload) {
+        mInteractionsDisplayController.showLongClick();
+        mDisplayFreezeController.freezeView();
     }
 }

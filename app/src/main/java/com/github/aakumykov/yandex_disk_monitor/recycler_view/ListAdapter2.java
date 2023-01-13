@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,21 +10,22 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
-    private final ItemInteractionViewModel mItemInteractionViewModel;
     private final List<CloudItem> mList = new ArrayList<>();
-    private final CustomTouchListener mCustomTouchListener;
+    private final Context mContext;
+    private final LongClickUpDownTouchListener.Callbacks<CloudItem> mCallbacks;
 
-    public ListAdapter2(ItemInteractionViewModel itemInteractionViewModel, ItemTouchCallback itemTouchCallback) {
-        mItemInteractionViewModel = itemInteractionViewModel;
-        mCustomTouchListener = new CustomTouchListener(false, true, false, itemTouchCallback);
+    public ListAdapter2(Context context,
+                        LongClickUpDownTouchListener.Callbacks<CloudItem> callbacks
+    ) {
+        mContext = context;
+        mCallbacks = callbacks;
     }
 
 
@@ -45,42 +47,25 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
             addInteractionListeners(holder, cloudItem);
     }
 
-    private void addInteractionListeners(ListItemViewHolder holder, CloudItem cloudItem) {
-
-        final View itemView = holder.getItemView();
-
-        itemView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                mItemInteractionViewModel.onItemClicked(cloudItem);
-            }
-        });
-
-        itemView.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                mItemInteractionViewModel.onItemLongClicked(cloudItem);
-                return true;
-            }
-        });
-
-
-        itemView.setOnTouchListener(mCustomTouchListener);
-    }
-
-    private void removeInteractionListeners(ListItemViewHolder holder) {
-        holder.getItemView().setOnClickListener(null);
-        holder.getItemView().setOnLongClickListener(null);
-    }
-
     @Override
     public int getItemCount() {
         return mList.size();
     }
+
 
     public void setList(List<CloudItem> list) {
         mList.clear();
         mList.addAll(list);
         notifyItemRangeInserted(0, list.size());
     }
+
+
+    private void addInteractionListeners(ListItemViewHolder holder, CloudItem cloudItem) {
+        holder.getItemView().setOnTouchListener(new LongClickUpDownTouchListener<>(mContext, cloudItem, mCallbacks));
+    }
+
+    private void removeInteractionListeners(ListItemViewHolder holder) {
+        holder.getItemView().setOnTouchListener(null);
+    }
+
 }

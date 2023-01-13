@@ -33,8 +33,8 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.CustomGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
@@ -104,7 +104,7 @@ public abstract class ListFragment extends BasicFragment implements
         final int colsCount = ScreenUtils.isPortraitMode(requireContext()) ?
                 mScreenPreferences.portraitColsCount() : mScreenPreferences.landscapeColsCount();
 
-        mLayoutManager = new CustomGridLayoutManager(requireContext(), colsCount);
+        mLayoutManager = new StoppableGridLayoutManager(requireContext(), colsCount);
 
         mViewBinding.recyclerView.setLayoutManager(mLayoutManager);
 

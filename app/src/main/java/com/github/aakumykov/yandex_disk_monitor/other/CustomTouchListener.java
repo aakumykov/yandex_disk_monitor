@@ -104,7 +104,7 @@ public class CustomTouchListener implements View.OnTouchListener {
 
     public void onTouchDown() {
         if (null != mItemTouchCallback)
-            mItemTouchCallback.onItemTouchedDown();
+            mItemTouchCallback.onItemTouchedDown(null);
     }
 
     public void onTouchMove() {
