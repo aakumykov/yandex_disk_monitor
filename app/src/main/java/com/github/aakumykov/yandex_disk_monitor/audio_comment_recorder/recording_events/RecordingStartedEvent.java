@@ -7,6 +7,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public class RecordingStartedEvent extends RecordingEvent {
 
     public RecordingStartedEvent(@NonNull CloudItem cloudItem) {
-        super(EventType.START, cloudItem);
+        super(cloudItem);
     }
 }

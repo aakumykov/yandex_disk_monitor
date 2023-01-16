@@ -13,7 +13,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
+import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -69,15 +69,13 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
 
 
     @Subscribe(sticky = true)
-    public void onRecorderStartEvent(RecorderEvent2.Started event) {
-        mBinding.viewPager.setUserInputEnabled(false);
-        TabLayoutUtils.enableTabs(mBinding.tabLayout, false);
+    public void onRecordingStarted(RecordingEvent.Started started) {
+        disableTabsSwitching();
     }
 
     @Subscribe(sticky = true)
-    public void onRecorderStopEvent(RecorderEvent2.Started event) {
-        mBinding.viewPager.setUserInputEnabled(true);
-        TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
+    public void onRecordingStopped(RecordingEvent.Stopped stopped) {
+        enableTabsSwitching();
     }
 
 
@@ -89,6 +87,17 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
 
     private void onConfigureTab(TabLayout.Tab tab, int position) {
         tab.setText(mViewPagerAdapter.getTabTitle(position));
+    }
+
+
+    private void disableTabsSwitching() {
+        mBinding.viewPager.setUserInputEnabled(false);
+        TabLayoutUtils.enableTabs(mBinding.tabLayout, false);
+    }
+
+    private void enableTabsSwitching() {
+        mBinding.viewPager.setUserInputEnabled(true);
+        TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
     }
 
 

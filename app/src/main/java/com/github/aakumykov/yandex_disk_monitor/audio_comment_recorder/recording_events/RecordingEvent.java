@@ -11,25 +11,17 @@ public abstract class RecordingEvent {
     public enum EventType {
         START,
         FINISH,
-        ERROR
+        ERROR,
+        READY_TO_STOP,
+        READY_TO_START
     }
-
-    @NonNull
-    private final EventType mEventType;
 
     @NonNull
     private final CloudItem mCloudItem;
 
 
-    public RecordingEvent(@NonNull EventType eventType, @NonNull CloudItem cloudItem) {
-        mEventType = eventType;
+    public RecordingEvent(@NonNull CloudItem cloudItem) {
         mCloudItem = checkNotNull(cloudItem);
-    }
-
-
-    @NonNull
-    public EventType getEventType() {
-        return mEventType;
     }
 
     @NonNull
@@ -37,11 +29,16 @@ public abstract class RecordingEvent {
         return mCloudItem;
     }
 
-    @Override
-    public String toString() {
-        return "RecordingEvent{" +
-                "mEventType=" + mEventType +
-                ", mCloudItem=" + mCloudItem +
-                '}';
+
+    public static class Started extends RecordingEvent {
+        public Started(@NonNull CloudItem cloudItem) {
+            super(cloudItem);
+        }
+    }
+
+    public static class Stopped extends RecordingEvent {
+        public Stopped(@NonNull CloudItem cloudItem) {
+            super(cloudItem);
+        }
     }
 }
