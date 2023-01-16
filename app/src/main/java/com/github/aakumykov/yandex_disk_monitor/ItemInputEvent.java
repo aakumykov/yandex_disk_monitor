@@ -4,7 +4,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class ItemInputEvent {
 
-    private final Mode mode;
+    public final Mode mode;
     public final CloudItem cloudItem;
 
     public ItemInputEvent(Mode mode, CloudItem cloudItem) {

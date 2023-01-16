@@ -12,8 +12,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -103,7 +103,7 @@ public class ListFragment2 extends BasicFragment
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopped(RecordingEvent.Stopped stopped) {
+    public void onRecordingStopped(RecordingEvent.Finished stopped) {
         mDisplayFreezeController.unfreezeView();
     }
 
@@ -161,6 +161,6 @@ public class ListFragment2 extends BasicFragment
     public void onTouchedUp(CloudItem cloudItem) {
         mInteractionsDisplayController.showUp();
 //        mDisplayFreezeController.unfreezeView();
-        mEventBus.postSticky(new RecordingEvent.Stopped(cloudItem));
+        mEventBus.postSticky(new RecordingEvent.Finished(cloudItem));
     }
 }

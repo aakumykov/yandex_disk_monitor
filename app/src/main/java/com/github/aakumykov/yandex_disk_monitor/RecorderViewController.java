@@ -1,19 +1,18 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
-
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 
 public class RecorderViewController {
 
-    private final FragmentList2Binding mBinding;
+    private final View mRecorderView;
 
-    public RecorderViewController(FragmentList2Binding binding) {
-        mBinding = binding;
+    public RecorderViewController(View recorderView) {
+        mRecorderView = recorderView;
     }
 
     public void showRecorderView() {
-        mBinding.recorderView.animate()
+        mRecorderView.animate()
                 .scaleX(1f)
                 .scaleY(1f)
                 .setDuration(300L)
@@ -22,7 +21,7 @@ public class RecorderViewController {
     }
 
     public void hideRecorderView() {
-        mBinding.recorderView.animate()
+        mRecorderView.animate()
                 .scaleX(0f)
                 .scaleY(0f)
                 .setDuration(300L)

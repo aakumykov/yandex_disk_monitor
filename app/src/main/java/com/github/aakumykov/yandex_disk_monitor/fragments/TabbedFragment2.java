@@ -12,8 +12,9 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recording_events.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -29,7 +30,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
     private FragmentTabbedBinding mBinding;
     private TabLayoutMediator mTabLayoutMediator;
     private ViewPagerAdapter mViewPagerAdapter;
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
     public static Fragment create() {
         return new TabbedFragment2();
@@ -74,7 +75,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopped(RecordingEvent.Stopped stopped) {
+    public void onRecordingStopped(RecordingEvent.Finished stopped) {
         enableTabsSwitching();
     }
 

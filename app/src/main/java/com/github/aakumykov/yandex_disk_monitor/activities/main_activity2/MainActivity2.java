@@ -9,7 +9,8 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.RecorderEvent2;
+import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
+import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
@@ -23,7 +24,9 @@ public class MainActivity2 extends BasicActivity {
 
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+    private ActivityMain2Binding mBinding;
+    private RecorderViewController mRecorderViewController;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -32,6 +35,7 @@ public class MainActivity2 extends BasicActivity {
         prepareLayout();
         prepareFragments(savedInstanceState);
 
+        mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
     }
 
@@ -48,11 +52,12 @@ public class MainActivity2 extends BasicActivity {
     }
 
     private void prepareLayout() {
-        com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding binding = ActivityMain2Binding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
+        setContentView(mBinding.getRoot());
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
+
         mFragmentManager = getSupportFragmentManager();
 
         if (null == savedInstanceState) {
@@ -72,21 +77,31 @@ public class MainActivity2 extends BasicActivity {
         mFragmentManager.clearBackStack(null);
 
         mFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainerView, fragment, null)
-                .commit();
+                .setReorderingAllowed(true)
+                .add(R.id.fragmentContainerView, fragment, null)
+                .commitNow();
     }
 
 
     @Subscribe(sticky = true)
-    public void onStartAudioRecording(RecorderEvent2.Started event) {
+    public void onRecordingStartRequested(RecordingEvent.StartRequested event) {
         mScreenOrientationLocker.lockOrientation();
-        mEventBus.removeStickyEvent(event);
-
+        mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
     }
 
     @Subscribe(sticky = true)
-    public void onFinishAudioRecording(RecorderEvent2.Finished event) {
+    public void onRecordingStopRequested(RecordingEvent.FinishRequested event) {
         mScreenOrientationLocker.restoreOrientation();
-        mEventBus.removeStickyEvent(event);
+        mEventBus.postSticky(new RecordingEvent.Finished(event.cloudItem));
+    }
+
+    @Subscribe(sticky = true)
+    public void onRecordingStarted(RecordingEvent.Started event) {
+        mRecorderViewController.showRecorderView();
+    }
+
+    @Subscribe(sticky = true)
+    public void onRecordingFinished(RecordingEvent.Finished event) {
+        mRecorderViewController.hideRecorderView();
     }
 }
