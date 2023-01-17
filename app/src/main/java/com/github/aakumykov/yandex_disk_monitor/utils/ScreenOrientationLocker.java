@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.utils;
 
 import android.content.pm.ActivityInfo;
-import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,13 +15,14 @@ public class ScreenOrientationLocker {
     }
 
     public void lockOrientation() {
-        Log.d(TAG, "lockOrientation()");
+//        Log.d(TAG, "lockOrientation()");
         mOriginalScreenOrientation = mActivity.getRequestedOrientation();
+//        mOriginalScreenOrientation = mActivity.getResources().getConfiguration().orientation;
         mActivity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
     }
 
     public void restoreOrientation() {
-        Log.d(TAG, "restoreOrientation()");
+//        Log.d(TAG, "restoreOrientation()");
         mActivity.setRequestedOrientation(mOriginalScreenOrientation);
     }
 }

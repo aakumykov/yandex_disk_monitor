@@ -25,8 +25,10 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
         final int action = event.getActionMasked();
 
         if (MotionEvent.ACTION_UP == action) {
-            if (!mLongClickOccurs)
-                v.performClick();
+            if (!mLongClickOccurs) {
+//                v.performClick();
+                mCallbacks.onClicked(mPayload);
+            }
             else
                 mCallbacks.onTouchedUp(mPayload);
         }

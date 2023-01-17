@@ -75,7 +75,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopped(RecordingEvent.Finished stopped) {
+    public void onRecordingStopped(RecordingEvent.Stopped stopped) {
         enableTabsSwitching();
     }
 

@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
-import com.github.aakumykov.yandex_disk_monitor.InputEventManager;
+import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -11,7 +11,7 @@ import dagger.Provides;
 public class InputEventManagerModule {
 
     @Provides
-    InputEventManager provideInputEventManager(EventBus eventBus) {
-        return new InputEventManager(eventBus);
+    ItemEventsDispatcher provideInputEventManager(EventBus eventBus) {
+        return new ItemEventsDispatcher(eventBus);
     }
 }

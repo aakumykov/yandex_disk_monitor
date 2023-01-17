@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
+import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
@@ -101,7 +102,7 @@ public class ListFragment2 extends BasicFragment
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopped(RecordingEvent.Finished stopped) {
+    public void onRecordingStopped(RecordingEvent.Stopped stopped) {
         mDisplayFreezeController.unfreezeView();
     }
 
@@ -137,26 +138,26 @@ public class ListFragment2 extends BasicFragment
 
     // LongClickUpDownTouchListener.Callbacks
     @Override
-    public void onTouchedDown(CloudItem payload) {
+    public void onTouchedDown(CloudItem cloudItem) {
         mInteractionsDisplayController.showDown();
+        mEventBus.post(new ItemInputEvent.TouchDown(cloudItem));
     }
 
     @Override
-    public void onClicked(CloudItem payload) {
+    public void onClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showClick();
+        mEventBus.post(new ItemInputEvent.Click(cloudItem));
     }
 
     @Override
     public void onLongClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showLongClick();
-//        mDisplayFreezeController.freezeView();
-        mEventBus.postSticky(new RecordingEvent.Started(cloudItem));
+        mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
     }
 
     @Override
     public void onTouchedUp(CloudItem cloudItem) {
         mInteractionsDisplayController.showUp();
-//        mDisplayFreezeController.unfreezeView();
-        mEventBus.postSticky(new RecordingEvent.Finished(cloudItem));
+        mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
     }
 }

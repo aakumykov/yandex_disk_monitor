@@ -19,9 +19,9 @@ public abstract class RecordingEvent {
         }
     }
 
-    public final static class FinishRequested extends RecordingEvent {
-        public FinishRequested(CloudItem cloudItem) {
-            super(Mode.FINISH_REQUESTED, cloudItem);
+    public final static class StopRequested extends RecordingEvent {
+        public StopRequested(CloudItem cloudItem) {
+            super(Mode.STOP_REQUESTED, cloudItem);
         }
     }
 
@@ -32,8 +32,8 @@ public abstract class RecordingEvent {
         }
     }
 
-    public final static class Finished extends RecordingEvent {
-        public Finished(CloudItem cloudItem) {
+    public final static class Stopped extends RecordingEvent {
+        public Stopped(CloudItem cloudItem) {
             super(Mode.STOPPED, cloudItem);
         }
     }
@@ -42,7 +42,7 @@ public abstract class RecordingEvent {
 
     public enum Mode {
         START_REQUESTED,
-        FINISH_REQUESTED,
+        STOP_REQUESTED,
         STARTED,
         STOPPED
     }

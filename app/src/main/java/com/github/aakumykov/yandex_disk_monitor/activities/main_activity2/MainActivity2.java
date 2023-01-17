@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
@@ -22,11 +23,16 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class MainActivity2 extends BasicActivity {
 
+    private ActivityMain2Binding mBinding;
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
-    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
-    private ActivityMain2Binding mBinding;
     private RecorderViewController mRecorderViewController;
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+    // ItemEventsDispatcher нужно просто создать.
+    private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
+
+    private boolean mIsRecordingNow = false;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -83,25 +89,34 @@ public class MainActivity2 extends BasicActivity {
     }
 
 
+    // Запросы на начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStartRequested(RecordingEvent.StartRequested event) {
-        mScreenOrientationLocker.lockOrientation();
-        mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
+        if (!mIsRecordingNow) {
+            mIsRecordingNow = true;
+            mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
+        }
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopRequested(RecordingEvent.FinishRequested event) {
-        mScreenOrientationLocker.restoreOrientation();
-        mEventBus.postSticky(new RecordingEvent.Finished(event.cloudItem));
+    public void onRecordingStopRequested(RecordingEvent.StopRequested event) {
+        if (mIsRecordingNow) {
+            mEventBus.postSticky(new RecordingEvent.Stopped(event.cloudItem));
+            mIsRecordingNow = false;
+        }
     }
 
+
+    // Начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStarted(RecordingEvent.Started event) {
+        mScreenOrientationLocker.lockOrientation();
         mRecorderViewController.showRecorderView();
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingFinished(RecordingEvent.Finished event) {
+    public void onRecordingStopped(RecordingEvent.Stopped event) {
         mRecorderViewController.hideRecorderView();
+        mScreenOrientationLocker.restoreOrientation();
     }
 }
