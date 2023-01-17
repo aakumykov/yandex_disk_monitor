@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -52,7 +53,7 @@ public class ListFragment2 extends BasicFragment
     private InteractionsDisplayController mInteractionsDisplayController;
 
     // EventBus
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
 
     public static ListFragment2 create() {
@@ -144,13 +145,13 @@ public class ListFragment2 extends BasicFragment
     }
 
     @Override
-    public void onClicked(CloudItem cloudItem) {
+    public void onTouchClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showClick();
         mEventBus.post(new ItemInputEvent.Click(cloudItem));
     }
 
     @Override
-    public void onLongClicked(CloudItem cloudItem) {
+    public void onTouchLongClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showLongClick();
         mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
     }

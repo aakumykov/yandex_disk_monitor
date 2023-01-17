@@ -26,8 +26,8 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
 
         if (MotionEvent.ACTION_UP == action) {
             if (!mLongClickOccurs) {
-//                v.performClick();
-                mCallbacks.onClicked(mPayload);
+                v.performClick();
+                mCallbacks.onTouchClicked(mPayload);
             }
             else
                 mCallbacks.onTouchedUp(mPayload);
@@ -52,7 +52,7 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
     @Override
     public void onLongPress(MotionEvent e) {
         mLongClickOccurs = true;
-        mCallbacks.onLongClicked(mPayload);
+        mCallbacks.onTouchLongClicked(mPayload);
     }
 
     @Override public void onShowPress(MotionEvent e) {}
@@ -64,7 +64,7 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
     public interface Callbacks<T> {
         void onTouchedDown(T payload);
         void onTouchedUp(T payload);
-        void onClicked(T payload);
-        void onLongClicked(T payload);
+        void onTouchClicked(T payload);
+        void onTouchLongClicked(T payload);
     }
 }
