@@ -23,7 +23,6 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -45,7 +44,6 @@ public class ListFragment2 extends BasicFragment
 
     // ViewModel
     private ListViewModel2 mListViewModel2;
-    private ItemInteractionViewModel mItemInteractionViewModel;
 
     // Делегаты View
     private DisplayFreezeController mDisplayFreezeController;
@@ -112,8 +110,6 @@ public class ListFragment2 extends BasicFragment
     private void prepareViewModels() {
         mListViewModel2 = DaggerViewModelsHelper.get(this, ListViewModel2.class);
         mListViewModel2.getList().observe(getViewLifecycleOwner(), this::onListChanged);
-
-        mItemInteractionViewModel = DaggerViewModelsHelper.get(requireActivity(), ItemInteractionViewModel.class);
     }
 
     private void prepareRecyclerView() {
