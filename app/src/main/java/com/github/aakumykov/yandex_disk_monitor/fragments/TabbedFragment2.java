@@ -41,7 +41,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
-        mViewPagerAdapter = new ViewPagerAdapter(getParentFragmentManager(), getLifecycle());
+        mViewPagerAdapter = new ViewPagerAdapter(getChildFragmentManager(), getLifecycle());
         mBinding.viewPager.setAdapter(mViewPagerAdapter);
 
         mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
