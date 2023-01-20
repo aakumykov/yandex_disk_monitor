@@ -27,21 +27,16 @@ public class ItemEventsDispatcher {
 
 
     @Subscribe
-    void onItemTouchDownEvent(ItemInputEvent.TouchDown event) {
+    public void onItemTouchDownEvent(ItemInputEvent.TouchDown event) {
 
     }
-
-
-    /*@Subscribe
-    void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
-        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
-    }*/
 
 
     @Subscribe
-    public void onItemTouchUp2Event(ItemInputEvent.TouchUp2 touchUp2) {
-        mEventBus.postSticky(new RecordingEvent.Stopped(touchUp2.cloudItem));
+    public void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
+        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
     }
+
 
 
     private <T> void sendEvent(T eventObject) {

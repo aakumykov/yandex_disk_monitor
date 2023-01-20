@@ -37,11 +37,6 @@ public abstract class ItemInputEvent {
         }
     }
 
-    public final static class TouchUp2 extends ItemInputEvent {
-        public TouchUp2(CloudItem cloudItem) {
-            super(Mode.TOUCH_UP, cloudItem);
-        }
-    }
 
 
     public enum Mode {
