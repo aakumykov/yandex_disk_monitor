@@ -10,6 +10,8 @@ import dagger.Provides;
 @Module
 public class EventBusModule {
 
+    /* Scope-аннотация не очень-то нужна, так как EventBus сама по себе
+    * существует в виде синглтона. Но пусть будет как обозначение области видимости. */
     @AppScope
     @Provides
     EventBus provideEventBus() {
