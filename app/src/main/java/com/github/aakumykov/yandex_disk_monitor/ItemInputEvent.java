@@ -37,10 +37,9 @@ public abstract class ItemInputEvent {
         }
     }
 
-    public final static class Qwerty2 {
-        public final CloudItem cloudItem;
-        public Qwerty2(CloudItem cloudItem) {
-            this.cloudItem = cloudItem;
+    public final static class TouchUp2 extends ItemInputEvent {
+        public TouchUp2(CloudItem cloudItem) {
+            super(Mode.TOUCH_UP, cloudItem);
         }
     }
 

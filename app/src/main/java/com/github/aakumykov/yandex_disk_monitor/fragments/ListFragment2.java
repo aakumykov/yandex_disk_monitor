@@ -148,7 +148,7 @@ public class ListFragment2 extends BasicFragment
     public void onTouchedUp(CloudItem cloudItem) {
         mInteractionsDisplayController.showUp();
 //        mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
-        mEventBus.post(new ItemInputEvent.Qwerty2(cloudItem));
+        mEventBus.post(new ItemInputEvent.TouchUp2(cloudItem));
     }
 
     @Override

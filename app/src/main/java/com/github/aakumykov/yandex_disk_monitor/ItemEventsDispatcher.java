@@ -32,14 +32,15 @@ public class ItemEventsDispatcher {
     }
 
 
-    @Subscribe
+    /*@Subscribe
     void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
         sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
-    }
+    }*/
+
 
     @Subscribe
-    public void onQwerty(ItemInputEvent.Qwerty2 qwerty2) {
-        mEventBus.postSticky(new RecordingEvent.Stopped(qwerty2.cloudItem));
+    public void onItemTouchUp2Event(ItemInputEvent.TouchUp2 touchUp2) {
+        mEventBus.postSticky(new RecordingEvent.Stopped(touchUp2.cloudItem));
     }
 
 
