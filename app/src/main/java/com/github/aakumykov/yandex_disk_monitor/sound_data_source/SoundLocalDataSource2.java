@@ -5,12 +5,12 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_gene
 
 import java.io.File;
 
-public class SoundLocalDataSource implements SoundDataSource {
+public class SoundLocalDataSource2 implements SoundDataSource2 {
 
     private final FileNameGenerator mFileNameGenerator;
     private final File mRootDir;
 
-    public SoundLocalDataSource(File rootDir, FileNameGenerator fileNameGenerator) {
+    public SoundLocalDataSource2(File rootDir, FileNameGenerator fileNameGenerator) {
         mRootDir = rootDir;
         mFileNameGenerator = fileNameGenerator;
     }

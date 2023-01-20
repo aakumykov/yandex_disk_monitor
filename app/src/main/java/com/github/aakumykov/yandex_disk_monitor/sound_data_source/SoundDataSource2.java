@@ -4,7 +4,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.io.File;
 
-public interface SoundDataSource {
+public interface SoundDataSource2 {
     void putSoundFile(File sourceFile, CloudItem targetCloudItem) throws SoundDataSourceException;
     void deleteSoundFile(CloudItem targetCloudItem) throws SoundDataSourceException;
     boolean hasSoundFile(CloudItem targetCloudItem);

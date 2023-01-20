@@ -5,13 +5,13 @@ import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
-import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AudioRecorderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkManagerModule;
@@ -38,7 +38,7 @@ import dagger.Component;
         DAOModule.class,
         DataSourcesModule.class,
         YandexDiskModule.class,
-        AudioRecorderModule.class,
+        SoundRecorderModule.class,
         EventBusModule.class,
         InputEventsDispatcherModule.class
 })
