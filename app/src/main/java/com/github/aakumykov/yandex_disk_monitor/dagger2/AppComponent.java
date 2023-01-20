@@ -21,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSourc
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -52,4 +53,5 @@ public interface AppComponent {
     AudioRecorder getAudioRecorder();
     ItemEventsDispatcher getInputEventManager();
     EventBus getEventBus();
+    SoundUploadingStarter getSoundUploadingStarter();
 }

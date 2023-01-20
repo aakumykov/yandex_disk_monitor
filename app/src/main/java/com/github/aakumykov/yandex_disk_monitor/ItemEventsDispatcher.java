@@ -15,13 +15,13 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemClickEvent(ItemInputEvent.Click event) {
-
+        sendEvent(new RecordingEvent.StartRequested(event.cloudItem));
     }
 
 
     @Subscribe
     public void onItemLongClickEvent(ItemInputEvent.LongClick event) {
-        sendEvent(new RecordingEvent.StartRequested(event.cloudItem));
+        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
     }
 
 
@@ -33,7 +33,7 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
-        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
+
     }
 
 

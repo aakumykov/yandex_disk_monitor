@@ -1,28 +1,47 @@
 package com.github.aakumykov.yandex_disk_monitor.activities.main_activity2;
 
+import android.Manifest;
 import android.os.Bundle;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
+import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
-import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
+import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
+import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
+import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.File;
+
+import permissions.dispatcher.NeedsPermission;
+import permissions.dispatcher.RuntimePermissions;
+
+@RuntimePermissions
 public class MainActivity2 extends BasicActivity {
 
     private static final String TAG = MainActivity2.class.getSimpleName();
@@ -33,6 +52,7 @@ public class MainActivity2 extends BasicActivity {
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
     // ItemEventsDispatcher нужно просто создать.
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
+    private CommentRecorder2 mCommentRecorder2;
 
 
     @Override
@@ -41,6 +61,7 @@ public class MainActivity2 extends BasicActivity {
 
         prepareLayout();
         prepareFragments(savedInstanceState);
+        prepareCommentRecorder();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -58,39 +79,51 @@ public class MainActivity2 extends BasicActivity {
         mEventBus.unregister(this);
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+    }
 
 
     // Запросы на начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStartRequested(RecordingEvent.StartRequested event) {
-        mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
+        MainActivity2PermissionsDispatcher.startRecordingAudioWithPermissionCheck(this, event.cloudItem);
     }
 
     @Subscribe(sticky = true)
     public void onRecordingStopRequested(RecordingEvent.StopRequested event) {
-        mEventBus.postSticky(new RecordingEvent.Stopped(event.cloudItem));
+        mCommentRecorder2.stopRecording();
+    }
+
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    void startRecordingAudio(CloudItem cloudItem) {
+        mCommentRecorder2.startRecording(cloudItem);
     }
 
 
     // Начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStarted(RecordingEvent.Started event) {
-        mScreenOrientationLocker.lockOrientation();
+//        mScreenOrientationLocker.lockOrientation();
         mRecorderViewController.showRecorderView();
     }
 
     @Subscribe(sticky = true)
     public void onRecordingStopped(RecordingEvent.Stopped event) {
         mRecorderViewController.hideRecorderView();
-        mScreenOrientationLocker.restoreOrientation();
+//        mScreenOrientationLocker.restoreOrientation();
     }
-
 
     @Subscribe
-    void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
-        Log.d(TAG, "onItemTouchUpEvent()");
+    public void onRecordingError(RecordingEvent.Error event) {
+        // FIXME: дублирование кода
+        mRecorderViewController.hideRecorderView();
+//        mScreenOrientationLocker.restoreOrientation();
+        showToast(getString(R.string.recording_error, ExceptionUtils.getErrorMessage(event.getThrowable())));
     }
-
 
 
     private void prepareLayout() {
@@ -124,4 +157,20 @@ public class MainActivity2 extends BasicActivity {
                 .commitNow();
     }
 
+    private void prepareCommentRecorder() {
+        final AudioRecorder audioRecorder = new SimpleAudioRecorder();
+
+        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
+        final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
+        final SoundLocalDataSource2 soundLocalDataSource2 = new SoundLocalDataSource2(soundDir, soundLocalFileNameGenerator);
+
+        final File tempDir = new File(getCacheDir(), DirsConfig.TEMP_DIR_NAME);
+        final FileNameGenerator tempFileNameGenerator = new TempFileNameGenerator(TempFileConfig.FILE_EXTENSION);
+        final TempFileCreator2 tempFileCreator2 = new TempFileCreator2(tempDir, tempFileNameGenerator);
+
+        final SoundUploadingStarter soundUploadingStarter = App.getAppComponentStatic().getSoundUploadingStarter();
+
+        mCommentRecorder2 = new CommentRecorder2(audioRecorder, soundLocalDataSource2,
+                tempFileCreator2, soundUploadingStarter, mEventBus);
+    }
 }

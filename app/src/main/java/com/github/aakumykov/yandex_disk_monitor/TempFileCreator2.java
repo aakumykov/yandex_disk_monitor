@@ -14,10 +14,15 @@ public class TempFileCreator2 {
     public TempFileCreator2(File tempDir, FileNameGenerator fileNameGenerator) {
         mTempDir = tempDir;
         mTempFileNameGenerator = fileNameGenerator;
+
+        mTempDir.mkdirs();
     }
 
     public File createTempFileFor(CloudItem cloudItem) throws IOException {
-        final String fileName = mTempFileNameGenerator.fileNameFor(cloudItem);
-        return File.createTempFile(fileName, "", mTempDir);
+        final File file = new File(mTempDir, mTempFileNameGenerator.fileNameFor(cloudItem));
+        if (file.createNewFile())
+            return file;
+        else
+            throw new IOException("Не удалось создать файл '"+file.getAbsolutePath()+"'");
     }
 }

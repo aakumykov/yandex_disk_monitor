@@ -26,15 +26,19 @@ public class SoundLocalDataSource2 implements SoundDataSource2 {
     }
 
     @Override
+    public File getSoundFile(CloudItem targetCloudItem) throws SoundDataSourceException {
+        final File file = fileFor(targetCloudItem);
+        if (file.exists())
+            return file;
+        else
+            throw new SoundDataSourceException("Файл не найден: "+absFileNameForLog(file));
+    }
+
+    @Override
     public void deleteSoundFile(CloudItem targetCloudItem) throws SoundDataSourceException {
         final File file = fileFor(targetCloudItem);
         if (!file.delete())
             throw new SoundDataSourceException("Ошибка удаления файла "+absFileNameForLog(file));
-    }
-
-    @Override
-    public boolean hasSoundFile(CloudItem targetCloudItem) {
-        return fileFor(targetCloudItem).exists();
     }
 
 
