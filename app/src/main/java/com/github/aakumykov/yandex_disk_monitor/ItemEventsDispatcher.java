@@ -5,11 +5,10 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class ItemEventsDispatcher {
 
-//    private final EventBus mEventBus;
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus;
 
     public ItemEventsDispatcher(EventBus eventBus) {
-//        mEventBus = eventBus;
+        mEventBus = eventBus;
         mEventBus.register(this);
     }
 

@@ -30,8 +30,7 @@ public class MainActivity2 extends BasicActivity {
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecorderViewController mRecorderViewController;
-//    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
     // ItemEventsDispatcher нужно просто создать.
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
 
@@ -59,36 +58,6 @@ public class MainActivity2 extends BasicActivity {
         mEventBus.unregister(this);
     }
 
-    private void prepareLayout() {
-        mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
-        setContentView(mBinding.getRoot());
-    }
-
-    private void prepareFragments(@Nullable Bundle savedInstanceState) {
-
-        mFragmentManager = getSupportFragmentManager();
-
-        if (null == savedInstanceState) {
-            if (!App.preferences().getPreparationIsDone())
-                setFragment(PreparationFragment.create());
-            else
-                setFragment(TabbedFragment2.create());
-        }
-    }
-
-    /**
-     * Отображает фрагмент, очищая стопку фрагментов.
-     * @param fragment
-     */
-    private void setFragment(@NonNull Fragment fragment) {
-
-        mFragmentManager.clearBackStack(null);
-
-        mFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .add(R.id.fragmentContainerView, fragment, null)
-                .commitNow();
-    }
 
 
     // Запросы на начало и прекращение записи
@@ -121,4 +90,38 @@ public class MainActivity2 extends BasicActivity {
     void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
         Log.d(TAG, "onItemTouchUpEvent()");
     }
+
+
+
+    private void prepareLayout() {
+        mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
+        setContentView(mBinding.getRoot());
+    }
+
+    private void prepareFragments(@Nullable Bundle savedInstanceState) {
+
+        mFragmentManager = getSupportFragmentManager();
+
+        if (null == savedInstanceState) {
+            if (!App.preferences().getPreparationIsDone())
+                setFragment(PreparationFragment.create());
+            else
+                setFragment(TabbedFragment2.create());
+        }
+    }
+
+    /**
+     * Отображает фрагмент, очищая стопку фрагментов.
+     * @param fragment
+     */
+    private void setFragment(@NonNull Fragment fragment) {
+
+        mFragmentManager.clearBackStack(null);
+
+        mFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .add(R.id.fragmentContainerView, fragment, null)
+                .commitNow();
+    }
+
 }

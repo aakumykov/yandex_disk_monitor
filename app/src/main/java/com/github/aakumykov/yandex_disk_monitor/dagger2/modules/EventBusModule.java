@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
+
 import org.greenrobot.eventbus.EventBus;
 
 import dagger.Module;
@@ -8,6 +10,7 @@ import dagger.Provides;
 @Module
 public class EventBusModule {
 
+    @AppScope
     @Provides
     EventBus provideEventBus() {
         return EventBus.getDefault();

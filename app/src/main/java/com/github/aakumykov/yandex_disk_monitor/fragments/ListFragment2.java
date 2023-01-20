@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -52,8 +53,7 @@ public class ListFragment2 extends BasicFragment
     private InteractionsDisplayController mInteractionsDisplayController;
 
     // EventBus
-//    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
-    private final EventBus mEventBus = EventBus.getDefault();
+    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
 
     public static ListFragment2 create() {
