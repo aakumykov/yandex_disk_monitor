@@ -39,11 +39,24 @@ public abstract class RecordingEvent {
     }
 
 
+    public final static class Error extends RecordingEvent {
+        private final Throwable mThrowable;
+        public Error(CloudItem cloudItem, Throwable throwable) {
+            super(Mode.ERROR, cloudItem);
+            mThrowable = throwable;
+        }
+        public Throwable getThrowable() {
+            return mThrowable;
+        }
+    }
+
+
 
     public enum Mode {
         START_REQUESTED,
         STOP_REQUESTED,
         STARTED,
-        STOPPED
+        STOPPED,
+        ERROR
     }
 }
