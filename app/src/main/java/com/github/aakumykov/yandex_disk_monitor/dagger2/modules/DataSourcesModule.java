@@ -6,9 +6,15 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 import com.gitlab.aakumykov.yandex_disk_utils.file_checker.YandexDiskFileChecker;
 import com.gitlab.aakumykov.yandex_disk_utils.file_downloader.YandexDiskFileDownloader;
 import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
+
+import java.io.File;
+
+import javax.inject.Named;
 
 import dagger.Module;
 import dagger.Provides;
@@ -30,5 +36,13 @@ public class DataSourcesModule {
     @Provides
     SoundLocalDataSource provideSoundLocalDataSource(Context appContext) {
         return new SoundLocalDataSource(appContext);
+    }
+
+    @AppScope
+    @Provides
+    SoundLocalDataSource2 provideSoundLocalDataSource2(
+            @Named("sound") File soundDir,
+            @Named("sound_local") FileNameGenerator soundLocalFileNameGenerator) {
+        return new SoundLocalDataSource2(soundDir, soundLocalFileNameGenerator);
     }
 }

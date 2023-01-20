@@ -7,12 +7,10 @@ import dagger.Module;
 import dagger.Provides;
 
 @Module
-public class SoundRecorderModule {
+public class RecorderModule {
 
     @Provides
     AudioRecorder provideAudioRecorder() {
         return new SimpleAudioRecorder();
     }
-
-
 }
