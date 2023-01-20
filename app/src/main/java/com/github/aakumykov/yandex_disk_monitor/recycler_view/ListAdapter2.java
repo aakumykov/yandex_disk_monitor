@@ -56,7 +56,7 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
     public void setList(List<CloudItem> list) {
         mList.clear();
         mList.addAll(list);
-        notifyItemRangeInserted(0, list.size());
+        notifyDataSetChanged();
     }
 
 
