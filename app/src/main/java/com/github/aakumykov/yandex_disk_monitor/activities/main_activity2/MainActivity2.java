@@ -15,6 +15,8 @@ import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
+import com.github.aakumykov.yandex_disk_monitor.SoundStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
@@ -160,6 +162,9 @@ public class MainActivity2 extends BasicActivity {
     private void prepareCommentRecorder() {
         final AudioRecorder audioRecorder = new SimpleAudioRecorder();
 
+        final SoundStateDAO soundStateDAO = App.getAppDatabase(this).getSoundStateDAO();
+        final SoundStateChanger soundStateChanger = new SoundStateChanger(soundStateDAO);
+
         final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
         final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
         final SoundLocalDataSource2 soundLocalDataSource2 = new SoundLocalDataSource2(soundDir, soundLocalFileNameGenerator);
@@ -170,7 +175,7 @@ public class MainActivity2 extends BasicActivity {
 
         final SoundUploadingStarter soundUploadingStarter = App.getAppComponentStatic().getSoundUploadingStarter();
 
-        mCommentRecorder2 = new CommentRecorder2(audioRecorder, soundLocalDataSource2,
+        mCommentRecorder2 = new CommentRecorder2(audioRecorder, soundLocalDataSource2, soundStateChanger,
                 tempFileCreator2, soundUploadingStarter, mEventBus);
     }
 }

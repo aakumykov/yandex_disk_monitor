@@ -4,7 +4,9 @@ import android.util.Log;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
@@ -20,6 +22,7 @@ public class CommentRecorder2 {
     private static final String TAG = CommentRecorder2.class.getSimpleName();
     private final AudioRecorder mAudioRecorder;
     private final SoundLocalDataSource2 mSoundLocalDataSource2;
+    private final SoundStateChanger mSoundStateChanger;
     private final TempFileCreator2 mTempFileCreator2;
     private final SoundUploadingStarter mSoundUploadingStarter;
     private final EventBus mEventBus;
@@ -30,12 +33,14 @@ public class CommentRecorder2 {
 
     public CommentRecorder2(AudioRecorder audioRecorder,
                             SoundLocalDataSource2 soundLocalDataSource2,
+                            SoundStateChanger soundStateChanger,
                             TempFileCreator2 tempFileCreator2,
                             SoundUploadingStarter soundUploadingStarter,
                             EventBus eventBus
     ) {
         mAudioRecorder = audioRecorder;
         mSoundLocalDataSource2 = soundLocalDataSource2;
+        mSoundStateChanger = soundStateChanger;
         mTempFileCreator2 = tempFileCreator2;
         mSoundUploadingStarter = soundUploadingStarter;
         mEventBus = eventBus;
@@ -68,6 +73,7 @@ public class CommentRecorder2 {
 
         try {
             mSoundLocalDataSource2.putSoundFile(mTempRecordingFile, mCloudItem);
+            mSoundStateChanger.setSoundState(mCloudItem, SoundFileState.EXISTS_LOCALLY);
             mSoundUploadingStarter.uploadSoundForItem(mSoundLocalDataSource2.getSoundFile(mCloudItem), mCloudItem);
 
             mEventBus.postSticky(new RecordingEvent.Stopped(mCloudItem));
