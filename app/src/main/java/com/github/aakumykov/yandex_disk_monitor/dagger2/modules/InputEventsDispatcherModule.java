@@ -8,7 +8,7 @@ import dagger.Module;
 import dagger.Provides;
 
 @Module
-public class InputEventManagerModule {
+public class InputEventsDispatcherModule {
 
     @Provides
     ItemEventsDispatcher provideInputEventManager(EventBus eventBus) {

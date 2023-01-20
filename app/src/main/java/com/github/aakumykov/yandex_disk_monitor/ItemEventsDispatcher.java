@@ -5,6 +5,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class ItemEventsDispatcher {
 
+//    private final EventBus mEventBus;
     private final EventBus mEventBus = EventBus.getDefault();
 
     public ItemEventsDispatcher(EventBus eventBus) {
@@ -15,13 +16,13 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemClickEvent(ItemInputEvent.Click event) {
-        sendEvent(new RecordingEvent.StartRequested(event.cloudItem));
+
     }
 
 
     @Subscribe
     public void onItemLongClickEvent(ItemInputEvent.LongClick event) {
-        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
+        sendEvent(new RecordingEvent.StartRequested(event.cloudItem));
     }
 
 
@@ -33,9 +34,13 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
-
+        sendEvent(new RecordingEvent.StopRequested(event.cloudItem));
     }
 
+    @Subscribe
+    public void onQwerty(ItemInputEvent.Qwerty2 qwerty2) {
+        mEventBus.postSticky(new RecordingEvent.Stopped(qwerty2.cloudItem));
+    }
 
 
     private <T> void sendEvent(T eventObject) {

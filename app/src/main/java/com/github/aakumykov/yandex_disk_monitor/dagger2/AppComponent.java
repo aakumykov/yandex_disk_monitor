@@ -10,7 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersMod
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
-import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventManagerModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
@@ -40,7 +40,7 @@ import dagger.Component;
         YandexDiskModule.class,
         AudioRecorderModule.class,
         EventBusModule.class,
-        InputEventManagerModule.class
+        InputEventsDispatcherModule.class
 })
 public interface AppComponent {
 

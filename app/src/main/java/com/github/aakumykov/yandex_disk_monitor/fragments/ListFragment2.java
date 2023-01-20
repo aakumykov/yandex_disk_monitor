@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -53,7 +52,8 @@ public class ListFragment2 extends BasicFragment
     private InteractionsDisplayController mInteractionsDisplayController;
 
     // EventBus
-    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+//    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+    private final EventBus mEventBus = EventBus.getDefault();
 
 
     public static ListFragment2 create() {
@@ -145,6 +145,13 @@ public class ListFragment2 extends BasicFragment
     }
 
     @Override
+    public void onTouchedUp(CloudItem cloudItem) {
+        mInteractionsDisplayController.showUp();
+//        mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
+        mEventBus.post(new ItemInputEvent.Qwerty2(cloudItem));
+    }
+
+    @Override
     public void onTouchClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showClick();
         mEventBus.post(new ItemInputEvent.Click(cloudItem));
@@ -154,11 +161,5 @@ public class ListFragment2 extends BasicFragment
     public void onTouchLongClicked(CloudItem cloudItem) {
         mInteractionsDisplayController.showLongClick();
         mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
-    }
-
-    @Override
-    public void onTouchedUp(CloudItem cloudItem) {
-        mInteractionsDisplayController.showUp();
-        mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
     }
 }

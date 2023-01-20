@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.activities.main_activity2;
 
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -9,6 +10,7 @@ import androidx.fragment.app.FragmentManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
+import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
@@ -23,15 +25,15 @@ import org.greenrobot.eventbus.Subscribe;
 
 public class MainActivity2 extends BasicActivity {
 
+    private static final String TAG = MainActivity2.class.getSimpleName();
     private ActivityMain2Binding mBinding;
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecorderViewController mRecorderViewController;
-    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+//    private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+    private final EventBus mEventBus = EventBus.getDefault();
     // ItemEventsDispatcher нужно просто создать.
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
-
-    private boolean mIsRecordingNow = false;
 
 
     @Override
@@ -92,18 +94,12 @@ public class MainActivity2 extends BasicActivity {
     // Запросы на начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStartRequested(RecordingEvent.StartRequested event) {
-        if (!mIsRecordingNow) {
-            mIsRecordingNow = true;
-            mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
-        }
+        mEventBus.postSticky(new RecordingEvent.Started(event.cloudItem));
     }
 
     @Subscribe(sticky = true)
     public void onRecordingStopRequested(RecordingEvent.StopRequested event) {
-        if (mIsRecordingNow) {
-            mEventBus.postSticky(new RecordingEvent.Stopped(event.cloudItem));
-            mIsRecordingNow = false;
-        }
+        mEventBus.postSticky(new RecordingEvent.Stopped(event.cloudItem));
     }
 
 
@@ -118,5 +114,11 @@ public class MainActivity2 extends BasicActivity {
     public void onRecordingStopped(RecordingEvent.Stopped event) {
         mRecorderViewController.hideRecorderView();
         mScreenOrientationLocker.restoreOrientation();
+    }
+
+
+    @Subscribe
+    void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
+        Log.d(TAG, "onItemTouchUpEvent()");
     }
 }

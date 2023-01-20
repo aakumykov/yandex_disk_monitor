@@ -37,6 +37,13 @@ public abstract class ItemInputEvent {
         }
     }
 
+    public final static class Qwerty2 {
+        public final CloudItem cloudItem;
+        public Qwerty2(CloudItem cloudItem) {
+            this.cloudItem = cloudItem;
+        }
+    }
+
 
     public enum Mode {
         TOUCH_DOWN,
