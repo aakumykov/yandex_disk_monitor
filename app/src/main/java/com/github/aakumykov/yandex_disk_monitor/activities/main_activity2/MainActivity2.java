@@ -11,6 +11,7 @@ import androidx.fragment.app.FragmentManager;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.ItemAction;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
@@ -25,6 +26,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -88,14 +90,21 @@ public class MainActivity2 extends BasicActivity {
     }
 
 
+    // Просмотр элемента
+    @Subscribe
+    public void onItemViewRequest(ItemAction.See event) {
+        displayItem(event.cloudItem);
+    }
+
+
     // Запросы на начало и прекращение записи
     @Subscribe(sticky = true)
-    public void onRecordingStartRequested(RecordingEvent.StartRequested event) {
+    public void onRecordingStartRequested(ItemAction.StartRecordingComment event) {
         MainActivity2PermissionsDispatcher.startRecordingAudioWithPermissionCheck(this, event.cloudItem);
     }
 
     @Subscribe(sticky = true)
-    public void onRecordingStopRequested(RecordingEvent.StopRequested event) {
+    public void onRecordingStopRequested(ItemAction.StopRecordingComment event) {
         mCommentRecorder2.stopRecording();
     }
 
@@ -145,20 +154,6 @@ public class MainActivity2 extends BasicActivity {
         }
     }
 
-    /**
-     * Отображает фрагмент, очищая стопку фрагментов.
-     * @param fragment
-     */
-    private void setFragment(@NonNull Fragment fragment) {
-
-        mFragmentManager.clearBackStack(null);
-
-        mFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .add(R.id.fragmentContainerView, fragment, null)
-                .commitNow();
-    }
-
     private void prepareCommentRecorder() {
         final AudioRecorder audioRecorder = new SimpleAudioRecorder();
 
@@ -177,5 +172,42 @@ public class MainActivity2 extends BasicActivity {
 
         mCommentRecorder2 = new CommentRecorder2(audioRecorder, soundLocalDataSource2, soundStateChanger,
                 tempFileCreator2, soundUploadingStarter, mEventBus);
+    }
+
+
+    private void displayItem(CloudItem cloudItem) {
+        Bundle arguments = new Bundle();
+        arguments.putString(ImageViewFragment.ITEM_ID, cloudItem.id);
+
+        ImageViewFragment imageViewFragment = ImageViewFragment.create();
+        imageViewFragment.setArguments(arguments);
+
+        loadFragment(imageViewFragment);
+    }
+
+    /**
+     * Отображает фрагмент, очищая стопку фрагментов.
+     * @param fragment
+     */
+    private void setFragment(@NonNull Fragment fragment) {
+
+        mFragmentManager.clearBackStack(null);
+
+        mFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .add(R.id.fragmentContainerView, fragment, null)
+                .commitNow();
+    }
+
+    /**
+     * Отображает фрагмент, добавляя его в стопку.
+     * @param fragment
+     */
+    private void loadFragment(@NonNull Fragment fragment) {
+        mFragmentManager.beginTransaction()
+                .addToBackStack(null)
+                .setReorderingAllowed(true)
+                .replace(R.id.fragmentContainerView, fragment)
+                .commit();
     }
 }
