@@ -82,7 +82,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
 
     @Override
     public String getTitle() {
-        return getString(R.string.TABBED_FRAGMENT_page_title);
+        return getString(R.string.app_name);
     }
 
 

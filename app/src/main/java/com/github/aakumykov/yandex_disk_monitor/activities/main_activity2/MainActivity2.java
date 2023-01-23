@@ -29,6 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
@@ -60,6 +61,7 @@ public class MainActivity2 extends BasicActivity {
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
     private CommentRecorder2 mCommentRecorder2;
     private PageTitleViewModel mPageTitleViewModel;
+    private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
 
 
     @Override
@@ -157,6 +159,17 @@ public class MainActivity2 extends BasicActivity {
 
         mFragmentManager = getSupportFragmentManager();
 
+        mFragmentLifecycleCallback = new FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentResumed(fm, f);
+                if (f instanceof HasCustomTitle)
+                    setTitle(((HasCustomTitle) f).getTitle());
+            }
+        };
+
+        mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+
         if (null == savedInstanceState) {
             if (!App.preferences().getPreparationIsDone())
                 setFragment(PreparationFragment.create());
@@ -221,4 +234,5 @@ public class MainActivity2 extends BasicActivity {
                 .replace(R.id.fragmentContainerView, fragment)
                 .commit();
     }
+
 }
