@@ -5,6 +5,10 @@ import android.widget.Toast;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
+
 public class BasicActivity extends AppCompatActivity {
 
 
@@ -76,5 +80,13 @@ public class BasicActivity extends AppCompatActivity {
 
     protected void showToast(@StringRes int stringRes) {
         showToast(getString(stringRes));
+    }
+
+    protected ViewModelsFactory daggerViewModelsFactory() {
+        return appComponent().getViewModelsFactory();
+    }
+
+    protected AppComponent appComponent() {
+        return ((App) getApplication()).getAppComponent();
     }
 }

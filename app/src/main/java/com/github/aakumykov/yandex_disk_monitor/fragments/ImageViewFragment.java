@@ -32,7 +32,9 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
+import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PlayerCmd;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -47,7 +49,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
     private FragmentImageViewBinding mBinding;
-    private ImageViewViewModel mViewModel;
+    private ImageViewViewModel mImageViewViewModel;
+    private PageTitleViewModel mPageTitleViewModel;
     private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
 
@@ -64,7 +67,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
-        prepareAndSubscribeToViewModel();
+        prepareViewModels();
 
         if (null == savedInstanceState) {
             startLoadingItem();
@@ -121,23 +124,29 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             return;
         }
 
-        mViewModel.startWork(itemId);
+        mImageViewViewModel.startWork(itemId);
     }
 
     private void startPlayerService() {
         requireContext().startService(PlayerService.getIntent(requireContext()));
     }
 
-    private void prepareAndSubscribeToViewModel() {
-        mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
+    private void prepareViewModels() {
+        prepareImageViewViewModel();
+        preparePageTitleViewModel();
+    }
 
-        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+    private void prepareImageViewViewModel() {
+        mImageViewViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
-        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
+        mImageViewViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+        mImageViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
+        mImageViewViewModel.getPlayerCommands().observe(getViewLifecycleOwner(), this::onNewPlayerCommand);
+        mImageViewViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+    }
 
-        mViewModel.getPlayerCommands().observe(getViewLifecycleOwner(), this::onNewPlayerCommand);
-
-        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+    private void preparePageTitleViewModel() {
+        mPageTitleViewModel = DaggerViewModelsHelper.get(requireActivity(), PageTitleViewModel.class);
     }
 
     private void onNewToast(TextMessage textMessage) {
@@ -168,6 +177,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 hideImageError();
 
                 showImage((SuccessImageState) imageState);
+                setPageTitle((SuccessImageState) imageState);
                 break;
 
             case ERROR:
@@ -181,10 +191,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
     }
 
+    private void setPageTitle(SuccessImageState successImageState) {
+        mPageTitleViewModel.setPageTitle(successImageState.getFileName());
+    }
+
     private void showImageError(ErrorImageState errorImageState) {
         showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorImageState.getErrorMessage());
-        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mViewModel.reloadImage());
+        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mImageViewViewModel.reloadImage());
     }
 
     private void showImageErrorMessage(TextMessage textMessage) {
@@ -238,7 +252,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
                                 R.string.try_again,
                                 R.drawable.ic_refresh,
-                                () -> mViewModel.reloadImage());
+                                () -> mImageViewViewModel.reloadImage());
                     }
                 });
     }
@@ -306,10 +320,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void onPlayerPlayPauseClicked() {
 
-        if (mViewModel.soundExists())
+        if (mImageViewViewModel.soundExists())
             processClickWithPlayer();
         else
-            mViewModel.loadSound();
+            mImageViewViewModel.loadSound();
     }
 
     private void onPlayerStopClicked() {
@@ -522,7 +536,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         SoundLocalDataSource soundLocalDataSource = App.getAppComponentStatic().getSoundLocalDataSource();
 
-        final CloudItem cloudItem = mViewModel.getCurrentItem();
+        final CloudItem cloudItem = mImageViewViewModel.getCurrentItem();
         if (null == cloudItem) {
             Log.e(TAG, "Current CloudItem from ViewModel is null.");
             return null;

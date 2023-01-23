@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
@@ -34,6 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalData
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -57,6 +59,7 @@ public class MainActivity2 extends BasicActivity {
     // ItemEventsDispatcher нужно просто создать.
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
     private CommentRecorder2 mCommentRecorder2;
+    private PageTitleViewModel mPageTitleViewModel;
 
 
     @Override
@@ -64,8 +67,10 @@ public class MainActivity2 extends BasicActivity {
         super.onCreate(savedInstanceState);
 
         prepareLayout();
+        prepareViewModels();
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
+
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -140,6 +145,11 @@ public class MainActivity2 extends BasicActivity {
     private void prepareLayout() {
         mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
+    }
+
+    private void prepareViewModels() {
+        mPageTitleViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(PageTitleViewModel.class);
+        mPageTitleViewModel.getPageTitle().observe(this, this::setTitle);
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
