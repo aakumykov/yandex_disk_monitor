@@ -47,6 +47,12 @@ public class App extends Application {
         return sAppComponent;
     }
 
+    /**
+     * Возвращает статическое поле класса App, которое инициализируется динамически (!)
+     * В предположении, что компонент Dagger2 не будет запрошен раньше, чем отработает
+     * метод App.onCreate()
+     * @return Dagger2-компонент AppComponent.
+     */
     public static AppComponent getAppComponentStatic() {
         return sAppComponent;
     }
