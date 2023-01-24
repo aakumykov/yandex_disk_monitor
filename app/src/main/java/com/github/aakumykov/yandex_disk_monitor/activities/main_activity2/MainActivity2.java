@@ -97,6 +97,12 @@ public class MainActivity2 extends BasicActivity {
         MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
+    @Override
+    public boolean onSupportNavigateUp() {
+        mFragmentManager.popBackStack();
+        return true;
+    }
+
 
     // Просмотр элемента
     @Subscribe
