@@ -27,7 +27,9 @@ import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
+import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -36,7 +38,9 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalData
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -62,6 +66,7 @@ public class MainActivity2 extends BasicActivity {
     private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
     private CommentRecorder2 mCommentRecorder2;
     private PageTitleViewModel mPageTitleViewModel;
+    private NavigationViewModel mNavigationViewModel;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
 
 
@@ -160,6 +165,9 @@ public class MainActivity2 extends BasicActivity {
     private void prepareViewModels() {
         mPageTitleViewModel = DaggerViewModelsHelper.get(this, PageTitleViewModel.class);
         mPageTitleViewModel.getPageTitle().observe(this, this::setTitle);
+
+        mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
+        mNavigationViewModel.getNavigationDirectionEvents().observe(this, this::onNewNavigationDirection);
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
@@ -225,8 +233,8 @@ public class MainActivity2 extends BasicActivity {
         mFragmentManager.clearBackStack(null);
 
         mFragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .add(R.id.fragmentContainerView, fragment, null)
+                .setReorderingAllowed(false)
+                .replace(R.id.fragmentContainerView, fragment, null)
                 .commitNow();
     }
 
@@ -252,5 +260,19 @@ public class MainActivity2 extends BasicActivity {
         final ActionBar actionBar = getSupportActionBar();
         if (null != actionBar)
             actionBar.setDisplayHomeAsUpEnabled(fm.getBackStackEntryCount() > 0);
+    }
+
+
+    private void onNewNavigationDirection(NavigationDirection navigationDirection) {
+        switch (navigationDirection) {
+            case MAIN_SCREEN:
+                setFragment(ListFragment2.create());
+                break;
+            case EXIT:
+                finish();
+                break;
+            default:
+                EnumUtils.throwUnknownValue(navigationDirection);
+        }
     }
 }

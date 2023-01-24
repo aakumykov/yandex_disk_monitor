@@ -8,23 +8,25 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentPreparationBinding;
+import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 
 public class PreparationFragment extends Fragment implements HasCustomTitle {
 
     private static final String TAG = PreparationFragment.class.getSimpleName();
-    private PreparationViewModel mViewModel;
+    private PreparationViewModel mPreparationViewModel;
+    private NavigationViewModel mNavigationViewModel;
     private FragmentPreparationBinding mBinding;
 
     public static PreparationFragment create() {
@@ -34,11 +36,11 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        prepareViewModel();
+        prepareViewModels();
         subscribeToViewModel();
 
         if (null == savedInstanceState)
-            mViewModel.startWork();
+            mPreparationViewModel.startWork();
 
         return prepareLayout(container);
     }
@@ -55,27 +57,23 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
     }
 
 
-    private void prepareViewModel() {
-        mViewModel = new ViewModelProvider(requireActivity(), appComponent().getViewModelsFactory())
-                .get(PreparationViewModel.class);
+    private void prepareViewModels() {
+        mPreparationViewModel = DaggerViewModelsHelper.get(requireActivity(), PreparationViewModel.class);
+        mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
     }
 
     private void subscribeToViewModel() {
-        mViewModel.getOperationStateLiveData().observe(getViewLifecycleOwner(), this::onOperationStateChanged);
-        mViewModel.getProgressMessageLiveDate().observe(getViewLifecycleOwner(), this::onProgressMessageChanged);
-        mViewModel.getErrorMessageLiveDate().observe(getViewLifecycleOwner(), this::onErrorMessageChanged);
+        mPreparationViewModel.getOperationStateLiveData().observe(getViewLifecycleOwner(), this::onOperationStateChanged);
+        mPreparationViewModel.getProgressMessageLiveDate().observe(getViewLifecycleOwner(), this::onProgressMessageChanged);
+        mPreparationViewModel.getErrorMessageLiveDate().observe(getViewLifecycleOwner(), this::onErrorMessageChanged);
     }
 
     private View prepareLayout(@Nullable ViewGroup container) {
         mBinding = FragmentPreparationBinding.inflate(getLayoutInflater(), container, false);
 
-        mBinding.continueButton.setOnClickListener(v -> {
-            ((Navigator) requireActivity()).goToMainScreen(true);
-        });
+        mBinding.continueButton.setOnClickListener(v -> navigateTo(NavigationDirection.MAIN_SCREEN));
 
-        mBinding.exitButton.setOnClickListener(v -> {
-            ((Navigator) requireActivity()).exitApp();
-        });
+        mBinding.exitButton.setOnClickListener(v -> navigateTo(NavigationDirection.EXIT));
 
         return mBinding.getRoot();
     }
@@ -182,4 +180,8 @@ public class PreparationFragment extends Fragment implements HasCustomTitle {
         return ((App) requireActivity().getApplication()).getAppComponent();
     }
 
+
+    private void navigateTo(NavigationDirection navigationDirection) {
+        mNavigationViewModel.navigateTo(navigationDirection);
+    }
 }

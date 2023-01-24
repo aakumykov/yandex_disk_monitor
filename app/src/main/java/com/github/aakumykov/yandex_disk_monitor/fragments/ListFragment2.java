@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
+import com.github.aakumykov.yandex_disk_monitor.DownloadLinkLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.PreviewLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -26,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayou
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
 import org.greenrobot.eventbus.EventBus;
@@ -57,7 +59,7 @@ public class ListFragment2 extends BasicFragment
 
     // Контроллеры фоновой загрузки частей "элементов списка"
     private PreviewLoadingController mPreviewLoadingController;
-
+    private DownloadLinkLoadingController mDownloadLinkLoadingController;
 
 
     public static ListFragment2 create() {
@@ -137,9 +139,15 @@ public class ListFragment2 extends BasicFragment
 
     private void prepareBackgroundLoadingControllers() {
         final CloudItemRepository cloudItemRepository = App.getAppComponentStatic().getCloudItemRepository();
+
         final PreviewDownloadStarter previewDownloadStarter = App.getAppComponentStatic().getPreviewDownloadingStarter();
         mPreviewLoadingController = new PreviewLoadingController(this, previewDownloadStarter, cloudItemRepository);
         mPreviewLoadingController.start();
+
+
+        final DownloadLinkLoadingStarter downloadLinkLoadingStarter = App.getAppComponentStatic().getDownloadLinkLoadingStarter();
+        mDownloadLinkLoadingController = new DownloadLinkLoadingController(this, cloudItemRepository, downloadLinkLoadingStarter);
+        mDownloadLinkLoadingController.start();
     }
 
 

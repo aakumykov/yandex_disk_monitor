@@ -24,6 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
@@ -48,9 +49,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
+
     private FragmentImageViewBinding mBinding;
     private ImageViewViewModel mImageViewViewModel;
     private PageTitleViewModel mPageTitleViewModel;
+
     private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
 
@@ -153,9 +156,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         showToast(textMessage.getText(requireContext()));
     }
 
-    private void onImageStateChanged(AbstractState imageState) {
+    private void onImageStateChanged(AbstractState abstractState) {
 
-        switch (imageState.getOpState()) {
+        final OpState imageState = abstractState.getOpState();
+
+        switch (imageState) {
             case IDLE:
                 hideImageError();
 
@@ -176,18 +181,18 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 hideImageProgressBar();
                 hideImageError();
 
-                showImage((SuccessImageState) imageState);
-                setPageTitle((SuccessImageState) imageState);
+                showImage((SuccessImageState) abstractState);
+                setPageTitle((SuccessImageState) abstractState);
                 break;
 
             case ERROR:
                 hideImageProgressBar();
 
-                showImageError((ErrorImageState) imageState);
+                showImageError((ErrorImageState) abstractState);
                 break;
 
             default:
-                EnumUtils.throwUnknownValue(imageState.getOpState());
+                EnumUtils.throwUnknownValue(abstractState);
         }
     }
 
