@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
-import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -49,8 +48,6 @@ public class ListFragment2 extends BasicFragment
 
     // Делегаты View
     private DisplayFreezeController mDisplayFreezeController;
-    // TODO: отключить
-    private InteractionsDisplayController mInteractionsDisplayController;
 
     // EventBus
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
@@ -127,7 +124,6 @@ public class ListFragment2 extends BasicFragment
     }
 
     private void prepareViewControllers() {
-        mInteractionsDisplayController = new InteractionsDisplayController(mBinding);
         mDisplayFreezeController = new DisplayFreezeController(mBinding, mStoppableGridLayoutManager);
     }
 
@@ -140,26 +136,21 @@ public class ListFragment2 extends BasicFragment
     // LongClickUpDownTouchListener.Callbacks
     @Override
     public void onTouchedDown(CloudItem cloudItem) {
-        mInteractionsDisplayController.showDown();
         mEventBus.post(new ItemInputEvent.TouchDown(cloudItem));
     }
 
     @Override
     public void onTouchedUp(CloudItem cloudItem) {
-        mInteractionsDisplayController.showUp();
-//        mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
         mEventBus.post(new ItemInputEvent.TouchUp(cloudItem));
     }
 
     @Override
     public void onTouchClicked(CloudItem cloudItem) {
-        mInteractionsDisplayController.showClick();
         mEventBus.post(new ItemInputEvent.Click(cloudItem));
     }
 
     @Override
     public void onTouchLongClicked(CloudItem cloudItem) {
-        mInteractionsDisplayController.showLongClick();
         mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
     }
 }
