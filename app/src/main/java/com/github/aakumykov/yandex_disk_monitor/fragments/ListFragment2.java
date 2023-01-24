@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
+import com.github.aakumykov.yandex_disk_monitor.PreviewLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
@@ -22,8 +23,10 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -52,6 +55,10 @@ public class ListFragment2 extends BasicFragment
     // EventBus
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
+    // Контроллеры фоновой загрузки частей "элементов списка"
+    private PreviewLoadingController mPreviewLoadingController;
+
+
 
     public static ListFragment2 create() {
         return new ListFragment2();
@@ -66,6 +73,7 @@ public class ListFragment2 extends BasicFragment
         prepareViewModels();
         prepareRecyclerView();
         prepareViewControllers();
+        prepareBackgroundLoadingControllers();
 
         return mBinding.getRoot();
     }
@@ -125,6 +133,13 @@ public class ListFragment2 extends BasicFragment
 
     private void prepareViewControllers() {
         mDisplayFreezeController = new DisplayFreezeController(mBinding, mStoppableGridLayoutManager);
+    }
+
+    private void prepareBackgroundLoadingControllers() {
+        final CloudItemRepository cloudItemRepository = App.getAppComponentStatic().getCloudItemRepository();
+        final PreviewDownloadStarter previewDownloadStarter = App.getAppComponentStatic().getPreviewDownloadingStarter();
+        mPreviewLoadingController = new PreviewLoadingController(this, previewDownloadStarter, cloudItemRepository);
+        mPreviewLoadingController.start();
     }
 
 
