@@ -5,6 +5,7 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -163,8 +164,8 @@ public class MainActivity2 extends BasicActivity {
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
-                if (f instanceof HasCustomTitle)
-                    setTitle(((HasCustomTitle) f).getTitle());
+                updatePageTitle(f);
+                updateHomeButton(fm);
             }
         };
 
@@ -235,4 +236,15 @@ public class MainActivity2 extends BasicActivity {
                 .commit();
     }
 
+
+    private void updatePageTitle(Fragment fragment) {
+        if (fragment instanceof HasCustomTitle)
+            setTitle(((HasCustomTitle) fragment).getTitle());
+    }
+
+    private void updateHomeButton(FragmentManager fm) {
+        final ActionBar actionBar = getSupportActionBar();
+        if (null != actionBar)
+            actionBar.setDisplayHomeAsUpEnabled(fm.getBackStackEntryCount() > 0);
+    }
 }
