@@ -173,7 +173,13 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
 
     @Subscribe(sticky = true)
     public void onRecordingStopRequested(ItemAction.StopRecordingComment event) {
-        mCommentRecorder2.stopRecording();
+        try {
+            mCommentRecorder2.stopRecording();
+        }
+        catch (CommentRecorder2.CommentRecorderException e) {
+            showToast(ExceptionUtils.getErrorMessage(e));
+            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+        }
     }
 
 

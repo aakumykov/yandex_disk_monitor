@@ -69,9 +69,10 @@ public class CommentRecorder2 {
         }
     }
 
-    public void stopRecording() {
+    public void stopRecording() throws CommentRecorderException {
+
         if (!mAudioRecorder.isRecordingNow())
-            return;
+            throw new CommentRecorderException("Not recording");
 
         mAudioRecorder.stopRecording();
 
