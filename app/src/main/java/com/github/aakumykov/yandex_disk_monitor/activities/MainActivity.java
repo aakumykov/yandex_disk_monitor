@@ -284,7 +284,7 @@ public class MainActivity
                     R.id.actionAuthorization,
                     R.drawable.ic_login,
                     R.string.MENU_ITEM_login,
-                    this::login);
+                    this::  login);
     }
 
 

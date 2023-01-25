@@ -1,7 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.activities.main_activity2;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
@@ -32,18 +37,22 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -62,12 +71,17 @@ public class MainActivity2 extends BasicActivity {
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecorderViewController mRecorderViewController;
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
-    // ItemEventsDispatcher нужно просто создать.
-    private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
     private CommentRecorder2 mCommentRecorder2;
     private PageTitleViewModel mPageTitleViewModel;
     private NavigationViewModel mNavigationViewModel;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
+    @Nullable private Fragment mCurrentFragment;
+
+    private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
+
+    // ItemEventsDispatcher нужно просто создать.
+    private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
+    private YandexAuthHelper mYandexAuthHelper;
 
 
     @Override
@@ -78,7 +92,7 @@ public class MainActivity2 extends BasicActivity {
         prepareViewModels();
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
-
+        prepareYandexAuthHelper();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -107,6 +121,26 @@ public class MainActivity2 extends BasicActivity {
         mFragmentManager.popBackStack();
         return true;
     }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        updateMenu();
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+
+        final int itemId = item.getItemId();
+
+        if (R.id.actionAppProperties == itemId) {
+            openAppProperties();
+            return true;
+        }
+        else
+            return super.onOptionsItemSelected(item);
+    }
+
 
 
     // Просмотр элемента
@@ -178,7 +212,9 @@ public class MainActivity2 extends BasicActivity {
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
+                mCurrentFragment = f;
                 updatePageTitle(f);
+                updateMenu();
                 updateHomeButton(fm);
             }
         };
@@ -277,4 +313,77 @@ public class MainActivity2 extends BasicActivity {
                 EnumUtils.throwUnknownValue(navigationDirection);
         }
     }
+
+
+    private void prepareYandexAuthHelper() {
+
+        mYandexAuthHelper = new YandexAuthHelper(
+                this,
+                R.id.yandex_login_request_code,
+                new YandexAuthHelper.Callbacks() {
+                    @Override
+                    public void onYandexAuthSuccess(@NonNull String authToken) {
+                        mAppPreferences.setYandexAuthToken(authToken);
+                    }
+
+                    @Override
+                    public void onYandexAuthFailed(@NonNull String errorMsg) {
+                        showToast(getString(R.string.auth_error, errorMsg));
+                    }
+                }
+        );
+    }
+
+
+    private void updateMenu() {
+        generateMenu();
+        updateIndividualMenuItems();
+    }
+
+    private void generateMenu() {
+        final Menu menu = mBinding.toolbar.getMenu();
+        menu.clear();
+
+        getMenuInflater().inflate(R.menu.app_properties, menu);
+
+        if (mCurrentFragment instanceof HasCustomActions) {
+            final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
+            MenuHelper.generateMenu(this, menu, customActions, false);
+        }
+    }
+
+    private void updateIndividualMenuItems() {
+
+        final Menu menu = mBinding.toolbar.getMenu();
+
+        if (mAppPreferences.hasYandexAuthToken())
+            MenuHelper.updateItem(menu,
+                    R.id.actionAuthorization,
+                    R.drawable.ic_logout,
+                    R.string.MENU_ITEM_logout,
+                    this::logout);
+        else
+            MenuHelper.updateItem(menu,
+                    R.id.actionAuthorization,
+                    R.drawable.ic_login,
+                    R.string.MENU_ITEM_login,
+                    this::login);
+    }
+
+
+    private void login() {
+        mYandexAuthHelper.beginAuthorization();
+    }
+
+    private void logout() {
+        mAppPreferences.clearYandexAuthToken();
+    }
+
+
+    private void openAppProperties() {
+        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.setData(Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
+    }
+
 }
