@@ -14,15 +14,22 @@ public class TempFileCreator2 {
     public TempFileCreator2(File tempDir, FileNameGenerator fileNameGenerator) {
         mTempDir = tempDir;
         mTempFileNameGenerator = fileNameGenerator;
-
-        mTempDir.mkdirs();
     }
 
     public File createTempFileFor(CloudItem cloudItem) throws IOException {
+
+        prepareDirs();
+
         final File file = new File(mTempDir, mTempFileNameGenerator.fileNameFor(cloudItem));
         if (file.createNewFile())
             return file;
         else
             throw new IOException("Не удалось создать файл '"+file.getAbsolutePath()+"'");
+    }
+
+    private void prepareDirs() throws IOException {
+        if (!mTempDir.exists())
+            if (!mTempDir.mkdirs())
+                throw new IOException("Ошибка создания каталога '"+mTempDir.getAbsolutePath()+"'");
     }
 }

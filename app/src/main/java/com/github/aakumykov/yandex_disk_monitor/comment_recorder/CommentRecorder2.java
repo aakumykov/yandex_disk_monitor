@@ -8,7 +8,6 @@ import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -16,6 +15,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
+import java.io.IOException;
 
 public class CommentRecorder2 {
 
@@ -78,7 +78,7 @@ public class CommentRecorder2 {
 
             mEventBus.postSticky(new RecordingEvent.Stopped(mCloudItem));
         }
-        catch (SoundDataSource2.SoundDataSourceException e) {
+        catch (IOException e) {
             mEventBus.post(new RecordingEvent.Error(mCloudItem, e));
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
         }
