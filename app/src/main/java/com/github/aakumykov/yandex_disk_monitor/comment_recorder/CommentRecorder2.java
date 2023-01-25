@@ -46,9 +46,13 @@ public class CommentRecorder2 {
         mEventBus = eventBus;
     }
 
-    public void startRecording(CloudItem cloudItem) {
+    public void startRecording(CloudItem cloudItem) throws CommentRecorderException {
+
+        if (SoundFileState.UPLOADING_NOW.equals(cloudItem.getSoundFileState()))
+            throw new CommentRecorderException("Audio is uploaded now");
+
         if (mAudioRecorder.isRecordingNow())
-            return;
+            throw new CommentRecorderException("Already recording");
 
         resetState();
 
@@ -87,5 +91,11 @@ public class CommentRecorder2 {
     private void resetState() {
         mCloudItem = null;
         mTempRecordingFile = null;
+    }
+
+    public static class CommentRecorderException extends Exception {
+        public CommentRecorderException(String message) {
+            super(message);
+        }
     }
 }

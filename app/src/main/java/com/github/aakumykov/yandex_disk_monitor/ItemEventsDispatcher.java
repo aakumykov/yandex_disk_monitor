@@ -1,14 +1,20 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
 public class ItemEventsDispatcher {
 
+    private final AppPreferences mAppPreferences;
     private final EventBus mEventBus;
 
-    public ItemEventsDispatcher(EventBus eventBus) {
+
+    public ItemEventsDispatcher(AppPreferences appPreferences, EventBus eventBus) {
+        mAppPreferences = appPreferences;
         mEventBus = eventBus;
+
         mEventBus.register(this);
     }
 
@@ -21,7 +27,8 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemLongClickEvent(ItemInputEvent.LongClick event) {
-        sendEvent(new ItemAction.StartRecordingComment(event.cloudItem));
+        if (mAppPreferences.hasYandexAuthToken())
+            sendEvent(new ItemAction.StartRecordingComment(event.cloudItem));
     }
 
 

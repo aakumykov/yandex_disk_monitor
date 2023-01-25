@@ -103,7 +103,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
                         R.id.actionAuthorization,
                         R.drawable.ic_login,
                         R.string.MENU_ITEM_login,
-                        false,
+                        true,
                         () -> {}
                 )
         };

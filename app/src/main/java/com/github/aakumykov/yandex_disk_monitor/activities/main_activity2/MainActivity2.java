@@ -2,8 +2,10 @@ package com.github.aakumykov.yandex_disk_monitor.activities.main_activity2;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -12,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
@@ -34,7 +37,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -63,7 +65,7 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity2 extends BasicActivity {
+public class MainActivity2 extends BasicActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String TAG = MainActivity2.class.getSimpleName();
     private ActivityMain2Binding mBinding;
@@ -102,12 +104,25 @@ public class MainActivity2 extends BasicActivity {
     protected void onStart() {
         super.onStart();
         mEventBus.register(this);
+        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         mEventBus.unregister(this);
+        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        mYandexAuthHelper.processAuthResult(requestCode, resultCode, data);
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        updateMenu();
     }
 
     @Override
@@ -161,11 +176,6 @@ public class MainActivity2 extends BasicActivity {
         mCommentRecorder2.stopRecording();
     }
 
-
-    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
-    void startRecordingAudio(CloudItem cloudItem) {
-        mCommentRecorder2.startRecording(cloudItem);
-    }
 
 
     // Начало и прекращение записи
@@ -302,7 +312,7 @@ public class MainActivity2 extends BasicActivity {
     private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
-                setFragment(ListFragment2.create());
+                setFragment(TabbedFragment2.create());
                 break;
 
             case EXIT:
@@ -384,6 +394,18 @@ public class MainActivity2 extends BasicActivity {
         Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + getPackageName()));
         startActivity(intent);
+    }
+
+
+    @NeedsPermission(Manifest.permission.RECORD_AUDIO)
+    void startRecordingAudio(CloudItem cloudItem) {
+        try {
+            mCommentRecorder2.startRecording(cloudItem);
+        }
+        catch (CommentRecorder2.CommentRecorderException e) {
+            showToast(ExceptionUtils.getErrorMessage(e));
+            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+        }
     }
 
 }
