@@ -10,7 +10,7 @@ public class NavigationViewModel extends ViewModel {
 
     private final SingleLiveEvent<NavigationDirection> mNavigationDirectionSingleLiveEvent = new SingleLiveEvent<>();
 
-    public LiveData<NavigationDirection> getNavigationDirectionEvents() {
+    public LiveData<NavigationDirection> getNavigationEvents() {
         return mNavigationDirectionSingleLiveEvent;
     }
 

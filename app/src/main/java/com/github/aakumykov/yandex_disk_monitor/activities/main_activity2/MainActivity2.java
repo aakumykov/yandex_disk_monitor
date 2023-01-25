@@ -167,7 +167,7 @@ public class MainActivity2 extends BasicActivity {
         mPageTitleViewModel.getPageTitle().observe(this, this::setTitle);
 
         mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
-        mNavigationViewModel.getNavigationDirectionEvents().observe(this, this::onNewNavigationDirection);
+        mNavigationViewModel.getNavigationEvents().observe(this, this::onNewNavigationEvent);
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
@@ -263,14 +263,16 @@ public class MainActivity2 extends BasicActivity {
     }
 
 
-    private void onNewNavigationDirection(NavigationDirection navigationDirection) {
+    private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
                 setFragment(ListFragment2.create());
                 break;
+
             case EXIT:
-                finish();
+                finishAndRemoveTask();
                 break;
+
             default:
                 EnumUtils.throwUnknownValue(navigationDirection);
         }

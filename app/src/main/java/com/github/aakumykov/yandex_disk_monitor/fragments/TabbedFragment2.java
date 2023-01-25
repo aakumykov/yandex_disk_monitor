@@ -17,7 +17,10 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -25,7 +28,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
+public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
     private FragmentTabbedBinding mBinding;
     private TabLayoutMediator mTabLayoutMediator;
@@ -83,6 +86,27 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle {
     @Override
     public String getTitle() {
         return getString(R.string.app_name);
+    }
+
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.id.actionPreferences,
+                        R.drawable.ic_preferences,
+                        R.string.MENU_ITEM_preferences,
+                        false,
+                        () -> ((Navigator) requireActivity()).goToPreferences()
+                ),
+                new CustomMenuAction(
+                        R.id.actionAuthorization,
+                        R.drawable.ic_login,
+                        R.string.MENU_ITEM_login,
+                        false,
+                        () -> {}
+                )
+        };
     }
 
 

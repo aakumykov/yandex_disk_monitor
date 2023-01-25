@@ -29,6 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
+import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
@@ -38,8 +39,11 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
@@ -64,6 +68,7 @@ public class MainActivity
     private ItemClicksViewModel mItemClicksViewModel;
     private AppPreferences mAppPreferences;
     private RecorderViewModel mRecorderViewModel;
+    private NavigationViewModel mNavigationViewModel;
     private SoundUploadingStarter mSoundUploadingStarter;
     private YandexAuthHelper mYandexAuthHelper;
 
@@ -119,6 +124,24 @@ public class MainActivity
         final ViewModelsFactory viewModelsFactory = ((App) getApplication()).getAppComponent().getViewModelsFactory();
         mRecorderViewModel = new ViewModelProvider(this, viewModelsFactory).get(RecorderViewModel.class);
         mRecorderViewModel.getRecorderIsActiveLiveData().observe(this, this::onRecorderIsActiveChanged);
+
+        mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
+        mNavigationViewModel.getNavigationEvents().observe(this, this::onNewNavigationEvent);
+    }
+
+    private void onNewNavigationEvent(NavigationDirection navigationDirection) {
+        switch (navigationDirection) {
+            case MAIN_SCREEN:
+                setFragment(TabbedFragment.create());
+                break;
+
+            case EXIT:
+                finishAndRemoveTask();
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(navigationDirection);
+        }
     }
 
     private void onRecorderIsActiveChanged(Boolean isActive) {
@@ -182,7 +205,7 @@ public class MainActivity
                 showToast("Вы разавторизованы в Яндекс");*/
         }
         else {
-            Log.e(TAG, "Неизвестный параметр настроек '" + key + "'");
+            Log.w(TAG, "Неизвестный параметр настроек '" + key + "'");
         }
     }
 
