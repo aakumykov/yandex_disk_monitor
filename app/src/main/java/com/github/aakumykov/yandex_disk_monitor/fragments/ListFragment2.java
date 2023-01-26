@@ -86,6 +86,7 @@ public class ListFragment2 extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
+        mInteractionsDisplayController.attach(mBinding, mEventBus);
         mDisplayFreezeController.attach(mBinding, mStoppableGridLayoutManager);
         mEventBus.register(this);
     }
@@ -93,6 +94,7 @@ public class ListFragment2 extends BasicFragment
     @Override
     public void onStop() {
         super.onStop();
+        mInteractionsDisplayController.detach();
         mDisplayFreezeController.detach();
         mEventBus.unregister(this);
     }
@@ -140,7 +142,7 @@ public class ListFragment2 extends BasicFragment
 
     private void prepareViewControllers() {
         mDisplayFreezeController = new DisplayFreezeController();
-        mInteractionsDisplayController = new InteractionsDisplayController(getLifecycle(), mBinding, mEventBus);
+        mInteractionsDisplayController = new InteractionsDisplayController();
     }
 
     private void prepareBackgroundLoadingControllers() {

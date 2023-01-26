@@ -2,10 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_
 
 import android.view.View;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.DefaultLifecycleObserver;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleOwner;
+import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
@@ -13,48 +10,10 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class InteractionsDisplayController implements DefaultLifecycleObserver {
+public class InteractionsDisplayController {
 
-    private final FragmentList2Binding mBinding;
-    private final EventBus mEventBus;
-
-    public InteractionsDisplayController(Lifecycle lifecycle,
-                                         FragmentList2Binding binding,
-                                         EventBus eventBus) {
-        mBinding = binding;
-        mEventBus = eventBus;
-
-        lifecycle.addObserver(this);
-    }
-
-
-    /*public void onItemTouchEvent(ItemTouchEvent itemTouchEvent) {
-        switch (itemTouchEvent.mode) {
-            case TOUCH_DOWN:
-                showDown();
-                break;
-            case TOUCH_MOVE:
-                showMove();
-                break;
-            case TOUCH_UP:
-                showUp();
-                break;
-            default:
-                EnumUtils.throwUnknownValue(itemTouchEvent.mode);
-        }
-    }*/
-
-
-    @Override
-    public void onStart(@NonNull LifecycleOwner owner) {
-        mEventBus.register(this);
-    }
-
-    @Override
-    public void onStop(@NonNull LifecycleOwner owner) {
-        mEventBus.unregister(this);
-    }
-
+    @Nullable private FragmentList2Binding mBinding;
+    @Nullable private EventBus mEventBus;
 
 
     @Subscribe
@@ -82,14 +41,15 @@ public class InteractionsDisplayController implements DefaultLifecycleObserver {
         showView(mBinding.longClickView);
     }
 
-    public void resetIndicators() {
+
+
+    private void resetIndicators() {
         hideView(mBinding.downView);
         hideView(mBinding.upView);
         hideView(mBinding.moveView);
         hideView(mBinding.clickView);
         hideView(mBinding.longClickView);
     }
-
 
 
     private void showView(View view) {
@@ -101,11 +61,18 @@ public class InteractionsDisplayController implements DefaultLifecycleObserver {
     }
 
 
-    public void registerToEventBus() {
+    public void attach(FragmentList2Binding binding, EventBus eventBus) {
+        mBinding = binding;
+        mEventBus = eventBus;
+
         mEventBus.register(this);
     }
 
-    public void registerFromEventBus() {
-        mEventBus.unregister(this);
+    public void detach() {
+        if (null != mEventBus)
+            mEventBus.unregister(this);
+
+        mBinding = null;
+        mEventBus = null;
     }
 }
