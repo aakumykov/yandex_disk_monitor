@@ -1,16 +1,25 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import androidx.annotation.Nullable;
+
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 
 public class DisplayFreezeController {
 
-    private final ScrollStoppableLayoutManager mScrollStoppableLayoutManager;
-    private final FragmentList2Binding mBinding;
+    @Nullable private ScrollStoppableLayoutManager mScrollStoppableLayoutManager;
+    @Nullable private FragmentList2Binding mBinding;
 
-    public DisplayFreezeController(FragmentList2Binding binding, ScrollStoppableLayoutManager scrollStoppableLayoutManager) {
-        mScrollStoppableLayoutManager = scrollStoppableLayoutManager;
+
+    public void attach(FragmentList2Binding binding, StoppableGridLayoutManager stoppableGridLayoutManager) {
         mBinding = binding;
+        mScrollStoppableLayoutManager = stoppableGridLayoutManager;
+    }
+
+    public void detach() {
+        mBinding = null;
+        mScrollStoppableLayoutManager = null;
     }
 
 
@@ -26,20 +35,26 @@ public class DisplayFreezeController {
 
 
     private void disableRecyclerView() {
-        mScrollStoppableLayoutManager.disableScroll();
+        if (null != mScrollStoppableLayoutManager)
+            mScrollStoppableLayoutManager.disableScroll();
     }
 
     private void enableRecyclerView() {
-        mScrollStoppableLayoutManager.enableScroll();
+        if (null != mScrollStoppableLayoutManager)
+            mScrollStoppableLayoutManager.enableScroll();
     }
 
 
     private void disableSwipeRefresh() {
-        mBinding.swipeRefreshLayout.setEnabled(false);
-        mBinding.swipeRefreshLayout.setRefreshing(false);
+        if (null != mBinding) {
+            mBinding.swipeRefreshLayout.setEnabled(false);
+            mBinding.swipeRefreshLayout.setRefreshing(false);
+        }
     }
 
     private void enableSwipeRefresh() {
-        mBinding.swipeRefreshLayout.setEnabled(true);
+        if (null != mBinding)
+            mBinding.swipeRefreshLayout.setEnabled(true);
     }
+
 }
