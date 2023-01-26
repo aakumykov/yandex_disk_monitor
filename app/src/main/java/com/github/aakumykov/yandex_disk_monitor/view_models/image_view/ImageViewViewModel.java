@@ -91,12 +91,12 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        processImageState(cloudItem);
+        processImageStateOfItem(cloudItem);
         processSoundFileState(cloudItem);
     }
 
 
-    private void processImageState(CloudItem cloudItem) {
+    private void processImageStateOfItem(CloudItem cloudItem) {
 
         final OpState imageState = cloudItem.getImageState();
 
@@ -115,14 +115,14 @@ public class ImageViewViewModel extends ViewModel {
                 setImageState(new ErrorImageState(cloudItem.getImageError()));
                 break;
             case IDLE:
-                processDownloadLinkState(cloudItem);
+                processDownloadLinkStateOfItem(cloudItem);
                 break;
             default:
                 EnumUtils.throwUnknownValue(imageState);
         }
     }
 
-    private void processDownloadLinkState(CloudItem cloudItem) {
+    private void processDownloadLinkStateOfItem(CloudItem cloudItem) {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         switch (downloadLinkState) {
             case IDLE:
