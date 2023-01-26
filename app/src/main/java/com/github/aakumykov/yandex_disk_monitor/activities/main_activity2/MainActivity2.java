@@ -37,6 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.EmptyFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -98,6 +99,8 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
+
+        loadInitialFragment(savedInstanceState);
     }
 
     @Override
@@ -230,13 +233,6 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
-
-        if (null == savedInstanceState) {
-            if (!App.preferences().getPreparationIsDone())
-                setFragment(PreparationFragment.create());
-            else
-                setFragment(TabbedFragment2.create());
-        }
     }
 
     private void prepareCommentRecorder() {
@@ -257,6 +253,16 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
 
         mCommentRecorder2 = new CommentRecorder2(audioRecorder, soundLocalDataSource2, soundStateChanger,
                 tempFileCreator2, soundUploadingStarter, mEventBus);
+    }
+
+
+    private void loadInitialFragment(@Nullable Bundle savedInstanceState) {
+        if (null == savedInstanceState) {
+            if (!App.preferences().getPreparationIsDone())
+                setFragment(PreparationFragment.create());
+            else
+                setFragment(ListFragment2.create());
+        }
     }
 
 
