@@ -64,13 +64,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
-        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
-
-        mHumorActionGenerator = new HumorActionGenerator(requireContext());
-
+        prepareLayout(inflater, container);
         prepareViewModels();
+        prepareHumorActionsGenerator();
 
         if (null == savedInstanceState) {
             startLoadingItem();
@@ -116,12 +112,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void startLoadingItem() {
-        Bundle arguments = getArguments();
+        final Bundle arguments = getArguments();
 
         if (null == arguments)
             throw new IllegalArgumentException("Fragment arguments is null");
 
-        String itemId = arguments.getString(ITEM_ID);
+        final String itemId = arguments.getString(ITEM_ID);
         if (null == itemId) {
             showToast(R.string.error_there_is_no_item_id);
             return;
@@ -132,6 +128,16 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void startPlayerService() {
         requireContext().startService(PlayerService.getIntent(requireContext()));
+    }
+
+    private void prepareLayout(LayoutInflater inflater, ViewGroup container) {
+        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+    }
+
+    private void prepareHumorActionsGenerator() {
+        mHumorActionGenerator = new HumorActionGenerator(requireContext());
     }
 
     private void prepareViewModels() {
