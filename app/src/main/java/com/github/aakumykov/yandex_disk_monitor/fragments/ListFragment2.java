@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -103,6 +104,8 @@ public class ListFragment2 extends BasicFragment
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
+        mRecyclerView = null;
+        mListAdapter = null;
     }
 
     @Override
@@ -136,8 +139,9 @@ public class ListFragment2 extends BasicFragment
         mRecyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         mRecyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
 
-        mStoppableGridLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
-        mRecyclerView.setLayoutManager(mStoppableGridLayoutManager);
+//        mStoppableGridLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
+//        mRecyclerView.setLayoutManager(mStoppableGridLayoutManager);
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
     }
 
     private void prepareViewControllers() {
