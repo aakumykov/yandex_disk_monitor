@@ -34,10 +34,11 @@ public class ImageDownloadingWorker extends Worker {
     public ImageDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
 
-        final File imageFilesDir = new File(context.getCacheDir(), DirsConfig.IMAGES_DIR_NAME);
-
         mCloudItemRepository = CloudItemRepository.getInstance(context);
+
+        final File imageFilesDir = new File(context.getCacheDir(), DirsConfig.IMAGES_DIR_NAME);
         mImageFileRepository = new ImageFileRepository(imageFilesDir);
+
         mOkHttpDownloadingHelper = new OkHttpDownloadingHelper();
     }
 
