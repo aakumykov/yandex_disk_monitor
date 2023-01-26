@@ -183,8 +183,7 @@ public class CloudItemRepository {
     }
 
     public void markAsImageLoadingSuccess(String cloudItemName, File file) {
-        debugLog("markAsImageLoadingSuccess(), cloudItemName: "+cloudItemName+", file: "+file.getAbsolutePath());
-        mItemsDAO.markAsImageLoadingSuccess2(cloudItemName, file.getAbsolutePath());
+        mItemsDAO.markAsImageLoadingSuccess(cloudItemName, file.getAbsolutePath());
     }
 
     public void markAsImageLoadingError(CloudItem cloudItem, String errorMessage) {

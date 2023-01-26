@@ -130,16 +130,11 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET image_state = :opState WHERE name = :cloudItemName")
     protected abstract void setImageState(String cloudItemName, OpState opState);
 
-    @Transaction @Update
+    @Transaction
     public void markAsImageLoadingSuccess(String cloudItemName, String imageFilePath) {
         setImageState(cloudItemName, OpState.SUCCESS);
         setImageFilePath(cloudItemName, imageFilePath);
     }
-
-    @Query("UPDATE cloud_items " +
-            "SET image_state = 'SUCCESS', image_file_path = :imageFilePath " +
-            "WHERE name = :cloudItemName")
-    public abstract void markAsImageLoadingSuccess2(String cloudItemName, String imageFilePath);
 
     @Query("UPDATE cloud_items SET image_file_path = :imageFilePath WHERE name = :cloudItemName")
     protected abstract void setImageFilePath(String cloudItemName, String imageFilePath);
