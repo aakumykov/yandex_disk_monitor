@@ -72,15 +72,23 @@ public class ImageViewViewModel extends ViewModel {
     public void reloadImage() {
         CloudItem cloudItem = mCloudItemLiveData.getValue();
 
+        // FIXME: обрабатывать эту ситуацию
         if (null == cloudItem) {
-            Log.e(TAG, "Cloid item is null");
+            Log.e(TAG, "Cloud item is null");
             return;
         }
 
-        if (cloudItem.hasDownloadLink())
-            startLoadingImage(cloudItem);
-        else
-            startGettingDownloadLink(cloudItem);
+        resetImageState(cloudItem);
+
+//        if (cloudItem.hasDownloadLink())
+//            startLoadingImage(cloudItem);
+//        else
+//            startGettingDownloadLink(cloudItem);
+    }
+
+    private void resetImageState(@NonNull CloudItem cloudItem) {
+        mCurrentImageState = OpState.IDLE;
+        mCloudItemRepository.resetItemState(cloudItem);
     }
 
 
@@ -123,7 +131,9 @@ public class ImageViewViewModel extends ViewModel {
     }
 
     private void processDownloadLinkStateOfItem(CloudItem cloudItem) {
+
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+
         switch (downloadLinkState) {
             case IDLE:
                 startGettingDownloadLink(cloudItem);
