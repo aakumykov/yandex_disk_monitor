@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -23,6 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
 public class ImageViewViewModel extends ViewModel {
@@ -32,6 +34,7 @@ public class ImageViewViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
@@ -47,11 +50,13 @@ public class ImageViewViewModel extends ViewModel {
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              SoundCheckerStarter soundCheckerStarter,
                               SoundDownloadingStarter soundDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mSoundCheckerStarter = soundCheckerStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
     }
 
@@ -73,7 +78,7 @@ public class ImageViewViewModel extends ViewModel {
         CloudItem cloudItem = mCloudItemLiveData.getValue();
 
         if (null == cloudItem) {
-            Log.e(TAG, "Cloid item is null");
+            Log.e(TAG, "Cloud item is null");
             return;
         }
 
@@ -142,6 +147,20 @@ public class ImageViewViewModel extends ViewModel {
         }
     }
 
+    private void processSoundFileState(CloudItem cloudItem) {
+
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+
+        switch (soundFileState) {
+            case UNKNOWN:
+                checkSoundExistsRemotely(cloudItem);
+                break;
+            default:
+                setSoundFileState(soundFileState);
+        }
+    }
+
+
     private void startLoadingImage(CloudItem cloudItem) {
         mImageDownloadingStarter.loadImageFor(cloudItem);
     }
@@ -150,9 +169,8 @@ public class ImageViewViewModel extends ViewModel {
         mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
     }
 
-
-    private void processSoundFileState(CloudItem cloudItem) {
-        setSoundFileState(cloudItem.getSoundFileState());
+    private void checkSoundExistsRemotely(CloudItem cloudItem) {
+        mSoundCheckerStarter.checkSoundExists(new SoundFileInfo(cloudItem));
     }
 
 
