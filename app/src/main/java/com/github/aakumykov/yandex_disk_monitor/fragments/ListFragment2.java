@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
@@ -46,7 +45,6 @@ public class ListFragment2 extends BasicFragment
     private FragmentList2Binding mBinding;
 
     // Компоненты RecyclerView
-    private RecyclerView mRecyclerView;
     private ListAdapter2 mListAdapter;
     private StoppableGridLayoutManager mStoppableGridLayoutManager;
 
@@ -73,8 +71,8 @@ public class ListFragment2 extends BasicFragment
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
         mBinding = FragmentList2Binding.inflate(inflater, container, false);
-        mRecyclerView = mBinding.recyclerView;
 
         prepareViewModels();
         prepareRecyclerView();
@@ -104,7 +102,8 @@ public class ListFragment2 extends BasicFragment
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
-        mRecyclerView = null;
+//        mRecyclerView = null;
+
         mListAdapter = null;
     }
 
@@ -134,14 +133,14 @@ public class ListFragment2 extends BasicFragment
     private void prepareRecyclerView() {
 
         mListAdapter = new ListAdapter2(requireContext(), this);
-        mRecyclerView.setAdapter(mListAdapter);
+        mBinding.recyclerView.setAdapter(mListAdapter);
 
-        mRecyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
-        mRecyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
+        mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
+        mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
 
 //        mStoppableGridLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
 //        mRecyclerView.setLayoutManager(mStoppableGridLayoutManager);
-        mRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        mBinding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
     }
 
     private void prepareViewControllers() {
