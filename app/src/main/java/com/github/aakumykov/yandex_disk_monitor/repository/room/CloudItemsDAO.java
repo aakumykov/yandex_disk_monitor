@@ -283,4 +283,16 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT * FROM cloud_items WHERE id = :itemId")
     public abstract LiveData<CloudItem> getItemAsLiveData(String itemId);
+
+    @Transaction
+    public void resetItemState(CloudItem cloudItem) {
+
+        final String itemName = cloudItem.name;
+
+        setDownloadLink(itemName, null);
+        setDownloadLinkState(itemName, OpState.IDLE);
+
+        setImageState(itemName, OpState.IDLE);
+        setImageFilePath(itemName, null);
+    }
 }

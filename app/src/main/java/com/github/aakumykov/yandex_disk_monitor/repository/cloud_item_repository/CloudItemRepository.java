@@ -289,4 +289,8 @@ public class CloudItemRepository {
     public LiveData<CloudItem> getItemAsLiveData(String itemId) {
         return mItemsDAO.getItemAsLiveData(itemId);
     }
+
+    public void resetItemState(CloudItem cloudItem) {
+        mItemsDAO.resetItemState(cloudItem);
+    }
 }
