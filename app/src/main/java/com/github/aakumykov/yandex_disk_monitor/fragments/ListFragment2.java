@@ -101,8 +101,8 @@ public class ListFragment2 extends BasicFragment
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
-//        mRecyclerView = null;
 
+        mStoppableGridLayoutManager = null;
         mListAdapter = null;
     }
 
