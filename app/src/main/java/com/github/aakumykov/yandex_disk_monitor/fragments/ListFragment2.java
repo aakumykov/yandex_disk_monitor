@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
@@ -138,9 +137,8 @@ public class ListFragment2 extends BasicFragment
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
 
-//        mStoppableGridLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
-//        mRecyclerView.setLayoutManager(mStoppableGridLayoutManager);
-        mBinding.recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        mStoppableGridLayoutManager = new StoppableGridLayoutManager(requireContext(), 2);
+        mBinding.recyclerView.setLayoutManager(mStoppableGridLayoutManager);
     }
 
     private void prepareViewControllers() {
