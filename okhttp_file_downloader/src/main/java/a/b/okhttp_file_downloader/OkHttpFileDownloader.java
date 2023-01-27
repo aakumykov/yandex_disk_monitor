@@ -27,7 +27,7 @@ public class OkHttpFileDownloader implements AutoCloseable {
         final Response response = mOkHttpClient.newCall(request).execute();
 
         if (!response.isSuccessful())
-            throw new BadResponseException(response);
+            throw new BadResponseException(response, url);
 
         final ResponseBody responseBody = response.body();
 
