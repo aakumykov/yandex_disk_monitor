@@ -69,7 +69,7 @@ public class ImageViewViewModel extends ViewModel {
         mCloudItemLiveData.observeForever(this::onCloudItemChanged);
     }
 
-    public void reloadImage() {
+    public void reloadItem() {
         CloudItem cloudItem = mCloudItemLiveData.getValue();
 
         // FIXME: обрабатывать эту ситуацию
