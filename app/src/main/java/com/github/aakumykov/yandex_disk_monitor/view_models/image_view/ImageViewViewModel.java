@@ -63,10 +63,11 @@ public class ImageViewViewModel extends ViewModel {
 
 
     public void startWork(String itemId) {
-
         mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
-
         mCloudItemLiveData.observeForever(this::onCloudItemChanged);
+
+        // TODO: переделать на:
+//        mCloudItemRepository.getImageInfoAsLiveData(itemId)
     }
 
     public void reloadItem() {
@@ -87,8 +88,8 @@ public class ImageViewViewModel extends ViewModel {
     }
 
     private void resetImageState(@NonNull CloudItem cloudItem) {
-        mCurrentImageState = OpState.IDLE;
-        mCloudItemRepository.resetItemState(cloudItem);
+        mCurrentImageState = null;
+        mCloudItemRepository.resetImageState(cloudItem);
     }
 
 
@@ -99,8 +100,9 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
+        processDownloadLinkStateOfItem(cloudItem);
         processImageStateOfItem(cloudItem);
-        processSoundFileState(cloudItem);
+//        processSoundFileState(cloudItem);
     }
 
 
@@ -123,7 +125,8 @@ public class ImageViewViewModel extends ViewModel {
                 setImageState(new ErrorImageState(cloudItem.getImageError()));
                 break;
             case IDLE:
-                processDownloadLinkStateOfItem(cloudItem);
+//                processDownloadLinkStateOfItem(cloudItem);
+                Log.d(TAG, "processImageStateOfItem()");
                 break;
             default:
                 EnumUtils.throwUnknownValue(imageState);

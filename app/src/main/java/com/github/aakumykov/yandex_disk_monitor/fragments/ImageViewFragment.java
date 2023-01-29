@@ -28,9 +28,11 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -45,7 +47,7 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ImageViewFragment extends BasicFragment implements HasCustomTitle, ServiceConnection {
+public class ImageViewFragment extends BasicFragment implements HasCustomTitle, ServiceConnection, HasCustomActions {
 
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
@@ -558,5 +560,18 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                     cloudItem.name,
                     soundLocalDataSource.getSoundFile(cloudItem.id)
         );
+    }
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.id.actionRefresh,
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        true,
+                        () -> mImageViewViewModel.reloadItem()
+                )
+        };
     }
 }

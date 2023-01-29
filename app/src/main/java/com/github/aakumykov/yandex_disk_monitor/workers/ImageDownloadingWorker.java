@@ -62,10 +62,24 @@ public class ImageDownloadingWorker extends Worker {
             mCloudItemRepository.markAsImageLoadingSuccess(itemName, savedFile);
             return Result.success();
         }
-        catch (EmptyBodyException | IOException | BadResponseException e) {
+        catch (EmptyBodyException | IOException e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
+
             mCloudItemRepository.markAsImageLoadingError(itemName, errorMsg);
+
             Log.e(TAG, errorMsg, e);
+
+            return Result.failure(WorkerDataHelper.error(errorMsg));
+        }
+        catch (BadResponseException e) {
+            final String errorMsg = ExceptionUtils.getErrorMessage(e);
+            final String requestURL =  "Request URL: "+e.getRequestURL();
+
+            mCloudItemRepository.markAsImageLoadingError(itemName, errorMsg);
+
+            Log.e(TAG, errorMsg, e);
+            Log.e(TAG, requestURL);
+
             return Result.failure(WorkerDataHelper.error(errorMsg));
         }
     }
