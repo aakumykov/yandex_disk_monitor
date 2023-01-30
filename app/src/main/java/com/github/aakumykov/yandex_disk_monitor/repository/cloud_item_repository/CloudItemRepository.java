@@ -290,7 +290,7 @@ public class CloudItemRepository {
         return mItemsDAO.getItemAsLiveData(itemId);
     }
 
-    public void resetImageState(CloudItem cloudItem) {
-        mItemsDAO.resetImageState(cloudItem);
+    public void resetItemState(CloudItem cloudItem) {
+        mItemsDAO.resetItemState(cloudItem);
     }
 }

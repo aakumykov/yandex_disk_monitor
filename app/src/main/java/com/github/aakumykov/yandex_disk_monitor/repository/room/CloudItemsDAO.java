@@ -269,7 +269,7 @@ public abstract class CloudItemsDAO {
 
 
 
-    @Query("UPDATE cloud_items SET sound_file_state = :soundFileState WHERE id = :itemId")
+    @Query("UPDATE cloud_items SET sound_file_state = :soundFileState WHERE name = :itemId")
     protected abstract void setSoundFileState(String itemId, SoundFileState soundFileState);
 
     @Query("UPDATE cloud_items SET " +
@@ -281,18 +281,40 @@ public abstract class CloudItemsDAO {
     @Query("UPDATE cloud_items SET sound_error = null, sound_error_count = 0 WHERE id = :itemId")
     protected abstract void clearSoundError(String itemId);
 
+    @Query("UPDATE cloud_items SET preview_error = null, preview_error_count = 0 WHERE name = :itemName")
+    protected abstract void clearPreviewError(String itemName);
+
+    @Query("UPDATE cloud_items SET image_error = null, image_error_count = 0 WHERE name = :itemName")
+    protected abstract void clearImageError(String itemName);
+
+    @Query("UPDATE cloud_items SET download_link_error = null, download_link_error_count = 0 WHERE name = :itemName")
+    protected abstract void clearDownloadLinkError(String itemName);
+
+
     @Query("SELECT * FROM cloud_items WHERE id = :itemId")
     public abstract LiveData<CloudItem> getItemAsLiveData(String itemId);
 
     @Transaction
-    public void resetImageState(CloudItem cloudItem) {
+    public void resetItemState(CloudItem cloudItem) {
 
         final String itemName = cloudItem.name;
+        final String itemId = cloudItem.id;
 
         setDownloadLink(itemName, null);
         setDownloadLinkState(itemName, OpState.IDLE);
+        clearDownloadLinkError(itemName);
 
         setImageState(itemName, OpState.IDLE);
         setImageFilePath(itemName, null);
+        clearImageError(itemName);
+
+        setPreviewState(itemName, OpState.IDLE);
+        setPreviewFilePath(itemName, null);
+        clearPreviewError(itemName);
+
+        setSoundFileState(itemId, SoundFileState.UNKNOWN);
+        setSoundError(itemId, null);
+        clearSoundError(itemId);
     }
+
 }

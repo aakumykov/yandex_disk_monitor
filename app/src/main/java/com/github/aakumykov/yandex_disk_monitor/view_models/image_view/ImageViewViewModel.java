@@ -42,7 +42,7 @@ public class ImageViewViewModel extends ViewModel {
 
     // Костыль против перерисовки изображения при изменении статуса звука.
     private OpState mCurrentImageState;
-
+    private OpState mCurrentDownloadLinkState;
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
@@ -79,17 +79,13 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        resetImageState(cloudItem);
-
-//        if (cloudItem.hasDownloadLink())
-//            startLoadingImage(cloudItem);
-//        else
-//            startGettingDownloadLink(cloudItem);
+        resetItemState(cloudItem);
     }
 
-    private void resetImageState(@NonNull CloudItem cloudItem) {
+    private void resetItemState(@NonNull CloudItem cloudItem) {
         mCurrentImageState = null;
-        mCloudItemRepository.resetImageState(cloudItem);
+        mCurrentDownloadLinkState = null;
+        mCloudItemRepository.resetItemState(cloudItem);
     }
 
 
@@ -100,8 +96,8 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        processDownloadLinkStateOfItem(cloudItem);
         processImageStateOfItem(cloudItem);
+        processDownloadLinkStateOfItem(cloudItem);
 //        processSoundFileState(cloudItem);
     }
 
@@ -109,10 +105,10 @@ public class ImageViewViewModel extends ViewModel {
     private void processImageStateOfItem(CloudItem cloudItem) {
 
         final OpState imageState = cloudItem.getImageState();
-
         if (imageState.equals(mCurrentImageState))
             return;
         mCurrentImageState = imageState;
+
 
         switch (imageState) {
             case SUCCESS:
@@ -135,7 +131,16 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processDownloadLinkStateOfItem(CloudItem cloudItem) {
 
+        // Если картинка уже загружена, ссылку на скачивание не обрабатываю.
+        if (OpState.SUCCESS.equals(mCurrentImageState))
+            return;
+
+        // Игнорирую не изменившийся статус.
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        if (downloadLinkState.equals(mCurrentDownloadLinkState))
+            return;
+        mCurrentDownloadLinkState = downloadLinkState;
+
 
         switch (downloadLinkState) {
             case IDLE:
