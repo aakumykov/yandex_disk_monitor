@@ -48,7 +48,6 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
         mBinding.viewPager.setAdapter(mViewPagerAdapter);
 
         mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
-        mTabLayoutMediator.attach();
 
         return mBinding.getRoot();
     }
@@ -56,13 +55,13 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mTabLayoutMediator.detach();
         mBinding = null;
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        mTabLayoutMediator.attach();
         mEventBus.register(this);
     }
 
@@ -70,6 +69,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
     public void onStop() {
         super.onStop();
         mEventBus.unregister(this);
+        mTabLayoutMediator.detach();
     }
 
 
