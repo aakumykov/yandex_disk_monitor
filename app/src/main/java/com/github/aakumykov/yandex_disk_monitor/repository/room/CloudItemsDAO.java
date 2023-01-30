@@ -13,8 +13,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 
@@ -163,24 +161,6 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT count(*) FROM cloud_items")
     public abstract Single<Integer> getItemsCountSingle();
-
-
-    @Query("SELECT name, id, download_link, file_name, image_state, image_file_path, image_error " +
-            "FROM cloud_items " +
-            "WHERE is_dir = 0 " +
-            "AND download_link != 'null' " +
-            "AND image_state IN ('IDLE','ERROR') " +
-            "AND image_error_count < " + ErrorCountConfig.IMAGE_ERROR_LIMIT +
-            " LIMIT :limit")
-    public abstract LiveData<List<ImageInfo>> getItemsWithoutImageLiveData(int limit);
-
-    @Query("SELECT name, id, download_link_state, resource_key, resource_path " +
-            "FROM cloud_items " +
-            "WHERE is_dir = 0 " +
-            "AND download_link_state IN ('IDLE','ERROR') " +
-            "AND download_link_error_count < " + ErrorCountConfig.DOWNLOAD_LINK_ERROR_LIMIT +
-            " LIMIT :limit")
-    public abstract LiveData<List<DownloadLinkInfo>> getItemsWithoutDownloadLinkLiveData(int limit);
 
     @Query("SELECT name, id, preview_state, preview_url, preview_file_path, preview_error " +
             "FROM cloud_items " +
