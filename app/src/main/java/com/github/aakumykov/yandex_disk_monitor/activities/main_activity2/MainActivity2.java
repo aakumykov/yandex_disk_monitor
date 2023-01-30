@@ -82,8 +82,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
 
     private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
 
-    // ItemEventsDispatcher нужно просто создать.
-    private final ItemEventsDispatcher mItemEventsDispatcher = App.getAppComponentStatic().getInputEventManager();
+    private ItemEventsDispatcher mItemEventsDispatcher;
     private YandexAuthHelper mYandexAuthHelper;
 
 
@@ -91,6 +90,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        prepareItemEventsDispatcher();
         prepareLayout();
         prepareViewModels();
         prepareFragments(savedInstanceState);
@@ -106,6 +106,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     @Override
     protected void onStart() {
         super.onStart();
+        mItemEventsDispatcher.activate();
         mEventBus.register(this);
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
@@ -113,6 +114,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     @Override
     protected void onStop() {
         super.onStop();
+        mItemEventsDispatcher.deactivate();
         mEventBus.unregister(this);
         PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
     }
@@ -201,7 +203,6 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
 //        mScreenOrientationLocker.restoreOrientation();
         showToast(getString(R.string.recording_error, ExceptionUtils.getErrorMessage(event.getThrowable())));
     }
-
 
     private void prepareLayout() {
         mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
@@ -348,6 +349,10 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
                     }
                 }
         );
+    }
+
+    private void prepareItemEventsDispatcher() {
+        mItemEventsDispatcher = App.getAppComponentStatic().getInputEventsDispatcher();
     }
 
 

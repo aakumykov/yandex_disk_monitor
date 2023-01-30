@@ -53,7 +53,7 @@ public interface AppComponent {
     SoundRemoteDataSource getSoundRemoteDataSource();
     CloudItemRepository getCloudItemRepository();
     AudioRecorder getAudioRecorder();
-    ItemEventsDispatcher getInputEventManager();
+    ItemEventsDispatcher getInputEventsDispatcher();
     EventBus getEventBus();
     SoundUploadingStarter getSoundUploadingStarter();
     PreviewDownloadStarter getPreviewDownloadingStarter();
