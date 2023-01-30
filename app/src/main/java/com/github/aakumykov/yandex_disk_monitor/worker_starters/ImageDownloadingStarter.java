@@ -37,6 +37,7 @@ public class ImageDownloadingStarter {
 
 
     public void loadImageFor(@NonNull ImageInfo imageInfo) {
+
         loadImage(imageInfo.name,
                 imageInfo.downloadLink,
                 imageInfo.fileName);

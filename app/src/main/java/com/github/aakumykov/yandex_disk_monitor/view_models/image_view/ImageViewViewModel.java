@@ -16,8 +16,6 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -37,17 +35,12 @@ public class ImageViewViewModel extends ViewModel {
     private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
-    private LiveData<ImageInfo> mImageInfoLiveData;
-    private LiveData<DownloadLinkInfo> mDownloadLinkLiveData;
-
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
-
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
 
     // Костыль против перерисовки изображения при изменении статуса звука.
-    // TODO: м. стать не нужным при разделении данных
     private OpState mCurrentImageState;
 
 
@@ -65,21 +58,16 @@ public class ImageViewViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-//        mCloudItemLiveData.removeObserver(this::onCloudItemChanged);
-        mImageInfoLiveData.removeObserver(this::onImageInfoChanged);
-        mDownloadLinkLiveData.removeObserver(this::onDownloadLinkInfoChanged);
+        mCloudItemLiveData.removeObserver(this::onCloudItemChanged);
     }
 
 
     public void startWork(String itemId) {
-//        mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
-//        mCloudItemLiveData.observeForever(this::onCloudItemChanged);
+        mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
+        mCloudItemLiveData.observeForever(this::onCloudItemChanged);
 
-        mImageInfoLiveData = mCloudItemRepository.getImageInfoLiveData(itemId);
-        mImageInfoLiveData.observeForever(this::onImageInfoChanged);
-
-        mDownloadLinkLiveData = mCloudItemRepository.getDownloadLinkInfoLiveData(itemId);
-        mDownloadLinkLiveData.observeForever(this::onDownloadLinkInfoChanged);
+        // TODO: переделать на:
+//        mCloudItemRepository.getImageInfoAsLiveData(itemId)
     }
 
     public void reloadItem() {
@@ -105,45 +93,6 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
-
-    private void onImageInfoChanged(ImageInfo imageInfo) {
-        switch (imageInfo.state) {
-            case IDLE:
-                Log.d(TAG, "onImageInfoChanged(), IDLE");
-                break;
-            case BUSY:
-                setImageState(new BusyImageState());
-                break;
-            case SUCCESS:
-                setImageState(new SuccessImageState(imageInfo.fileName, imageInfo.imageFilePath));
-                break;
-            case ERROR:
-                setImageState(new ErrorImageState(imageInfo));
-                break;
-            default:
-                EnumUtils.throwUnknownValue(imageInfo.state);
-        }
-    }
-
-    private void onDownloadLinkInfoChanged(DownloadLinkInfo downloadLinkInfo) {
-        switch (downloadLinkInfo.state) {
-            case IDLE:
-                startGettingDownloadLink(downloadLinkInfo);
-                break;
-            case BUSY:
-                // TODO: объединить это в одно...
-                setImageState(new BusyImageState());
-                break;
-            case SUCCESS:
-                Log.d(TAG, "onDownloadLinkInfoChanged(), SUCCESS");
-                break;
-            case ERROR:
-                break;
-            default:
-                EnumUtils.throwUnknownValue(downloadLinkInfo.state);
-        }
-    }
-
     private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
 
         if (null == cloudItem) {
@@ -151,8 +100,8 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        processImageStateOfItem(cloudItem);
         processDownloadLinkStateOfItem(cloudItem);
+        processImageStateOfItem(cloudItem);
 //        processSoundFileState(cloudItem);
     }
 
@@ -186,7 +135,7 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processDownloadLinkStateOfItem(CloudItem cloudItem) {
 
-        /*final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
 
         switch (downloadLinkState) {
             case IDLE:
@@ -203,22 +152,21 @@ public class ImageViewViewModel extends ViewModel {
                 break;
             default:
                 EnumUtils.throwUnknownValue(downloadLinkState);
-        }*/
+        }
     }
+
+    private void startLoadingImage(CloudItem cloudItem) {
+        mImageDownloadingStarter.loadImageFor(cloudItem);
+    }
+
+    private void startGettingDownloadLink(CloudItem cloudItem) {
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+    }
+
 
     private void processSoundFileState(CloudItem cloudItem) {
         setSoundFileState(cloudItem.getSoundFileState());
     }
-
-
-    private void startLoadingImage(ImageInfo imageInfo) {
-        mImageDownloadingStarter.loadImageFor(imageInfo);
-    }
-
-    private void startGettingDownloadLink(DownloadLinkInfo downloadLinkInfo) {
-        mDownloadLinkLoadingStarter.getDownloadLinkFor(downloadLinkInfo);
-    }
-
 
 
     public LiveData<AbstractState> getImageState() {

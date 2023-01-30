@@ -19,8 +19,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
-import com.github.aakumykov.yandex_disk_monitor.repository.room.DownloadLinkDAO;
-import com.github.aakumykov.yandex_disk_monitor.repository.room.ImageInfoDAO;
 
 import java.io.File;
 import java.util.List;
@@ -33,8 +31,6 @@ public class CloudItemRepository {
     private static final String DEBUG_TAG = "DEBUG_TAG";
     @Nullable private static CloudItemRepository sOurInstance;
     private final CloudItemsDAO mItemsDAO;
-    private final DownloadLinkDAO mDownloadLinkDAO;
-    private final ImageInfoDAO mImageInfoDAO;
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
         if (null == sOurInstance) {
@@ -44,21 +40,14 @@ public class CloudItemRepository {
             if (null == appDatabase)
                 debugLog("AppDatabase == null");
             else
-                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO(),
-                        appDatabase.getImageInfoDAO(),
-                        appDatabase.getDownloadLinkDAO());
+                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO());
         }
 
         return sOurInstance;
     }
 
-    private CloudItemRepository(CloudItemsDAO cloudItemsDAO,
-                                ImageInfoDAO imageInfoDAO,
-                                DownloadLinkDAO downloadLinkDAO
-    ) {
-        mImageInfoDAO = imageInfoDAO;
+    private CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
         mItemsDAO = cloudItemsDAO;
-        mDownloadLinkDAO = downloadLinkDAO;
     }
 
 
@@ -237,8 +226,12 @@ public class CloudItemRepository {
         return mItemsDAO.getItemsWithoutPreviewLiveData(ConcurrencyConfig.PREVIEW_DOWNLOADING_PARALLELISM);
     }
 
+    public LiveData<List<DownloadLinkInfo>> getDownloadLinkNeedingItems() {
+        return mItemsDAO.getItemsWithoutDownloadLinkLiveData(ConcurrencyConfig.DOWNLOAD_LINK_DOWNLOADING_PARALLELISM);
+    }
+
     public LiveData<List<ImageInfo>> getImageNeedingItems() {
-        return mImageInfoDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
+        return mItemsDAO.getItemsWithoutImageLiveData(ConcurrencyConfig.IMAGE_DOWNLOADING_PARALLELISM);
     }
 
     public LiveData<List<SoundFileInfo>> getSoundInfoNeedingItem() {
@@ -299,19 +292,5 @@ public class CloudItemRepository {
 
     public void resetImageState(CloudItem cloudItem) {
         mItemsDAO.resetImageState(cloudItem);
-    }
-
-
-    // DownloadLinkInfo
-    public LiveData<List<DownloadLinkInfo>> getDownloadLinkNeedingItems() {
-        return mDownloadLinkDAO.getItemsWithoutDownloadLinkLiveData(ConcurrencyConfig.DOWNLOAD_LINK_DOWNLOADING_PARALLELISM);
-    }
-
-    public LiveData<DownloadLinkInfo> getDownloadLinkInfoLiveData(String itemId) {
-        return mDownloadLinkDAO.getDownloadLinkInfoLiveData(itemId);
-    }
-
-    public LiveData<ImageInfo> getImageInfoLiveData(String itemId) {
-        return mImageInfoDAO.getImageInfoLiveData(itemId);
     }
 }
