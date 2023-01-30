@@ -58,6 +58,9 @@ public class ImageViewViewModel extends ViewModel {
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
 
+        /* Это поле с анонимным классом приходится создавать потому, что метод LiveData#removeObserver()
+         не может удалить наблюдателя, если зарегистрировать его "напрямую" через this::onCloudItemChanged
+         (как рекомендует Студия). При этом LeakCanary сообщает об утечки памяти при выходе ImageViewFragment. */
         mCloudItemObserver = new Observer<CloudItem>() {
             @Override
             public void onChanged(CloudItem cloudItem) {
