@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -35,14 +36,17 @@ public class ImageViewViewModel extends ViewModel {
     private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
+
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
+
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
 
     // Костыль против перерисовки изображения при изменении статуса звука.
     private OpState mCurrentImageState;
     private OpState mCurrentDownloadLinkState;
+    private final Observer<? super CloudItem> mCloudItemObserver;
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
@@ -53,12 +57,19 @@ public class ImageViewViewModel extends ViewModel {
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
+
+        mCloudItemObserver = new Observer<CloudItem>() {
+            @Override
+            public void onChanged(CloudItem cloudItem) {
+                onCloudItemChanged(cloudItem);
+            }
+        };
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        mCloudItemLiveData.removeObserver(this::onCloudItemChanged);
+        mCloudItemLiveData.removeObserver(mCloudItemObserver);
     }
 
 
@@ -82,7 +93,7 @@ public class ImageViewViewModel extends ViewModel {
 
     public void startWork(String itemId) {
         mCloudItemLiveData = mCloudItemRepository.getItemAsLiveData(itemId);
-        mCloudItemLiveData.observeForever(this::onCloudItemChanged);
+        mCloudItemLiveData.observeForever(mCloudItemObserver);
     }
 
     public void reloadItem() {
