@@ -53,8 +53,6 @@ public class ImageViewViewModel extends ViewModel {
     private SoundFileState mCurrentSoundFileState;
 
     private final Observer<? super CloudItem> mCloudItemObserver;
-    private boolean mIntendToPlaySound = false;
-    @Nullable private CloudItem mCurrentItem;
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
@@ -182,7 +180,6 @@ public class ImageViewViewModel extends ViewModel {
             setImageState(new ErrorImageState(R.string.error_there_is_no_item));
             return;
         }
-        mCurrentItem = cloudItem;
 
         processImageStateOfItem(cloudItem);
 
@@ -330,33 +327,5 @@ public class ImageViewViewModel extends ViewModel {
     public void probe() {
 //        final CloudItem cloudItem = mCloudItemLiveData.getValue();
 //        mCloudItemRepository.markAsSoundCheckingNow(cloudItem.id);
-    }
-
-
-    public void onPrimarySoundButtonClicked() {
-
-        if (null == mCurrentSoundFileState)
-            return;
-
-        mIntendToPlaySound = true;
-
-        switch (mCurrentSoundFileState) {
-            case EXISTS_LOCALLY:
-            case EXISTS_BOTH:
-                playPauseSound();
-                break;
-
-            case EXISTS_REMOTELY:
-                if (null != mCurrentItem)
-                    startDownloadingSound(mCurrentItem);
-                break;
-
-            default:
-                Log.w(TAG, "onPrimarySoundButtonClicked(): статус звука '"+mCurrentSoundFileState+"' не обрабатывается.");
-        }
-    }
-
-    private void playPauseSound() {
-        sendPlayerCommand(PlayerCmd.PLAY_PAUSE);
     }
 }

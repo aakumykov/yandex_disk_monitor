@@ -4,5 +4,5 @@ public enum PlayerCmd {
     PLAY,
     PAUSE,
     RESUME,
-    PLAY_PAUSE, STOP
+    STOP
 }

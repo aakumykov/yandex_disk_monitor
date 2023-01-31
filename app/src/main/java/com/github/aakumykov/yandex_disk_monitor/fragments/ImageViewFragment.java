@@ -332,11 +332,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPlayerPlayPauseClicked() {
-        /*if (mImageViewViewModel.soundExists())
+
+        if (mImageViewViewModel.soundExists())
             processClickWithPlayer();
         else
-            mImageViewViewModel.loadSound();*/
-        mImageViewViewModel.onPrimarySoundButtonClicked();
+            mImageViewViewModel.loadSound();
     }
 
     private void onPlayerStopClicked() {
