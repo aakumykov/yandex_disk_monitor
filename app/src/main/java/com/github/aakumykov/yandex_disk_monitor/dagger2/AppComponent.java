@@ -4,11 +4,13 @@ import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.mo.DirsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.FileNameGeneratorsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
@@ -20,9 +22,12 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
+import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import org.greenrobot.eventbus.EventBus;
@@ -43,19 +48,24 @@ import dagger.Component;
         YandexDiskModule.class,
         SoundRecorderModule.class,
         EventBusModule.class,
-        InputEventsDispatcherModule.class
+        InputEventsDispatcherModule.class,
+        DirsModule.class,
+        FileNameGeneratorsModule.class
 })
 public interface AppComponent {
 
     ViewModelsFactory getViewModelsFactory();
     AppPreferences getAppPreferences();
     SoundLocalDataSource getSoundLocalDataSource();
+    SoundLocalDataSource2 getSoundLocalDataSource2();
     SoundRemoteDataSource getSoundRemoteDataSource();
     CloudItemRepository getCloudItemRepository();
     AudioRecorder getAudioRecorder();
     ItemEventsDispatcher getInputEventsDispatcher();
     EventBus getEventBus();
     SoundUploadingStarter getSoundUploadingStarter();
+    SoundDownloadingStarter getSoundDownloadingStarter();
     PreviewDownloadStarter getPreviewDownloadingStarter();
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
+    SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
 }

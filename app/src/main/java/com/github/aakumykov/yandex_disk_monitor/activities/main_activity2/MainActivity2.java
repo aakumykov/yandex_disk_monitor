@@ -32,7 +32,6 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
@@ -46,7 +45,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
@@ -242,9 +240,10 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
         final SoundStateDAO soundStateDAO = App.getAppDatabase(this).getSoundStateDAO();
         final SoundStateChanger soundStateChanger = new SoundStateChanger(soundStateDAO);
 
-        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
-        final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
-        final SoundLocalDataSource2 soundLocalDataSource2 = new SoundLocalDataSource2(soundDir, soundLocalFileNameGenerator);
+//        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
+//        final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
+//        final SoundLocalDataSource2 soundLocalDataSource2 = new SoundLocalDataSource2(soundDir, soundLocalFileNameGenerator);
+        final SoundLocalDataSource2 soundLocalDataSource2 = App.getAppComponentStatic().getSoundLocalDataSource2();
 
         final File tempDir = new File(getCacheDir(), DirsConfig.TEMP_DIR_NAME);
         final FileNameGenerator tempFileNameGenerator = new TempFileNameGenerator(TempFileConfig.FILE_EXTENSION);

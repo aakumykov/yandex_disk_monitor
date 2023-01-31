@@ -22,6 +22,8 @@ import com.github.aakumykov.player_service.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -58,10 +60,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
+    private CommentPlayer mCommentPlayer;
 
     public static ImageViewFragment create() {
         return new ImageViewFragment();
     }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -69,6 +73,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         prepareLayout(inflater, container);
         prepareViewModels();
         prepareHumorActionsGenerator();
+        prepareCommentPlayer();
 
         if (null == savedInstanceState) {
             startLoadingItem();
@@ -76,6 +81,17 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
 
         return mBinding.getRoot();
+    }
+
+    private void prepareCommentPlayer() {
+        final AppComponent appComponent = App.getAppComponentStatic();
+
+        mCommentPlayer = new CommentPlayer(
+                appComponent.getSoundDownloadingStarter(),
+                appComponent.getSoundLocalDataSource2(),
+                appComponent.getCloudItemRepository(),
+                mSoundPlayer
+        );
     }
 
     @Override
@@ -333,10 +349,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void onPlayerPlayPauseClicked() {
 
-        if (mImageViewViewModel.soundExists())
+        /*if (mImageViewViewModel.soundExists())
             processClickWithPlayer();
         else
-            mImageViewViewModel.loadSound();
+            mImageViewViewModel.loadSound();*/
+        mCommentPlayer.play(mImageViewViewModel.getCurrentItem());
     }
 
     private void onPlayerStopClicked() {
