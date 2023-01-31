@@ -156,12 +156,18 @@ public class CloudItem {
                 ", mPreviewState=" + mPreviewState +
                 ", mPreviewFilePath='" + mPreviewFilePath + '\'' +
                 ", mPreviewError='" + mPreviewError + '\'' +
+                ", mPreviewErrorCount=" + mPreviewErrorCount +
                 ", mDownloadLinkState=" + mDownloadLinkState +
                 ", mDownloadLink='" + mDownloadLink + '\'' +
                 ", mDownloadLinkError='" + mDownloadLinkError + '\'' +
+                ", mDownloadLinkErrorCount=" + mDownloadLinkErrorCount +
                 ", mImageState=" + mImageState +
                 ", mImageFilePath='" + mImageFilePath + '\'' +
                 ", mImageError='" + mImageError + '\'' +
+                ", mImageErrorCount=" + mImageErrorCount +
+                ", mSoundFileState=" + mSoundFileState +
+                ", mSoundError='" + mSoundError + '\'' +
+                ", mSoundErrorCount=" + mSoundErrorCount +
                 '}';
     }
 
