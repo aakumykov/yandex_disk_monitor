@@ -124,7 +124,7 @@ public class ImageViewViewModel extends ViewModel {
 
         final CloudItem cloudItem = mCloudItemLiveData.getValue();
         if (null == cloudItem) {
-            sendErrorToast("CloudItem is null");
+            Log.e(TAG, "CloudItem is null");
             return; }
 
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
@@ -249,13 +249,15 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processSoundFileState(CloudItem cloudItem) {
 
-        final SoundFileState soundFileState = cloudItem.getSoundFileState();
-        if (soundFileState.equals(mCurrentSoundFileState))
+        final SoundFileState state = cloudItem.getSoundFileState();
+        if (state.equals(mCurrentSoundFileState))
             return;
-        mCurrentSoundFileState = soundFileState;
+        mCurrentSoundFileState = state;
 
 
-        switch (soundFileState) {
+        setSoundFileState(state);
+
+        switch (state) {
             case UNKNOWN:
                 checkSoundExistence(cloudItem);
                 break;
@@ -264,7 +266,8 @@ public class ImageViewViewModel extends ViewModel {
                 playSoundIfIntended(cloudItem);
                 break;
             default:
-                setSoundFileState(cloudItem.getSoundFileState());
+                Log.d(TAG, "processSoundFileState(): '"+state+"' не обрабатывается.");
+                break;
         }
     }
 

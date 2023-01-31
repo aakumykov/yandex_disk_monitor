@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import androidx.work.WorkManager;
 
-import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
@@ -37,8 +36,8 @@ public class WorkerStartersModule {
     }
 
     @Provides
-    SoundDownloadingStarter provideSoundDownloadingStarter(WorkManager workManager, SoundRemoteDataSource soundRemoteDataSource) {
-        return new SoundDownloadingStarter(workManager, soundRemoteDataSource);
+    SoundDownloadingStarter provideSoundDownloadingStarter(WorkManager workManager) {
+        return new SoundDownloadingStarter(workManager);
     }
 
     @Provides

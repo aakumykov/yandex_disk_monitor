@@ -472,10 +472,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
     }
 
+
     private void showPlayerWaiting() {
         mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_waiting);
     }
-
 
     private void showPlayerStopped() {
         mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_play);

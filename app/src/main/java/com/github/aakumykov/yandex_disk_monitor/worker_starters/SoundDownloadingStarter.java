@@ -6,7 +6,6 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
-import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundDownloadingWorker;
 
@@ -15,11 +14,9 @@ public class SoundDownloadingStarter {
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
     private final static String SOUND_INFO_DOWNLOADING_TAG = "SOUND_INFO_DOWNLOADING";
     private final WorkManager mWorkManager;
-    private final SoundRemoteDataSource mSoundRemoteDataSource;
 
-    public SoundDownloadingStarter(WorkManager workManager, SoundRemoteDataSource soundRemoteDataSource) {
+    public SoundDownloadingStarter(WorkManager workManager) {
         mWorkManager = workManager;
-        mSoundRemoteDataSource = soundRemoteDataSource;
     }
 
     public void loadSoundFile(String itemId) {

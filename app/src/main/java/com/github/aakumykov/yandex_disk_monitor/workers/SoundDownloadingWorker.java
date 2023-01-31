@@ -30,18 +30,16 @@ public class SoundDownloadingWorker extends Worker {
     private final CloudItemRepository mCloudItemRepository;
     private final SoundRemoteDataSource mSoundRemoteDataSource;
     private final SoundLocalDataSource mSoundLocalDataSource;
-    private final Context mContext;
 
     public SoundDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
-        mContext = context;
 
         final AppComponent appComponent = App.getAppComponentStatic();
+
         mAppPreferences = appComponent.getAppPreferences();
         mSoundRemoteDataSource = appComponent.getSoundRemoteDataSource();
         mSoundLocalDataSource = appComponent.getSoundLocalDataSource();
-
-        mCloudItemRepository = CloudItemRepository.getInstance(context);
+        mCloudItemRepository = appComponent.getCloudItemRepository();
     }
 
     @NonNull @Override
