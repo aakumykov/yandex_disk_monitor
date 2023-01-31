@@ -313,7 +313,6 @@ public abstract class CloudItemsDAO {
         clearPreviewError(itemName);
 
         setSoundFileState(itemId, SoundFileState.UNKNOWN);
-        setSoundError(itemId, null);
         clearSoundError(itemId);
     }
 
