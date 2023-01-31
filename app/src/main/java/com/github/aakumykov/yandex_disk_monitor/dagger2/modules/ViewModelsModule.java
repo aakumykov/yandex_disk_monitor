@@ -86,11 +86,13 @@ public class ViewModelsModule {
     ViewModel provideImageViewVM2(CloudItemRepository cloudItemRepository,
                                   ImageDownloadingStarter imageDownloadingStarter,
                                   DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                  SoundCheckerStarter soundCheckerStarter,
                                   SoundDownloadingStarter soundDownloadingStarter
     ) {
         return new ImageViewViewModel(cloudItemRepository,
                 imageDownloadingStarter,
                 downloadLinkLoadingStarter,
+                soundCheckerStarter,
                 soundDownloadingStarter);
     }
 

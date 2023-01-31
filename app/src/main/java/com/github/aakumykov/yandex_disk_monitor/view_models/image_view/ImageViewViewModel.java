@@ -17,6 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -24,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
 public class ImageViewViewModel extends ViewModel {
@@ -33,6 +35,7 @@ public class ImageViewViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
@@ -43,19 +46,25 @@ public class ImageViewViewModel extends ViewModel {
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
     private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
 
-    // Костыль против перерисовки изображения при изменении статуса звука.
+    // Статусы разных частей CloudItem приходят в одной связке, поэтому нужны переменные
+    // для их индивидуального отслеживания.
     private OpState mCurrentImageState;
     private OpState mCurrentDownloadLinkState;
+    private SoundFileState mCurrentSoundFileState;
+
     private final Observer<? super CloudItem> mCloudItemObserver;
+
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              SoundCheckerStarter soundCheckerStarter,
                               SoundDownloadingStarter soundDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mSoundCheckerStarter = soundCheckerStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
 
         /* Это поле с анонимным классом приходится создавать потому, что метод LiveData#removeObserver()
@@ -173,8 +182,14 @@ public class ImageViewViewModel extends ViewModel {
         }
 
         processImageStateOfItem(cloudItem);
-        processDownloadLinkStateOfItem(cloudItem);
-//        processSoundFileState(cloudItem);
+
+        /* Ссылку на скачивание обрабатываю, если картинка НЕ загружена. */
+        if (! OpState.SUCCESS.equals(mCurrentImageState))
+            processDownloadLinkStateOfItem(cloudItem);
+
+        /* Звук обрабатываю, только если загружена картинка. */
+        if (OpState.SUCCESS.equals(mCurrentImageState))
+            processSoundFileState(cloudItem);
     }
 
 
@@ -207,10 +222,6 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processDownloadLinkStateOfItem(CloudItem cloudItem) {
 
-        // Если картинка уже загружена, ссылку на скачивание не обрабатываю.
-        if (OpState.SUCCESS.equals(mCurrentImageState))
-            return;
-
         // Игнорирую не изменившийся статус.
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         if (downloadLinkState.equals(mCurrentDownloadLinkState))
@@ -237,9 +248,25 @@ public class ImageViewViewModel extends ViewModel {
     }
 
     private void processSoundFileState(CloudItem cloudItem) {
-        setSoundFileState(cloudItem.getSoundFileState());
-    }
 
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+        if (soundFileState.equals(mCurrentSoundFileState))
+            return;
+        mCurrentSoundFileState = soundFileState;
+
+
+        switch (soundFileState) {
+            case UNKNOWN:
+                checkSoundExistence(cloudItem);
+                break;
+            case EXISTS_BOTH:
+            case EXISTS_LOCALLY:
+                playSoundIfIntended(cloudItem);
+                break;
+            default:
+                setSoundFileState(cloudItem.getSoundFileState());
+        }
+    }
 
 
     private void startLoadingImage(CloudItem cloudItem) {
@@ -251,9 +278,20 @@ public class ImageViewViewModel extends ViewModel {
     }
 
 
+    private void checkSoundExistence(CloudItem cloudItem) {
+        mSoundCheckerStarter.checkSoundExists(new SoundFileInfo(cloudItem));
+    }
+
+    private void playSoundIfIntended(CloudItem cloudItem) {
+        Log.d(TAG, "playSoundIfIntended()");
+    }
+
+
     private void resetItemState(@NonNull CloudItem cloudItem) {
         mCurrentImageState = null;
         mCurrentDownloadLinkState = null;
+        mCurrentSoundFileState = null;
+
         mCloudItemRepository.resetItemState(cloudItem);
     }
 
@@ -280,5 +318,11 @@ public class ImageViewViewModel extends ViewModel {
     private void sendErrorToast(String errorMsg) {
         mToastSingleLiveEvent.setValue(new SimpleTextMessage(errorMsg));
         Log.e(TAG, errorMsg);
+    }
+
+
+    public void probe() {
+//        final CloudItem cloudItem = mCloudItemLiveData.getValue();
+//        mCloudItemRepository.markAsSoundCheckingNow(cloudItem.id);
     }
 }
