@@ -308,9 +308,7 @@ public abstract class CloudItemsDAO {
         setImageFilePath(itemName, null);
         clearImageError(itemName);
 
-        setPreviewState(itemName, OpState.IDLE);
-        setPreviewFilePath(itemName, null);
-        clearPreviewError(itemName);
+        // Preview сбрасывать не нужно.
 
         setSoundFileState(itemId, SoundFileState.UNKNOWN);
         clearSoundError(itemId);
