@@ -30,6 +30,8 @@ public enum SoundFileState {
     public static boolean existsLocally(SoundFileState soundFileState) {
         return EXISTS_LOCALLY == soundFileState ||
                 EXISTS_BOTH == soundFileState ||
+                PLAYING == soundFileState ||
+                PAUSED == soundFileState ||
                 STOPPED == soundFileState;
     }
 }
