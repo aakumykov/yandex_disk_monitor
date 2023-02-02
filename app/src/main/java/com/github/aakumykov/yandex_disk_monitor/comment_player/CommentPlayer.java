@@ -3,6 +3,8 @@ package com.github.aakumykov.yandex_disk_monitor.comment_player;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.player_service.SoundItem;
 import com.github.aakumykov.player_service.SoundPlayer;
@@ -15,76 +17,91 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalData
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
-import org.greenrobot.eventbus.EventBus;
-
 import java.io.File;
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class CommentPlayer implements SoundPlayerCallbacks {
 
     private static final String TAG = CommentPlayer.class.getSimpleName();
+    private final CloudItemRepository mCloudItemRepository;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
     private final SoundCheckerStarter mSoundCheckerStarter;
-    private final CloudItemRepository mCloudItemRepository;
     private final SoundLocalDataSource2 mSoundLocalDataSource;
     private final SoundPlayer mSoundPlayer;
-    private final EventBus mEventBus;
-    private final AtomicBoolean mIsBound = new AtomicBoolean(false);
+    @Nullable private LiveData<CloudItem> mItemLiveData;
+    @Nullable private CloudItem mCloudItem;
 
-    public CommentPlayer(SoundDownloadingStarter soundDownloadingStarter,
+    public CommentPlayer(CloudItemRepository cloudItemRepository,
+                         SoundDownloadingStarter soundDownloadingStarter,
                          SoundCheckerStarter soundCheckerStarter,
                          SoundLocalDataSource2 soundLocalDataSource,
-                         CloudItemRepository cloudItemRepository,
-                         SoundPlayer soundPlayer,
-                         EventBus eventBus
+                         SoundPlayer soundPlayer
     ) {
         mSoundDownloadingStarter = soundDownloadingStarter;
         mSoundCheckerStarter = soundCheckerStarter;
         mSoundLocalDataSource = soundLocalDataSource;
         mCloudItemRepository = cloudItemRepository;
         mSoundPlayer = soundPlayer;
-        mEventBus = eventBus;
-    }
 
-
-    public void bind() {
-//        mEventBus.register(this);
-        mIsBound.set(true);
-    }
-
-    public void unbind() {
-//        mEventBus.unregister(this);
-        mIsBound.set(false);
+        mSoundPlayer.setCallbacks(this);
     }
 
 
     public void play(@NonNull CloudItem cloudItem) {
-        /*if (SoundFileState.existsLocally(cloudItem.getSoundFileState()))
+
+        mCloudItem = cloudItem;
+
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+
+        if (SoundFileState.existsLocally(soundFileState))
             playSoundFromItem(cloudItem);
         else
-            downloadAndPlay(cloudItem);*/
+            downloadSoundFromItem(cloudItem);
+    }
+
+    private void downloadSoundFromItem(CloudItem cloudItem) {
+        // TODO: подписываться именно на "звук"
+        subscribeToCloudItem(cloudItem);
+        mSoundDownloadingStarter.loadSoundFile(cloudItem.id);
+    }
+
+    // TODO: подписываться только на "звук"
+    private void subscribeToCloudItem(CloudItem cloudItem) {
+        mItemLiveData = mCloudItemRepository.getItemAsLiveData(cloudItem.id);
+        mItemLiveData.observeForever(this::onCloudItemChanged);
+    }
+
+    private void unsubscribeFromCloudItem() {
+        if (null != mItemLiveData)
+            mItemLiveData.removeObserver(this::onCloudItemChanged);
+    }
+
+    private void onCloudItemChanged(CloudItem cloudItem) {
 
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
         switch (soundFileState) {
-            case EXISTS_BOTH:
             case EXISTS_LOCALLY:
-                playSoundFile(cloudItem);
-                break;
-
-            case EXISTS_REMOTELY:
-                startDownloadingSound(cloudItem);
-                break;
-
-            case UNKNOWN:
-                startCheckingSound(cloudItem);
+            case EXISTS_BOTH:
+                playSoundFromItem(cloudItem);
                 break;
 
             default:
-                publishSoundFileState(soundFileState);
+                // TODO: возвращать ошибку
+                Log.d(TAG, "onCloudItemChanged()");
         }
     }
+
+
+
+    public void stop() {
+        // FIXME: ?
+        mSoundPlayer.stop();
+        unsubscribeFromCloudItem();
+        mCloudItem = null;
+    }
+
+
 
     private void playSoundFile(CloudItem cloudItem) {
         try {
@@ -105,8 +122,8 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         mSoundCheckerStarter.checkSoundExists(new SoundFileInfo(cloudItem));
     }
 
-    private void publishSoundFileState(SoundFileState soundFileState) {
-        mEventBus.post(soundFileState);
+    private void publishSoundFileState(String itemId, SoundFileState soundFileState) {
+        mCloudItemRepository.setSoundFileState(itemId, soundFileState);
     }
 
 
@@ -120,9 +137,6 @@ public class CommentPlayer implements SoundPlayerCallbacks {
             mSoundPlayer.resume();
     }
 
-    public void stop() {
-        mSoundPlayer.stop();
-    }
 
     // FIXME: как возвращать ошибку?
 
@@ -137,27 +151,40 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         }
     }
 
-    private void downloadAndPlay(CloudItem cloudItem) {
-        mCloudItemRepository.getItemAsLiveData(cloudItem.id).observeForever(this::onCloudItemStateChanged);
+    public boolean isPlaying() {
+        return mSoundPlayer.isPlaying();
     }
 
-    private void onCloudItemStateChanged(CloudItem cloudItem) {
 
-        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+    // SoundPlayerCallbacks
+    @Override
+    public void onPlay(@Nullable SoundItem soundItem) {
+        setSoundFileState(SoundFileState.PLAYING);
+    }
 
-        switch (soundFileState) {
-            case EXISTS_LOCALLY:
-            case EXISTS_BOTH:
-                playSoundFromItem(cloudItem);
-                break;
+    @Override
+    public void onPause(@Nullable SoundItem soundItem) {
+        setSoundFileState(SoundFileState.PAUSED);
+    }
 
-            case EXISTS_REMOTELY:
-                mSoundDownloadingStarter.loadSoundFile(cloudItem.id);
-                break;
+    @Override
+    public void onStop() {
+        setSoundFileState(SoundFileState.STOPPED);
+    }
 
-            default:
-                // TODO: возвращать ошибку
-                Log.d(TAG, "onCloudItemStateChanged()");
+    @Override
+    public void onError(@Nullable SoundItem soundItem, @NonNull Throwable throwable) {
+        setSoundFileState(SoundFileState.PLAYING_ERROR);
+    }
+
+
+    private void setSoundFileState(SoundFileState soundFileState) {
+
+        if (null == mCloudItem) {
+            Log.e(TAG, "Current cloudItem is null");
+            return;
         }
+
+        mCloudItemRepository.setSoundFileState(mCloudItem.id, soundFileState);
     }
 }

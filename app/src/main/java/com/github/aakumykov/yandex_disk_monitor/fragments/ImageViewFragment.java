@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -16,7 +17,6 @@ import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.player_service.PlayerService;
-import com.github.aakumykov.player_service.PlayerState;
 import com.github.aakumykov.player_service.SoundItem;
 import com.github.aakumykov.player_service.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -73,7 +73,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         prepareLayout(inflater, container);
         prepareViewModels();
         prepareHumorActionsGenerator();
-        prepareCommentPlayer();
 
         if (null == savedInstanceState) {
             startLoadingItem();
@@ -94,28 +93,25 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public void onStart() {
         super.onStart();
         requireContext().bindService(PlayerService.getIntent(requireContext()), this, 0);
-        mCommentPlayer.bind();
     }
 
     @Override
     public void onStop() {
         super.onStop();
+        mCommentPlayer.stop();
         requireContext().unbindService(this);
-        mCommentPlayer.unbind();
     }
 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-
         mSoundPlayer = PlayerService.getSoundPlayer(binder);
-        mSoundPlayer.getPlayerStateLiveData().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
+        prepareCommentPlayer();
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
         if (null != mSoundPlayer) {
-            mSoundPlayer.getPlayerStateLiveData().removeObserver(this::onPlayerStateChanged);
             mSoundPlayer.release();
             mSoundPlayer = null;
         }
@@ -147,12 +143,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         final AppComponent appComponent = App.getAppComponentStatic();
 
         mCommentPlayer = new CommentPlayer(
-                appComponent.getSoundDownloadingStarter(),
+                appComponent.getCloudItemRepository(), appComponent.getSoundDownloadingStarter(),
                 appComponent.getSoundCheckerStarter(),
                 appComponent.getSoundLocalDataSource2(),
-                appComponent.getCloudItemRepository(),
-                mSoundPlayer,
-                appComponent.getEventBus()
+                mSoundPlayer
         );
     }
 
@@ -356,45 +350,15 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPlayerPlayPauseClicked() {
-
-        /*if (mImageViewViewModel.soundExists())
-            processClickWithPlayer();
+        if (mCommentPlayer.isPlaying())
+            mCommentPlayer.pause();
         else
-            mImageViewViewModel.loadSound();*/
-        mCommentPlayer.play(mImageViewViewModel.getCurrentItem());
+            mCommentPlayer.play(mImageViewViewModel.getCurrentItem());
     }
 
     private void onPlayerStopClicked() {
-        if (null == mSoundPlayer)
-            return;
-        mSoundPlayer.stop();
+        mCommentPlayer.stop();
     }
-
-
-    private void processClickWithPlayer() {
-
-        if (null == mSoundPlayer)
-            return;
-
-        if (mSoundPlayer.isStopped()) {
-            playSound();
-        }
-        else if (mSoundPlayer.isPlaying()) {
-            mSoundPlayer.pause();
-        }
-        else if (mSoundPlayer.isPaused()) {
-            mSoundPlayer.resume();
-        }
-        else {
-            playSound();
-        }
-    }
-
-    private void playSound() {
-        if (null != mSoundPlayer)
-            mSoundPlayer.play(soundItemFromCloudItem());
-    }
-
 
 
     private void onSoundFileStateChanged(SoundFileState soundFileState) {
@@ -414,6 +378,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case CHECKING_ERROR:
             case UPLOADING_ERROR:
             case DOWNLOADING_ERROR:
+            case PLAYING_ERROR:
+                // TODO: отображать суть ошибки
                 soundIcon = R.drawable.ic_player_error;
                 break;
 
@@ -440,103 +406,32 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
-                // Использовать статус плеера.
-                // FIXME: если убрать это назначение, падает с ошибкой "неизвестный ресурс"
+            case STOPPED:
                 soundIcon = R.drawable.ic_player_play;
-//                playSound();
+                hideSecondaryPlayerButton();
+                break;
+
+            case PLAYING:
+                soundIcon = R.drawable.ic_player_pause;
+                showSecondaryPlayerButton();
+                break;
+
+            case PAUSED:
+                soundIcon = R.drawable.ic_player_resume;
+                showSecondaryPlayerButton();
                 break;
 
             default:
                 EnumUtils.throwUnknownValue(soundFileState);
         }
 
+        
         if (soundViewVisible) {
-            mBinding.primaryPlayerButton.setImageResource(soundIcon);
-            mBinding.primaryPlayerButton.setVisibility(View.VISIBLE);
+            changePrimaryPlayerButton(soundIcon);
+            showPrimaryPlayerButton();
         }
         else
-            mBinding.primaryPlayerButton.setVisibility(View.GONE);
-    }
-
-    private void onPlayerStateChanged(PlayerState playerState) {
-
-        final PlayerState.Mode mode = playerState.getMode();
-
-        switch (mode) {
-
-            case IDLE:
-                Log.d(TAG, "");
-                break;
-
-            case WAITING:
-//                showPlayerWaiting();
-                break;
-
-            case STOPPED:
-                showPlayerStopped();
-                break;
-
-            case PLAYING:
-                showPlayerPlaying(playerState);
-                break;
-
-            case PAUSED:
-                showPlayerPaused((PlayerState.Paused) playerState);
-                break;
-
-            case RESUMED:
-                showPlayerPlaying(playerState);
-                break;
-
-            case ERROR:
-                showPlayerError((PlayerState.Error) playerState);
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(mode);
-        }
-    }
-
-
-    private void showPlayerWaiting() {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_waiting);
-    }
-
-    private void showPlayerStopped() {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_play);
-        hideSecondaryPlayerButton();
-    }
-
-    private void showPlayerPlaying(PlayerState playerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_pause);
-        showSecondaryPlayerButton();
-    }
-
-    private void showPlayerPaused(PlayerState.Paused pausedPlayerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_resume);
-        showSecondaryPlayerButton();
-    }
-
-    private void showPlayerError(PlayerState.Error errorPlayerState) {
-        mBinding.primaryPlayerButton.setImageResource(R.drawable.ic_player_error);
-        showToast(ExceptionUtils.getErrorMessage(errorPlayerState.getError()));
-    }
-
-
-    private void showSecondaryPlayerButton() {
-//        mBinding.secondaryPlayerButton.setVisibility(View.VISIBLE);
-        mBinding.secondaryPlayerButton.animate()
-                .scaleX(1f).scaleY(1f)
-                .setDuration(200)
-                .start();
-    }
-
-    private void hideSecondaryPlayerButton() {
-//        mBinding.secondaryPlayerButton.setVisibility(View.GONE);
-        mBinding.secondaryPlayerButton.animate()
-                .scaleX(0f).scaleY(0f)
-                .setDuration(400)
-                .start();
+            hidePrimaryPlayerButton();
     }
 
 
@@ -605,5 +500,40 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         () -> mImageViewViewModel.probe()
                 )
         };
+    }
+
+
+    private void changePrimaryPlayerButton(int soundIcon) {
+        mBinding.primaryPlayerButton.setImageResource(soundIcon);
+    }
+
+    private void showPrimaryPlayerButton() {
+        mBinding.primaryPlayerButton.animate()
+                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .scaleX(1f).scaleY(1f)
+                .setDuration(200)
+                .start();
+    }
+
+    private void hidePrimaryPlayerButton() {
+        mBinding.primaryPlayerButton.animate()
+                .scaleX(0f).scaleY(0f)
+                .setDuration(400)
+                .start();
+    }
+
+
+    private void showSecondaryPlayerButton() {
+        mBinding.secondaryPlayerButton.animate()
+                .scaleX(1f).scaleY(1f)
+                .setDuration(200)
+                .start();
+    }
+
+    private void hideSecondaryPlayerButton() {
+        mBinding.secondaryPlayerButton.animate()
+                .scaleX(0f).scaleY(0f)
+                .setDuration(400)
+                .start();
     }
 }

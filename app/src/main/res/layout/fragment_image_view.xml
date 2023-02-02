@@ -89,12 +89,14 @@
         android:background="@drawable/sound_view_background"
         android:contentDescription="@string/description_primary_sound_button"
         android:padding="3dp"
-        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_image_view_player_unknown"
-        tools:visibility="visible" />
+        android:scaleX="0.0"
+        android:scaleY="0.0"
+        tools:scaleX="1.0"
+        tools:scaleY="1.0"/>
 
     <ImageView
         android:id="@+id/secondaryPlayerButton"

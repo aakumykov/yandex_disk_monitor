@@ -270,7 +270,7 @@ public abstract class CloudItemsDAO {
 
 
     @Query("UPDATE cloud_items SET sound_file_state = :soundFileState WHERE id = :itemId")
-    protected abstract void setSoundFileState(String itemId, SoundFileState soundFileState);
+    public abstract void setSoundFileState(String itemId, SoundFileState soundFileState);
 
     @Query("UPDATE cloud_items SET " +
             "sound_error = :errorMsg, " +

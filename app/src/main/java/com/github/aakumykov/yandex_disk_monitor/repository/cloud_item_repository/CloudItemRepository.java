@@ -12,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.ConcurrencyConfig;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
@@ -292,5 +293,9 @@ public class CloudItemRepository {
 
     public void resetItemState(CloudItem cloudItem) {
         mItemsDAO.resetItemState(cloudItem);
+    }
+
+    public void setSoundFileState(String id, SoundFileState soundFileState) {
+        mItemsDAO.setSoundFileState(id, soundFileState);
     }
 }

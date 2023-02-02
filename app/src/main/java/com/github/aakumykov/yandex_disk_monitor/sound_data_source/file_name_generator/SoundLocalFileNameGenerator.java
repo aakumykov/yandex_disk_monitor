@@ -12,6 +12,6 @@ public class SoundLocalFileNameGenerator implements FileNameGenerator {
 
     @Override
     public String fileNameFor(CloudItem cloudItem) {
-        return cloudItem.name + "." + mFileExtension;
+        return cloudItem.id + "." + mFileExtension;
     }
 }

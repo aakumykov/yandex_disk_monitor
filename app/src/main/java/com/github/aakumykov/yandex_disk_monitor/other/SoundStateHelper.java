@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -8,6 +9,8 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 public class SoundStateHelper {
+
+    private static final String TAG = SoundStateHelper.class.getSimpleName();
 
     public static void displaySoundState(SoundFileState soundFileState, ImageView soundStateView) {
 
@@ -31,6 +34,7 @@ public class SoundStateHelper {
                 break;
 
             case EXISTS_LOCALLY:
+            case STOPPED:
                 imageResource = R.drawable.ic_list_view_sound_exists_locally;
                 break;
 
@@ -61,6 +65,12 @@ public class SoundStateHelper {
 
             case UPLOADING_ERROR:
                 imageResource = R.drawable.ic_list_view_sound_uploading_error;
+                break;
+
+            case PLAYING:
+            case PAUSED:
+            case PLAYING_ERROR:
+                Log.w(TAG, "displaySoundState: '"+soundFileState+"' (пока) не отображается в режиме списка.");
                 break;
 
             default:

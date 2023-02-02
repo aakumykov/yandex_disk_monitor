@@ -21,9 +21,15 @@ public enum SoundFileState {
 
     UPLOADING_NOW,
     UPLOADING_ERROR,
-    ;
+
+    PLAYING,
+    PAUSED,
+    STOPPED,
+    PLAYING_ERROR;
 
     public static boolean existsLocally(SoundFileState soundFileState) {
-        return EXISTS_LOCALLY == soundFileState || EXISTS_BOTH == soundFileState;
+        return EXISTS_LOCALLY == soundFileState ||
+                EXISTS_BOTH == soundFileState ||
+                STOPPED == soundFileState;
     }
 }

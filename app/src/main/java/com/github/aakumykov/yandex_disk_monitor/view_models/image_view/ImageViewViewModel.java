@@ -18,7 +18,6 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
-import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
@@ -26,7 +25,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
 public class ImageViewViewModel extends ViewModel {
 
@@ -36,7 +34,6 @@ public class ImageViewViewModel extends ViewModel {
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final SoundCheckerStarter mSoundCheckerStarter;
-    private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     private LiveData<CloudItem> mCloudItemLiveData;
 
@@ -58,14 +55,12 @@ public class ImageViewViewModel extends ViewModel {
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                              SoundCheckerStarter soundCheckerStarter,
-                              SoundDownloadingStarter soundDownloadingStarter
+                              SoundCheckerStarter soundCheckerStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundCheckerStarter = soundCheckerStarter;
-        mSoundDownloadingStarter = soundDownloadingStarter;
 
         /* Это поле с анонимным классом приходится создавать потому, что метод LiveData#removeObserver()
          не может удалить наблюдателя, если зарегистрировать его "напрямую" через this::onCloudItemChanged
@@ -119,45 +114,6 @@ public class ImageViewViewModel extends ViewModel {
 
         resetItemState(cloudItem);
     }
-
-    public void loadSound() {
-
-        final CloudItem cloudItem = mCloudItemLiveData.getValue();
-        if (null == cloudItem) {
-            Log.e(TAG, "CloudItem is null");
-            return; }
-
-        final SoundFileState soundFileState = cloudItem.getSoundFileState();
-
-        switch (soundFileState) {
-
-            case EXISTS_LOCALLY:
-            case EXISTS_BOTH:
-                sendPlayerCommand(PlayerCmd.PLAY);
-                break;
-
-            case EXISTS_REMOTELY:
-                startDownloadingSound(cloudItem);
-                break;
-
-            case NOT_EXISTS_LOCALLY:
-            case NOT_EXISTS_REMOTELY:
-            case UPLOADING_NOW:
-            case UPLOADING_ERROR:
-            case RECORDING_NOW:
-            case DOWNLOADING_NOW:
-            case DOWNLOADING_ERROR:
-            case CHECKING_NOW:
-            case CHECKING_ERROR:
-            case UNKNOWN:
-                Log.w(TAG, "Значёк плеера при SoundFileState = "+soundFileState+" не реагирует на нажатия.");
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(soundFileState);
-        }
-    }
-
 
 
     @Nullable
@@ -249,26 +205,12 @@ public class ImageViewViewModel extends ViewModel {
 
     private void processSoundFileState(CloudItem cloudItem) {
 
-        final SoundFileState state = cloudItem.getSoundFileState();
-        if (state.equals(mCurrentSoundFileState))
-            return;
-        mCurrentSoundFileState = state;
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
-
-        setSoundFileState(state);
-
-        switch (state) {
-            case UNKNOWN:
-                checkSoundExistence(cloudItem);
-                break;
-            case EXISTS_BOTH:
-            case EXISTS_LOCALLY:
-                playSoundIfIntended(cloudItem);
-                break;
-            default:
-                Log.d(TAG, "processSoundFileState(): '"+state+"' не обрабатывается.");
-                break;
-        }
+        if (SoundFileState.UNKNOWN.equals(soundFileState))
+            checkSoundExistence(cloudItem);
+        else
+            publishSoundFileState(cloudItem.getSoundFileState());
     }
 
 
@@ -304,23 +246,8 @@ public class ImageViewViewModel extends ViewModel {
         mImageStateMutableLiveData.setValue(state);
     }
 
-    private void setSoundFileState(SoundFileState soundFileState) {
+    private void publishSoundFileState(SoundFileState soundFileState) {
         mSoundFileStateMutableLiveData.setValue(soundFileState);
-    }
-
-
-    private void startDownloadingSound(@NonNull CloudItem cloudItem) {
-        mSoundDownloadingStarter.loadSoundFile(cloudItem.id);
-    }
-
-
-    private void sendPlayerCommand(PlayerCmd playerCmd) {
-        mPlayerCmdSingleLiveEvent.setValue(playerCmd);
-    }
-
-    private void sendErrorToast(String errorMsg) {
-        mToastSingleLiveEvent.setValue(new SimpleTextMessage(errorMsg));
-        Log.e(TAG, errorMsg);
     }
 
 
