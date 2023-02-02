@@ -27,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_gene
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
@@ -68,4 +69,5 @@ public interface AppComponent {
     PreviewDownloadStarter getPreviewDownloadingStarter();
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
+    SoundCheckerStarter getSoundCheckerStarter();
 }

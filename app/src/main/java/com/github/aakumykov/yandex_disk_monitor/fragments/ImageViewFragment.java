@@ -83,34 +83,27 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         return mBinding.getRoot();
     }
 
-    private void prepareCommentPlayer() {
-        final AppComponent appComponent = App.getAppComponentStatic();
-
-        mCommentPlayer = new CommentPlayer(
-                appComponent.getSoundDownloadingStarter(),
-                appComponent.getSoundLocalDataSource2(),
-                appComponent.getCloudItemRepository(),
-                mSoundPlayer
-        );
-    }
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
     }
 
+
     @Override
     public void onStart() {
         super.onStart();
         requireContext().bindService(PlayerService.getIntent(requireContext()), this, 0);
+        mCommentPlayer.bind();
     }
 
     @Override
     public void onStop() {
         super.onStop();
         requireContext().unbindService(this);
+        mCommentPlayer.unbind();
     }
+
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
@@ -146,6 +139,21 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void startPlayerService() {
         requireContext().startService(PlayerService.getIntent(requireContext()));
+    }
+
+
+    private void prepareCommentPlayer() {
+
+        final AppComponent appComponent = App.getAppComponentStatic();
+
+        mCommentPlayer = new CommentPlayer(
+                appComponent.getSoundDownloadingStarter(),
+                appComponent.getSoundCheckerStarter(),
+                appComponent.getSoundLocalDataSource2(),
+                appComponent.getCloudItemRepository(),
+                mSoundPlayer,
+                appComponent.getEventBus()
+        );
     }
 
     private void prepareLayout(LayoutInflater inflater, ViewGroup container) {
