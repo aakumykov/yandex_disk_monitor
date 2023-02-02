@@ -490,7 +490,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> mImageViewViewModel.reloadItem()
+                        () -> {
+                            mCommentPlayer.stop();
+                            mImageViewViewModel.reloadItem();
+                        }
                 )/*,
                 new CustomMenuAction(
                         R.id.actionProbe,
