@@ -13,7 +13,6 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
 import com.github.aakumykov.yandex_disk_monitor.DownloadLinkLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
-import com.github.aakumykov.yandex_disk_monitor.PreviewLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
@@ -30,8 +29,6 @@ import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayou
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -63,7 +60,7 @@ public class ListFragment2 extends BasicFragment
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
     // Контроллеры фоновой загрузки частей "элементов списка"
-    private PreviewLoadingController mPreviewLoadingController;
+//    private PreviewLoadingController mPreviewLoadingController;
     private DownloadLinkLoadingController mDownloadLinkLoadingController;
 
 
@@ -173,14 +170,14 @@ public class ListFragment2 extends BasicFragment
     private void prepareBackgroundLoadingControllers() {
         final CloudItemRepository cloudItemRepository = App.getAppComponentStatic().getCloudItemRepository();
 
-        final PreviewDownloadStarter previewDownloadStarter = App.getAppComponentStatic().getPreviewDownloadingStarter();
-        mPreviewLoadingController = new PreviewLoadingController(this, previewDownloadStarter, cloudItemRepository);
-        mPreviewLoadingController.start();
+//        final PreviewDownloadStarter previewDownloadStarter = App.getAppComponentStatic().getPreviewDownloadingStarter();
+//        mPreviewLoadingController = new PreviewLoadingController(this, previewDownloadStarter, cloudItemRepository);
+//        mPreviewLoadingController.start();
 
 
-        final DownloadLinkLoadingStarter downloadLinkLoadingStarter = App.getAppComponentStatic().getDownloadLinkLoadingStarter();
-        mDownloadLinkLoadingController = new DownloadLinkLoadingController(this, cloudItemRepository, downloadLinkLoadingStarter);
-        mDownloadLinkLoadingController.start();
+//        final DownloadLinkLoadingStarter downloadLinkLoadingStarter = App.getAppComponentStatic().getDownloadLinkLoadingStarter();
+//        mDownloadLinkLoadingController = new DownloadLinkLoadingController(this, cloudItemRepository, downloadLinkLoadingStarter);
+//        mDownloadLinkLoadingController.start();
     }
 
 

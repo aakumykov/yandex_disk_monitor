@@ -136,8 +136,15 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ListViewModel2.class)
-    ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository) {
-        return new ListViewModel2(cloudItemRepository);
+    ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository,
+                                    PreviewDownloadStarter previewDownloadStarter,
+                                    DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                    SoundCheckerStarter soundCheckerStarter
+    ) {
+        return new ListViewModel2(cloudItemRepository,
+                previewDownloadStarter,
+                downloadLinkLoadingStarter,
+                soundCheckerStarter);
     }
 
     @Provides
