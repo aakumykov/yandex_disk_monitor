@@ -363,16 +363,17 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void onSoundFileStateChanged(SoundFileState soundFileState) {
 
-        @DrawableRes int soundIcon = -1;
-        boolean soundViewVisible = true;
+        boolean primaryButtonVisible = true;
+        boolean secondaryButtonVisible = false;
+        @DrawableRes int primaryIcon = -1;
 
         switch (soundFileState) {
             case UNKNOWN:
-                soundIcon = R.drawable.ic_image_view_player_unknown;
+                primaryIcon = R.drawable.ic_image_view_player_unknown;
                 break;
 
             case CHECKING_NOW:
-                soundIcon = R.drawable.ic_player_waiting;
+                primaryIcon = R.drawable.ic_player_waiting;
                 break;
 
             case CHECKING_ERROR:
@@ -380,60 +381,55 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case DOWNLOADING_ERROR:
             case PLAYING_ERROR:
                 // TODO: отображать суть ошибки
-                soundIcon = R.drawable.ic_player_error;
+                primaryIcon = R.drawable.ic_player_error;
                 break;
 
             case RECORDING_NOW:
-                soundIcon = R.drawable.ic_image_view_sound_state_recording_now;
+                primaryIcon = R.drawable.ic_image_view_sound_state_recording_now;
                 break;
 
             case DOWNLOADING_NOW:
-                soundIcon = R.drawable.ic_image_view_sound_state_downloading;
+                primaryIcon = R.drawable.ic_image_view_sound_state_downloading;
                 break;
 
             case UPLOADING_NOW:
-                soundIcon = R.drawable.ic_image_view_sound_state_uploading;
+                primaryIcon = R.drawable.ic_image_view_sound_state_uploading;
                 break;
 
             case EXISTS_REMOTELY:
-                soundIcon = R.drawable.ic_image_view_sound_state_exists_remotely;
+                primaryIcon = R.drawable.ic_image_view_sound_state_exists_remotely;
                 break;
 
             case NOT_EXISTS_REMOTELY:
             case NOT_EXISTS_LOCALLY:
-                soundViewVisible = false;
+                primaryButtonVisible = false;
+                secondaryButtonVisible = false;
                 break;
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
             case STOPPED:
-                soundIcon = R.drawable.ic_player_play;
-                hideSecondaryPlayerButton();
+                primaryIcon = R.drawable.ic_player_play;
+                secondaryButtonVisible = false;
                 break;
 
             case PLAYING:
-                soundIcon = R.drawable.ic_player_pause;
-                showSecondaryPlayerButton();
+                primaryIcon = R.drawable.ic_player_pause;
+                secondaryButtonVisible = true;
                 break;
 
             case PAUSED:
-                soundIcon = R.drawable.ic_player_resume;
-                showSecondaryPlayerButton();
+                primaryIcon = R.drawable.ic_player_resume;
+                secondaryButtonVisible = true;
                 break;
 
             default:
                 EnumUtils.throwUnknownValue(soundFileState);
         }
 
-        
-        if (soundViewVisible) {
-            changePrimaryPlayerButton(soundIcon);
-            showPrimaryPlayerButton();
-        }
-        else
-            hidePrimaryPlayerButton();
+        setPrimaryPlayerButtonIcon(primaryIcon);
+        changePlayerButtonsVisibility(primaryButtonVisible, secondaryButtonVisible);
     }
-
 
     private void onNewPlayerCommand(PlayerCmd playerCmd) {
 
@@ -491,7 +487,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         R.string.MENU_ITEM_refresh,
                         true,
                         () -> {
-                            mCommentPlayer.stop();
+//                            mCommentPlayer.stop();
                             mImageViewViewModel.reloadItem();
                         }
                 )/*,
@@ -506,9 +502,23 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void changePrimaryPlayerButton(int soundIcon) {
-        mBinding.primaryPlayerButton.setImageResource(soundIcon);
+
+    private void setPrimaryPlayerButtonIcon(@DrawableRes int drawableRes) {
+        mBinding.primaryPlayerButton.setImageResource(drawableRes);
     }
+
+    private void changePlayerButtonsVisibility(boolean primaryButtonVisible, boolean secondaryButtonVisible) {
+        if (primaryButtonVisible)
+            showPrimaryPlayerButton();
+        else
+            hidePrimaryPlayerButton();
+
+        if (secondaryButtonVisible)
+            showSecondaryPlayerButton();
+        else
+            hideSecondaryPlayerButton();
+    }
+
 
     private void showPrimaryPlayerButton() {
         mBinding.primaryPlayerButton.animate()
