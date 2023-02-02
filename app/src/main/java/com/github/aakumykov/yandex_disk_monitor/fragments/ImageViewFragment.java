@@ -491,14 +491,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         R.string.MENU_ITEM_refresh,
                         true,
                         () -> mImageViewViewModel.reloadItem()
-                ),
+                )/*,
                 new CustomMenuAction(
                         R.id.actionProbe,
                         R.drawable.ic_probe,
                         R.string.MENU_ITEM_probe,
                         true,
                         () -> mImageViewViewModel.probe()
-                )
+                )*/
         };
     }
 
