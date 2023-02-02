@@ -36,7 +36,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -261,7 +260,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
             if (!App.preferences().getPreparationIsDone())
                 setFragment(PreparationFragment.create());
             else
-                setFragment(ListFragment2.create());
+                setFragment(TabbedFragment2.create());
         }
     }
 
