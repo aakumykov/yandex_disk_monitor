@@ -19,8 +19,11 @@ import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter2;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
@@ -36,7 +39,8 @@ import org.greenrobot.eventbus.Subscribe;
 import java.util.List;
 
 public class ListFragment2 extends BasicFragment
-        implements HasCustomTitle, LongClickUpDownTouchListener.Callbacks<CloudItem>
+        implements HasCustomTitle, HasCustomActions,
+        LongClickUpDownTouchListener.Callbacks<CloudItem>
 {
     private static final String TAG = ListFragment2.class.getSimpleName();
 
@@ -122,6 +126,26 @@ public class ListFragment2 extends BasicFragment
         mDisplayFreezeController.unfreezeView();
     }
 
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.id.actionPreferences,
+                        R.drawable.ic_preferences,
+                        R.string.MENU_ITEM_preferences,
+                        false,
+                        () -> ((Navigator) requireActivity()).goToPreferences()
+                ),
+                new CustomMenuAction(
+                        R.id.actionAuthorization,
+                        R.drawable.ic_login,
+                        R.string.MENU_ITEM_login,
+                        true,
+                        () -> {}
+                )
+        };
+    }
 
 
     private void prepareViewModels() {
