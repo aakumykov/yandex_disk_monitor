@@ -163,6 +163,11 @@ public class CommentPlayer implements SoundPlayerCallbacks {
     }
 
     @Override
+    public void onResume(@Nullable SoundItem soundItem) {
+        setSoundFileState(SoundFileState.PLAYING);
+    }
+
+    @Override
     public void onPause(@Nullable SoundItem soundItem) {
         setSoundFileState(SoundFileState.PAUSED);
     }
@@ -186,5 +191,9 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         }
 
         mCloudItemRepository.setSoundFileState(mCloudItem.id, soundFileState);
+    }
+
+    public boolean isPaused() {
+        return mSoundPlayer.isPaused();
     }
 }
