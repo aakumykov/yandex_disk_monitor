@@ -55,6 +55,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mTabLayoutMediator = null;
         mBinding = null;
     }
 
