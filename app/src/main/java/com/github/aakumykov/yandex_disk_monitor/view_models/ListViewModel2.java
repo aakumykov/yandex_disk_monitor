@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
@@ -27,10 +26,6 @@ public class ListViewModel2 extends ViewModel {
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
     private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
 
-    private Observer<List<SoundFileInfo>> mSoundFileInfoObserver;
-    private Observer<List<PreviewInfo>> mPreviewInfoObserver;
-    private Observer<List<DownloadLinkInfo>> mDownloadLinkInfoObserver;
-
     public ListViewModel2(CloudItemRepository cloudItemRepository,
                           PreviewDownloadStarter previewDownloadStarter,
                           DownloadLinkLoadingStarter downloadLinkLoadingStarter,
@@ -41,7 +36,6 @@ public class ListViewModel2 extends ViewModel {
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundCheckerStarter = soundCheckerStarter;
 
-        prepareObservers();
         subscribeToListChanges();
     }
 
@@ -56,45 +50,22 @@ public class ListViewModel2 extends ViewModel {
         unsubscribeFromListChanges();
     }
 
-    private void prepareObservers() {
-
-        mSoundFileInfoObserver = new Observer<List<SoundFileInfo>>() {
-            @Override
-            public void onChanged(List<SoundFileInfo> soundFileInfoList) {
-                onSoundNeedingListChanged(soundFileInfoList);
-            }
-        };
-
-        mPreviewInfoObserver = new Observer<List<PreviewInfo>>() {
-            @Override
-            public void onChanged(List<PreviewInfo> previewInfoList) {
-                onPreviewNeedingListChanged(previewInfoList);
-            }
-        };
-
-        mDownloadLinkInfoObserver = new Observer<List<DownloadLinkInfo>>() {
-            @Override
-            public void onChanged(List<DownloadLinkInfo> downloadLinkInfoList) {
-                onDownloadLinkNeedingListChanged(downloadLinkInfoList);
-            }
-        };
-    }
 
     private void subscribeToListChanges() {
         mSoundNeedingListLiveData = mCloudItemRepository.getSoundInfoNeedingItem();
-        mSoundNeedingListLiveData.observeForever(this.mSoundFileInfoObserver);
+        mSoundNeedingListLiveData.observeForever(this::onSoundNeedingListChanged);
 
         mDownloadLinkNeedingListLiveData = mCloudItemRepository.getDownloadLinkNeedingItems();
-        mDownloadLinkNeedingListLiveData.observeForever(this.mDownloadLinkInfoObserver);
+        mDownloadLinkNeedingListLiveData.observeForever(this::onDownloadLinkNeedingListChanged);
 
         mPreviewNeedingListLiveData = mCloudItemRepository.getPreviewNeedingItems();
-        mPreviewNeedingListLiveData.observeForever(this.mPreviewInfoObserver);
+        mPreviewNeedingListLiveData.observeForever(this::onPreviewNeedingListChanged);
     }
 
     private void unsubscribeFromListChanges() {
-        mPreviewNeedingListLiveData.removeObserver(this.mPreviewInfoObserver);
-        mDownloadLinkNeedingListLiveData.removeObserver(this.mDownloadLinkInfoObserver);
-        mSoundNeedingListLiveData.removeObserver(this.mSoundFileInfoObserver);
+        mPreviewNeedingListLiveData.removeObserver(this::onPreviewNeedingListChanged);
+        mDownloadLinkNeedingListLiveData.removeObserver(this::onDownloadLinkNeedingListChanged);
+        mSoundNeedingListLiveData.removeObserver(this::onSoundNeedingListChanged);
     }
 
 
