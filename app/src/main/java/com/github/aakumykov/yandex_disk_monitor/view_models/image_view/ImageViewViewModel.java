@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
 import android.util.Log;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -104,6 +103,7 @@ public class ImageViewViewModel extends ViewModel {
     }
 
     public void reloadItem() {
+
         CloudItem cloudItem = mCloudItemLiveData.getValue();
 
         // FIXME: обрабатывать эту ситуацию
@@ -112,7 +112,11 @@ public class ImageViewViewModel extends ViewModel {
             return;
         }
 
-        resetItemState(cloudItem);
+        mCurrentImageState = null;
+        mCurrentDownloadLinkState = null;
+        mCurrentSoundFileState = null;
+
+        mCloudItemRepository.resetItemState(cloudItem);
     }
 
 
@@ -144,7 +148,7 @@ public class ImageViewViewModel extends ViewModel {
             processDownloadLinkStateOfItem(cloudItem);
 
         /* Звук обрабатываю, только если загружена картинка. */
-        if (OpState.SUCCESS.equals(mCurrentImageState))
+//        if (OpState.SUCCESS.equals(mCurrentImageState))
             processSoundFileState(cloudItem);
     }
 
@@ -231,14 +235,6 @@ public class ImageViewViewModel extends ViewModel {
         Log.d(TAG, "playSoundIfIntended()");
     }
 
-
-    private void resetItemState(@NonNull CloudItem cloudItem) {
-        mCurrentImageState = null;
-        mCurrentDownloadLinkState = null;
-        mCurrentSoundFileState = null;
-
-        mCloudItemRepository.resetItemState(cloudItem);
-    }
 
 
 
