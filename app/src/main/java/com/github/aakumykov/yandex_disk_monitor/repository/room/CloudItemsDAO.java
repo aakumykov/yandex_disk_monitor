@@ -310,8 +310,8 @@ public abstract class CloudItemsDAO {
 
         // Preview сбрасывать не нужно.
 
-        setSoundFileState(itemId, SoundFileState.UNKNOWN);
-        clearSoundError(itemId);
+//        setSoundFileState(itemId, SoundFileState.UNKNOWN);
+//        clearSoundError(itemId);
     }
 
 }
