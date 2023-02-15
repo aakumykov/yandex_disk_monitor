@@ -61,18 +61,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
-        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+        prepareLayout(inflater, container);
+        prepareViewModel();
+        prepareHumor();
 
-        mHumorActionGenerator = new HumorActionGenerator(requireContext());
+        startPlayerService();
 
-        prepareAndSubscribeToViewModel();
-
-        if (null == savedInstanceState) {
+        if (null == savedInstanceState)
             startLoadingItem();
-            startPlayerService();
-        }
 
         return mBinding.getRoot();
     }
@@ -133,7 +129,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         requireContext().startService(PlayerService.getIntent(requireContext()));
     }
 
-    private void prepareAndSubscribeToViewModel() {
+
+    private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
+        mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+    }
+
+    private void prepareViewModel() {
         mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
         mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
@@ -142,10 +145,16 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         mViewModel.getPlayerCommands().observe(getViewLifecycleOwner(), this::onNewPlayerCommand);
 
-        mViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+        mViewModel.getToastsMessages().observe(getViewLifecycleOwner(), this::onNewToastMessage);
     }
 
-    private void onNewToast(TextMessage textMessage) {
+    private void prepareHumor() {
+        mHumorActionGenerator = new HumorActionGenerator(requireContext());
+    }
+
+
+
+    private void onNewToastMessage(TextMessage textMessage) {
         showToast(textMessage.getText(requireContext()));
     }
 

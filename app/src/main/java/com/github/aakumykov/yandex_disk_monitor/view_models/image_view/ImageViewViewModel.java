@@ -259,7 +259,7 @@ public class ImageViewViewModel extends ViewModel {
         mPlayerCmdSingleLiveEvent.setValue(playerCmd);
     }
 
-    public LiveData<TextMessage> getToastLiveData() {
+    public LiveData<TextMessage> getToastsMessages() {
         return mToastSingleLiveEvent;
     }
 
