@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.player_service.PlayerService;
@@ -24,22 +23,15 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
-import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
-import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
-import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_controllers.ImageController;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PlayerCmd;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.squareup.picasso.Callback;
-import com.squareup.picasso.MemoryPolicy;
-import com.squareup.picasso.Picasso;
-
-import java.io.File;
 
 public class ImageViewFragment extends BasicFragment implements HasCustomTitle, ServiceConnection {
 
@@ -49,8 +41,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private FragmentImageViewBinding mBinding;
     private ImageViewViewModel mViewModel;
 
-    private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
+    private ImageController mImageDisplayController;
 
 
     public static ImageViewFragment create() {
@@ -62,8 +54,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         prepareLayout(inflater, container);
+        prepareViewControllers();
         prepareViewModel();
-        prepareHumor();
 
         startPlayerService();
 
@@ -76,6 +68,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mImageDisplayController.release();
         mBinding = null;
     }
 
@@ -136,10 +129,16 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
     }
 
+    private void prepareViewControllers() {
+        mImageDisplayController = new ImageController(requireContext(), mBinding, mViewModel,
+                new HumorActionGenerator(requireContext()));
+    }
+
+
     private void prepareViewModel() {
         mViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
 
-        mViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+        mViewModel.getImageState().observe(getViewLifecycleOwner(), mImageDisplayController::onImageStateChanged);
 
         mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
 
@@ -148,169 +147,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mViewModel.getToastsMessages().observe(getViewLifecycleOwner(), this::onNewToastMessage);
     }
 
-    private void prepareHumor() {
-        mHumorActionGenerator = new HumorActionGenerator(requireContext());
-    }
-
-
 
     private void onNewToastMessage(TextMessage textMessage) {
         showToast(textMessage.getText(requireContext()));
     }
-
-    private void onImageStateChanged(AbstractState imageState) {
-
-        switch (imageState.getOpState()) {
-            case IDLE:
-                hideImageError();
-
-                showImageErrorIcon(R.drawable.ic_poker_face);
-                showImageErrorMessage(R.string.FRAGMENT_VIEW_nothing_happens);
-                showImageActionButton(R.string.FRAGMENT_VIEW_do_anything,
-                        R.drawable.ic_humor_action,
-                        this::showHumorActionToast);
-                break;
-
-            case BUSY:
-                hideImageError();
-
-                showImageProgressBar();
-                break;
-
-            case SUCCESS:
-                hideImageProgressBar();
-                hideImageError();
-
-                showImage((SuccessImageState) imageState);
-                break;
-
-            case ERROR:
-                hideImageProgressBar();
-
-                showImageError((ErrorImageState) imageState);
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(imageState.getOpState());
-        }
-    }
-
-    private void showImageError(ErrorImageState errorImageState) {
-        showImageErrorIcon(R.drawable.ic_image_view_image_error);
-        showImageErrorMessage(errorImageState.getErrorMessage());
-        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mViewModel.reloadImage());
-    }
-
-    private void showImageErrorMessage(TextMessage textMessage) {
-        showImageErrorMessage(
-                getString(R.string.error_loading_image,
-                        textMessage.getText(requireContext())
-                )
-        );
-    }
-
-    private void showImageError(@NonNull String errorMsg,
-                                @StringRes int buttonTextRes,
-                                @DrawableRes int buttonIconRes,
-                                @NonNull Runnable buttonClickAction) {
-        showImageErrorIcon(R.drawable.ic_image_view_image_error);
-        showImageErrorMessage(errorMsg);
-        showImageActionButton(buttonTextRes, buttonIconRes, buttonClickAction);
-    }
-
-    private void hideImageError() {
-        hideImageErrorIcon();
-        hideImageErrorMessage();
-        hideImageActionButton();
-    }
-
-
-    private void showImage(SuccessImageState successImageState) {
-
-        final String filePath = successImageState.getFilePath();
-
-        // FIXME: костыль. Почему-то при первом открытии ещё не загруженной картинки приходит null
-        if (null == filePath) {
-            showToast("filePath == null");
-            return;
-        }
-
-        final File imageFile = new File(filePath);
-
-        Picasso.get().load(imageFile)
-                .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
-                .into(mBinding.imageView, new Callback() {
-                    @Override
-                    public void onSuccess() {
-                        mBinding.imageView.setVisibility(View.VISIBLE);
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        mBinding.imageView.setVisibility(View.GONE);
-
-                        showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
-                                R.string.try_again,
-                                R.drawable.ic_refresh,
-                                () -> mViewModel.reloadImage());
-                    }
-                });
-    }
-
-
-    private void showImageProgressBar() {
-        mBinding.imageProgressBar.setVisibility(View.VISIBLE);
-    }
-
-    private void hideImageProgressBar() {
-        mBinding.imageProgressBar.setVisibility(View.GONE);
-    }
-
-
-    private void showImageActionButton(@StringRes int textStringRes,
-                                       @DrawableRes int buttonIconRes,
-                                       @NonNull Runnable action) {
-        mBinding.imageActionButton.setText(textStringRes);
-        mBinding.imageActionButton.setIconResource(buttonIconRes);
-        mBinding.imageActionButton.setOnClickListener(v -> action.run());
-        mBinding.imageActionButton.setVisibility(View.VISIBLE);
-    }
-
-    private void hideImageActionButton() {
-        mBinding.imageActionButton.setText(null);
-        mBinding.imageActionButton.setOnClickListener(null);
-        mBinding.imageActionButton.setVisibility(View.GONE);
-    }
-
-
-    private void showImageErrorMessage(@StringRes int strRes) {
-        showImageErrorMessage(getString(strRes));
-    }
-
-    private void showImageErrorMessage(String text) {
-        mBinding.imageErrorMessage.setText(text);
-        mBinding.imageErrorMessage.setVisibility(View.VISIBLE);
-    }
-
-    private void hideImageErrorMessage() {
-        mBinding.imageErrorMessage.setText(null);
-        mBinding.imageErrorMessage.setVisibility(View.GONE);
-    }
-
-    private void showHumorActionToast() {
-        showToast(mHumorActionGenerator.getRandomMessage());
-    }
-
-    private void showImageErrorIcon(@DrawableRes int drawableRes) {
-        mBinding.imageErrorIcon.setImageResource(drawableRes);
-        mBinding.imageErrorIcon.setVisibility(View.VISIBLE);
-    }
-
-    private void hideImageErrorIcon() {
-        mBinding.imageErrorIcon.setImageDrawable(null);
-        mBinding.imageErrorIcon.setVisibility(View.GONE);
-    }
-
 
     @Override
     public String getTitle() {
