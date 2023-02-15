@@ -27,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
@@ -46,15 +45,18 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment.class.getSimpleName();
+
     private FragmentImageViewBinding mBinding;
     private ImageViewViewModel mViewModel;
-    private Navigator mNavigator;
+
     private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
+
 
     public static ImageViewFragment create() {
         return new ImageViewFragment();
     }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -63,7 +65,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
         mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
 
-        mNavigator = (Navigator) requireActivity();
         mHumorActionGenerator = new HumorActionGenerator(requireContext());
 
         prepareAndSubscribeToViewModel();
@@ -82,6 +83,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mBinding = null;
     }
 
+
     @Override
     public void onStart() {
         super.onStart();
@@ -93,6 +95,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         super.onStop();
         requireContext().unbindService(this);
     }
+
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
