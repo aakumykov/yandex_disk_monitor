@@ -18,25 +18,24 @@ public class SoundFileInfo {
     @ColumnInfo(name = "sound_file_state")
     public final SoundFileState soundFileState;
 
-    // TODO: переименовать в soundFileError
     @Nullable
-    @ColumnInfo(name = "sound_error")
-    public final String soundError;
+    @ColumnInfo(name = "sound_file_error")
+    public final String soundFileError;
 
 
     public SoundFileInfo(@NonNull String name, @NonNull String id,
-                         @NonNull SoundFileState soundFileState, @Nullable String soundError) {
+                         @NonNull SoundFileState soundFileState, @Nullable String soundFileError) {
         this.name = name;
         this.id = id;
         this.soundFileState = soundFileState;
-        this.soundError = soundError;
+        this.soundFileError = soundFileError;
     }
 
     public SoundFileInfo(@NonNull CloudItem cloudItem) {
         this(cloudItem.name,
                 cloudItem.id,
                 cloudItem.getSoundFileState(),
-                cloudItem.getSoundError()
+                cloudItem.getSoundFileError()
         );
     }
 }
