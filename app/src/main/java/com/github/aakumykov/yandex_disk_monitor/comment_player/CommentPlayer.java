@@ -23,13 +23,17 @@ import java.io.IOException;
 public class CommentPlayer implements SoundPlayerCallbacks {
 
     private static final String TAG = CommentPlayer.class.getSimpleName();
+
     private final CloudItemRepository mCloudItemRepository;
+
     private final SoundDownloadingStarter mSoundDownloadingStarter;
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundLocalDataSource2 mSoundLocalDataSource;
+
     private final SoundPlayer mSoundPlayer;
+
     @Nullable private LiveData<CloudItem> mItemLiveData;
-    @Nullable private CloudItem mCloudItem;
+    @Nullable private CloudItem mCurrentItem;
 
     public CommentPlayer(CloudItemRepository cloudItemRepository,
                          SoundDownloadingStarter soundDownloadingStarter,
@@ -49,7 +53,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
     public void play(@NonNull CloudItem cloudItem) {
 
-        mCloudItem = cloudItem;
+        mCurrentItem = cloudItem;
 
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
@@ -98,7 +102,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         // FIXME: ?
         mSoundPlayer.stop();
         unsubscribeFromCloudItem();
-        mCloudItem = null;
+        mCurrentItem = null;
     }
 
 
@@ -185,12 +189,12 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
     private void setSoundFileState(SoundFileState soundFileState) {
 
-        if (null == mCloudItem) {
+        if (null == mCurrentItem) {
             Log.e(TAG, "Current cloudItem is null");
             return;
         }
 
-        mCloudItemRepository.setSoundFileState(mCloudItem.id, soundFileState);
+        mCloudItemRepository.setSoundFileState(mCurrentItem.id, soundFileState);
     }
 
     public boolean isPaused() {
