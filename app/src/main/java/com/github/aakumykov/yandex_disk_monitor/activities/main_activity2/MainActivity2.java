@@ -236,7 +236,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     private void prepareCommentRecorder() {
         final AudioRecorder audioRecorder = new SimpleAudioRecorder();
 
-        final SoundFileStateDAO soundFileStateDAO = App.getAppDatabase(this).getSoundStateDAO();
+        final SoundFileStateDAO soundFileStateDAO = App.getAppDatabase(this).getSoundFileStateDAO();
         final SoundStateChanger soundStateChanger = new SoundStateChanger(soundFileStateDAO);
 
 //        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
