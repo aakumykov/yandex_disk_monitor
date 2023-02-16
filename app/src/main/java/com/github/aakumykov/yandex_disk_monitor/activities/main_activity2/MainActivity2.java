@@ -24,8 +24,8 @@ import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.SoundFileStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
-import com.github.aakumykov.yandex_disk_monitor.SoundStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
@@ -236,8 +236,8 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     private void prepareCommentRecorder() {
         final AudioRecorder audioRecorder = new SimpleAudioRecorder();
 
-        final SoundStateDAO soundStateDAO = App.getAppDatabase(this).getSoundStateDAO();
-        final SoundStateChanger soundStateChanger = new SoundStateChanger(soundStateDAO);
+        final SoundFileStateDAO soundFileStateDAO = App.getAppDatabase(this).getSoundStateDAO();
+        final SoundStateChanger soundStateChanger = new SoundStateChanger(soundFileStateDAO);
 
 //        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
 //        final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);

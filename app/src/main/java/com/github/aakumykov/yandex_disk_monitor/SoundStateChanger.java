@@ -5,13 +5,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class SoundStateChanger {
 
-    private final SoundStateDAO mSoundStateDAO;
+    private final SoundFileStateDAO mSoundFileStateDAO;
 
-    public SoundStateChanger(SoundStateDAO soundStateDAO) {
-        mSoundStateDAO = soundStateDAO;
+    public SoundStateChanger(SoundFileStateDAO soundFileStateDAO) {
+        mSoundFileStateDAO = soundFileStateDAO;
     }
 
     public void setSoundState(CloudItem cloudItem, SoundFileState soundFileState) {
-        mSoundStateDAO.updateSoundState(cloudItem.id, soundFileState);
+        mSoundFileStateDAO.updateSoundFileState(cloudItem.id, soundFileState);
     }
 }
