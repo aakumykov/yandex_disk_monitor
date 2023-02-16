@@ -190,7 +190,7 @@ public abstract class CloudItemsDAO {
             " LIMIT :limit")
     public abstract LiveData<List<PreviewInfo>> getItemsWithoutPreviewLiveData(int limit);
 
-    @Query("SELECT name, id " +
+    @Query("SELECT name, id, sound_file_state, sound_error " +
             "FROM cloud_items " +
             "WHERE is_dir = 0 " +
             "AND sound_file_state IN ('UNKNOWN', 'ERROR') " +
