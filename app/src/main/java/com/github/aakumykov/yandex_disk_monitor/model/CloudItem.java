@@ -105,11 +105,11 @@ public class CloudItem {
     private SoundFileState mSoundFileState;
 
     @Nullable
-    @ColumnInfo(name = "sound_error")
-    private String mSoundError;
+    @ColumnInfo(name = "sound_file_error")
+    private String mSoundFileError;
 
-    @ColumnInfo(name = "sound_error_count")
-    private int mSoundErrorCount;
+    @ColumnInfo(name = "sound_file_error_count")
+    private int mSoundFileErrorCount;
 
 
     public CloudItem(@NonNull String name,
@@ -166,8 +166,8 @@ public class CloudItem {
                 ", mImageError='" + mImageError + '\'' +
                 ", mImageErrorCount=" + mImageErrorCount +
                 ", mSoundFileState=" + mSoundFileState +
-                ", mSoundError='" + mSoundError + '\'' +
-                ", mSoundErrorCount=" + mSoundErrorCount +
+                ", mSoundFileError='" + mSoundFileError + '\'' +
+                ", mSoundFileErrorCount=" + mSoundFileErrorCount +
                 '}';
     }
 
@@ -260,20 +260,20 @@ public class CloudItem {
     }
 
     @Nullable
-    public String getSoundError() {
-        return mSoundError;
+    public String getSoundFileError() {
+        return mSoundFileError;
     }
 
-    public void setSoundError(@Nullable String soundError) {
-        mSoundError = soundError;
+    public void setSoundFileError(@Nullable String soundError) {
+        mSoundFileError = soundError;
     }
 
-    public int getSoundErrorCount() {
-        return mSoundErrorCount;
+    public int getSoundFileErrorCount() {
+        return mSoundFileErrorCount;
     }
 
-    public void setSoundErrorCount(int soundErrorCount) {
-        mSoundErrorCount = soundErrorCount;
+    public void setSoundFileErrorCount(int soundErrorCount) {
+        mSoundFileErrorCount = soundErrorCount;
     }
 
 

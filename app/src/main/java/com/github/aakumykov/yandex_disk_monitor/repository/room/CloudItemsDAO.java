@@ -194,7 +194,7 @@ public abstract class CloudItemsDAO {
             "FROM cloud_items " +
             "WHERE is_dir = 0 " +
             "AND sound_file_state IN ('UNKNOWN', 'ERROR') " +
-            "AND sound_error_count < " + ErrorCountConfig.SOUND_ERROR_LIMIT +
+            "AND sound_file_error_count < " + ErrorCountConfig.SOUND_ERROR_LIMIT +
             " LIMIT :limit")
     public abstract LiveData<List<SoundFileInfo>> getItemWithoutSoundInfoLiveData(int limit);
 
@@ -273,12 +273,12 @@ public abstract class CloudItemsDAO {
     public abstract void setSoundFileState(String itemId, SoundFileState soundFileState);
 
     @Query("UPDATE cloud_items SET " +
-            "sound_error = :errorMsg, " +
-            "sound_error_count = sound_error_count + 1 " +
+            "sound_file_error = :errorMsg, " +
+            "sound_file_error_count = sound_file_error_count + 1 " +
             "WHERE id = :itemId")
     protected abstract void setSoundError(String itemId, String errorMsg);
 
-    @Query("UPDATE cloud_items SET sound_error = null, sound_error_count = 0 WHERE id = :itemId")
+    @Query("UPDATE cloud_items SET sound_file_error = null, sound_file_error_count = 0 WHERE id = :itemId")
     protected abstract void clearSoundError(String itemId);
 
     @Query("UPDATE cloud_items SET preview_error = null, preview_error_count = 0 WHERE name = :itemName")
