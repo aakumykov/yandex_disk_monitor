@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
-import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.SoundPlayerWrapper;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -61,6 +61,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private HumorActionGenerator mHumorActionGenerator;
     @Nullable private SoundPlayer mSoundPlayer;
     private CommentPlayer mCommentPlayer;
+    private final SoundPlayerWrapper mSoundPlayerWrapper = new SoundPlayerWrapper();
 
     public static ImageViewFragment create() {
         return new ImageViewFragment();
@@ -73,6 +74,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         prepareLayout(inflater, container);
         prepareViewModels();
         prepareHumorActionsGenerator();
+        prepareCommentPlayer();
 
         if (null == savedInstanceState) {
             startLoadingItem();
@@ -105,8 +107,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        mSoundPlayer = PlayerService.getSoundPlayer(binder);
-        prepareCommentPlayer();
+        final SoundPlayer soundPlayer = PlayerService.getSoundPlayer(binder);
+        mSoundPlayer = soundPlayer;
+        mSoundPlayerWrapper.setSoundPlayer(soundPlayer);
     }
 
     @Override
@@ -115,6 +118,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             mSoundPlayer.release();
             mSoundPlayer = null;
         }
+        mSoundPlayerWrapper.unsetSoundPlayer();
     }
 
 
@@ -139,15 +143,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void prepareCommentPlayer() {
-
-        final AppComponent appComponent = App.getAppComponentStatic();
-
-        mCommentPlayer = new CommentPlayer(
-                appComponent.getCloudItemRepository(), appComponent.getSoundDownloadingStarter(),
-                appComponent.getSoundCheckerStarter(),
-                appComponent.getSoundLocalDataSource2(),
-                mSoundPlayer
-        );
+        mCommentPlayer = App.getAppComponentStatic().getCommentPlayer();
     }
 
     private void prepareLayout(LayoutInflater inflater, ViewGroup container) {

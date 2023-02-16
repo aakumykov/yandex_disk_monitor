@@ -30,7 +30,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundLocalDataSource2 mSoundLocalDataSource;
 
-    private final SoundPlayer mSoundPlayer;
+    private final SoundPlayerWrapper mSoundPlayerWrapper;
 
     @Nullable private LiveData<CloudItem> mItemLiveData;
     @Nullable private CloudItem mCurrentItem;
@@ -39,15 +39,15 @@ public class CommentPlayer implements SoundPlayerCallbacks {
                          SoundDownloadingStarter soundDownloadingStarter,
                          SoundCheckerStarter soundCheckerStarter,
                          SoundLocalDataSource2 soundLocalDataSource,
-                         SoundPlayer soundPlayer
+                         SoundPlayerWrapper soundPlayerWrapper
     ) {
         mSoundDownloadingStarter = soundDownloadingStarter;
         mSoundCheckerStarter = soundCheckerStarter;
         mSoundLocalDataSource = soundLocalDataSource;
         mCloudItemRepository = cloudItemRepository;
-        mSoundPlayer = soundPlayer;
+        mSoundPlayerWrapper = soundPlayerWrapper;
 
-        mSoundPlayer.setCallbacks(this);
+//        soundPlayer().setCallbacks(this);
     }
 
 
@@ -100,7 +100,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
     public void stop() {
         // FIXME: ?
-        mSoundPlayer.stop();
+        mSoundPlayerWrapper.getSoundPlayer().stop();
         unsubscribeFromCloudItem();
         mCurrentItem = null;
     }
@@ -132,13 +132,13 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
 
     public void pause() {
-        if (mSoundPlayer.isPlaying())
-            mSoundPlayer.pause();
+        if (soundPlayer().isPlaying())
+            soundPlayer().pause();
     }
 
     public void resume() {
-        if (mSoundPlayer.isPaused())
-            mSoundPlayer.resume();
+        if (soundPlayer().isPaused())
+            soundPlayer().resume();
     }
 
 
@@ -148,7 +148,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         try {
             final File file = mSoundLocalDataSource.getSoundFile(cloudItem);
             final SoundItem soundItem = new SoundItem(file);
-            mSoundPlayer.play(soundItem);
+            soundPlayer().play(soundItem);
         }
         catch (IOException e) {
             e.printStackTrace();
@@ -156,7 +156,11 @@ public class CommentPlayer implements SoundPlayerCallbacks {
     }
 
     public boolean isPlaying() {
-        return mSoundPlayer.isPlaying();
+        return soundPlayer().isPlaying();
+    }
+
+    public boolean isPaused() {
+        return soundPlayer().isPaused();
     }
 
 
@@ -197,7 +201,8 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         mCloudItemRepository.setSoundFileState(mCurrentItem.id, soundFileState);
     }
 
-    public boolean isPaused() {
-        return mSoundPlayer.isPaused();
+
+    private SoundPlayer soundPlayer() {
+        return mSoundPlayerWrapper.getSoundPlayer();
     }
 }

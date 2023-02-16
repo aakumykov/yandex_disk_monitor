@@ -3,10 +3,12 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.mo.DirsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CommentPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
@@ -51,7 +53,8 @@ import dagger.Component;
         EventBusModule.class,
         InputEventsDispatcherModule.class,
         DirsModule.class,
-        FileNameGeneratorsModule.class
+        FileNameGeneratorsModule.class,
+        CommentPlayerModule.class
 })
 public interface AppComponent {
 
@@ -70,4 +73,5 @@ public interface AppComponent {
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
     SoundCheckerStarter getSoundCheckerStarter();
+    CommentPlayer getCommentPlayer();
 }
