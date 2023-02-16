@@ -40,7 +40,7 @@ public class ImageViewViewModel extends ViewModel {
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
     private final SingleLiveEvent<TextMessage> mToastSingleLiveEvent = new SingleLiveEvent<>();
-    private final SingleLiveEvent<PlayerCmd> mPlayerCmdSingleLiveEvent=  new SingleLiveEvent<>();
+
 
     // Статусы разных частей CloudItem приходят в одной связке, поэтому нужны переменные
     // для их индивидуального отслеживания.
@@ -85,10 +85,6 @@ public class ImageViewViewModel extends ViewModel {
 
     public LiveData<SoundFileState> getSoundFileState() {
         return mSoundFileStateMutableLiveData;
-    }
-
-    public LiveData<PlayerCmd> getPlayerCommands() {
-        return mPlayerCmdSingleLiveEvent;
     }
 
     public LiveData<TextMessage> getToastLiveData() {

@@ -6,9 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.github.aakumykov.player_service.SoundItem;
-import com.github.aakumykov.player_service.SoundPlayer;
-import com.github.aakumykov.player_service.SoundPlayerCallbacks;
+import com.github.aakumykov.sound_player_api.SoundItem;
+import com.github.aakumykov.sound_player_api.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
@@ -20,7 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloading
 import java.io.File;
 import java.io.IOException;
 
-public class CommentPlayer implements SoundPlayerCallbacks {
+public class CommentPlayer {
 
     private static final String TAG = CommentPlayer.class.getSimpleName();
 
@@ -46,8 +45,6 @@ public class CommentPlayer implements SoundPlayerCallbacks {
         mSoundLocalDataSource = soundLocalDataSource;
         mCloudItemRepository = cloudItemRepository;
         mSoundPlayer = soundPlayer;
-
-        mSoundPlayer.setCallbacks(this);
     }
 
 
@@ -147,7 +144,7 @@ public class CommentPlayer implements SoundPlayerCallbacks {
     private void playSoundFromItem(CloudItem cloudItem) {
         try {
             final File file = mSoundLocalDataSource.getSoundFile(cloudItem);
-            final SoundItem soundItem = new SoundItem(file);
+            final SoundItem soundItem = new SoundFile(cloudItem.id, cloudItem.name, file);
             mSoundPlayer.play(soundItem);
         }
         catch (IOException e) {
@@ -157,33 +154,6 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
     public boolean isPlaying() {
         return mSoundPlayer.isPlaying();
-    }
-
-
-    // SoundPlayerCallbacks
-    @Override
-    public void onPlay(@Nullable SoundItem soundItem) {
-        setSoundFileState(SoundFileState.PLAYING);
-    }
-
-    @Override
-    public void onResume(@Nullable SoundItem soundItem) {
-        setSoundFileState(SoundFileState.PLAYING);
-    }
-
-    @Override
-    public void onPause(@Nullable SoundItem soundItem) {
-        setSoundFileState(SoundFileState.PAUSED);
-    }
-
-    @Override
-    public void onStop() {
-        setSoundFileState(SoundFileState.STOPPED);
-    }
-
-    @Override
-    public void onError(@Nullable SoundItem soundItem, @NonNull Throwable throwable) {
-        setSoundFileState(SoundFileState.PLAYING_ERROR);
     }
 
 
@@ -199,5 +169,9 @@ public class CommentPlayer implements SoundPlayerCallbacks {
 
     public boolean isPaused() {
         return mSoundPlayer.isPaused();
+    }
+
+    public void release() {
+        mSoundPlayer.release();
     }
 }
