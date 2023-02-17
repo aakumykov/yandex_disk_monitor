@@ -2,6 +2,8 @@ package com.github.aakumykov.yandex_disk_monitor.model;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+
 public class SoundFileInfo {
 
     @NonNull
@@ -10,14 +12,19 @@ public class SoundFileInfo {
     @NonNull
     public final String id;
 
+    @NonNull
+    public final SoundFileState soundFileState;
 
-    public SoundFileInfo(@NonNull String name, @NonNull String id) {
+
+    public SoundFileInfo(@NonNull String name, @NonNull String id, @NonNull SoundFileState soundFileState) {
         this.name = name;
         this.id = id;
+        this.soundFileState = soundFileState;
     }
 
     public SoundFileInfo(@NonNull CloudItem cloudItem) {
-        this.name = cloudItem.name;
-        this.id = cloudItem.id;
+        this(cloudItem.name,
+                cloudItem.id,
+                cloudItem.getSoundFileState());
     }
 }
