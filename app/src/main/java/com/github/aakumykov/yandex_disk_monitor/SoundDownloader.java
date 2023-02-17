@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.lifecycle.LiveData;
 
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
@@ -26,8 +25,8 @@ public class SoundDownloader {
         mSoundFileStateDAO = soundFileStateDAO;
     }
 
-    public void downloadSoundFor(CloudItem cloudItem) {
-        mSoundFileInfoLiveData = mSoundFileStateDAO.getSoundFileInfoAsLiveData(cloudItem.id);
+    public void downloadSoundFor(final String cloudItemId) {
+        mSoundFileInfoLiveData = mSoundFileStateDAO.getSoundFileInfoAsLiveData(cloudItemId);
         mSoundFileInfoLiveData.observeForever(this::onSoundFileInfoChanged);
     }
 

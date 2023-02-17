@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.model;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
@@ -13,6 +14,7 @@ public class SoundFileInfo {
     public final String id;
 
     @NonNull
+    @ColumnInfo(name = "sound_file_state")
     public final SoundFileState soundFileState;
 
 

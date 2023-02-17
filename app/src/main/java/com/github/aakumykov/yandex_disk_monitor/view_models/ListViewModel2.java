@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_models;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
@@ -11,7 +12,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 
 import java.util.List;
 
@@ -20,7 +20,8 @@ public class ListViewModel2 extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
-    private final SoundCheckerStarter mSoundCheckerStarter;
+//    private final SoundCheckerStarter mSoundCheckerStarter;
+    private final SoundDownloader mSoundDownloader;
 
     private LiveData<List<SoundFileInfo>> mSoundNeedingListLiveData;
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
@@ -29,12 +30,14 @@ public class ListViewModel2 extends ViewModel {
     public ListViewModel2(CloudItemRepository cloudItemRepository,
                           PreviewDownloadStarter previewDownloadStarter,
                           DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                          SoundCheckerStarter soundCheckerStarter
+//                          SoundCheckerStarter soundCheckerStarter
+                          SoundDownloader soundDownloader
     ) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
-        mSoundCheckerStarter = soundCheckerStarter;
+//        mSoundCheckerStarter = soundCheckerStarter;
+        mSoundDownloader = soundDownloader;
 
         subscribeToListChanges();
     }
@@ -47,6 +50,7 @@ public class ListViewModel2 extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
+        mSoundDownloader.release();
         unsubscribeFromListChanges();
     }
 
@@ -80,7 +84,9 @@ public class ListViewModel2 extends ViewModel {
     }
 
     private void onSoundNeedingListChanged(List<SoundFileInfo> soundFileInfoList) {
-        for (SoundFileInfo soundFileInfo : soundFileInfoList)
-            mSoundCheckerStarter.checkSoundExists(soundFileInfo);
+        for (SoundFileInfo soundFileInfo : soundFileInfoList) {
+//            mSoundCheckerStarter.checkSoundExists(soundFileInfo);
+            mSoundDownloader.downloadSoundFor(soundFileInfo.id);
+        }
     }
 }

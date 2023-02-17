@@ -13,5 +13,6 @@ public interface SoundFileStateDAO {
     @Query("UPDATE cloud_items SET sound_file_state = :state WHERE id = :itemId")
     void updateSoundFileState(String itemId, SoundFileState state);
 
+    @Query("SELECT name, id, sound_file_state FROM cloud_items WHERE id = :itemId")
     LiveData<SoundFileInfo> getSoundFileInfoAsLiveData(String itemId);
 }
