@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.comment_player;
+package com.github.aakumykov.yandex_disk_monitor.other;
 
 import android.net.Uri;
 
