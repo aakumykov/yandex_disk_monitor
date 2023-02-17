@@ -395,7 +395,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case CHECKING_ERROR:
             case UPLOADING_ERROR:
             case DOWNLOADING_ERROR:
-            case PLAYING_ERROR:
+//            case PLAYING_ERROR:
                 // TODO: отображать суть ошибки
                 primaryIcon = R.drawable.ic_player_error;
                 break;
@@ -424,20 +424,20 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
-            case STOPPED:
+//            case STOPPED:
                 primaryIcon = R.drawable.ic_player_play;
                 secondaryButtonVisible = false;
                 break;
 
-            case PLAYING:
-                primaryIcon = R.drawable.ic_player_pause;
-                secondaryButtonVisible = true;
-                break;
+//            case PLAYING:
+//                primaryIcon = R.drawable.ic_player_pause;
+//                secondaryButtonVisible = true;
+//                break;
 
-            case PAUSED:
-                primaryIcon = R.drawable.ic_player_resume;
-                secondaryButtonVisible = true;
-                break;
+//            case PAUSED:
+//                primaryIcon = R.drawable.ic_player_resume;
+//                secondaryButtonVisible = true;
+//                break;
 
             default:
                 EnumUtils.throwUnknownValue(soundFileState);
