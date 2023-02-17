@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
@@ -26,6 +27,8 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadS
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
+
+import javax.inject.Provider;
 
 import dagger.Module;
 import dagger.Provides;
@@ -138,11 +141,13 @@ public class ViewModelsModule {
     @ViewModelKey(ListViewModel2.class)
     ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository,
                                     PreviewDownloadStarter previewDownloadStarter,
-                                    DownloadLinkLoadingStarter downloadLinkLoadingStarter
+                                    DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                    Provider<SoundDownloader> soundDownloaderProvider
     ) {
         return new ListViewModel2(cloudItemRepository,
                 previewDownloadStarter,
-                downloadLinkLoadingStarter);
+                downloadLinkLoadingStarter,
+                soundDownloaderProvider);
     }
 
     @Provides

@@ -34,6 +34,8 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingSt
 
 import org.greenrobot.eventbus.EventBus;
 
+import javax.inject.Provider;
+
 import dagger.Component;
 
 @AppScope
@@ -72,6 +74,5 @@ public interface AppComponent {
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
     SoundCheckerStarter getSoundCheckerStarter();
 
-    SoundDownloader getSoundDownloader();
-//    Provider<SoundDownloader> createSoundDownloader();
+    Provider<SoundDownloader> createSoundDownloader();
 }
