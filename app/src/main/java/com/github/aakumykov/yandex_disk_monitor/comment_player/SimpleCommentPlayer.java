@@ -78,4 +78,9 @@ public class SimpleCommentPlayer {
         return null != mSoundPlayer && mSoundPlayer.isPaused();
     }
 
+    public LiveData<PlayerState> getPlayerState() {
+        if (null == mSoundPlayer)
+            throw new IllegalStateException("SoundPlayer is null");
+        return mSoundPlayer.getPlayerState();
+    }
 }

@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.sound_player_api.SoundItem;
 import com.github.aakumykov.sound_player_service_444.SoundPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -105,13 +106,35 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public void onServiceConnected(ComponentName name, IBinder binder) {
 //        prepareCommentPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
         mSimpleCommentPlayer.setSoundPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
+        mSimpleCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-        /*if (null != mCommentPlayer)
-            mCommentPlayer.release();*/
+        mSimpleCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
         mSimpleCommentPlayer.unsetSoundPlayer();
+    }
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+        switch (playerState) {
+            case IDLE:
+            case WAITING:
+                break;
+
+            case PLAYING:
+            case RESUMED:
+
+                break;
+
+            case PAUSED:
+                break;
+
+            case STOPPED:
+                break;
+
+            case ERROR:
+                break;
+        }
     }
 
 
