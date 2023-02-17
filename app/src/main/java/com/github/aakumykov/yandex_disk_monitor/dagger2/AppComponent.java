@@ -71,5 +71,7 @@ public interface AppComponent {
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
     SoundCheckerStarter getSoundCheckerStarter();
+
     SoundDownloader getSoundDownloader();
+//    Provider<SoundDownloader> createSoundDownloader();
 }

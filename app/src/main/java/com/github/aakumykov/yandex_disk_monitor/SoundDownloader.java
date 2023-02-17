@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
@@ -13,6 +14,7 @@ public class SoundDownloader {
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
     private final SoundFileStateDAO mSoundFileStateDAO;
+    @Nullable
     private LiveData<SoundFileInfo> mSoundFileInfoLiveData;
 
     @Inject
@@ -25,18 +27,25 @@ public class SoundDownloader {
         mSoundFileStateDAO = soundFileStateDAO;
     }
 
-    public void downloadSoundFor(final String cloudItemId) {
+
+    public void checkAndDownloadSoundFor(String id) {
+        subscribeToSoundFileInfo(id);
+    }
+
+    private void subscribeToSoundFileInfo(final String cloudItemId) {
         mSoundFileInfoLiveData = mSoundFileStateDAO.getSoundFileInfoAsLiveData(cloudItemId);
         mSoundFileInfoLiveData.observeForever(this::onSoundFileInfoChanged);
     }
 
-    public void release() {
-        mSoundFileInfoLiveData.removeObserver(this::onSoundFileInfoChanged);
+    private void unsubscribeFromSoundFileInfo() {
+        if (null != mSoundFileInfoLiveData)
+            mSoundFileInfoLiveData.removeObserver(this::onSoundFileInfoChanged);
     }
 
     private void onSoundFileInfoChanged(SoundFileInfo soundFileInfo) {
         switch (soundFileInfo.soundFileState) {
             case UNKNOWN:
+            case NOT_EXISTS_LOCALLY:
                 mSoundCheckerStarter.checkSoundExists(soundFileInfo);
                 break;
 
@@ -45,9 +54,8 @@ public class SoundDownloader {
                 break;
 
             default:
+                unsubscribeFromSoundFileInfo();
                 break;
         }
     }
-
-
 }
