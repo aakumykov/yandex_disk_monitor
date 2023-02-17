@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -68,9 +67,15 @@ public class SoundStateHelper {
                 break;
 
             case PLAYING:
+                imageResource = R.drawable.ic_list_view_sound_playing;
+                break;
+
             case PAUSED:
+                imageResource = R.drawable.ic_list_view_sound_paused;
+                break;
+
             case PLAYING_ERROR:
-                Log.w(TAG, "displaySoundState: '"+soundFileState+"' (пока) не отображается в режиме списка.");
+                imageResource = R.drawable.ic_list_view_sound_playing_error;
                 break;
 
             default:
