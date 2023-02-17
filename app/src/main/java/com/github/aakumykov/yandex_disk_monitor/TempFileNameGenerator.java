@@ -15,6 +15,15 @@ public class TempFileNameGenerator implements FileNameGenerator {
 
     @Override
     public String fileNameFor(CloudItem cloudItem) {
+        return randomFileName();
+    }
+
+    @Override
+    public String fileNameFromId(String itemId) {
+        return randomFileName();
+    }
+
+    private String randomFileName() {
         return UUID.randomUUID().toString() + "." + mFileExtension;
     }
 }

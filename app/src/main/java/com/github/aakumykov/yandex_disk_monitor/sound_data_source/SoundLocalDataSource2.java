@@ -31,7 +31,12 @@ public class SoundLocalDataSource2 implements SoundDataSource2 {
 
     @Override
     public File getSoundFile(CloudItem targetCloudItem) throws IOException {
-        final File file = fileFor(targetCloudItem);
+        return getSoundFile(targetCloudItem.id);
+    }
+
+    @Override
+    public File getSoundFile(String itemId) throws IOException {
+        final File file = fileFor(itemId);
         if (file.exists())
             return file;
         else
@@ -48,6 +53,10 @@ public class SoundLocalDataSource2 implements SoundDataSource2 {
 
     private File fileFor(CloudItem cloudItem) {
         return new File(mSoundDir, mFileNameGenerator.fileNameFor(cloudItem));
+    }
+
+    private File fileFor(String itemId) {
+        return new File(mSoundDir, mFileNameGenerator.fileNameFromId(itemId));
     }
 
     private String absFileNameForLog(File file) {

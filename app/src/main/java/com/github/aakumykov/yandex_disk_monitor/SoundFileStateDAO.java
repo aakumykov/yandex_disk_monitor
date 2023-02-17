@@ -15,4 +15,7 @@ public interface SoundFileStateDAO {
 
     @Query("SELECT name, id, sound_file_state FROM cloud_items WHERE id = :itemId")
     LiveData<SoundFileInfo> getSoundFileInfoAsLiveData(String itemId);
+
+    @Query("UPDATE cloud_items SET sound_file_error = :errorMsg, sound_file_state = 'PLAYING_ERROR' WHERE id = :itemId")
+    void setSoundFileError(String itemId, String errorMsg);
 }

@@ -17,14 +17,12 @@ import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.sound_player_api.SoundItem;
-import com.github.aakumykov.sound_player_api.SoundPlayer;
 import com.github.aakumykov.sound_player_service_444.SoundPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.SimpleCommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.SoundFile;
-import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -58,7 +56,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private ImageViewViewModel mImageViewViewModel;
     private PageTitleViewModel mPageTitleViewModel;
 
-    @Nullable private CommentPlayer mCommentPlayer;
+    private SimpleCommentPlayer mSimpleCommentPlayer;
     private HumorActionGenerator mHumorActionGenerator;
 
 
@@ -72,6 +70,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         prepareLayout(inflater, container);
         prepareViewModels();
+        prepareSimpleCommentPlayer();
         prepareHumorActionsGenerator();
 
         if (null == savedInstanceState) {
@@ -98,20 +97,21 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onStop() {
         super.onStop();
-        mCommentPlayer.stop();
         requireContext().unbindService(this);
     }
 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        prepareCommentPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
+//        prepareCommentPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
+        mSimpleCommentPlayer.setSoundPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-        if (null != mCommentPlayer)
-            mCommentPlayer.release();
+        /*if (null != mCommentPlayer)
+            mCommentPlayer.release();*/
+        mSimpleCommentPlayer.unsetSoundPlayer();
     }
 
 
@@ -135,22 +135,14 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void prepareCommentPlayer(SoundPlayer soundPlayer) {
-
-        final AppComponent appComponent = App.getAppComponentStatic();
-
-        mCommentPlayer = new CommentPlayer(
-                appComponent.getCloudItemRepository(), appComponent.getSoundDownloadingStarter(),
-                appComponent.getSoundCheckerStarter(),
-                appComponent.getSoundLocalDataSource2(),
-                soundPlayer
-        );
-    }
-
     private void prepareLayout(LayoutInflater inflater, ViewGroup container) {
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
         mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
         mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+    }
+
+    private void prepareSimpleCommentPlayer() {
+        mSimpleCommentPlayer = new SimpleCommentPlayer(App.getAppComponentStatic().getSoundLocalDataSource2());
     }
 
     private void prepareHumorActionsGenerator() {
@@ -346,19 +338,19 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPlayerPlayPauseClicked() {
-        if (mCommentPlayer.isPlaying()) {
-            mCommentPlayer.pause();
+        if (mSimpleCommentPlayer.isPlaying()) {
+            mSimpleCommentPlayer.pause();
         }
-        else if (mCommentPlayer.isPaused()) {
-            mCommentPlayer.resume();
+        else if (mSimpleCommentPlayer.isPaused()) {
+            mSimpleCommentPlayer.resume();
         }
         else {
-            mCommentPlayer.play(mImageViewViewModel.getCurrentItem());
+            mSimpleCommentPlayer.play(mImageViewViewModel.getCurrentItem());
         }
     }
 
     private void onPlayerStopClicked() {
-        mCommentPlayer.stop();
+        mSimpleCommentPlayer.stop();
     }
 
 

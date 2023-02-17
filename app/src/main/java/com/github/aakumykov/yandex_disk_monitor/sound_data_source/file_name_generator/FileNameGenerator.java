@@ -4,4 +4,5 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public interface FileNameGenerator {
     String fileNameFor(CloudItem cloudItem);
+    String fileNameFromId(String itemId);
 }

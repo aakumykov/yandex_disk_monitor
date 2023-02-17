@@ -13,8 +13,7 @@ public class SoundFileInfo {
     @NonNull
     public final String id;
 
-    @NonNull
-    @ColumnInfo(name = "sound_file_state")
+    @NonNull @ColumnInfo(name = "sound_file_state")
     public final SoundFileState soundFileState;
 
 

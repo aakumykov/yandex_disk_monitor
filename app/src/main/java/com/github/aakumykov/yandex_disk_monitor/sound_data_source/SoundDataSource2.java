@@ -8,5 +8,6 @@ import java.io.IOException;
 public interface SoundDataSource2 {
     void putSoundFile(File sourceFile, CloudItem targetCloudItem) throws IOException;
     File getSoundFile(CloudItem targetCloudItem) throws IOException;
+    File getSoundFile(String itemId) throws IOException;
     void deleteSoundFile(CloudItem targetCloudItem) throws IOException;
 }
