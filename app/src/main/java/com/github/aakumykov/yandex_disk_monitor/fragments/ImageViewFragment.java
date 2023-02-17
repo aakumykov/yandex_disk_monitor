@@ -165,7 +165,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void prepareSimpleCommentPlayer() {
-        mSimpleCommentPlayer = new SimpleCommentPlayer(App.getAppComponentStatic().getSoundLocalDataSource2());
+        mSimpleCommentPlayer = App.getAppComponentStatic().getSimpleCommentPlayer();
     }
 
     private void prepareHumorActionsGenerator() {

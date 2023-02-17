@@ -8,6 +8,8 @@ import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.sound_player_api.SoundPlayer;
+import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
@@ -16,20 +18,26 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import java.io.File;
 import java.io.IOException;
 
+import javax.inject.Inject;
+
 public class SimpleCommentPlayer {
 
     private static final String TAG = SimpleCommentPlayer.class.getSimpleName();
-    @Nullable private SoundPlayer mSoundPlayer;
     private final SoundLocalDataSource2 mSoundLocalDataSource;
-    private LiveData<PlayerState> mPlayerStateLiveData;
+    private final SoundStateChanger mSoundStateChanger;
+    @Nullable private SoundPlayer mSoundPlayer;
+    @Nullable private CloudItem mCurrentItem;
 
-    public SimpleCommentPlayer(SoundLocalDataSource2 soundLocalDataSource) {
+    @Inject
+    public SimpleCommentPlayer(SoundLocalDataSource2 soundLocalDataSource, SoundStateChanger soundStateChanger) {
         mSoundLocalDataSource = soundLocalDataSource;
+        mSoundStateChanger = soundStateChanger;
     }
 
 
     public void setSoundPlayer(@NonNull SoundPlayer soundPlayer) {
         mSoundPlayer = soundPlayer;
+        soundPlayer.getPlayerState().observeForever(this::onPlayerStateChanged);
     }
 
     public void unsetSoundPlayer() {
@@ -45,11 +53,13 @@ public class SimpleCommentPlayer {
         }
 
         try {
+            mCurrentItem = cloudItem;
             final File file = mSoundLocalDataSource.getSoundFile(cloudItem.id);
             final SoundFile soundFile = new SoundFile(cloudItem.id, cloudItem.name, file);
             mSoundPlayer.play(soundFile);
         }
         catch (IOException e) {
+            mCurrentItem = null;
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
         }
     }
@@ -83,4 +93,34 @@ public class SimpleCommentPlayer {
             throw new IllegalStateException("SoundPlayer is null");
         return mSoundPlayer.getPlayerState();
     }
+
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+
+        if (null == mCurrentItem)
+            return;
+
+        switch (playerState) {
+            case PLAYING:
+            case RESUMED:
+                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PLAYING);
+                break;
+
+            case PAUSED:
+                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PAUSED);
+                break;
+
+            case STOPPED:
+                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.STOPPED);
+                break;
+
+            case ERROR:
+                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PLAYING_ERROR);
+                break;
+
+            default:
+                break;
+        }
+    }
+
 }
