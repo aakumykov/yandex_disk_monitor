@@ -36,6 +36,19 @@ public class SoundDownloader {
     }
 
     private void onSoundFileInfoChanged(SoundFileInfo soundFileInfo) {
+        switch (soundFileInfo.soundFileState) {
+            case UNKNOWN:
+                mSoundCheckerStarter.checkSoundExists(soundFileInfo);
+                break;
 
+            case EXISTS_REMOTELY:
+                mSoundDownloadingStarter.loadSoundFile(soundFileInfo.id);
+                break;
+
+            default:
+                break;
+        }
     }
+
+
 }
