@@ -13,14 +13,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
 
-public class ImageDownloadingStarter {
+public class ImageDownloadingStarter extends WorkerStarter {
 
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
     private final static String IMAGE_DOWNLOADING_TAG = "IMAGE_DOWNLOADING";
-    private final WorkManager mWorkManager;
 
     public ImageDownloadingStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
 

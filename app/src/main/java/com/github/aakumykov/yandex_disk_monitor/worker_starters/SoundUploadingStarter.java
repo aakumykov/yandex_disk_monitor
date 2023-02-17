@@ -14,13 +14,12 @@ import com.github.aakumykov.yandex_disk_monitor.workers.SoundUploadingWorker;
 
 import java.io.File;
 
-public class SoundUploadingStarter {
+public class SoundUploadingStarter extends WorkerStarter {
 
     public final static String SOUND_UPLOADING_TAG = "SOUND_UPLOADING";
-    private final WorkManager mWorkManager;
 
     public SoundUploadingStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
     public void uploadSoundForItem(@NonNull File soundFile,

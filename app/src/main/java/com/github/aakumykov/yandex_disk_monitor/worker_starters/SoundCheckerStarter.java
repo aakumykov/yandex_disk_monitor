@@ -10,14 +10,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundCheckerWorker;
 
-public class SoundCheckerStarter {
+public class SoundCheckerStarter extends WorkerStarter {
 
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
     private final static String WORKER_TAG = "SOUND_CHECKING";
-    private final WorkManager mWorkManager;
 
     public SoundCheckerStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
     public void checkSoundExists(SoundFileInfo soundFileInfo) {

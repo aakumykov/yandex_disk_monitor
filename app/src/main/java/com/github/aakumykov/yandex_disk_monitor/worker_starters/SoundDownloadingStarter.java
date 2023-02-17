@@ -9,14 +9,13 @@ import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.SoundDownloadingWorker;
 
-public class SoundDownloadingStarter {
+public class SoundDownloadingStarter extends WorkerStarter {
 
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
     private final static String SOUND_INFO_DOWNLOADING_TAG = "SOUND_INFO_DOWNLOADING";
-    private final WorkManager mWorkManager;
 
     public SoundDownloadingStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
     public void loadSoundFile(String itemId) {

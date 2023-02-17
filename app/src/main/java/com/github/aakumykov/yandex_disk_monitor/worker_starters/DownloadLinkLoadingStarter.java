@@ -16,13 +16,12 @@ import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.DownloadLinkDownloadingWorker;
 
-public class DownloadLinkLoadingStarter {
+public class DownloadLinkLoadingStarter extends WorkerStarter {
 
     public final static String DOWNLOAD_LINK_GETTING_TAG = "DOWNLOAD_LINK_GETTING";
-    private final WorkManager mWorkManager;
 
     public DownloadLinkLoadingStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
 

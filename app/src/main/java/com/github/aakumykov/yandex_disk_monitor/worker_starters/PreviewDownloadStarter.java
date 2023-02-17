@@ -16,14 +16,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.PreviewDownloadingWorker;
 
-public class PreviewDownloadStarter {
+public class PreviewDownloadStarter extends WorkerStarter {
 
     public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
     private static final String TAG = PreviewDownloadStarter.class.getSimpleName();
-    private final WorkManager mWorkManager;
 
     public PreviewDownloadStarter(WorkManager workManager) {
-        mWorkManager = workManager;
+        super(workManager);
     }
 
 
