@@ -85,6 +85,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        mSimpleCommentPlayer = null;
         mBinding = null;
     }
 
@@ -98,21 +99,22 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onStop() {
         super.onStop();
+        // Освобождаю CommentPlayer, не дожидаясь срабатывания onServiceDisconnected(),
+        // так как в случае уничтожения фрагмента до него не доходит.
+        releaseCommentPlayer();
         requireContext().unbindService(this);
     }
 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-//        prepareCommentPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
         mSimpleCommentPlayer.setSoundPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
         mSimpleCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-        mSimpleCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
-        mSimpleCommentPlayer.unsetSoundPlayer();
+        releaseCommentPlayer();
     }
 
     private void onPlayerStateChanged(PlayerState playerState) {
@@ -538,5 +540,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 .start();
     }
 
-
+    private void releaseCommentPlayer() {
+        mSimpleCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
+        mSimpleCommentPlayer.unsetSoundPlayer();
+    }
 }

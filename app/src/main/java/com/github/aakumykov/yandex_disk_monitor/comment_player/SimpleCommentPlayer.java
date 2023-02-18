@@ -5,6 +5,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.sound_player_api.SoundPlayer;
@@ -23,24 +24,41 @@ import javax.inject.Inject;
 public class SimpleCommentPlayer {
 
     private static final String TAG = SimpleCommentPlayer.class.getSimpleName();
+
     private final SoundLocalDataSource2 mSoundLocalDataSource;
     private final SoundStateChanger mSoundStateChanger;
+    private final Observer<? super PlayerState> mPlayerStateObserver;
+
     @Nullable private SoundPlayer mSoundPlayer;
     @Nullable private CloudItem mCurrentItem;
+
 
     @Inject
     public SimpleCommentPlayer(SoundLocalDataSource2 soundLocalDataSource, SoundStateChanger soundStateChanger) {
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundStateChanger = soundStateChanger;
+
+        // Слушателя нужно создавать так, а не указывать this::onPlayerStateChanged в месте подписки:
+        // это будет анонимный класс, который не получится потом отписать.
+        mPlayerStateObserver = new Observer<PlayerState>() {
+            @Override
+            public void onChanged(PlayerState playerState) {
+                onPlayerStateChanged(playerState);
+            }
+        };
     }
 
 
     public void setSoundPlayer(@NonNull SoundPlayer soundPlayer) {
         mSoundPlayer = soundPlayer;
-        soundPlayer.getPlayerState().observeForever(this::onPlayerStateChanged);
+        mSoundPlayer.getPlayerState().observeForever(mPlayerStateObserver);
     }
 
     public void unsetSoundPlayer() {
+        if (null == mSoundPlayer)
+            throwThereIsNoSoundPlayer();
+
+        mSoundPlayer.getPlayerState().removeObserver(mPlayerStateObserver);
         mSoundPlayer = null;
     }
 
@@ -49,8 +67,7 @@ public class SimpleCommentPlayer {
 
         if (null == mSoundPlayer) {
             Log.e(TAG, "SoundPlayer is null");
-            return;
-        }
+            return; }
 
         try {
             mCurrentItem = cloudItem;
@@ -90,7 +107,7 @@ public class SimpleCommentPlayer {
 
     public LiveData<PlayerState> getPlayerState() {
         if (null == mSoundPlayer)
-            throw new IllegalStateException("SoundPlayer is null");
+            throwThereIsNoSoundPlayer();
         return mSoundPlayer.getPlayerState();
     }
 
@@ -119,8 +136,13 @@ public class SimpleCommentPlayer {
                 break;
 
             default:
+                // TODO: mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.STOPPED);
                 break;
         }
     }
 
+
+    private void throwThereIsNoSoundPlayer() throws IllegalStateException{
+        throw new IllegalStateException("SoundPlayer field is null. You must invoke 'setSoundPlayer()' first.");
+    }
 }
