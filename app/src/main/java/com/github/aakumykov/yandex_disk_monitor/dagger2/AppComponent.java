@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
-import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.SimpleCommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
@@ -34,8 +33,6 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloading
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 
 import org.greenrobot.eventbus.EventBus;
-
-import javax.inject.Provider;
 
 import dagger.Component;
 
@@ -74,8 +71,6 @@ public interface AppComponent {
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
     SoundCheckerStarter getSoundCheckerStarter();
-
-    Provider<SoundDownloader> createSoundDownloader();
 
     SimpleCommentPlayer getSimpleCommentPlayer();
 }
