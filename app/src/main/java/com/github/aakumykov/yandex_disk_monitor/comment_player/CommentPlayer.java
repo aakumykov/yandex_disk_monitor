@@ -21,9 +21,9 @@ import java.io.IOException;
 
 import javax.inject.Inject;
 
-public class SimpleCommentPlayer {
+public class CommentPlayer {
 
-    private static final String TAG = SimpleCommentPlayer.class.getSimpleName();
+    private static final String TAG = CommentPlayer.class.getSimpleName();
 
     private final SoundLocalDataSource2 mSoundLocalDataSource;
     private final SoundStateChanger mSoundStateChanger;
@@ -34,7 +34,7 @@ public class SimpleCommentPlayer {
 
 
     @Inject
-    public SimpleCommentPlayer(SoundLocalDataSource2 soundLocalDataSource, SoundStateChanger soundStateChanger) {
+    public CommentPlayer(SoundLocalDataSource2 soundLocalDataSource, SoundStateChanger soundStateChanger) {
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundStateChanger = soundStateChanger;
 

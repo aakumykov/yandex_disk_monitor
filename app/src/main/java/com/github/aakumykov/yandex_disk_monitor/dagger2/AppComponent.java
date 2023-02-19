@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.comment_player.SimpleCommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.mo.DirsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
@@ -72,5 +72,5 @@ public interface AppComponent {
     SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
     SoundCheckerStarter getSoundCheckerStarter();
 
-    SimpleCommentPlayer getSimpleCommentPlayer();
+    CommentPlayer getCommentPlayer();
 }
