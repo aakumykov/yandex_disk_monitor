@@ -28,6 +28,9 @@
             </intent-filter>
         </activity>
 
+        <service android:exported="false" android:enabled="true"
+            android:name="com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayerService" />
+
     </application>
 
 </manifest>

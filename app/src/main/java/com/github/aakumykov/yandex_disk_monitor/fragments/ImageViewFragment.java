@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
@@ -18,11 +19,11 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.sound_player_api.SoundItem;
-import com.github.aakumykov.sound_player_service_444.SoundPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -93,7 +94,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onStart() {
         super.onStart();
-        requireContext().bindService(SoundPlayerService.intent(requireContext()), this, 0);
+        requireContext().bindService(serviceIntent(), this, 0);
     }
 
     @Override
@@ -108,7 +109,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        mCommentPlayer.setSoundPlayer(SoundPlayerService.getFromBinder(binder).getSoundPlayer());
+        CommentPlayerService.getFromBinder(binder).getCommentPlayer();
         mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
@@ -156,7 +157,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void startPlayerService() {
-        requireContext().startService(SoundPlayerService.intent(requireContext()));
+        requireContext().startService(serviceIntent());
     }
 
 
@@ -542,6 +543,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void releaseCommentPlayer() {
         mCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
-        mCommentPlayer.unsetSoundPlayer();
+//        mCommentPlayer.unsetSoundPlayer();
+    }
+
+    private Intent serviceIntent() {
+        return CommentPlayerService.intent(requireContext());
     }
 }
