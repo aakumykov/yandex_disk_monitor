@@ -5,10 +5,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Observer;
 
-import com.github.aakumykov.sound_player_api.PlayerState;
-import com.github.aakumykov.sound_player_api.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -18,28 +15,33 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import javax.inject.Inject;
 
-public class CommentPlayer {
+public class CommentPlayer implements SoundPlayer {
 
     private static final String TAG = CommentPlayer.class.getSimpleName();
 
     private final SoundLocalDataSource2 mSoundLocalDataSource;
     private final SoundStateChanger mSoundStateChanger;
     private final Observer<? super PlayerState> mPlayerStateObserver;
+    private final SoundPlayer mSoundPlayer;
 
-    @Nullable private SoundPlayer mSoundPlayer;
     @Nullable private CloudItem mCurrentItem;
 
 
     @Inject
-    public CommentPlayer(SoundLocalDataSource2 soundLocalDataSource, SoundStateChanger soundStateChanger) {
+    public CommentPlayer(SoundPlayer soundPlayer,
+                         SoundLocalDataSource2 soundLocalDataSource,
+                         SoundStateChanger soundStateChanger
+    ) {
+        mSoundPlayer = soundPlayer;
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundStateChanger = soundStateChanger;
 
-        // Слушателя нужно создавать так, а не указывать this::onPlayerStateChanged в месте подписки:
-        // это будет анонимный класс, который не получится потом отписать.
+        // Слушателя нужно создавать именно так. Если указать this::onPlayerStateChanged в месте подписки,
+        // создастся анонимный класс, который не получится потом отписать.
         mPlayerStateObserver = new Observer<PlayerState>() {
             @Override
             public void onChanged(PlayerState playerState) {
@@ -49,7 +51,7 @@ public class CommentPlayer {
     }
 
 
-    public void setSoundPlayer(@NonNull SoundPlayer soundPlayer) {
+    /*public void setSoundPlayer(@NonNull SoundPlayer soundPlayer) {
         mSoundPlayer = soundPlayer;
         mSoundPlayer.getPlayerState().observeForever(mPlayerStateObserver);
     }
@@ -60,7 +62,7 @@ public class CommentPlayer {
 
         mSoundPlayer.getPlayerState().removeObserver(mPlayerStateObserver);
         mSoundPlayer = null;
-    }
+    }*/
 
 
     public void play(@NonNull CloudItem cloudItem) {
@@ -145,4 +147,63 @@ public class CommentPlayer {
     private void throwThereIsNoSoundPlayer() throws IllegalStateException{
         throw new IllegalStateException("SoundPlayer field is null. You must invoke 'setSoundPlayer()' first.");
     }
+
+
+    // SoundPlayer
+    @Override
+    public void play(@NonNull SoundItem soundItem) {
+        mSoundPlayer.play(soundItem);
+    }
+
+    @Override
+    public void play(List<SoundItem> soundItemList) {
+        mSoundPlayer.play(soundItemList);
+    }
+
+    @Override
+    public void skipToNext() {
+        mSoundPlayer.skipToNext();
+    }
+
+    @Override
+    public void skipToPrev() {
+        mSoundPlayer.skipToPrev();
+    }
+
+    @Override
+    public boolean isStopped() {
+        return mSoundPlayer.isStopped();
+    }
+
+    @Override
+    public void release() {
+        mSoundPlayer.release();
+    }
+
+    @Override
+    public void addCallback(SoundPlayerCallback callback) {
+        mSoundPlayer.addCallback(callback);
+    }
+
+    @Override
+    public void removeCallback(SoundPlayerCallback callback) {
+        mSoundPlayer.removeCallback(callback);
+    }
+
+    @Nullable @Override
+    public Throwable getError() {
+        return mSoundPlayer.getError();
+    }
+
+    @Nullable @Override
+    public SoundItem getCurrentItem() {
+        return mSoundPlayer.getCurrentItem();
+    }
+
+    @NonNull @Override
+    public PlayerState getCurrentState() {
+        return mSoundPlayer.getCurrentState();
+    }
+
+
 }

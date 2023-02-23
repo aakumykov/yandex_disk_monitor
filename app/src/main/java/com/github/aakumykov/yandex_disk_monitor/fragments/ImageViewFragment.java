@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
-import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayerService;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -72,7 +72,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         prepareLayout(inflater, container);
         prepareViewModels();
-        prepareSimpleCommentPlayer();
         prepareHumorActionsGenerator();
 
         if (null == savedInstanceState) {
@@ -94,7 +93,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onStart() {
         super.onStart();
-        requireContext().bindService(serviceIntent(), this, 0);
+        bindCommentPlayerService();
     }
 
     @Override
@@ -103,13 +102,13 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         // Освобождаю CommentPlayer, не дожидаясь срабатывания onServiceDisconnected(),
         // так как в случае уничтожения фрагмента до него не доходит.
         releaseCommentPlayer();
-        requireContext().unbindService(this);
+        unbindCommentPlayerService();
     }
 
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
         mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
@@ -156,19 +155,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mImageViewViewModel.startWork(itemId);
     }
 
-    private void startPlayerService() {
-        requireContext().startService(serviceIntent());
-    }
-
-
     private void prepareLayout(LayoutInflater inflater, ViewGroup container) {
         mBinding = FragmentImageViewBinding.inflate(inflater, container, false);
         mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
         mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
-    }
-
-    private void prepareSimpleCommentPlayer() {
-        mCommentPlayer = App.getAppComponentStatic().getCommentPlayer();
     }
 
     private void prepareHumorActionsGenerator() {
@@ -544,6 +534,18 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private void releaseCommentPlayer() {
         mCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
 //        mCommentPlayer.unsetSoundPlayer();
+    }
+
+    private void bindCommentPlayerService() {
+        requireContext().bindService(serviceIntent(), this, 0);
+    }
+
+    private void unbindCommentPlayerService() {
+        requireContext().unbindService(this);
+    }
+
+    private void startPlayerService() {
+        requireContext().startService(serviceIntent());
     }
 
     private Intent serviceIntent() {

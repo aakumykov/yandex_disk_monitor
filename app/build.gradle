@@ -107,7 +107,8 @@ dependencies {
 //    implementation 'com.google.android.exoplayer:exoplayer-dash:2.18.2'
 //    implementation 'com.google.android.exoplayer:exoplayer-ui:2.18.2'
 
-    implementation 'com.github.aakumykov:sound_player_service_444:0.0.2'
+//    implementation 'com.github.aakumykov:sound_player_service_444:0.0.2'
+    implementation 'com.github.aakumykov:custom_exo_player:0.0.3'
 
     implementation "org.greenrobot:eventbus:3.3.1"
 }

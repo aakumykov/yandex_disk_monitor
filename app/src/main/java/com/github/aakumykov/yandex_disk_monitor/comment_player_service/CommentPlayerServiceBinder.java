@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.comment_player;
+package com.github.aakumykov.yandex_disk_monitor.comment_player_service;
 
 public class CommentPlayerServiceBinder extends android.os.Binder {
 
@@ -12,7 +12,7 @@ public class CommentPlayerServiceBinder extends android.os.Binder {
         return mCommentPlayerService;
     }
 
-    public void releaseService() {
+    public void release() {
         mCommentPlayerService = null;
     }
 }
