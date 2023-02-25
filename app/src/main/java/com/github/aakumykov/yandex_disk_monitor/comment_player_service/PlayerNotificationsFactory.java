@@ -14,17 +14,14 @@ public class PlayerNotificationsFactory {
 
     private final Context mContext;
     private final String mChannelId;
-    private final int mNotificationId;
     private final PlayerActionsFactory mPlayerActionsFactory;
 
 
     public PlayerNotificationsFactory(Context context,
                                       String channelId,
-                                      int notificationId,
                                       PlayerActionsFactory playerActionsFactory) {
         mContext = context;
         mChannelId = channelId;
-        mNotificationId = notificationId;
         mPlayerActionsFactory = playerActionsFactory;
     }
 

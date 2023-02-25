@@ -55,7 +55,6 @@ public class CommentPlayerService extends Service {
         mPlayerNotificationsFactory = new PlayerNotificationsFactory(
                 this,
                 NotificationsConfig.PLAYER_CHANNEL_ID,
-                R.id.player_notification_id,
                 playerActionsFactory);
 
         mCommentPlayer = App.getAppComponentStatic().getCommentPlayer();
