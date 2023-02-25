@@ -109,4 +109,15 @@
     <string name="description_secondary_sound_button">Вспомогательная кнопка плеера</string>
     <string name="RECORDER_not_authorized">Нужна авторизация</string>
     <string name="description_recorder_view">Значёк состояния звукозаписи</string>
+
+    <string name="action_play">Продолжить</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_stop">Стоп</string>
+    <string name="action_skip_next">Следующая</string>
+    <string name="action_skip_prev">Предыдущая</string>
+
+    <string name="player_notifications_channel_name">Плеер</string>
+    <string name="player_notifications_channel_description">Уведомления работающего плеера</string>
+
+
 </resources>

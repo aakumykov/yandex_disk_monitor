@@ -11,5 +11,11 @@
     <item name="actionPreferences" type="id" />
     <item name="actionAuthorization" type="id" />
     <item name="customTouchListenerTag" type="id" />
+    <item name="code_pause" type="id" />
+    <item name="code_stop" type="id" />
+    <item name="code_play" type="id" />
+    <item name="code_skip_next" type="id" />
+    <item name="code_skip_prev" type="id" />
+    <item name="player_notification_id" type="id" />
 
 </resources>
