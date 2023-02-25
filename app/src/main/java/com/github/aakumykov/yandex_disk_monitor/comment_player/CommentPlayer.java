@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
@@ -45,37 +46,20 @@ public class CommentPlayer implements SoundPlayer {
         mSoundLocalDataSource = soundLocalDataSource;
         mSoundStateChanger = soundStateChanger;
 
-        // Слушателя нужно создавать именно так. Если указать this::onPlayerStateChanged в месте подписки,
-        // создастся анонимный класс, который не получится потом отписать.
+        /* Слушателя нужно создавать именно так. Если указать this::onPlayerStateChanged в месте подписки,
+        создастся анонимный класс, который не получится потом отписать. */
         mPlayerStateObserver = new Observer<PlayerState>() {
             @Override
             public void onChanged(PlayerState playerState) {
                 onPlayerStateChanged(playerState);
             }
         };
-    }
 
-
-    /*public void setSoundPlayer(@NonNull SoundPlayer soundPlayer) {
-        mSoundPlayer = soundPlayer;
         mSoundPlayer.getPlayerState().observeForever(mPlayerStateObserver);
     }
 
-    public void unsetSoundPlayer() {
-        if (null == mSoundPlayer)
-            throwThereIsNoSoundPlayer();
-
-        mSoundPlayer.getPlayerState().removeObserver(mPlayerStateObserver);
-        mSoundPlayer = null;
-    }*/
-
 
     public void play(@NonNull CloudItem cloudItem) {
-
-        if (null == mSoundPlayer) {
-            Log.e(TAG, "SoundPlayer is null");
-            return; }
-
         try {
             mCurrentItem = cloudItem;
             final File file = mSoundLocalDataSource.getSoundFile(cloudItem.id);
@@ -88,73 +72,38 @@ public class CommentPlayer implements SoundPlayer {
         }
     }
 
+
+    // SoundPlayer
+    @Override
     public void pause() {
-        if (null != mSoundPlayer)
-            mSoundPlayer.pause();
+        mSoundPlayer.pause();
     }
 
+    @Override
     public void resume() {
-        if (null != mSoundPlayer)
-            mSoundPlayer.resume();
+        mSoundPlayer.resume();
     }
 
+    @Override
     public void stop() {
-        if (null != mSoundPlayer)
-            mSoundPlayer.stop();
+        mSoundPlayer.stop();
     }
 
-
+    @Override
     public boolean isPlaying() {
         return null != mSoundPlayer && mSoundPlayer.isPlaying();
     }
 
+    @Override
     public boolean isPaused() {
         return null != mSoundPlayer && mSoundPlayer.isPaused();
     }
 
+    @Override
     public LiveData<PlayerState> getPlayerState() {
-        if (null == mSoundPlayer)
-            throwThereIsNoSoundPlayer();
         return mSoundPlayer.getPlayerState();
     }
 
-
-    private void onPlayerStateChanged(PlayerState playerState) {
-
-        if (null == mCurrentItem)
-            return;
-
-        switch (playerState) {
-            case PLAYING:
-            case RESUMED:
-                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PLAYING);
-                break;
-
-            case PAUSED:
-                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PAUSED);
-                break;
-
-            case STOPPED:
-                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.STOPPED);
-                break;
-
-            case ERROR:
-                mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.PLAYING_ERROR);
-                break;
-
-            default:
-                // TODO: mSoundStateChanger.setSoundState(mCurrentItem, SoundFileState.STOPPED);
-                break;
-        }
-    }
-
-
-    private void throwThereIsNoSoundPlayer() throws IllegalStateException{
-        throw new IllegalStateException("SoundPlayer field is null. You must invoke 'setSoundPlayer()' first.");
-    }
-
-
-    // SoundPlayer
     @Override
     public void play(@NonNull SoundItem soundItem) {
         mSoundPlayer.play(soundItem);
@@ -182,6 +131,7 @@ public class CommentPlayer implements SoundPlayer {
 
     @Override
     public void release() {
+        mSoundPlayer.getPlayerState().removeObserver(mPlayerStateObserver);
         mSoundPlayer.release();
     }
 
@@ -210,5 +160,40 @@ public class CommentPlayer implements SoundPlayer {
         return mSoundPlayer.getCurrentState();
     }
 
+
+    private void onPlayerStateChanged(PlayerState playerState) {
+
+        if (null == mCurrentItem)
+            return;
+
+        switch (playerState) {
+            case PLAYING:
+            case RESUMED:
+                mSoundStateChanger.setState(mCurrentItem, SoundFileState.PLAYING);
+                break;
+
+            case PAUSED:
+                mSoundStateChanger.setState(mCurrentItem, SoundFileState.PAUSED);
+                break;
+
+            case STOPPED:
+                mSoundStateChanger.setState(mCurrentItem, SoundFileState.STOPPED);
+                break;
+
+            case ERROR:
+                mSoundStateChanger.setErrorState(mCurrentItem, mSoundPlayer.getError());
+                break;
+
+
+            case WAITING:
+            case IDLE:
+                // Не преобразую в SoundFileState.
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(playerState);
+                break;
+        }
+    }
 
 }

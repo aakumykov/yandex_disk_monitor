@@ -99,8 +99,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onStop() {
         super.onStop();
-        // Освобождаю CommentPlayer, не дожидаясь срабатывания onServiceDisconnected(),
-        // так как в случае уничтожения фрагмента до него не доходит.
+        /* Освобождаю CommentPlayer, не дожидаясь срабатывания onServiceDisconnected(),
+        так как в случае уничтожения фрагмента до него не доходит. */
         releaseCommentPlayer();
         unbindCommentPlayerService();
     }
@@ -109,7 +109,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
         mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
-        mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
+//        mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
     @Override
@@ -118,25 +118,47 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void onPlayerStateChanged(PlayerState playerState) {
+
+        boolean primaryButtonVisible = false;
+        boolean secondaryButtonVisible = false;
+        @DrawableRes int iconRes = -1;
+
         switch (playerState) {
             case IDLE:
+            case STOPPED:
+                iconRes = R.drawable.ic_player_play;
+                primaryButtonVisible = true;
+                break;
+
             case WAITING:
+                iconRes = R.drawable.ic_player_waiting;
+                primaryButtonVisible = true;
                 break;
 
             case PLAYING:
             case RESUMED:
-
+                iconRes = R.drawable.ic_player_pause;
+                primaryButtonVisible = true;
+                secondaryButtonVisible = true;
                 break;
 
             case PAUSED:
-                break;
-
-            case STOPPED:
+                iconRes = R.drawable.ic_player_resume;
+                primaryButtonVisible = true;
+                secondaryButtonVisible = true;
                 break;
 
             case ERROR:
+                iconRes = R.drawable.ic_player_error;
+                primaryButtonVisible = true;
                 break;
+
+            default:
+                EnumUtils.throwUnknownValue(playerState);
         }
+
+        changePrimaryPlayerButtonIcon(iconRes);
+        changePlayerButtonsVisibility(primaryButtonVisible, secondaryButtonVisible);
     }
 
 
@@ -436,7 +458,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 EnumUtils.throwUnknownValue(soundFileState);
         }
 
-        setPrimaryPlayerButtonIcon(primaryIcon);
+        changePrimaryPlayerButtonIcon(primaryIcon);
         changePlayerButtonsVisibility(primaryButtonVisible, secondaryButtonVisible);
     }
 
@@ -484,7 +506,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
 
-    private void setPrimaryPlayerButtonIcon(@DrawableRes int drawableRes) {
+    private void changePrimaryPlayerButtonIcon(@DrawableRes int drawableRes) {
         mBinding.primaryPlayerButton.setImageResource(drawableRes);
     }
 
@@ -532,7 +554,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void releaseCommentPlayer() {
-        mCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
+//        mCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
 //        mCommentPlayer.unsetSoundPlayer();
     }
 
