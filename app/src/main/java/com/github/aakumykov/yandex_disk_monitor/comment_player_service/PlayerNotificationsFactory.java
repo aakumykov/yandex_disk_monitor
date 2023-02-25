@@ -28,19 +28,16 @@ public class PlayerNotificationsFactory {
         mPlayerActionsFactory = playerActionsFactory;
     }
 
+
     public Notification playingNotification(SoundItem soundItem) {
         return notificationBuilder()
                 .setSmallIcon(R.drawable.ic_player_play)
                 .setContentText(soundItem.getTitle())
 //                .setSubText(string(R.string.player_state_playing))
-                .addAction(mPlayerActionsFactory.skipPrevAction())
                 .addAction(mPlayerActionsFactory.pauseAction())
-                .addAction(mPlayerActionsFactory.skipNextAction())
                 .addAction(mPlayerActionsFactory.stopAction())
-                .setStyle(
-                        new androidx.media.app.NotificationCompat.MediaStyle()
-                                .setShowActionsInCompactView(0,1,2)
-                )
+                .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                                .setShowActionsInCompactView(0,1))
                 .build();
     }
 
@@ -49,14 +46,10 @@ public class PlayerNotificationsFactory {
                 .setSmallIcon(R.drawable.ic_player_pause)
                 .setContentText(soundItem.getTitle())
 //                .setSubText(string(R.string.player_state_pause))
-                .addAction(mPlayerActionsFactory.skipPrevAction())
                 .addAction(mPlayerActionsFactory.playAction())
-                .addAction(mPlayerActionsFactory.skipNextAction())
                 .addAction(mPlayerActionsFactory.stopAction())
-                .setStyle(
-                        new androidx.media.app.NotificationCompat.MediaStyle()
-                                .setShowActionsInCompactView(0,1,2)
-                )
+                .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
+                                .setShowActionsInCompactView(0,1))
                 .build();
     }
 
