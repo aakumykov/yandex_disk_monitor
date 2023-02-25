@@ -28,12 +28,12 @@ public class SoundStateHelper {
                 imageResource = R.drawable.ic_list_view_sound_checking_error;
                 break;
 
+            case STOPPED:
             case EXISTS_BOTH:
                 imageResource = R.drawable.ic_list_view_sound_exists;
                 break;
 
             case EXISTS_LOCALLY:
-            case STOPPED:
                 imageResource = R.drawable.ic_list_view_sound_exists_locally;
                 break;
 
