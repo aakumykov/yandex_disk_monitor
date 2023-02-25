@@ -4,6 +4,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.os.IBinder;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
@@ -23,6 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
  */
 public class CommentPlayerService extends Service {
 
+    private static final String TAG = CommentPlayerService.class.getSimpleName();
     private CommentPlayer mCommentPlayer;
 
     private LiveData<PlayerState> mPlayerState;
@@ -78,6 +80,42 @@ public class CommentPlayerService extends Service {
         mPlayerState.removeObserver(mPlayerStateObserver);
     }
 
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+
+        final String action = intent.getAction();
+        if (null == action) {
+            Log.e(TAG, "Action from Intent is null");
+            return START_NOT_STICKY;
+        }
+
+        switch (action) {
+            case SoundPlayerConstants.ACTION_PLAY:
+                mCommentPlayer.resume();
+                break;
+
+            case SoundPlayerConstants.ACTION_PAUSE:
+                mCommentPlayer.pause();
+                break;
+
+            case SoundPlayerConstants.ACTION_STOP:
+                mCommentPlayer.stop();
+                break;
+
+            case SoundPlayerConstants.ACTION_SKIP_NEXT:
+                mCommentPlayer.skipToNext();
+                break;
+
+            case SoundPlayerConstants.ACTION_SKIP_PREV:
+                mCommentPlayer.skipToPrev();
+                break;
+
+            default:
+                return super.onStartCommand(intent, flags, startId);
+        }
+
+        return super.onStartCommand(intent, flags, startId);
+    }
 
     @Nullable @Override
     public IBinder onBind(Intent intent) {
