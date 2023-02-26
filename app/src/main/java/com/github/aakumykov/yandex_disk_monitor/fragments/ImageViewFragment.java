@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,14 +16,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.github.aakumykov.sound_player_api.PlayerState;
-import com.github.aakumykov.sound_player_api.SoundItem;
-import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
-import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
@@ -33,10 +28,8 @@ import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
-import com.github.aakumykov.yandex_disk_monitor.other.SoundFile;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -58,7 +51,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private ImageViewViewModel mImageViewViewModel;
     private PageTitleViewModel mPageTitleViewModel;
 
-    private CommentPlayer mCommentPlayer;
+    @Nullable private CommentPlayer mCommentPlayer;
     private HumorActionGenerator mHumorActionGenerator;
 
 
@@ -109,56 +102,11 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
         mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
-//        mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onPlayerStateChanged);
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
         releaseCommentPlayer();
-    }
-
-    private void onPlayerStateChanged(PlayerState playerState) {
-
-        boolean primaryButtonVisible = false;
-        boolean secondaryButtonVisible = false;
-        @DrawableRes int iconRes = -1;
-
-        switch (playerState) {
-            case IDLE:
-            case STOPPED:
-                iconRes = R.drawable.ic_player_play;
-                primaryButtonVisible = true;
-                break;
-
-            case WAITING:
-                iconRes = R.drawable.ic_player_waiting;
-                primaryButtonVisible = true;
-                break;
-
-            case PLAYING:
-            case RESUMED:
-                iconRes = R.drawable.ic_player_pause;
-                primaryButtonVisible = true;
-                secondaryButtonVisible = true;
-                break;
-
-            case PAUSED:
-                iconRes = R.drawable.ic_player_resume;
-                primaryButtonVisible = true;
-                secondaryButtonVisible = true;
-                break;
-
-            case ERROR:
-                iconRes = R.drawable.ic_player_error;
-                primaryButtonVisible = true;
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(playerState);
-        }
-
-        changePrimaryPlayerButtonIcon(iconRes);
-        changePlayerButtonsVisibility(primaryButtonVisible, secondaryButtonVisible);
     }
 
 
@@ -376,6 +324,10 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPlayerPlayPauseClicked() {
+
+        if (null == mCommentPlayer)
+            return;
+
         if (mCommentPlayer.isPlaying()) {
             mCommentPlayer.pause();
         }
@@ -388,7 +340,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void onPlayerStopClicked() {
-        mCommentPlayer.stop();
+        if (null != mCommentPlayer)
+            mCommentPlayer.stop();
     }
 
 
@@ -434,14 +387,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
             case NOT_EXISTS_REMOTELY:
             case NOT_EXISTS_LOCALLY:
                 primaryButtonVisible = false;
-                secondaryButtonVisible = false;
                 break;
 
             case EXISTS_LOCALLY:
             case EXISTS_BOTH:
             case STOPPED:
                 primaryIcon = R.drawable.ic_player_play;
-                secondaryButtonVisible = false;
                 break;
 
             case PLAYING:
@@ -460,25 +411,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         changePrimaryPlayerButtonIcon(primaryIcon);
         changePlayerButtonsVisibility(primaryButtonVisible, secondaryButtonVisible);
-    }
-
-
-    @Nullable
-    private SoundItem soundItemFromCloudItem() {
-
-        SoundLocalDataSource soundLocalDataSource = App.getAppComponentStatic().getSoundLocalDataSource();
-
-        final CloudItem cloudItem = mImageViewViewModel.getCurrentItem();
-        if (null == cloudItem) {
-            Log.e(TAG, "Current CloudItem from ViewModel is null.");
-            return null;
-        }
-
-        return new SoundFile(
-                    cloudItem.id,
-                    cloudItem.name,
-                    soundLocalDataSource.getSoundFile(cloudItem.id)
-        );
     }
 
     @Override
@@ -554,8 +486,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     }
 
     private void releaseCommentPlayer() {
-//        mCommentPlayer.getPlayerState().removeObserver(this::onPlayerStateChanged);
-//        mCommentPlayer.unsetSoundPlayer();
+        mCommentPlayer = null;
     }
 
     private void bindCommentPlayerService() {
