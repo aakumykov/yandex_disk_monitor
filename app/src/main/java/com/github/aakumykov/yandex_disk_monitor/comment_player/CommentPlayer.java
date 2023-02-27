@@ -72,6 +72,10 @@ public class CommentPlayer implements SoundPlayer {
         }
     }
 
+    /*public boolean isPlayingOtherItem(@NonNull CloudItem cloudItem) {
+        @Nullable final String currentId = (null != mCurrentItem) ? mCurrentItem.id : null;
+        return !cloudItem.id.equals(currentId);
+    }*/
 
     // SoundPlayer
     @Override
@@ -150,6 +154,11 @@ public class CommentPlayer implements SoundPlayer {
         return mSoundPlayer.getError();
     }
 
+    @Override
+    public void setError(@NonNull Throwable throwable) {
+        mSoundPlayer.setError(throwable);
+    }
+
     @Nullable @Override
     public SoundItem getCurrentItem() {
         return mSoundPlayer.getCurrentItem();
@@ -196,4 +205,38 @@ public class CommentPlayer implements SoundPlayer {
         }
     }
 
+
+    public void playOrPause(@Nullable CloudItem cloudItem) {
+
+        if (null == cloudItem) {
+            setError(new IllegalArgumentException("Argument cannot be null"));
+            return;
+        }
+
+        final SoundItem currentItem = getCurrentItem();
+        if (null == currentItem) {
+            play(cloudItem);
+            return;
+        }
+
+        final String currentItemId = currentItem.getId();
+        if (currentItemId.equals(cloudItem.id))
+            pause();
+        else {
+            forceStop();
+            play(cloudItem);
+        }
+    }
+
+    /**
+     * Останавливает воспроизведение и помечает текущий CloudItem
+     * как SoundFileState.STOPPED, не дожидаясь изменения состояния SoundPlayer
+     * (прихода нового PlayerState).
+     */
+    public void forceStop() {
+        stop();
+
+        if (null != mCurrentItem)
+            mSoundStateChanger.setState(mCurrentItem, SoundFileState.STOPPED);
+    }
 }
