@@ -10,7 +10,6 @@ import androidx.lifecycle.Observer;
 import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.sound_player_api.SoundItem;
 import com.github.aakumykov.sound_player_api.SoundPlayer;
-import com.github.aakumykov.sound_player_api.SoundPlayerCallback;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -21,11 +20,10 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 
 import javax.inject.Inject;
 
-public class CommentPlayer implements SoundPlayer {
+public class CommentPlayer {
 
     private static final String TAG = CommentPlayer.class.getSimpleName();
 
@@ -62,7 +60,7 @@ public class CommentPlayer implements SoundPlayer {
     public void playOrPause(@Nullable CloudItem itemToPlay) {
 
         if (null == itemToPlay) {
-            setError(new IllegalArgumentException("Argument cannot be null"));
+            mSoundPlayer.setError(new IllegalArgumentException("Argument cannot be null"));
             return;
         }
 
@@ -72,12 +70,24 @@ public class CommentPlayer implements SoundPlayer {
             return;
         }
 
-        if (isPlaying())
-            pause();
-        else if(isPaused())
-            resume();
+        if (mSoundPlayer.isPlaying())
+            mSoundPlayer.pause();
+        else if(mSoundPlayer.isPaused())
+            mSoundPlayer.resume();
         else
             play(itemToPlay);
+    }
+
+    public void resume() {
+        mSoundPlayer.resume();
+    }
+
+    public void pause() {
+        mSoundPlayer.pause();
+    }
+
+    public void stop() {
+        mSoundPlayer.stop();
     }
 
     /**
@@ -86,102 +96,30 @@ public class CommentPlayer implements SoundPlayer {
      * (прихода нового PlayerState).
      */
     public void forceStop() {
-        stop();
-        setStoppedSoundState();
-    }
-
-
-    // SoundPlayer
-    @Override
-    public void pause() {
-        mSoundPlayer.pause();
-    }
-
-    @Override
-    public void resume() {
-        mSoundPlayer.resume();
-    }
-
-    @Override
-    public void stop() {
         mSoundPlayer.stop();
+        applyStoppedSoundState();
     }
 
-    @Override
-    public boolean isPlaying() {
-        return null != mSoundPlayer && mSoundPlayer.isPlaying();
-    }
-
-    @Override
-    public boolean isPaused() {
-        return null != mSoundPlayer && mSoundPlayer.isPaused();
-    }
-
-    @Override
-    public LiveData<PlayerState> getPlayerState() {
-        return mSoundPlayer.getPlayerState();
-    }
-
-    @Override
-    public void play(@NonNull SoundItem soundItem) {
-        mSoundPlayer.play(soundItem);
-    }
-
-    @Override
-    public void play(List<SoundItem> soundItemList) {
-        mSoundPlayer.play(soundItemList);
-    }
-
-    @Override
     public void skipToNext() {
         mSoundPlayer.skipToNext();
     }
 
-    @Override
     public void skipToPrev() {
         mSoundPlayer.skipToPrev();
     }
 
-    @Override
-    public boolean isStopped() {
-        return mSoundPlayer.isStopped();
+    public LiveData<PlayerState> getPlayerState() {
+        return mSoundPlayer.getPlayerState();
     }
 
-    @Override
-    public void release() {
-        mSoundPlayer.getPlayerState().removeObserver(mPlayerStateObserver);
-        mSoundPlayer.release();
-    }
-
-    @Override
-    public void addCallback(SoundPlayerCallback callback) {
-        mSoundPlayer.addCallback(callback);
-    }
-
-    @Override
-    public void removeCallback(SoundPlayerCallback callback) {
-        mSoundPlayer.removeCallback(callback);
-    }
-
-    @Nullable @Override
-    public Throwable getError() {
-        return mSoundPlayer.getError();
-    }
-
-    @Override
-    public void setError(@NonNull Throwable throwable) {
-        mSoundPlayer.setError(throwable);
-    }
-
-    @Nullable @Override
     public SoundItem getCurrentItem() {
         return mSoundPlayer.getCurrentItem();
     }
 
-    @NonNull @Override
-    public PlayerState getCurrentState() {
-        return mSoundPlayer.getCurrentState();
+    public Throwable getError() {
+        return mSoundPlayer.getError();
     }
+
 
 
     private void play(@NonNull CloudItem cloudItem) {
@@ -213,7 +151,7 @@ public class CommentPlayer implements SoundPlayer {
                 break;
 
             case STOPPED:
-                setStoppedSoundState();
+                applyStoppedSoundState();
                 break;
 
             case ERROR:
@@ -232,20 +170,17 @@ public class CommentPlayer implements SoundPlayer {
         }
     }
 
-    private void clearCurrentItem() {
-        mCurrentItem = null;
-    }
-
     private boolean isPlayingAnotherItem(@NonNull CloudItem itemToPlay) {
         if (null == mCurrentItem)
             return false;
         return ! mCurrentItem.id.equals(itemToPlay.id);
     }
 
-    private void setStoppedSoundState() {
+    private void applyStoppedSoundState() {
         if (null != mCurrentItem) {
             mSoundStateChanger.setState(mCurrentItem, SoundFileState.STOPPED);
-            clearCurrentItem();
+            mCurrentItem = null;
         }
     }
+
 }
