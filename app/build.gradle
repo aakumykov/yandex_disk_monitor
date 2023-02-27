@@ -101,14 +101,17 @@ dependencies {
     annotationProcessor "com.github.permissions-dispatcher:permissionsdispatcher-processor:4.9.2"
 
     // ExoPlayer
-    implementation 'com.google.android.exoplayer:exoplayer:2.18.2'
+//    implementation 'com.google.android.exoplayer:exoplayer:2.18.2'
 
 //    implementation 'com.google.android.exoplayer:exoplayer-core:2.18.2'
 //    implementation 'com.google.android.exoplayer:exoplayer-dash:2.18.2'
 //    implementation 'com.google.android.exoplayer:exoplayer-ui:2.18.2'
 
-    implementation 'com.github.aakumykov:sound_player_service_444:0.0.2'
-    implementation 'com.github.aakumykov:custom_exo_player:0.0.3'
+//    implementation 'com.github.aakumykov:sound_player_service_444:0.0.2'
+    implementation 'com.github.aakumykov:custom_exo_player:0.0.4'
 
     implementation "org.greenrobot:eventbus:3.3.1"
+
+    implementation "androidx.media:media:1.6.0"
+
 }
