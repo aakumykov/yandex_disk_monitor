@@ -324,19 +324,8 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
 
     private void onPlayerPlayPauseClicked() {
-
-        if (null == mCommentPlayer)
-            return;
-
-        if (mCommentPlayer.isPlaying()) {
-            mCommentPlayer.pause();
-        }
-        else if (mCommentPlayer.isPaused()) {
-            mCommentPlayer.resume();
-        }
-        else {
-            mCommentPlayer.play(mImageViewViewModel.getCurrentItem());
-        }
+        if (null != mCommentPlayer)
+            mCommentPlayer.playOrPause(mImageViewViewModel.getCurrentItem());
     }
 
     private void onPlayerStopClicked() {
