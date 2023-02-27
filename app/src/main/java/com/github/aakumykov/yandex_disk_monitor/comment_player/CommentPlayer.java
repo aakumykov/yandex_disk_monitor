@@ -59,23 +59,37 @@ public class CommentPlayer implements SoundPlayer {
     }
 
 
-    public void play(@NonNull CloudItem cloudItem) {
-        try {
-            mCurrentItem = cloudItem;
-            final File file = mSoundLocalDataSource.getSoundFile(cloudItem.id);
-            final SoundFile soundFile = new SoundFile(cloudItem.id, cloudItem.name, file);
-            mSoundPlayer.play(soundFile);
+    public void playOrPause(@Nullable CloudItem itemToPlay) {
+
+        if (null == itemToPlay) {
+            setError(new IllegalArgumentException("Argument cannot be null"));
+            return;
         }
-        catch (IOException e) {
-            mCurrentItem = null;
-            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+
+        if (isPlayingAnotherItem(itemToPlay)) {
+            forceStop();
+            play(itemToPlay);
+            return;
         }
+
+        if (isPlaying())
+            pause();
+        else if(isPaused())
+            resume();
+        else
+            play(itemToPlay);
     }
 
-    /*public boolean isPlayingOtherItem(@NonNull CloudItem cloudItem) {
-        @Nullable final String currentId = (null != mCurrentItem) ? mCurrentItem.id : null;
-        return !cloudItem.id.equals(currentId);
-    }*/
+    /**
+     * Останавливает воспроизведение и помечает текущий CloudItem
+     * как SoundFileState.STOPPED, не дожидаясь изменения состояния SoundPlayer
+     * (прихода нового PlayerState).
+     */
+    public void forceStop() {
+        stop();
+        setStoppedSoundState();
+    }
+
 
     // SoundPlayer
     @Override
@@ -170,6 +184,19 @@ public class CommentPlayer implements SoundPlayer {
     }
 
 
+    private void play(@NonNull CloudItem cloudItem) {
+        try {
+            mCurrentItem = cloudItem;
+            final File file = mSoundLocalDataSource.getSoundFile(cloudItem.id);
+            final SoundFile soundFile = new SoundFile(cloudItem.id, cloudItem.name, file);
+            mSoundPlayer.play(soundFile);
+        }
+        catch (IOException e) {
+            mCurrentItem = null;
+            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+        }
+    }
+
     private void onPlayerStateChanged(PlayerState playerState) {
 
         if (null == mCurrentItem)
@@ -186,7 +213,7 @@ public class CommentPlayer implements SoundPlayer {
                 break;
 
             case STOPPED:
-                mSoundStateChanger.setState(mCurrentItem, SoundFileState.STOPPED);
+                setStoppedSoundState();
                 break;
 
             case ERROR:
@@ -205,38 +232,20 @@ public class CommentPlayer implements SoundPlayer {
         }
     }
 
-
-    public void playOrPause(@Nullable CloudItem cloudItem) {
-
-        if (null == cloudItem) {
-            setError(new IllegalArgumentException("Argument cannot be null"));
-            return;
-        }
-
-        final SoundItem currentItem = getCurrentItem();
-        if (null == currentItem) {
-            play(cloudItem);
-            return;
-        }
-
-        final String currentItemId = currentItem.getId();
-        if (currentItemId.equals(cloudItem.id))
-            pause();
-        else {
-            forceStop();
-            play(cloudItem);
-        }
+    private void clearCurrentItem() {
+        mCurrentItem = null;
     }
 
-    /**
-     * Останавливает воспроизведение и помечает текущий CloudItem
-     * как SoundFileState.STOPPED, не дожидаясь изменения состояния SoundPlayer
-     * (прихода нового PlayerState).
-     */
-    public void forceStop() {
-        stop();
+    private boolean isPlayingAnotherItem(@NonNull CloudItem itemToPlay) {
+        if (null == mCurrentItem)
+            return false;
+        return ! mCurrentItem.id.equals(itemToPlay.id);
+    }
 
-        if (null != mCurrentItem)
+    private void setStoppedSoundState() {
+        if (null != mCurrentItem) {
             mSoundStateChanger.setState(mCurrentItem, SoundFileState.STOPPED);
+            clearCurrentItem();
+        }
     }
 }
