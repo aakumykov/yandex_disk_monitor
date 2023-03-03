@@ -13,34 +13,30 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageViewBinding;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
-import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.SuccessImageState;
+import com.github.aakumykov.yandex_disk_monitor.image_view_recyclerview.ImageViewAdapter;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
-import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
-import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.squareup.picasso.Callback;
-import com.squareup.picasso.MemoryPolicy;
-import com.squareup.picasso.Picasso;
 
-import java.io.File;
+import java.util.List;
 
 public class ImageViewFragment extends BasicFragment implements HasCustomTitle, ServiceConnection, HasCustomActions {
 
@@ -53,6 +49,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     @Nullable private CommentPlayer mCommentPlayer;
     private HumorActionGenerator mHumorActionGenerator;
+    private ImageViewAdapter mImageViewAdapter;
 
 
     public static ImageViewFragment create() {
@@ -64,7 +61,9 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         prepareLayout(inflater, container);
+        prepareRecyclerView();
         prepareViewModels();
+        subscribeToData();
         prepareHumorActionsGenerator();
 
         if (null == savedInstanceState) {
@@ -73,6 +72,12 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         }
 
         return mBinding.getRoot();
+    }
+
+    private void prepareRecyclerView() {
+        mImageViewAdapter = new ImageViewAdapter();
+        mBinding.recyclerView.setAdapter(mImageViewAdapter);
+        mBinding.recyclerView.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
     }
 
     @Override
@@ -142,10 +147,18 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
     private void prepareImageViewViewModel() {
         mImageViewViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
+    }
 
-        mImageViewViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
+    private void subscribeToData() {
+//        mImageViewViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
         mImageViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
         mImageViewViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+
+        mImageViewViewModel.getAllItems().observe(getViewLifecycleOwner(), this::onItemsListChanged);
+    }
+
+    private void onItemsListChanged(List<CloudItem> cloudItemList) {
+        mImageViewAdapter.setList(cloudItemList);
     }
 
     private void preparePageTitleViewModel() {
@@ -156,6 +169,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         showToast(textMessage.getText(requireContext()));
     }
 
+/*
     private void onImageStateChanged(AbstractState abstractState) {
 
         final OpState imageState = abstractState.getOpState();
@@ -173,7 +187,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
             case BUSY:
                 hideImageError();
-
                 showImageProgressBar();
                 break;
 
@@ -187,7 +200,6 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
             case ERROR:
                 hideImageProgressBar();
-
                 showImageError((ErrorImageState) abstractState);
                 break;
 
@@ -195,44 +207,45 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                 EnumUtils.throwUnknownValue(abstractState);
         }
     }
+*/
 
     private void setPageTitle(SuccessImageState successImageState) {
         mPageTitleViewModel.setPageTitle(successImageState.getFileName());
     }
 
-    private void showImageError(ErrorImageState errorImageState) {
+    /*private void showImageError(ErrorImageState errorImageState) {
         showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorImageState.getErrorMessage());
         showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mImageViewViewModel.reloadItem());
-    }
+    }*/
 
-    private void showImageErrorMessage(TextMessage textMessage) {
+    /*private void showImageErrorMessage(TextMessage textMessage) {
         showImageErrorMessage(
                 getString(R.string.error_loading_image,
                         textMessage.getText(requireContext())
                 )
         );
-    }
+    }*/
 
-    private void showImageError(@NonNull String errorMsg,
+    /*private void showImageError(@NonNull String errorMsg,
                                 @StringRes int buttonTextRes,
                                 @DrawableRes int buttonIconRes,
                                 @NonNull Runnable buttonClickAction) {
         showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorMsg);
         showImageActionButton(buttonTextRes, buttonIconRes, buttonClickAction);
-    }
+    }*/
 
-    private void hideImageError() {
+    /*private void hideImageError() {
         hideImageErrorIcon();
         hideImageErrorMessage();
         hideImageActionButton();
-    }
+    }*/
 
 
     private void showImage(SuccessImageState successImageState) {
 
-        final String filePath = successImageState.getFilePath();
+        /*final String filePath = successImageState.getFilePath();
 
         // FIXME: костыль. Почему-то при первом открытии ещё не загруженной картинки приходит null
         if (null == filePath) {
@@ -259,11 +272,15 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                                 R.drawable.ic_refresh,
                                 () -> mImageViewViewModel.reloadItem());
                     }
-                });
+                });*/
+
+        final CloudItem cloudItem = mImageViewAdapter.getItemById(successImageState.getId());
+
+        mBinding.recyclerView.scrollToPosition(mImageViewAdapter.positionOf(cloudItem));
     }
 
 
-    private void showImageProgressBar() {
+    /*private void showImageProgressBar() {
         mBinding.imageProgressBar.setVisibility(View.VISIBLE);
     }
 
@@ -315,7 +332,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
         mBinding.imageErrorIcon.setImageDrawable(null);
         mBinding.imageErrorIcon.setVisibility(View.GONE);
     }
-
+*/
 
     @Override
     public String getTitle() {
@@ -338,7 +355,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         boolean primaryButtonVisible = true;
         boolean secondaryButtonVisible = false;
-        @DrawableRes int primaryIcon = -1;
+        @DrawableRes int primaryIcon = R.drawable.ic_player_unavailable;
 
         switch (soundFileState) {
             case UNKNOWN:

@@ -4,17 +4,24 @@ import com.github.aakumykov.yandex_disk_monitor.some_state.SuccessState;
 
 public class SuccessImageState extends SuccessState {
 
-    private final String fileName;
+    private final String mId;
+    private final String mFileName;
     private final String mFilePath;
 
-    public SuccessImageState(String fileName,
+    public SuccessImageState(String id,
+                             String fileName,
                              String filePath) {
-        this.fileName = fileName;
-        this.mFilePath = filePath;
+        mId = id;
+        mFileName = fileName;
+        mFilePath = filePath;
+    }
+
+    public String getId() {
+        return mId;
     }
 
     public String getFileName() {
-        return fileName;
+        return mFileName;
     }
 
     public String getFilePath() {

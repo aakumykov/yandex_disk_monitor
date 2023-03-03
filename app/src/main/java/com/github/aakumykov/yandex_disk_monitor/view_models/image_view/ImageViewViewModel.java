@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
@@ -24,6 +25,8 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
+
+import java.util.List;
 
 public class ImageViewViewModel extends ViewModel {
 
@@ -159,7 +162,7 @@ public class ImageViewViewModel extends ViewModel {
 
         switch (imageState) {
             case SUCCESS:
-                setImageState(new SuccessImageState(cloudItem.fileName, cloudItem.getImageFilePath()));
+                setImageState(new SuccessImageState(cloudItem.id, cloudItem.fileName, cloudItem.getImageFilePath()));
                 break;
             case BUSY:
                 setImageState(new BusyImageState());
@@ -246,5 +249,9 @@ public class ImageViewViewModel extends ViewModel {
     public void probe() {
 //        final CloudItem cloudItem = mCloudItemLiveData.getValue();
 //        mCloudItemRepository.markAsSoundCheckingNow(cloudItem.id);
+    }
+
+    public LiveData<List<CloudItem>> getAllItems() {
+        return mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE);
     }
 }
