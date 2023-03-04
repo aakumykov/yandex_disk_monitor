@@ -28,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalData
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
@@ -68,6 +69,7 @@ public interface AppComponent {
     ItemEventsDispatcher getInputEventsDispatcher();
     EventBus getEventBus();
     SoundUploadingStarter getSoundUploadingStarter();
+    ImageDownloadingStarter getImageDownloadingStarter();
     SoundDownloadingStarter getSoundDownloadingStarter();
     PreviewDownloadStarter getPreviewDownloadingStarter();
     DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
