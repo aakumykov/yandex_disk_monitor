@@ -120,6 +120,7 @@
     <string name="player_notifications_channel_description">Уведомления работающего плеера</string>
     <string name="player_state_playing">Воспроизводится</string>
     <string name="player_state_pause">Приотановлено</string>
+    <string name="file_path_is_null">Элемент не содержит пути к файлу</string>
 
 
 </resources>

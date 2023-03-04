@@ -7,9 +7,9 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.databinding.ImageViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -18,6 +18,8 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
 import com.squareup.picasso.Picasso;
+
+import java.io.File;
 
 public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
@@ -41,7 +43,10 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
 
 
     public void fill(CloudItem cloudItem) {
+        Log.d(TAG, "fill()");
+
         final OpState imageState = cloudItem.getImageState();
+
         switch (imageState) {
             case IDLE:
                 startLoadingImage(cloudItem);
@@ -74,11 +79,20 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void showImage(CloudItem cloudItem) {
+//        Log.d(TAG, "showImage(): " + cloudItem.name);
 
         hideProgressBar();
         hideError();
 
-        Picasso.get().load(cloudItem.getImageFilePath())
+        final String filePath = cloudItem.getImageFilePath();
+        if (null == filePath) {
+            showError(R.string.file_path_is_null);
+            return;
+        }
+
+        final File imageFile = new File(cloudItem.getImageFilePath());
+
+        Picasso.get().load(imageFile)
                 .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
                 .into(mImageView, new Callback() {
                     @Override
@@ -89,7 +103,8 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
                     @Override
                     public void onError(Exception e) {
                         mImageView.setImageResource(R.drawable.ic_image_error);
-                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                        showError(e);
+
                         /*mImageView.setVisibility(View.GONE);
 
                         showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
@@ -113,6 +128,17 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
         hideProgressBar();
         mErrorMessageView.setText(cloudItem.getImageError());
         mErrorMessageView.setVisibility(View.VISIBLE);
+    }
+
+    private void showError(@StringRes int stringRes) {
+        hideProgressBar();
+        mErrorMessageView.setText(stringRes);
+    }
+
+    private void showError(Exception e) {
+        hideProgressBar();
+        mErrorMessageView.setText(ExceptionUtils.getErrorMessage(e));
+        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
     }
 
     private void hideError() {
