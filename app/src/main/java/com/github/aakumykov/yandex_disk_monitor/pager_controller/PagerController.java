@@ -19,14 +19,18 @@ import javax.annotation.Nullable;
 public class PagerController {
 
     private static final String TAG = PagerController.class.getSimpleName();
+
     private final Context mContext;
     private final RecyclerView mRecyclerView;
+
+    @IntRange(from = RecyclerView.HORIZONTAL, to = RecyclerView.VERTICAL)
+    private final int mRecyclerViewOrientation;
+
     @Nullable private PageChangeListener mPageChangeListener;
+
     private LinearLayoutManager mLinearLayoutManager;
     private PagerControllerAdapter mAdapter;
 
-    @IntRange(from = RecyclerView.HORIZONTAL, to = RecyclerView.VERTICAL)
-    int mRecyclerViewOrientation;
 
     public PagerController(RecyclerView recyclerView, int orientation) {
         mRecyclerView = recyclerView;
@@ -38,6 +42,7 @@ public class PagerController {
         prepareAdapter();
         prepareRecyclerView();
     }
+
 
 
     public void displayListFromItem(final List<CloudItem> list, final String itemId) {
@@ -108,11 +113,6 @@ public class PagerController {
 
         if (null != mPageChangeListener)
             mPageChangeListener.onPageChanged(mAdapter.getItemAtPosition(position));
-    }
-
-
-    public void setList(List<CloudItem> list) {
-        mAdapter.setList(list);
     }
 
 
