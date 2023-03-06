@@ -36,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment2;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -269,10 +270,9 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
         Bundle arguments = new Bundle();
         arguments.putString(ImageViewFragment.ITEM_ID, cloudItem.id);
 
-        ImageViewFragment imageViewFragment = ImageViewFragment.create();
-        imageViewFragment.setArguments(arguments);
+        ImageViewFragment2 fragment = ImageViewFragment2.create(cloudItem.id);
 
-        loadFragment(imageViewFragment);
+        loadFragment(fragment);
     }
 
     /**

@@ -1,0 +1,54 @@
+package com.github.aakumykov.yandex_disk_monitor.pager_controller;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
+
+    private final List<CloudItem> mInternalList = new ArrayList<>();
+
+    @NonNull
+    @Override
+    public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_view, parent, false);
+        return new CloudItemViewHolder(itemView);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull CloudItemViewHolder holder, int position) {
+        final CloudItem cloudItem = mInternalList.get(position);
+        holder.fill(cloudItem);
+    }
+
+    @Override
+    public int getItemCount() {
+        return mInternalList.size();
+    }
+
+    public void setList(final List<CloudItem> newList) {
+        mInternalList.clear();
+        mInternalList.addAll(newList);
+        notifyDataSetChanged();
+    }
+
+    public int getItemPosition(String itemId) {
+        List<CloudItem> filteredList = mInternalList.stream().filter(item -> item.id.equals(itemId)).collect(Collectors.toList());
+        if (filteredList.size() == 1)
+            return mInternalList.indexOf(filteredList.get(0));
+        else if (filteredList.size() > 1)
+            throw new IllegalStateException("В списке найдено больше 1 элемента ("+filteredList.size()+") с id = "+itemId);
+        else
+            return -1;
+    }
+}
