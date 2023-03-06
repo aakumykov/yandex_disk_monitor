@@ -98,12 +98,16 @@ public class PagerController {
     }
 
     private void notifyAboutCurrentItem() {
+
         final int position = mLinearLayoutManager.findFirstCompletelyVisibleItemPosition();
+
         if (RecyclerView.NO_POSITION == position) {
             Log.e(TAG, "Позиция текущего полностью видимого элемента не найдена в LinearLayoutManager");
-            return; }
+            return;
+        }
+
         if (null != mPageChangeListener)
-            mPageChangeListener.onPageChanged(position);
+            mPageChangeListener.onPageChanged(mAdapter.getItemAtPosition(position));
     }
 
 
@@ -113,6 +117,6 @@ public class PagerController {
 
 
     public interface  PageChangeListener {
-        void onPageChanged(int position);
+        void onPageChanged(CloudItem cloudItem);
     }
 }

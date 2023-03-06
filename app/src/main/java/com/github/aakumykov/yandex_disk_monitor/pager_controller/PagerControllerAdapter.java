@@ -51,4 +51,8 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
         else
             return -1;
     }
+
+    public CloudItem getItemAtPosition(int position) {
+        return mInternalList.get(position);
+    }
 }
