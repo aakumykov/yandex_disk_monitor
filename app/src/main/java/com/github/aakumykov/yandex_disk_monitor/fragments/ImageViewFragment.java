@@ -338,7 +338,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
 
         boolean primaryButtonVisible = true;
         boolean secondaryButtonVisible = false;
-        @DrawableRes int primaryIcon = -1;
+        @DrawableRes int primaryIcon = R.drawable.ic_player_not_available;
 
         switch (soundFileState) {
             case UNKNOWN:
