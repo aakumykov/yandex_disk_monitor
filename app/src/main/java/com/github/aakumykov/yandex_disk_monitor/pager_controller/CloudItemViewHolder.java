@@ -18,10 +18,12 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
     private static final String TAG = CloudItemViewHolder.class.getSimpleName();
     private final ImageView mImageView;
 
+
     public CloudItemViewHolder(@NonNull View itemView) {
         super(itemView);
         mImageView = itemView.findViewById(R.id.imageView);
     }
+
 
     public void fill(CloudItem cloudItem) {
 
@@ -33,6 +35,7 @@ public class CloudItemViewHolder extends RecyclerView.ViewHolder {
         }
 
         final File imageFile = new File(filePath);
+
         Picasso.get().load(imageFile)
                 .error(R.drawable.ic_image_error)
                 .into(mImageView);

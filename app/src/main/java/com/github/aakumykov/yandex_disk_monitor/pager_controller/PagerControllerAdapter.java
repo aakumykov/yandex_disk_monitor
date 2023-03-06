@@ -18,8 +18,8 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
 
     private final List<CloudItem> mInternalList = new ArrayList<>();
 
-    @NonNull
-    @Override
+
+    @NonNull @Override
     public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_view, parent, false);
         return new CloudItemViewHolder(itemView);
@@ -36,10 +36,11 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
         return mInternalList.size();
     }
 
+
     public void setList(final List<CloudItem> newList) {
         mInternalList.clear();
         mInternalList.addAll(newList);
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, newList.size());
     }
 
     public int getItemPosition(String itemId) {
