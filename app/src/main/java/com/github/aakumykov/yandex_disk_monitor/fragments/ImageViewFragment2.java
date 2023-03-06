@@ -84,7 +84,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     }
 
     @Override
-    public void onPageChanged(int position) {
-        showToast(""+position);
+    public void onPageChanged(CloudItem cloudItem) {
+        showToast(""+cloudItem.name);
     }
 }
