@@ -140,7 +140,7 @@ public class CloudItem {
         mSoundFileState = SoundFileState.UNKNOWN;
     }
 
-    @Override
+    /*@Override
     public String toString() {
         return "CloudItem{" +
                 "name='" + name + '\'' +
@@ -169,6 +169,12 @@ public class CloudItem {
                 ", mSoundFileError='" + mSoundFileError + '\'' +
                 ", mSoundFileErrorCount=" + mSoundFileErrorCount +
                 '}';
+    }
+*/
+
+    @NonNull @Override
+    public String toString() {
+        return CloudItem.class.getSimpleName() + " { id: " + id + ", name: " + name + " }";
     }
 
     public boolean hasPreview() {
@@ -315,5 +321,9 @@ public class CloudItem {
 
     public void setImageErrorCount(int imageErrorCount) {
         mImageErrorCount = imageErrorCount;
+    }
+
+    public final String infoForLog() {
+        return CloudItem.class.getSimpleName() + " { id = "+id+", name = "+name+" }";
     }
 }
