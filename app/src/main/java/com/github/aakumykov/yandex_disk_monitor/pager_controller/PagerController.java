@@ -30,6 +30,7 @@ public class PagerController {
 
     private LinearLayoutManager mLinearLayoutManager;
     private PagerControllerAdapter mAdapter;
+    private boolean mFirstRun = true;
 
 
     public PagerController(RecyclerView recyclerView, int orientation) {
@@ -78,10 +79,14 @@ public class PagerController {
 
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (RecyclerView.HORIZONTAL == mRecyclerViewOrientation && 0 == dx)
-                    notifyAboutCurrentItem();
-                else if (0 == dy)
-                    notifyAboutCurrentItem();
+                // Этот метод нужен лишь при первой загрузке.
+                if (mFirstRun) {
+                    mFirstRun = false;
+                    if (RecyclerView.HORIZONTAL == mRecyclerViewOrientation && 0 == dx)
+                        notifyAboutCurrentItem();
+                    else if (0 == dy)
+                        notifyAboutCurrentItem();
+                }
             }
         });
         mRecyclerView.addItemDecoration(new DividerItemDecoration(mContext, mRecyclerViewOrientation));
@@ -113,6 +118,10 @@ public class PagerController {
 
         if (null != mPageChangeListener)
             mPageChangeListener.onPageChanged(mAdapter.getItemAtPosition(position));
+    }
+
+    public void updateItem(@NonNull CloudItem cloudItem) {
+        mAdapter.updateItem(cloudItem);
     }
 
 
