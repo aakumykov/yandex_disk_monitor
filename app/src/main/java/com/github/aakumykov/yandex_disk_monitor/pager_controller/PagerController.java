@@ -66,7 +66,8 @@ public class PagerController {
     }
 
     private void prepareAdapter() {
-        mAdapter = new PagerControllerAdapter();
+        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext);
+        mAdapter = new PagerControllerAdapter(itemViewHolderFactory);
     }
 
     private void prepareRecyclerView() {

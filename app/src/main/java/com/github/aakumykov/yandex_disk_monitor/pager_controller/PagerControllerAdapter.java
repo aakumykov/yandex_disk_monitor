@@ -1,13 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.pager_controller;
 
-import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.ArrayList;
@@ -17,12 +15,16 @@ import java.util.stream.Collectors;
 class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
 
     private final List<CloudItem> mInternalList = new ArrayList<>();
+    private final ItemViewHolderFactory mItemViewHolderFactory;
+
+    PagerControllerAdapter(ItemViewHolderFactory itemViewHolderFactory) {
+        mItemViewHolderFactory = itemViewHolderFactory;
+    }
 
 
     @NonNull @Override
     public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_view, parent, false);
-        return new CloudItemViewHolder(itemView);
+        return mItemViewHolderFactory.createViewHolder(viewType, parent);
     }
 
     @Override
@@ -36,6 +38,22 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
         return mInternalList.size();
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        final OpState imageState = mInternalList.get(position).getImageState();
+        switch (imageState) {
+            case IDLE:
+                return ItemViewType.IDLE;
+            case BUSY:
+                return ItemViewType.BUSY;
+            case SUCCESS:
+                return ItemViewType.SUCCESS;
+            case ERROR:
+                return ItemViewType.ERROR;
+            default:
+                return super.getItemViewType(position);
+        }
+    }
 
     public void setList(final List<CloudItem> newList) {
         mInternalList.clear();
