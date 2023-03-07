@@ -51,11 +51,11 @@ public class ImageViewViewModel extends ViewModel {
     // для их индивидуального отслеживания.
     private OpState mCurrentImageState;
     private OpState mCurrentDownloadLinkState;
-    private SoundFileState mCurrentSoundFileState;
 
     private final Observer<? super CloudItem> mCloudItemObserver;
 
     @Nullable private LiveData<CloudItem> mItemLiveData2;
+    private SoundFileState mCurrentSoundFileState;
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
@@ -82,7 +82,7 @@ public class ImageViewViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        unsubscribeFromItemLiveData();
+        unsubscribeFromOldItem();
     }
 
 
@@ -286,21 +286,17 @@ public class ImageViewViewModel extends ViewModel {
         return mCloudItemRepository.getItemAsLiveData(itemId);
     }
 
-    public void fetchMissingComponentsOf(@NonNull CloudItem cloudItem) {
-        reSubscribeToItemLiveData(cloudItem);
+    public void setActiveItem(@NonNull CloudItem cloudItem) {
+        unsubscribeFromOldItem();
+        subscribeToNewItem(cloudItem);
     }
 
-    private void reSubscribeToItemLiveData(@NonNull CloudItem cloudItem) {
-        unsubscribeFromItemLiveData();
-        subscribeToItemLiveData(cloudItem);
-    }
-
-    private void subscribeToItemLiveData(@NonNull CloudItem cloudItem) {
+    private void subscribeToNewItem(@NonNull CloudItem cloudItem) {
         mItemLiveData2 = mCloudItemRepository.getItemAsLiveData(cloudItem.id);
         mItemLiveData2.observeForever(mCloudItemObserver);
     }
 
-    private void unsubscribeFromItemLiveData() {
+    private void unsubscribeFromOldItem() {
         if (null != mItemLiveData2)
             mItemLiveData2.removeObserver(mCloudItemObserver);
     }
