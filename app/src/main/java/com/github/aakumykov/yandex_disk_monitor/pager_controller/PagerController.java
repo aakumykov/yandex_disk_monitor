@@ -46,7 +46,7 @@ public class PagerController {
 
 
 
-    public void displayListFromItem(final List<CloudItem> list, final String itemId) {
+    public void displayListStartingFromItem(final List<CloudItem> list, final String itemId) {
         mAdapter.setList(list);
         preScrollAndDisplay(itemId);
     }
@@ -118,7 +118,7 @@ public class PagerController {
         }
 
         if (null != mPageChangeListener)
-            mPageChangeListener.onPageChanged(mAdapter.getItemAtPosition(position));
+            mPageChangeListener.onPagerItemChanged(mAdapter.getItemAtPosition(position));
     }
 
     public void updateItem(@NonNull CloudItem cloudItem) {
@@ -127,6 +127,6 @@ public class PagerController {
 
 
     public interface  PageChangeListener {
-        void onPageChanged(CloudItem cloudItem);
+        void onPagerItemChanged(CloudItem cloudItem);
     }
 }

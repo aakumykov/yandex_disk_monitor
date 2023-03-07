@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,10 +30,12 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
 
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
+
     private ImageViewViewModel mViewModel;
+
     @Nullable private String mItemId;
-    private Observer<? super CloudItem> mItemObserver;
     private LiveData<CloudItem> mItemLiveData;
+    private Observer<? super CloudItem> mItemObserver;
 
 
     public static ImageViewFragment2 create(String itemId) {
@@ -54,6 +57,30 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         return mBinding.getRoot();
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        mBinding = null;
+        mPagerController.unsetPageChangeListener();
+    }
+
+
+    @Override
+    public void onPagerItemChanged(CloudItem cloudItem) {
+        mViewModel.setActiveItem(cloudItem);
+        mViewModel.getItem(mItemId).observe(getViewLifecycleOwner(), this::onItemChanged);
+    }
+
+
+    private void prepareViewModel() {
+        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
+    }
+
+    private void preparePagerController() {
+        mPagerController = new PagerController(mBinding.recyclerView, RecyclerView.HORIZONTAL);
+        mPagerController.setPageChangeListener(this);
+    }
+
     private void prepareItemObserver() {
         mItemObserver = new Observer<CloudItem>() {
             @Override
@@ -63,12 +90,6 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         };
     }
 
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        mBinding = null;
-        mPagerController.unsetPageChangeListener();
-    }
 
     private void startWork() {
 
@@ -84,42 +105,22 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
             return;
         }
 
+        /* Запрашиваю у ViewModel список элементов и, когда он придёт, отображаю, сделав активным
+        ранее нажатый элемент. */
+        subscribeToList();
+    }
+
+    private void subscribeToList() {
         mViewModel.getItemList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
-    private void onItemChanged(CloudItem cloudItem) {
-        mPagerController.updateItem(cloudItem);
-        mViewModel.fetchMissingComponentsOf(cloudItem);
-    }
-
     private void onListChanged(List<CloudItem> list) {
-        mPagerController.displayListFromItem(list, mItemId);
+        mPagerController.displayListStartingFromItem(list, mItemId);
     }
 
-    private void prepareViewModel() {
-        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
-    }
 
-    private void preparePagerController() {
-        mPagerController = new PagerController(mBinding.recyclerView, RecyclerView.HORIZONTAL);
-        mPagerController.setPageChangeListener(this);
-    }
-
-    @Override
-    public void onPageChanged(CloudItem cloudItem) {
-        unsubscribeFromOldItem();
-        subscribeToNewItem(cloudItem);
-    }
-
-    private void unsubscribeFromOldItem() {
-        if (null != mItemLiveData) {
-            mItemLiveData.removeObserver(mItemObserver);
-            mItemLiveData.removeObserver(mItemObserver);
-        }
-    }
-
-    private void subscribeToNewItem(CloudItem cloudItem) {
-        mItemLiveData = mViewModel.getItem(mItemId);
-        mItemLiveData.observe(getViewLifecycleOwner(), mItemObserver);
+    private void onItemChanged(CloudItem cloudItem) {
+//        mPagerController.updateItem(cloudItem);
+        Log.d(TAG, "onItemChanged()");
     }
 }
