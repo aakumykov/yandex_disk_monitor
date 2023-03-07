@@ -26,6 +26,8 @@ import io.reactivex.Single;
 @Dao
 public abstract class CloudItemsDAO {
 
+    private static final String IMAGE_INFO_FIELDS = "name, id, download_link, file_name, image_state, image_file_path, image_error";
+
     // Старые примитивные методы
     @Deprecated
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime")
@@ -165,8 +167,8 @@ public abstract class CloudItemsDAO {
     public abstract Single<Integer> getItemsCountSingle();
 
 
-    @Query("SELECT name, id, download_link, file_name, image_state, image_file_path, image_error " +
-            "FROM cloud_items " +
+    @Query("SELECT "+IMAGE_INFO_FIELDS +
+            " FROM cloud_items " +
             "WHERE is_dir = 0 " +
             "AND download_link != 'null' " +
             "AND image_state IN ('IDLE','ERROR') " +
@@ -313,5 +315,4 @@ public abstract class CloudItemsDAO {
 //        setSoundFileState(itemId, SoundFileState.UNKNOWN);
 //        clearSoundError(itemId);
     }
-
 }

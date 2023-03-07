@@ -203,7 +203,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
     private void showImageError(ErrorImageState errorImageState) {
         showImageErrorIcon(R.drawable.ic_image_view_image_error);
         showImageErrorMessage(errorImageState.getErrorMessage());
-        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mImageViewViewModel.reloadItem());
+        showImageActionButton(R.string.try_again, R.drawable.ic_refresh, () -> mImageViewViewModel.reloadCurrentItem());
     }
 
     private void showImageErrorMessage(TextMessage textMessage) {
@@ -257,7 +257,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         showImageError(getString(R.string.error_displaying_image, ExceptionUtils.getErrorMessage(e)),
                                 R.string.try_again,
                                 R.drawable.ic_refresh,
-                                () -> mImageViewViewModel.reloadItem());
+                                () -> mImageViewViewModel.reloadCurrentItem());
                     }
                 });
     }
@@ -412,7 +412,7 @@ public class ImageViewFragment extends BasicFragment implements HasCustomTitle, 
                         true,
                         () -> {
 //                            mCommentPlayer.stop();
-                            mImageViewViewModel.reloadItem();
+                            mImageViewViewModel.reloadCurrentItem();
                         }
                 )/*,
                 new CustomMenuAction(

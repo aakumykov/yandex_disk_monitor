@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -9,6 +10,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
@@ -53,6 +55,8 @@ public class ImageViewViewModel extends ViewModel {
 
     private final Observer<? super CloudItem> mCloudItemObserver;
 
+    @Nullable private LiveData<CloudItem> mItemLiveData2;
+
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
@@ -78,8 +82,7 @@ public class ImageViewViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        if (null != mCloudItemLiveData)
-            mCloudItemLiveData.removeObserver(mCloudItemObserver);
+        unsubscribeFromItemLiveData();
     }
 
 
@@ -102,7 +105,7 @@ public class ImageViewViewModel extends ViewModel {
         mCloudItemLiveData.observeForever(mCloudItemObserver);
     }
 
-    public void reloadItem() {
+    public void reloadCurrentItem() {
 
         CloudItem cloudItem = mCloudItemLiveData.getValue();
 
@@ -116,6 +119,34 @@ public class ImageViewViewModel extends ViewModel {
         mCurrentDownloadLinkState = null;
         mCurrentSoundFileState = null;
 
+        mCloudItemRepository.resetItemState(cloudItem);
+    }
+
+    public void reloadItem(CloudItem cloudItem) {
+        final OpState imageState = cloudItem.getImageState();
+        switch (imageState) {
+            case IDLE:
+            case SUCCESS:
+                resetImageState(cloudItem);
+                break;
+
+            case ERROR:
+                final int errorCount = cloudItem.getImageErrorCount();
+                if (errorCount < ErrorCountConfig.IMAGE_ERROR_LIMIT)
+                    resetImageState(cloudItem);
+                else
+                    Log.e(TAG, "Слишком много ошибок загрузки изображения ("+errorCount+", допустимо "+ErrorCountConfig.IMAGE_ERROR_LIMIT+")");
+                break;
+
+            case BUSY:
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(imageState);
+        }
+    }
+
+    private void resetImageState(CloudItem cloudItem) {
         mCloudItemRepository.resetItemState(cloudItem);
     }
 
@@ -173,7 +204,7 @@ public class ImageViewViewModel extends ViewModel {
                 break;
             case IDLE:
 //                processDownloadLinkStateOfItem(cloudItem);
-                Log.d(TAG, "processImageStateOfItem()");
+//                Log.d(TAG, "processImageStateOfItem()");
                 break;
             default:
                 EnumUtils.throwUnknownValue(imageState);
@@ -249,5 +280,28 @@ public class ImageViewViewModel extends ViewModel {
 
     public LiveData<List<CloudItem>> getItemList() {
         return mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE);
+    }
+
+    public LiveData<CloudItem> getItem(String itemId) {
+        return mCloudItemRepository.getItemAsLiveData(itemId);
+    }
+
+    public void fetchMissingComponentsOf(@NonNull CloudItem cloudItem) {
+        reSubscribeToItemLiveData(cloudItem);
+    }
+
+    private void reSubscribeToItemLiveData(@NonNull CloudItem cloudItem) {
+        unsubscribeFromItemLiveData();
+        subscribeToItemLiveData(cloudItem);
+    }
+
+    private void subscribeToItemLiveData(@NonNull CloudItem cloudItem) {
+        mItemLiveData2 = mCloudItemRepository.getItemAsLiveData(cloudItem.id);
+        mItemLiveData2.observeForever(mCloudItemObserver);
+    }
+
+    private void unsubscribeFromItemLiveData() {
+        if (null != mItemLiveData2)
+            mItemLiveData2.removeObserver(mCloudItemObserver);
     }
 }

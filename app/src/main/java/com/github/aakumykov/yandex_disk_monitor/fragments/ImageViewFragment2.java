@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -23,10 +25,15 @@ import java.util.List;
 public class ImageViewFragment2 extends BasicFragment implements PagerController.PageChangeListener {
 
     public static final String ITEM_ID = "ITEM_ID";
+    private static final String TAG = ImageViewFragment2.class.getSimpleName();
+
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
     private ImageViewViewModel mViewModel;
     @Nullable private String mItemId;
+    private Observer<? super CloudItem> mItemObserver;
+    private LiveData<CloudItem> mItemLiveData;
+
 
     public static ImageViewFragment2 create(String itemId) {
         ImageViewFragment2 fragment = new ImageViewFragment2();
@@ -41,9 +48,19 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
 
         prepareViewModel();
         preparePagerController();
+        prepareItemObserver();
         startWork();
 
         return mBinding.getRoot();
+    }
+
+    private void prepareItemObserver() {
+        mItemObserver = new Observer<CloudItem>() {
+            @Override
+            public void onChanged(CloudItem cloudItem) {
+                onItemChanged(cloudItem);
+            }
+        };
     }
 
     @Override
@@ -70,6 +87,11 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         mViewModel.getItemList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
+    private void onItemChanged(CloudItem cloudItem) {
+        mPagerController.updateItem(cloudItem);
+        mViewModel.fetchMissingComponentsOf(cloudItem);
+    }
+
     private void onListChanged(List<CloudItem> list) {
         mPagerController.displayListFromItem(list, mItemId);
     }
@@ -85,6 +107,19 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
 
     @Override
     public void onPageChanged(CloudItem cloudItem) {
-        showToast(""+cloudItem.name);
+        unsubscribeFromOldItem();
+        subscribeToNewItem(cloudItem);
+    }
+
+    private void unsubscribeFromOldItem() {
+        if (null != mItemLiveData) {
+            mItemLiveData.removeObserver(mItemObserver);
+            mItemLiveData.removeObserver(mItemObserver);
+        }
+    }
+
+    private void subscribeToNewItem(CloudItem cloudItem) {
+        mItemLiveData = mViewModel.getItem(mItemId);
+        mItemLiveData.observe(getViewLifecycleOwner(), mItemObserver);
     }
 }

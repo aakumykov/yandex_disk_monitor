@@ -140,7 +140,7 @@ public class CloudItem {
         mSoundFileState = SoundFileState.UNKNOWN;
     }
 
-    /*@Override
+    @Override
     public String toString() {
         return "CloudItem{" +
                 "name='" + name + '\'' +
@@ -170,12 +170,11 @@ public class CloudItem {
                 ", mSoundFileErrorCount=" + mSoundFileErrorCount +
                 '}';
     }
-*/
 
-    @NonNull @Override
+    /*@NonNull @Override
     public String toString() {
         return CloudItem.class.getSimpleName() + " { id: " + id + ", name: " + name + " }";
-    }
+    }*/
 
     public boolean hasPreview() {
         return null != mPreviewFilePath;

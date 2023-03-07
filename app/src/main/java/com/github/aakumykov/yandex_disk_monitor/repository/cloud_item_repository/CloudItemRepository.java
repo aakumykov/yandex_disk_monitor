@@ -298,4 +298,8 @@ public class CloudItemRepository {
     public void setSoundFileState(String id, SoundFileState soundFileState) {
         mItemsDAO.setSoundFileState(id, soundFileState);
     }
+
+    public LiveData<CloudItem> getImageInfo(String itemId) {
+        return mItemsDAO.getItemAsLiveData(itemId);
+    }
 }

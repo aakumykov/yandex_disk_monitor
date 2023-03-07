@@ -56,4 +56,21 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
     public CloudItem getItemAtPosition(int position) {
         return mInternalList.get(position);
     }
+
+    public void updateItem(@NonNull CloudItem cloudItem) {
+        final int position = positionOf(cloudItem);
+        mInternalList.set(position, cloudItem);
+        notifyItemChanged(position);
+    }
+
+    // TODO: сделать поиск по половинкам
+    private int positionOf(CloudItem searchedCloudItem) {
+        CloudItem cloudItem;
+        for (int i=0; i<mInternalList.size(); i++) {
+            cloudItem = mInternalList.get(i);
+            if (cloudItem.id.equals(searchedCloudItem.id))
+                return i;
+        }
+        return -1;
+    }
 }

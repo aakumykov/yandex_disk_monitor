@@ -4,6 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+
 public class ImageInfo {
 
     @NonNull
@@ -22,7 +24,7 @@ public class ImageInfo {
 
     @NonNull
     @ColumnInfo(name = "image_state")
-    public final String imageState;
+    public final OpState imageState;
 
     @Nullable
     @ColumnInfo(name = "image_file_path")
@@ -37,7 +39,7 @@ public class ImageInfo {
                      @NonNull String id,
                      @NonNull String fileName,
                      @Nullable String downloadLink,
-                     @NonNull String imageState,
+                     @NonNull OpState imageState,
                      @Nullable String imageFilePath,
                      @Nullable String imageError) {
         this.id = id;
