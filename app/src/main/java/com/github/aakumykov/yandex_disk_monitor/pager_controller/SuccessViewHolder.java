@@ -20,6 +20,8 @@ public class SuccessViewHolder extends CloudItemViewHolder {
 
     @Override
     public void fill(CloudItem cloudItem) {
+        super.fill(cloudItem);
+
         final String filePath = cloudItem.getImageFilePath();
         if (null == filePath) {
             mImageView.setImageResource(R.drawable.ic_image_error);
