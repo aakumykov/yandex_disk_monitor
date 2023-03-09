@@ -68,7 +68,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     @Override
     public void onPagerItemChanged(CloudItem cloudItem) {
         mViewModel.setActiveItem(cloudItem);
-        mViewModel.getItem(mItemId).observe(getViewLifecycleOwner(), this::onItemChanged);
+//        mViewModel.getItem(mItemId).observe(getViewLifecycleOwner(), this::onItemChanged);
     }
 
 
