@@ -163,27 +163,6 @@ public class ImageViewViewModel extends ViewModel {
         return SoundFileState.EXISTS_LOCALLY.equals(currentItem.getSoundFileState());
     }
 
-
-
-    private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
-
-        if (null == cloudItem) {
-            setImageState(new ErrorImageState(R.string.error_there_is_no_item));
-            return;
-        }
-
-        processImageStateOfItem(cloudItem);
-
-        /* Ссылку на скачивание обрабатываю, если картинка НЕ загружена. */
-        if (! OpState.SUCCESS.equals(mCurrentImageState))
-            processDownloadLinkStateOfItem(cloudItem);
-
-        /* Звук обрабатываю, только если загружена картинка. */
-//        if (OpState.SUCCESS.equals(mCurrentImageState))
-            processSoundFileState(cloudItem);
-    }
-
-
     private void processImageStateOfItem(CloudItem cloudItem) {
 
         final OpState imageState = cloudItem.getImageState();
@@ -193,18 +172,17 @@ public class ImageViewViewModel extends ViewModel {
 
 
         switch (imageState) {
+            case IDLE:
+                processDownloadLinkStateOfItem(cloudItem);
+                break;
             case SUCCESS:
-                setImageState(new SuccessImageState(cloudItem.fileName, cloudItem.getImageFilePath()));
+                publishImageState(new SuccessImageState(cloudItem.fileName, cloudItem.getImageFilePath()));
                 break;
             case BUSY:
-                setImageState(new BusyImageState());
+                publishImageState(new BusyImageState());
                 break;
             case ERROR:
-                setImageState(new ErrorImageState(cloudItem.getImageError()));
-                break;
-            case IDLE:
-//                processDownloadLinkStateOfItem(cloudItem);
-//                Log.d(TAG, "processImageStateOfItem()");
+                publishImageState(new ErrorImageState(cloudItem.getImageError()));
                 break;
             default:
                 EnumUtils.throwUnknownValue(imageState);
@@ -228,10 +206,10 @@ public class ImageViewViewModel extends ViewModel {
                 startLoadingImage(cloudItem);
                 break;
             case BUSY:
-                setImageState(new BusyImageState());
+                publishImageState(new BusyImageState());
                 break;
             case ERROR:
-                setImageState(new ErrorImageState(cloudItem.getDownloadLinkError()));
+                publishImageState(new ErrorImageState(cloudItem.getDownloadLinkError()));
                 break;
             default:
                 EnumUtils.throwUnknownValue(downloadLinkState);
@@ -269,7 +247,7 @@ public class ImageViewViewModel extends ViewModel {
 
 
 
-    private void setImageState(AbstractState state) {
+    private void publishImageState(AbstractState state) {
         mImageStateMutableLiveData.setValue(state);
     }
 
@@ -286,10 +264,12 @@ public class ImageViewViewModel extends ViewModel {
         return mCloudItemRepository.getItemAsLiveData(itemId);
     }
 
+
     public void setActiveItem(@NonNull CloudItem cloudItem) {
         unsubscribeFromOldItem();
         subscribeToNewItem(cloudItem);
     }
+
 
     private void subscribeToNewItem(@NonNull CloudItem cloudItem) {
         mItemLiveData2 = mCloudItemRepository.getItemAsLiveData(cloudItem.id);
@@ -299,5 +279,24 @@ public class ImageViewViewModel extends ViewModel {
     private void unsubscribeFromOldItem() {
         if (null != mItemLiveData2)
             mItemLiveData2.removeObserver(mCloudItemObserver);
+    }
+
+
+    private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
+
+        if (null == cloudItem) {
+            publishImageState(new ErrorImageState(R.string.error_there_is_no_item));
+            return;
+        }
+
+        processImageStateOfItem(cloudItem);
+
+        /* Ссылку на скачивание обрабатываю, если картинка НЕ загружена. */
+//        if (! OpState.SUCCESS.equals(mCurrentImageState))
+//            processDownloadLinkStateOfItem(cloudItem);
+
+        /* Звук обрабатываю, только если загружена картинка. */
+//        if (OpState.SUCCESS.equals(mCurrentImageState))
+//            processSoundFileState(cloudItem);
     }
 }
