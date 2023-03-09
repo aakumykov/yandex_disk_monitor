@@ -17,6 +17,7 @@ public class ErrorViewHolder extends CloudItemViewHolder {
 
     @Override
     public void fill(CloudItem cloudItem) {
+        super.fill(cloudItem);
         mErrorView.setText(cloudItem.getImageError());
     }
 }
