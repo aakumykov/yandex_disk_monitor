@@ -14,10 +14,6 @@ public class ImageInfo {
     @NonNull
     public final String id;
 
-    @Nullable
-    @ColumnInfo(name = "download_link")
-    public final String downloadLink;
-
     @NonNull
     @ColumnInfo(name = "file_name")
     public final String fileName;
@@ -34,31 +30,36 @@ public class ImageInfo {
     @ColumnInfo(name = "image_error")
     public final String imageError;
 
+    @ColumnInfo(name = "image_error_count")
+    public final int imageErrorCount;
+
 
     public ImageInfo(@NonNull String name,
                      @NonNull String id,
                      @NonNull String fileName,
-                     @Nullable String downloadLink,
                      @NonNull OpState imageState,
                      @Nullable String imageFilePath,
-                     @Nullable String imageError) {
+                     @Nullable String imageError,
+                     int imageErrorCount) {
         this.id = id;
         this.name = name;
-        this.downloadLink = downloadLink;
         this.fileName = fileName;
         this.imageState = imageState;
         this.imageFilePath = imageFilePath;
         this.imageError = imageError;
+        this.imageErrorCount = imageErrorCount;
     }
 
-    @Override @NonNull
+    @Override
     public String toString() {
         return "ImageInfo{" +
-                "id='" + id + '\'' +
-                ", name='" + name + '\'' +
-                ", imageState='" + imageState + '\'' +
+                "name='" + name + '\'' +
+                ", id='" + id + '\'' +
+                ", fileName='" + fileName + '\'' +
+                ", imageState=" + imageState +
                 ", imageFilePath='" + imageFilePath + '\'' +
                 ", imageError='" + imageError + '\'' +
+                ", imageErrorCount=" + imageErrorCount +
                 '}';
     }
 }

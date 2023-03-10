@@ -26,7 +26,12 @@ import io.reactivex.Single;
 @Dao
 public abstract class CloudItemsDAO {
 
-    private static final String IMAGE_INFO_FIELDS = "name, id, download_link, file_name, image_state, image_file_path, image_error";
+    private static final String IMAGE_INFO_FIELDS = "name, id, " +
+            "file_name, image_state, image_file_path, image_error, image_error_count";
+
+    private static final String DOWNLOAD_LINK_INFO_FIELDS = "name, id, " +
+            "download_link, download_link_state, download_link_error, download_link_error_count, " +
+            "resource_key, resource_path";
 
     // Старые примитивные методы
     @Deprecated
@@ -176,8 +181,8 @@ public abstract class CloudItemsDAO {
             " LIMIT :limit")
     public abstract LiveData<List<ImageInfo>> getItemsWithoutImageLiveData(int limit);
 
-    @Query("SELECT name, id, download_link_state, resource_key, resource_path " +
-            "FROM cloud_items " +
+    @Query("SELECT " + DOWNLOAD_LINK_INFO_FIELDS +
+            " FROM cloud_items " +
             "WHERE is_dir = 0 " +
             "AND download_link_state IN ('IDLE','ERROR') " +
             "AND download_link_error_count < " + ErrorCountConfig.DOWNLOAD_LINK_ERROR_LIMIT +
@@ -318,4 +323,7 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT "+IMAGE_INFO_FIELDS+" FROM cloud_items WHERE id = :itemId")
     public abstract LiveData<ImageInfo> getImageInfoAsLiveData(String itemId);
+
+    @Query("SELECT "+DOWNLOAD_LINK_INFO_FIELDS+" FROM cloud_items WHERE id = :itemId")
+    public abstract LiveData<DownloadLinkInfo> getDownloadLinkInfoAsLiveData(String itemId);
 }

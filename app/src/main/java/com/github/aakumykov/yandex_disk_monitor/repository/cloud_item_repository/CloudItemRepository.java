@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemResettingDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 
 import java.io.File;
@@ -32,6 +33,7 @@ public class CloudItemRepository {
     private static final String DEBUG_TAG = "DEBUG_TAG";
     @Nullable private static CloudItemRepository sOurInstance;
     private final CloudItemsDAO mItemsDAO;
+    private final CloudItemResettingDAO mItemResettingDAO;
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
         if (null == sOurInstance) {
@@ -41,14 +43,16 @@ public class CloudItemRepository {
             if (null == appDatabase)
                 debugLog("AppDatabase == null");
             else
-                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO());
+                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO(),
+                        appDatabase.getCloudItemResettingDAO());
         }
 
         return sOurInstance;
     }
 
-    private CloudItemRepository(CloudItemsDAO cloudItemsDAO) {
+    private CloudItemRepository(CloudItemsDAO cloudItemsDAO, CloudItemResettingDAO cloudItemResettingDAO) {
         mItemsDAO = cloudItemsDAO;
+        mItemResettingDAO = cloudItemResettingDAO;
     }
 
 
@@ -301,5 +305,17 @@ public class CloudItemRepository {
 
     public LiveData<ImageInfo> getImageInfo(String itemId) {
         return mItemsDAO.getImageInfoAsLiveData(itemId);
+    }
+
+    public void resetDownloadLinkState(String itemId) {
+        mItemResettingDAO.resetDownloadLinkState(itemId);
+    }
+
+    public void resetImageState(String itemId) {
+        mItemResettingDAO.resetImageState(itemId);
+    }
+
+    public LiveData<DownloadLinkInfo> getDownloadLink(String itemId) {
+        return mItemsDAO.getDownloadLinkInfoAsLiveData(itemId);
     }
 }

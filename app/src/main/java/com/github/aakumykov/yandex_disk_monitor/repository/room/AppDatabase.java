@@ -19,4 +19,6 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CloudItemRecorderDAO getCloutItemRecorderDAO();
 
     public abstract SoundFileStateDAO getSoundFileStateDAO();
+
+    public abstract CloudItemResettingDAO getCloudItemResettingDAO();
 }
