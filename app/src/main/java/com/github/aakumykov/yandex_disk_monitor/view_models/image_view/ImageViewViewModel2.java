@@ -5,12 +5,15 @@ import androidx.annotation.Nullable;
 import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
@@ -22,9 +25,14 @@ public class ImageViewViewModel2 extends ViewModel {
     private static final String TAG = ImageViewViewModel2.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
+    private final ImageDownloadingStarter mImageDownloadingStarter;
+
     private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
     private boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
+
+    @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
+    private final Observer<ImageInfo> mImageInfoObserver;
 
 
     public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
@@ -33,12 +41,20 @@ public class ImageViewViewModel2 extends ViewModel {
                               SoundCheckerStarter soundCheckerStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
+        mImageDownloadingStarter = imageDownloadingStarter;
+
+        mImageInfoObserver = new Observer<ImageInfo>() {
+            @Override
+            public void onChanged(ImageInfo imageInfo) {
+                onImageInfoChanged(imageInfo);
+            }
+        };
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        unsubscribeFromOldItem();
+        unsubscribeFromOldItemParts();
     }
 
 
@@ -70,21 +86,33 @@ public class ImageViewViewModel2 extends ViewModel {
 
 
     public void setActiveItem(@NonNull CloudItem cloudItem) {
-        unsubscribeFromOldItem();
-        subscribeToNewItem(cloudItem);
+        unsubscribeFromOldItemParts();
+        subscribeToNewItemParts(cloudItem);
     }
 
 
-    private void subscribeToNewItem(@NonNull CloudItem cloudItem) {
-
+    private void unsubscribeFromOldItemParts() {
+        if (null != mImageInfoLiveData)
+            mImageInfoLiveData.removeObserver(mImageInfoObserver);
     }
 
-    private void unsubscribeFromOldItem() {
-
+    private void subscribeToNewItemParts(@NonNull CloudItem cloudItem) {
+        mImageInfoLiveData = mCloudItemRepository.getImageInfo(cloudItem.id);
+        mImageInfoLiveData.observeForever(mImageInfoObserver);
     }
 
 
-    private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
-
+    private void onImageInfoChanged(ImageInfo imageInfo) {
+        switch (imageInfo.imageState) {
+            case IDLE:
+                mImageDownloadingStarter.loadImageFor(imageInfo);
+                break;
+            case ERROR:
+            case BUSY:
+            case SUCCESS:
+                break;
+            default:
+                EnumUtils.throwUnknownValue(imageInfo.imageState);
+        }
     }
 }
