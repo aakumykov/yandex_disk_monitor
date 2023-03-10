@@ -26,7 +26,6 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
 
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
-
     private ImageViewViewModel2 mViewModel;
 
 
@@ -35,6 +34,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         fragment.setArguments(BundleHelper.create(ITEM_ID, itemId));
         return fragment;
     }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -51,8 +51,8 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        releasePagerController();
         mBinding = null;
-        mPagerController.unsetPageChangeListener();
     }
 
 
@@ -71,6 +71,9 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         mPagerController.setPageChangeListener(this);
     }
 
+    private void releasePagerController() {
+        mPagerController.unsetPageChangeListener();
+    }
 
 
     private void startWork() {
@@ -90,6 +93,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         mViewModel.setOffsetItemIdOneShot(itemId);
         mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
+
 
     private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
         if (preScrolledList.isScrollRequired())
