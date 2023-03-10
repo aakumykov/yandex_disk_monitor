@@ -37,13 +37,12 @@ public class ImageDownloadingStarter extends WorkerStarter {
 
     public void loadImageFor(@NonNull ImageInfo imageInfo) {
 
-        loadImage(imageInfo.name,
+        /*loadImage(imageInfo.name,
                 imageInfo.downloadLink,
-                imageInfo.fileName);
+                imageInfo.fileName);*/
     }
 
-
-    private void loadImage(@NonNull String imageName,
+    public void loadImage(@NonNull String imageName,
                            @NonNull String downloadLink,
                            @NonNull String fileName) {
 
@@ -64,4 +63,6 @@ public class ImageDownloadingStarter extends WorkerStarter {
                 .beginUniqueWork(TAG, ExistingWorkPolicy.KEEP, oneTimeWorkRequest)
                 .enqueue();
     }
+
+
 }

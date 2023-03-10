@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.arch.core.util.Function;
@@ -9,8 +11,10 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -26,13 +30,20 @@ public class ImageViewViewModel2 extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
     private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
     private boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
 
+    @Nullable private CloudItem mActiveItem;
+
     @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
     private final Observer<ImageInfo> mImageInfoObserver;
+
+    @Nullable private LiveData<DownloadLinkInfo> mDownloadLinkInfoLiveData;
+    private final Observer<DownloadLinkInfo> mDownloadLinkInfoObserver;
+
 
 
     public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
@@ -42,11 +53,19 @@ public class ImageViewViewModel2 extends ViewModel {
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
         mImageInfoObserver = new Observer<ImageInfo>() {
             @Override
             public void onChanged(ImageInfo imageInfo) {
                 onImageInfoChanged(imageInfo);
+            }
+        };
+
+        mDownloadLinkInfoObserver = new Observer<DownloadLinkInfo>() {
+            @Override
+            public void onChanged(DownloadLinkInfo downloadLinkInfo) {
+                onDownloadLinkInfoChanged(downloadLinkInfo);
             }
         };
     }
@@ -86,8 +105,17 @@ public class ImageViewViewModel2 extends ViewModel {
 
 
     public void setActiveItem(@NonNull CloudItem cloudItem) {
+        mActiveItem = cloudItem;
         unsubscribeFromOldItemParts();
         subscribeToNewItemParts(cloudItem);
+    }
+
+
+    public void reloadItem() {
+        if (null != mActiveItem)
+            mCloudItemRepository.resetDownloadLinkState(mActiveItem.id);
+        else
+            Log.e(TAG, "Запрошена перезагрузка элемента, но поле активным элементом равно null");
     }
 
 
@@ -99,24 +127,56 @@ public class ImageViewViewModel2 extends ViewModel {
     private void subscribeToNewItemParts(@NonNull CloudItem cloudItem) {
         mImageInfoLiveData = mCloudItemRepository.getImageInfo(cloudItem.id);
         mImageInfoLiveData.observeForever(mImageInfoObserver);
+
+        mDownloadLinkInfoLiveData = mCloudItemRepository.getDownloadLink(cloudItem.id);
+        mDownloadLinkInfoLiveData.observeForever(mDownloadLinkInfoObserver);
     }
 
 
     private void onImageInfoChanged(ImageInfo imageInfo) {
         switch (imageInfo.imageState) {
             case IDLE:
-                mImageDownloadingStarter.loadImageFor(imageInfo);
+                mImageDownloadingStarter.loadImage(imageInfo);
                 break;
+
             case ERROR:
+                Log.d(TAG, "onImageInfoChanged()");
+                break;
+
             case BUSY:
             case SUCCESS:
                 break;
+
             default:
                 EnumUtils.throwUnknownValue(imageInfo.imageState);
         }
     }
 
-    public void reloadItem() {
 
+    private void onDownloadLinkInfoChanged(DownloadLinkInfo downloadLinkInfo) {
+        switch (downloadLinkInfo.state) {
+            case IDLE:
+                mDownloadLinkLoadingStarter.getDownloadLinkFor(downloadLinkInfo);
+                break;
+
+            case SUCCESS:
+                downloadImageIfNeeded(downloadLinkInfo);
+                break;
+
+            case BUSY:
+            case ERROR:
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(downloadLinkInfo.state);
+        }
+    }
+
+    private void downloadImageIfNeeded(DownloadLinkInfo downloadLinkInfo) {
+        if (null == mActiveItem)
+            return;
+
+        if (OpState.ERROR == mActiveItem.getImageState())
+            mImageDownloadingStarter.loadImage(mActiveItem.name, downloadLinkInfo.downloadLink, mActiveItem.fileName);
     }
 }

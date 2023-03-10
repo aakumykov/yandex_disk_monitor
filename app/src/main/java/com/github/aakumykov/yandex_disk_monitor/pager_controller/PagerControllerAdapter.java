@@ -41,7 +41,14 @@ class PagerControllerAdapter extends RecyclerView.Adapter<ItemViewHolder> {
 
     @Override
     public int getItemViewType(int position) {
-        final OpState imageState = mInternalList.get(position).getImageState();
+
+        final CloudItem cloudItem = mInternalList.get(position);
+        final OpState imageState = cloudItem.getImageState();
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+
+        if (OpState.BUSY.equals(downloadLinkState))
+            return ItemViewType.BUSY;
+
         switch (imageState) {
             case IDLE:
                 return ItemViewType.IDLE;
