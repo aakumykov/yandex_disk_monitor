@@ -58,7 +58,7 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
     public void setList(final List<CloudItem> newList) {
         mInternalList.clear();
         mInternalList.addAll(newList);
-        notifyItemRangeChanged(0, newList.size());
+        notifyDataSetChanged();
     }
 
     public int getItemPosition(String itemId) {

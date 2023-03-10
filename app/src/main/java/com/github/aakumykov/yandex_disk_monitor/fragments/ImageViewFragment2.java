@@ -20,8 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerController
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
-
-import java.util.List;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 
 public class ImageViewFragment2 extends BasicFragment implements PagerController.PageChangeListener {
 
@@ -99,23 +98,21 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
             return;
         }
 
-        mItemId = arguments.getString(ITEM_ID, null);
-        if (null == mItemId) {
+        final String itemId = arguments.getString(ITEM_ID, null);
+        if (null == itemId) {
             showToast(R.string.ERROR_no_item_id);
             return;
         }
 
-        /* Запрашиваю у ViewModel список элементов и, когда он придёт, отображаю, сделав активным
-        ранее нажатый элемент. */
-        subscribeToList();
+        mViewModel.setScrollOffsetItemId(itemId);
+        mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
 
-    private void subscribeToList() {
-        mViewModel.getItemList().observe(getViewLifecycleOwner(), this::onListChanged);
-    }
-
-    private void onListChanged(List<CloudItem> list) {
-        mPagerController.displayListStartingFromItem(list, mItemId);
+    private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
+        if (preScrolledList.isScrollRequired())
+            mPagerController.displayListFromOffset(preScrolledList.getList(), preScrolledList.getStartOffsetItemId());
+        else
+            mPagerController.displayList(preScrolledList.getList());
     }
 
 

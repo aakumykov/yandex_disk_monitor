@@ -4,9 +4,11 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -41,6 +43,8 @@ public class ImageViewViewModel extends ViewModel {
 
     private LiveData<CloudItem> mCloudItemLiveData;
 
+    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
+
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
@@ -56,6 +60,11 @@ public class ImageViewViewModel extends ViewModel {
 
     @Nullable private LiveData<CloudItem> mItemLiveData2;
     private SoundFileState mCurrentSoundFileState;
+
+    private PreScrolledList mPreScrolledList;
+
+    private boolean mIsFirstRun = true;
+    @Nullable private String mScrollOffsetItemId;
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
@@ -298,5 +307,32 @@ public class ImageViewViewModel extends ViewModel {
         /* Звук обрабатываю, только если загружена картинка. */
 //        if (OpState.SUCCESS.equals(mCurrentImageState))
 //            processSoundFileState(cloudItem);
+    }
+
+    public LiveData<PreScrolledList> getPreScrolledList() {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
+            @Override
+            public LiveData<PreScrolledList> apply(List<CloudItem> list) {
+
+                mPreScrolledList = new PreScrolledList(list, mScrollOffsetItemId);
+                mPreScrolledListMutableLiveData.setValue(mPreScrolledList);
+
+                mScrollOffsetItemId = null;
+
+                return mPreScrolledListMutableLiveData;
+            }
+        });
+    }
+
+    private void updatePreScrolledList(final List<CloudItem> list) {
+        mPreScrolledList.setList(list);
+        mPreScrolledListMutableLiveData.setValue(mPreScrolledList);
+    }
+
+    public void setScrollOffsetItemId(@NonNull String itemId) {
+        if (mIsFirstRun) {
+            mIsFirstRun = false;
+            mScrollOffsetItemId = itemId;
+        }
     }
 }

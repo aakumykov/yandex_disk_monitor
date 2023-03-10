@@ -46,9 +46,14 @@ public class PagerController {
 
 
 
-    public void displayListStartingFromItem(final List<CloudItem> list, final String itemId) {
+    public void displayListFromOffset(final List<CloudItem> list, final String itemId) {
         mAdapter.setList(list);
         preScrollAndDisplay(itemId);
+    }
+
+    public void displayList(List<CloudItem> list) {
+        mAdapter.setList(list);
+        mRecyclerView.setLayoutManager(mLinearLayoutManager);
     }
 
     public void setPageChangeListener(@NonNull PageChangeListener listener) {
