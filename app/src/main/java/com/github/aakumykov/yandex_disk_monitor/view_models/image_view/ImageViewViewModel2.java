@@ -1,0 +1,90 @@
+package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.arch.core.util.Function;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+import androidx.lifecycle.ViewModel;
+
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
+
+import java.util.List;
+
+public class ImageViewViewModel2 extends ViewModel {
+
+    private static final String TAG = ImageViewViewModel2.class.getSimpleName();
+
+    private final CloudItemRepository mCloudItemRepository;
+    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
+    private boolean mIsFirstRun = true;
+    @Nullable private String mScrollOffsetItemId;
+
+
+    public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
+                              ImageDownloadingStarter imageDownloadingStarter,
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              SoundCheckerStarter soundCheckerStarter
+    ) {
+        mCloudItemRepository = cloudItemRepository;
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        unsubscribeFromOldItem();
+    }
+
+
+    /**
+     * Метод устанавливает id элемента, с которого следует начать отображение списка,
+     * но только в первый раз. Последующие вызовы будут стирать значение, в результате
+     * чего список будет отображаться без предварительной прокрутки.
+     * @param itemId id того элемента (CloudItem), с которого начинается просмотр списка.
+     */
+    public void setOffsetItemIdOneShot(@NonNull String itemId) {
+        if (mIsFirstRun) {
+            mIsFirstRun = false;
+            mScrollOffsetItemId = itemId;
+        }
+        else {
+            mScrollOffsetItemId = null;
+        }
+    }
+
+    public LiveData<PreScrolledList> getPreScrolledList() {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
+            @Override
+            public LiveData<PreScrolledList> apply(List<CloudItem> list) {
+                mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
+                return mPreScrolledListMutableLiveData;
+            }
+        });
+    }
+
+
+    public void setActiveItem(@NonNull CloudItem cloudItem) {
+        unsubscribeFromOldItem();
+        subscribeToNewItem(cloudItem);
+    }
+
+
+    private void subscribeToNewItem(@NonNull CloudItem cloudItem) {
+
+    }
+
+    private void unsubscribeFromOldItem() {
+
+    }
+
+
+    private void onCloudItemChanged(@Nullable CloudItem cloudItem) {
+
+    }
+}

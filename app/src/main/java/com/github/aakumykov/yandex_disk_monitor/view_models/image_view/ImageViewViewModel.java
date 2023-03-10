@@ -63,7 +63,7 @@ public class ImageViewViewModel extends ViewModel {
 
     private PreScrolledList mPreScrolledList;
 
-    private boolean mIsFirstRun = true;
+    private final boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
 
 
@@ -322,17 +322,5 @@ public class ImageViewViewModel extends ViewModel {
                 return mPreScrolledListMutableLiveData;
             }
         });
-    }
-
-    private void updatePreScrolledList(final List<CloudItem> list) {
-        mPreScrolledList.setList(list);
-        mPreScrolledListMutableLiveData.setValue(mPreScrolledList);
-    }
-
-    public void setScrollOffsetItemId(@NonNull String itemId) {
-        if (mIsFirstRun) {
-            mIsFirstRun = false;
-            mScrollOffsetItemId = itemId;
-        }
     }
 }
