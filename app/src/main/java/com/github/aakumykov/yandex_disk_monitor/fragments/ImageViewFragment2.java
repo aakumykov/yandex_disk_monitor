@@ -14,13 +14,17 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerController;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCallback;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 
-public class ImageViewFragment2 extends BasicFragment implements PagerController.PageChangeListener {
-
+public class ImageViewFragment2 extends BasicFragment implements
+        PagerController.PageChangeListener, ViewHolderCallback
+{
     public static final String ITEM_ID = "ITEM_ID";
     private static final String TAG = ImageViewFragment2.class.getSimpleName();
 
@@ -48,6 +52,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         return mBinding.getRoot();
     }
 
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -62,12 +67,25 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     }
 
 
+    @Override
+    public void onViewHolderCommand(ViewHolderCommand command) {
+        switch (command) {
+            case RELOAD:
+                mViewModel.reloadItem();
+                break;
+            default:
+                EnumUtils.throwUnknownValue(command);
+        }
+    }
+
+
+
     private void prepareViewModel() {
         mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel2.class);
     }
 
     private void preparePagerController() {
-        mPagerController = new PagerController(mBinding.recyclerView, RecyclerView.HORIZONTAL);
+        mPagerController = new PagerController(mBinding.recyclerView, RecyclerView.HORIZONTAL, this);
         mPagerController.setPageChangeListener(this);
     }
 

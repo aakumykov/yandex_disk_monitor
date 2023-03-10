@@ -22,6 +22,7 @@ public class PagerController {
 
     private final Context mContext;
     private final RecyclerView mRecyclerView;
+    private final ViewHolderCallback mViewHolderCallback;
 
     @IntRange(from = RecyclerView.HORIZONTAL, to = RecyclerView.VERTICAL)
     private final int mRecyclerViewOrientation;
@@ -33,10 +34,10 @@ public class PagerController {
     private boolean mFirstRun = true;
 
 
-    public PagerController(RecyclerView recyclerView, int orientation) {
+    public PagerController(RecyclerView recyclerView, int orientation, ViewHolderCallback viewHolderCallback) {
         mRecyclerView = recyclerView;
         mContext = recyclerView.getContext();
-
+        mViewHolderCallback = viewHolderCallback;
         mRecyclerViewOrientation = orientation;
 
         prepareLayoutManager();
@@ -71,7 +72,8 @@ public class PagerController {
     }
 
     private void prepareAdapter() {
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext);
+        // FIXME: в конструктор
+        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext, mViewHolderCallback);
         mAdapter = new PagerControllerAdapter(itemViewHolderFactory);
     }
 
