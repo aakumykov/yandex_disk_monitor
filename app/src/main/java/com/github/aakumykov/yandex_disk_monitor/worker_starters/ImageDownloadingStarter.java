@@ -36,10 +36,9 @@ public class ImageDownloadingStarter extends WorkerStarter {
 
 
     public void loadImageFor(@NonNull ImageInfo imageInfo) {
-
-        /*loadImage(imageInfo.name,
+        loadImage(imageInfo.name,
                 imageInfo.downloadLink,
-                imageInfo.fileName);*/
+                imageInfo.fileName);
     }
 
     public void loadImage(@NonNull String imageName,
