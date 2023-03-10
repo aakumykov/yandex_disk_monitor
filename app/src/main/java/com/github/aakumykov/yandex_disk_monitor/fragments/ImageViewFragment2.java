@@ -1,15 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -19,7 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerController;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 
 public class ImageViewFragment2 extends BasicFragment implements PagerController.PageChangeListener {
@@ -30,11 +27,7 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
 
-    private ImageViewViewModel mViewModel;
-
-    @Nullable private String mItemId;
-    private LiveData<CloudItem> mItemLiveData;
-    private Observer<? super CloudItem> mItemObserver;
+    private ImageViewViewModel2 mViewModel;
 
 
     public static ImageViewFragment2 create(String itemId) {
@@ -50,7 +43,6 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
 
         prepareViewModel();
         preparePagerController();
-        prepareItemObserver();
         startWork();
 
         return mBinding.getRoot();
@@ -67,12 +59,11 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
     @Override
     public void onPagerItemChanged(CloudItem cloudItem) {
         mViewModel.setActiveItem(cloudItem);
-//        mViewModel.getItem(mItemId).observe(getViewLifecycleOwner(), this::onItemChanged);
     }
 
 
     private void prepareViewModel() {
-        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
+        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel2.class);
     }
 
     private void preparePagerController() {
@@ -80,14 +71,6 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
         mPagerController.setPageChangeListener(this);
     }
 
-    private void prepareItemObserver() {
-        mItemObserver = new Observer<CloudItem>() {
-            @Override
-            public void onChanged(CloudItem cloudItem) {
-                onItemChanged(cloudItem);
-            }
-        };
-    }
 
 
     private void startWork() {
@@ -104,20 +87,14 @@ public class ImageViewFragment2 extends BasicFragment implements PagerController
             return;
         }
 
-        mViewModel.setScrollOffsetItemId(itemId);
+        mViewModel.setOffsetItemIdOneShot(itemId);
         mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
 
     private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
         if (preScrolledList.isScrollRequired())
-            mPagerController.displayListFromOffset(preScrolledList.getList(), preScrolledList.getStartOffsetItemId());
+            mPagerController.displayListFromOffset(preScrolledList.getList(), preScrolledList.startOffsetItemId);
         else
             mPagerController.displayList(preScrolledList.getList());
-    }
-
-
-    private void onItemChanged(CloudItem cloudItem) {
-//        mPagerController.updateItem(cloudItem);
-        Log.d(TAG, "onItemChanged()");
     }
 }

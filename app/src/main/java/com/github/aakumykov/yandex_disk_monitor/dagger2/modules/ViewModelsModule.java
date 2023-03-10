@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
@@ -86,7 +87,7 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ImageViewViewModel.class)
-    ViewModel provideImageViewVM2(CloudItemRepository cloudItemRepository,
+    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository,
                                   ImageDownloadingStarter imageDownloadingStarter,
                                   DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                   SoundCheckerStarter soundCheckerStarter
@@ -97,6 +98,20 @@ public class ViewModelsModule {
                 soundCheckerStarter);
     }
 
+    // ImageViewViewModel2
+    @Provides
+    @IntoMap
+    @ViewModelKey(ImageViewViewModel2.class)
+    ViewModel provideImageViewViewModel2(CloudItemRepository cloudItemRepository,
+                                  ImageDownloadingStarter imageDownloadingStarter,
+                                  DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                  SoundCheckerStarter soundCheckerStarter
+    ) {
+        return new ImageViewViewModel2(cloudItemRepository,
+                imageDownloadingStarter,
+                downloadLinkLoadingStarter,
+                soundCheckerStarter);
+    }
 
     // RecorderViewModel
     @Provides
