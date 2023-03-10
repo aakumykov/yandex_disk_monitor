@@ -7,12 +7,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ItemViewHolder;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
+class PagerControllerAdapter extends RecyclerView.Adapter<ItemViewHolder> {
 
     private final List<CloudItem> mInternalList = new ArrayList<>();
     private final ItemViewHolderFactory mItemViewHolderFactory;
@@ -23,12 +24,12 @@ class PagerControllerAdapter extends RecyclerView.Adapter<CloudItemViewHolder> {
 
 
     @NonNull @Override
-    public CloudItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return mItemViewHolderFactory.createViewHolder(viewType, parent);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull CloudItemViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
         final CloudItem cloudItem = mInternalList.get(position);
         holder.fill(cloudItem);
     }

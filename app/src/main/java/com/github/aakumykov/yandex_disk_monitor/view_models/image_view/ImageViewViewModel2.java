@@ -115,4 +115,8 @@ public class ImageViewViewModel2 extends ViewModel {
                 EnumUtils.throwUnknownValue(imageInfo.imageState);
         }
     }
+
+    public void reloadItem() {
+
+    }
 }

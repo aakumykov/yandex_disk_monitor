@@ -9,16 +9,25 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.BusyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.IdleViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.SuccessViewHolder;
 
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
+    private final ViewHolderCallback mViewHolderCallback;
 
-    public ItemViewHolderFactory(Context context) {
+
+    public ItemViewHolderFactory(Context context, ViewHolderCallback viewHolderCallback) {
         mLayoutInflater = LayoutInflater.from(context);
+        mViewHolderCallback = viewHolderCallback;
     }
 
-    public CloudItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
+
+    public ItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
         switch (viewType) {
             case ItemViewType.IDLE:
                 return idleViewHolder(parent);
@@ -33,20 +42,20 @@ public class ItemViewHolderFactory {
         }
     }
 
-    private CloudItemViewHolder idleViewHolder(ViewGroup parent) {
-        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent));
+    private ItemViewHolder idleViewHolder(ViewGroup parent) {
+        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent), mViewHolderCallback);
     }
 
-    private CloudItemViewHolder busyViewHolder(ViewGroup parent) {
-        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent));
+    private ItemViewHolder busyViewHolder(ViewGroup parent) {
+        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mViewHolderCallback);
     }
 
-    private CloudItemViewHolder successViewHolder(ViewGroup parent) {
-        return new SuccessViewHolder(inflateLayout(R.layout.item_view_success, parent));
+    private ItemViewHolder successViewHolder(ViewGroup parent) {
+        return new SuccessViewHolder(inflateLayout(R.layout.item_view_success, parent), mViewHolderCallback);
     }
 
-    private CloudItemViewHolder errorViewHolder(ViewGroup parent) {
-        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent));
+    private ItemViewHolder errorViewHolder(ViewGroup parent) {
+        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent), mViewHolderCallback);
     }
 
 
