@@ -53,8 +53,8 @@ public class CloudItemRepository {
 
 
     // Один элемент
-    public CloudItem getItem(@NonNull String itemId) {
-        return mItemsDAO.getItemById(itemId);
+    public LiveData<CloudItem> getItem(String itemId) {
+        return mItemsDAO.getItemAsLiveData(itemId);
     }
 
 
@@ -299,7 +299,7 @@ public class CloudItemRepository {
         mItemsDAO.setSoundFileState(id, soundFileState);
     }
 
-    public LiveData<CloudItem> getImageInfo(String itemId) {
-        return mItemsDAO.getItemAsLiveData(itemId);
+    public LiveData<ImageInfo> getImageInfo(String itemId) {
+        return mItemsDAO.getImageInfoAsLiveData(itemId);
     }
 }

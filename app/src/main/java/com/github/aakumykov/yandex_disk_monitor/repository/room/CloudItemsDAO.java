@@ -315,4 +315,7 @@ public abstract class CloudItemsDAO {
 //        setSoundFileState(itemId, SoundFileState.UNKNOWN);
 //        clearSoundError(itemId);
     }
+
+    @Query("SELECT "+IMAGE_INFO_FIELDS+" FROM cloud_items WHERE id = :itemId")
+    public abstract LiveData<ImageInfo> getImageInfoAsLiveData(String itemId);
 }
