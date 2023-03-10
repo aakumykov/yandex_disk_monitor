@@ -33,6 +33,10 @@ public class ImageInfo {
     @ColumnInfo(name = "image_error_count")
     public final int imageErrorCount;
 
+    @Nullable
+    @ColumnInfo(name = "download_link")
+    public String downloadLink;
+
 
     public ImageInfo(@NonNull String name,
                      @NonNull String id,
@@ -40,7 +44,8 @@ public class ImageInfo {
                      @NonNull OpState imageState,
                      @Nullable String imageFilePath,
                      @Nullable String imageError,
-                     int imageErrorCount) {
+                     int imageErrorCount,
+                     @Nullable String downloadLink) {
         this.id = id;
         this.name = name;
         this.fileName = fileName;
@@ -48,6 +53,7 @@ public class ImageInfo {
         this.imageFilePath = imageFilePath;
         this.imageError = imageError;
         this.imageErrorCount = imageErrorCount;
+        this.downloadLink = downloadLink;
     }
 
     @Override
@@ -60,6 +66,7 @@ public class ImageInfo {
                 ", imageFilePath='" + imageFilePath + '\'' +
                 ", imageError='" + imageError + '\'' +
                 ", imageErrorCount=" + imageErrorCount +
+                ", downloadLink='" + downloadLink + '\'' +
                 '}';
     }
 }

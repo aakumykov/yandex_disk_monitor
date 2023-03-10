@@ -17,4 +17,8 @@ public enum OpState {
     public static boolean isError(OpState state) {
         return ERROR.equals(state);
     }
+
+    public static boolean isSuccess(OpState opState) {
+        return SUCCESS.equals(opState);
+    }
 }

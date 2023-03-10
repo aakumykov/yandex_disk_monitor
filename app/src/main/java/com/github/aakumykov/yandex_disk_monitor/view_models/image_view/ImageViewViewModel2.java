@@ -37,6 +37,7 @@ public class ImageViewViewModel2 extends ViewModel {
     @Nullable private String mScrollOffsetItemId;
 
     @Nullable private CloudItem mActiveItem;
+    @Nullable private ImageInfo mActiveImageInfo;
 
     @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
     private final Observer<ImageInfo> mImageInfoObserver;
@@ -134,9 +135,12 @@ public class ImageViewViewModel2 extends ViewModel {
 
 
     private void onImageInfoChanged(ImageInfo imageInfo) {
+
+        mActiveImageInfo = imageInfo;
+
         switch (imageInfo.imageState) {
             case IDLE:
-                mImageDownloadingStarter.loadImage(imageInfo);
+//                mImageDownloadingStarter.loadImageFor(imageInfo);
                 break;
 
             case ERROR:
@@ -173,10 +177,12 @@ public class ImageViewViewModel2 extends ViewModel {
     }
 
     private void downloadImageIfNeeded(DownloadLinkInfo downloadLinkInfo) {
-        if (null == mActiveItem)
+        if (null == mActiveItem || null == mActiveImageInfo)
             return;
 
-        if (OpState.ERROR == mActiveItem.getImageState())
+        final OpState imageOpState = mActiveImageInfo.imageState;
+
+        if (OpState.ERROR == imageOpState || OpState.IDLE == imageOpState)
             mImageDownloadingStarter.loadImage(mActiveItem.name, downloadLinkInfo.downloadLink, mActiveItem.fileName);
     }
 }
