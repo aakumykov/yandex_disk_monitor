@@ -14,10 +14,7 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
-import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
@@ -36,14 +33,9 @@ public class ImageViewViewModel2 extends ViewModel {
     private boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
 
-    @Nullable private CloudItem mActiveItem;
-    @Nullable private ImageInfo mActiveImageInfo;
-
-    @Nullable private LiveData<DownloadLinkInfo> mDownloadLinkInfoLiveData;
-    private final Observer<DownloadLinkInfo> mDownloadLinkInfoObserver;
-
-    @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
-    private final Observer<ImageInfo> mImageInfoObserver;
+    @Nullable private CloudItem mCurrentItem;
+    @Nullable private LiveData<CloudItem> mItemLiveData;
+    private final Observer<CloudItem> mItemObserver;
 
 
     public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
@@ -55,17 +47,10 @@ public class ImageViewViewModel2 extends ViewModel {
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
-        mDownloadLinkInfoObserver = new Observer<DownloadLinkInfo>() {
+        mItemObserver = new Observer<CloudItem>() {
             @Override
-            public void onChanged(DownloadLinkInfo downloadLinkInfo) {
-                onDownloadLinkInfoChanged(downloadLinkInfo);
-            }
-        };
-
-        mImageInfoObserver = new Observer<ImageInfo>() {
-            @Override
-            public void onChanged(ImageInfo imageInfo) {
-                onImageInfoChanged(imageInfo);
+            public void onChanged(CloudItem cloudItem) {
+                onItemChanged(cloudItem);
             }
         };
     }
@@ -73,7 +58,7 @@ public class ImageViewViewModel2 extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        unsubscribeFromOldItemParts();
+        unsubscribeFromOldItem();
     }
 
 
@@ -105,89 +90,61 @@ public class ImageViewViewModel2 extends ViewModel {
 
 
     public void setActiveItem(@NonNull CloudItem cloudItem) {
-        mActiveItem = cloudItem;
-        unsubscribeFromOldItemParts();
-        subscribeToNewItemParts(cloudItem);
+        mCurrentItem = cloudItem;
+
+        unsubscribeFromOldItem();
+        subscribeToNewItem(cloudItem.id);
     }
 
 
     public void reloadItem() {
-        if (null != mActiveItem)
-            mCloudItemRepository.resetDownloadLinkState(mActiveItem.id);
-        else
+
+        if (null == mCurrentItem) {
             Log.e(TAG, "Запрошена перезагрузка элемента, но поле активным элементом равно null");
-    }
-
-
-    private void subscribeToNewItemParts(@NonNull CloudItem cloudItem) {
-        subscribeToDownloadLinkInfo(cloudItem.id);
-        subscribeToImageInfo(cloudItem.id);
-    }
-
-    private void subscribeToDownloadLinkInfo(String itemId) {
-        mDownloadLinkInfoLiveData = mCloudItemRepository.getDownloadLink(itemId);
-        mDownloadLinkInfoLiveData.observeForever(mDownloadLinkInfoObserver);
-    }
-
-    private void subscribeToImageInfo(String itemId) {
-        mImageInfoLiveData = mCloudItemRepository.getImageInfo(itemId);
-        mImageInfoLiveData.observeForever(mImageInfoObserver);
-    }
-
-
-    private void unsubscribeFromOldItemParts() {
-        unsubscribeFromOldDownloadLinkInfo();
-        unsubscribeFromOldImageInfo();
-    }
-
-    private void unsubscribeFromOldDownloadLinkInfo() {
-        if (null != mDownloadLinkInfoLiveData)
-            mDownloadLinkInfoLiveData.removeObserver(mDownloadLinkInfoObserver);
-    }
-
-    private void unsubscribeFromOldImageInfo() {
-        if (null != mImageInfoLiveData)
-            mImageInfoLiveData.removeObserver(mImageInfoObserver);
-        mActiveImageInfo = null;
-    }
-
-
-    private void onImageInfoChanged(ImageInfo imageInfo) {
-        mActiveImageInfo = imageInfo;
-    }
-
-
-    private void onDownloadLinkInfoChanged(DownloadLinkInfo downloadLinkInfo) {
-        switch (downloadLinkInfo.state) {
-            case IDLE:
-                mDownloadLinkLoadingStarter.getDownloadLinkFor(downloadLinkInfo);
-                break;
-
-            case SUCCESS:
-                downloadImageIfNeeded(downloadLinkInfo);
-                break;
-
-            case BUSY:
-            case ERROR:
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(downloadLinkInfo.state);
-        }
-    }
-
-    private void downloadImageIfNeeded(DownloadLinkInfo downloadLinkInfo) {
-
-        // FIXME: сообщать об ошибке (сейчас бесконечно крутится крутилка)
-        if (null == mActiveImageInfo) {
-            Log.e(TAG, "Отсутствует ActiveImageInfo!");
             return;
         }
 
-        final OpState imageOpState = mActiveImageInfo.imageState;
+        preventListScrollOnChange();
+        mCloudItemRepository.resetItemState(mCurrentItem);
+    }
 
-        if (OpState.ERROR == imageOpState || OpState.IDLE == imageOpState)
-            mImageDownloadingStarter.loadImage(mActiveImageInfo.name,
-                    mActiveImageInfo.downloadLink, mActiveImageInfo.fileName);
+
+    private void unsubscribeFromOldItem() {
+        if (null != mItemLiveData)
+            mItemLiveData.removeObserver(mItemObserver);
+        mCurrentItem = null;
+    }
+
+    private void subscribeToNewItem(String itemId) {
+        mItemLiveData = mCloudItemRepository.getItem(itemId);
+        mItemLiveData.observeForever(mItemObserver);
+    }
+
+
+    private void onItemChanged(CloudItem cloudItem) {
+        mCurrentItem = cloudItem;
+
+        preventListScrollOnChange();
+
+        if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
+            downloadImageFor(cloudItem);
+        else if (!cloudItem.hasDownloadLink())
+            getDownloadLinkFor(cloudItem);
+    }
+
+    private void getDownloadLinkFor(CloudItem cloudItem) {
+        if (OpState.isIdle(cloudItem.getDownloadLinkState())) {
+            mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+        }
+    }
+
+    private void downloadImageFor(CloudItem cloudItem) {
+        if (OpState.isIdle(cloudItem.getImageState())) {
+            mImageDownloadingStarter.loadImageFor(cloudItem);
+        }
+    }
+
+    private void preventListScrollOnChange() {
+        mScrollOffsetItemId = null;
     }
 }
