@@ -1,10 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
-import android.util.Log;
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.arch.core.util.Function;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
@@ -17,13 +16,8 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
-
-import java.util.List;
 
 public class ImageViewViewModel2 extends ViewModel {
-
-    private static final String TAG = ImageViewViewModel2.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -33,26 +27,20 @@ public class ImageViewViewModel2 extends ViewModel {
     private boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
 
-    @Nullable private CloudItem mCurrentItem;
+    @Nullable private CloudItem mActiveItem;
     @Nullable private LiveData<CloudItem> mItemLiveData;
     private final Observer<CloudItem> mItemObserver;
 
 
     public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
-                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                              SoundCheckerStarter soundCheckerStarter
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
-        mItemObserver = new Observer<CloudItem>() {
-            @Override
-            public void onChanged(CloudItem cloudItem) {
-                onItemChanged(cloudItem);
-            }
-        };
+        mItemObserver = this::onItemChanged;
     }
 
     @Override
@@ -61,70 +49,57 @@ public class ImageViewViewModel2 extends ViewModel {
         unsubscribeFromOldItem();
     }
 
-
-    /**
-     * Метод устанавливает id элемента, с которого следует начать отображение списка,
-     * но только в первый раз. Последующие вызовы будут стирать значение, в результате
-     * чего список будет отображаться без предварительной прокрутки.
-     * @param itemId id того элемента (CloudItem), с которого начинается просмотр списка.
-     */
-    public void setOffsetItemIdOneShot(@NonNull String itemId) {
+    public void setScrollOffsetItemId(@NonNull String itemId) {
+        /* Устанавливает id элемента, к которому нужно (предварительно) прокрутить список,
+        только при первом открытии фрагмента.*/
         if (mIsFirstRun) {
             mIsFirstRun = false;
             mScrollOffsetItemId = itemId;
         }
-        else {
-            mScrollOffsetItemId = null;
-        }
+    }
+
+    public void changeActiveItem(@NonNull CloudItem cloudItem) {
+        mActiveItem = cloudItem;
+
+        unsubscribeFromOldItem();
+        subscribeToNewItem();
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
-            @Override
-            public LiveData<PreScrolledList> apply(List<CloudItem> list) {
-                mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
-                return mPreScrolledListMutableLiveData;
-            }
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), list -> {
+            mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
+
+            /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,
+            * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
+            * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
+            * а это не нужно, ведь пользователь может прокрутить его в другое место. */
+            mScrollOffsetItemId = null;
+
+            return mPreScrolledListMutableLiveData;
         });
     }
 
-
-    public void setActiveItem(@NonNull CloudItem cloudItem) {
-        mCurrentItem = cloudItem;
-
-        unsubscribeFromOldItem();
-        subscribeToNewItem(cloudItem.id);
-    }
-
-
     public void reloadItem() {
-
-        if (null == mCurrentItem) {
-            Log.e(TAG, "Запрошена перезагрузка элемента, но поле активным элементом равно null");
-            return;
-        }
-
-        preventListScrollOnChange();
-        mCloudItemRepository.resetItemState(mCurrentItem);
+        checkNotNull(mActiveItem);
+        mCloudItemRepository.resetItemState(mActiveItem);
     }
 
 
     private void unsubscribeFromOldItem() {
         if (null != mItemLiveData)
             mItemLiveData.removeObserver(mItemObserver);
-        mCurrentItem = null;
+        mActiveItem = null;
     }
 
-    private void subscribeToNewItem(String itemId) {
-        mItemLiveData = mCloudItemRepository.getItem(itemId);
+    private void subscribeToNewItem() {
+        checkNotNull(mActiveItem);
+        mItemLiveData = mCloudItemRepository.getItem(mActiveItem.id);
         mItemLiveData.observeForever(mItemObserver);
     }
 
 
     private void onItemChanged(CloudItem cloudItem) {
-        mCurrentItem = cloudItem;
-
-        preventListScrollOnChange();
+        mActiveItem = cloudItem;
 
         if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
             downloadImageFor(cloudItem);
@@ -144,7 +119,4 @@ public class ImageViewViewModel2 extends ViewModel {
         }
     }
 
-    private void preventListScrollOnChange() {
-        mScrollOffsetItemId = null;
-    }
 }

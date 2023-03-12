@@ -26,8 +26,6 @@ public class ImageViewFragment2 extends BasicFragment implements
         PagerController.PageChangeListener, ViewHolderCallback
 {
     public static final String ITEM_ID = "ITEM_ID";
-    private static final String TAG = ImageViewFragment2.class.getSimpleName();
-
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
     private ImageViewViewModel2 mViewModel;
@@ -52,7 +50,6 @@ public class ImageViewFragment2 extends BasicFragment implements
         return mBinding.getRoot();
     }
 
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -63,9 +60,8 @@ public class ImageViewFragment2 extends BasicFragment implements
 
     @Override
     public void onPagerItemChanged(CloudItem cloudItem) {
-        mViewModel.setActiveItem(cloudItem);
+        mViewModel.changeActiveItem(cloudItem);
     }
-
 
     @Override
     public void onViewHolderCommand(ViewHolderCommand command) {
@@ -93,7 +89,6 @@ public class ImageViewFragment2 extends BasicFragment implements
         mPagerController.unsetPageChangeListener();
     }
 
-
     private void startWork() {
 
         Bundle arguments = getArguments();
@@ -108,10 +103,9 @@ public class ImageViewFragment2 extends BasicFragment implements
             return;
         }
 
-        mViewModel.setOffsetItemIdOneShot(itemId);
+        mViewModel.setScrollOffsetItemId(itemId);
         mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
-
 
     private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
         if (preScrolledList.isScrollRequired())

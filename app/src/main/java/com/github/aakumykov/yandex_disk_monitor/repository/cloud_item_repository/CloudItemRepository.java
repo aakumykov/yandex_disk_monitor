@@ -295,7 +295,7 @@ public class CloudItemRepository {
         return mItemsDAO.getItemAsLiveData(itemId);
     }
 
-    public void resetItemState(CloudItem cloudItem) {
+    public void resetItemState(@NonNull CloudItem cloudItem) {
         mItemsDAO.resetItemState(cloudItem);
     }
 
