@@ -1,18 +1,18 @@
 package com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders;
 
 import android.view.View;
-import android.widget.ImageView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCallback;
+import com.github.chrisbanes.photoview.PhotoView;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
 public class SuccessViewHolder extends ItemViewHolder {
 
-    private final ImageView mImageView;
+    private final PhotoView mImageView;
 
     public SuccessViewHolder(View view, ViewHolderCallback callback) {
         super(view, callback);
