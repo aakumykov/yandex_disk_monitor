@@ -59,7 +59,7 @@ public class ImageViewViewModel2 extends ViewModel {
     }
 
     public void changeActiveItem(@NonNull CloudItem cloudItem) {
-        mActiveItem = cloudItem;
+        mActiveItem = checkNotNull(cloudItem);
 
         unsubscribeFromOldItem();
         subscribeToNewItem();
@@ -88,7 +88,6 @@ public class ImageViewViewModel2 extends ViewModel {
     private void unsubscribeFromOldItem() {
         if (null != mItemLiveData)
             mItemLiveData.removeObserver(mItemObserver);
-        mActiveItem = null;
     }
 
     private void subscribeToNewItem() {
