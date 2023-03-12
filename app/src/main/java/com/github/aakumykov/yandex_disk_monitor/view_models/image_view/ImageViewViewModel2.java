@@ -39,12 +39,11 @@ public class ImageViewViewModel2 extends ViewModel {
     @Nullable private CloudItem mActiveItem;
     @Nullable private ImageInfo mActiveImageInfo;
 
-    @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
-    private final Observer<ImageInfo> mImageInfoObserver;
-
     @Nullable private LiveData<DownloadLinkInfo> mDownloadLinkInfoLiveData;
     private final Observer<DownloadLinkInfo> mDownloadLinkInfoObserver;
 
+    @Nullable private LiveData<ImageInfo> mImageInfoLiveData;
+    private final Observer<ImageInfo> mImageInfoObserver;
 
 
     public ImageViewViewModel2(CloudItemRepository cloudItemRepository,
@@ -56,17 +55,17 @@ public class ImageViewViewModel2 extends ViewModel {
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
-        mImageInfoObserver = new Observer<ImageInfo>() {
-            @Override
-            public void onChanged(ImageInfo imageInfo) {
-                onImageInfoChanged(imageInfo);
-            }
-        };
-
         mDownloadLinkInfoObserver = new Observer<DownloadLinkInfo>() {
             @Override
             public void onChanged(DownloadLinkInfo downloadLinkInfo) {
                 onDownloadLinkInfoChanged(downloadLinkInfo);
+            }
+        };
+
+        mImageInfoObserver = new Observer<ImageInfo>() {
+            @Override
+            public void onChanged(ImageInfo imageInfo) {
+                onImageInfoChanged(imageInfo);
             }
         };
     }
@@ -120,40 +119,41 @@ public class ImageViewViewModel2 extends ViewModel {
     }
 
 
-    private void unsubscribeFromOldItemParts() {
-        if (null != mImageInfoLiveData)
-            mImageInfoLiveData.removeObserver(mImageInfoObserver);
+    private void subscribeToNewItemParts(@NonNull CloudItem cloudItem) {
+        subscribeToDownloadLinkInfo(cloudItem.id);
+        subscribeToImageInfo(cloudItem.id);
     }
 
-    private void subscribeToNewItemParts(@NonNull CloudItem cloudItem) {
-        mImageInfoLiveData = mCloudItemRepository.getImageInfo(cloudItem.id);
-        mImageInfoLiveData.observeForever(mImageInfoObserver);
-
-        mDownloadLinkInfoLiveData = mCloudItemRepository.getDownloadLink(cloudItem.id);
+    private void subscribeToDownloadLinkInfo(String itemId) {
+        mDownloadLinkInfoLiveData = mCloudItemRepository.getDownloadLink(itemId);
         mDownloadLinkInfoLiveData.observeForever(mDownloadLinkInfoObserver);
+    }
+
+    private void subscribeToImageInfo(String itemId) {
+        mImageInfoLiveData = mCloudItemRepository.getImageInfo(itemId);
+        mImageInfoLiveData.observeForever(mImageInfoObserver);
+    }
+
+
+    private void unsubscribeFromOldItemParts() {
+        unsubscribeFromOldDownloadLinkInfo();
+        unsubscribeFromOldImageInfo();
+    }
+
+    private void unsubscribeFromOldDownloadLinkInfo() {
+        if (null != mDownloadLinkInfoLiveData)
+            mDownloadLinkInfoLiveData.removeObserver(mDownloadLinkInfoObserver);
+    }
+
+    private void unsubscribeFromOldImageInfo() {
+        if (null != mImageInfoLiveData)
+            mImageInfoLiveData.removeObserver(mImageInfoObserver);
+        mActiveImageInfo = null;
     }
 
 
     private void onImageInfoChanged(ImageInfo imageInfo) {
-
         mActiveImageInfo = imageInfo;
-
-        switch (imageInfo.imageState) {
-            case IDLE:
-//                mImageDownloadingStarter.loadImageFor(imageInfo);
-                break;
-
-            case ERROR:
-                Log.d(TAG, "onImageInfoChanged()");
-                break;
-
-            case BUSY:
-            case SUCCESS:
-                break;
-
-            default:
-                EnumUtils.throwUnknownValue(imageInfo.imageState);
-        }
     }
 
 
@@ -177,12 +177,17 @@ public class ImageViewViewModel2 extends ViewModel {
     }
 
     private void downloadImageIfNeeded(DownloadLinkInfo downloadLinkInfo) {
-        if (null == mActiveItem || null == mActiveImageInfo)
+
+        // FIXME: сообщать об ошибке (сейчас бесконечно крутится крутилка)
+        if (null == mActiveImageInfo) {
+            Log.e(TAG, "Отсутствует ActiveImageInfo!");
             return;
+        }
 
         final OpState imageOpState = mActiveImageInfo.imageState;
 
         if (OpState.ERROR == imageOpState || OpState.IDLE == imageOpState)
-            mImageDownloadingStarter.loadImage(mActiveItem.name, downloadLinkInfo.downloadLink, mActiveItem.fileName);
+            mImageDownloadingStarter.loadImage(mActiveImageInfo.name,
+                    mActiveImageInfo.downloadLink, mActiveImageInfo.fileName);
     }
 }

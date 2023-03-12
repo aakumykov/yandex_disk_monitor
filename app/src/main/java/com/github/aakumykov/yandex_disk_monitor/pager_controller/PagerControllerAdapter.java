@@ -49,15 +49,10 @@ class PagerControllerAdapter extends RecyclerView.Adapter<ItemViewHolder> {
         if (OpState.isSuccess(imageState) && OpState.isSuccess(downloadLinkState))
             return ItemViewType.SUCCESS;
 
-//        if (OpState.IDLE)
-
-        if (OpState.BUSY.equals(downloadLinkState))
-            return ItemViewType.BUSY;
-
         switch (imageState) {
             case IDLE:
-                return ItemViewType.IDLE;
             case BUSY:
+                // У "картинки" только три состояния: загружается, есть, ошибка.
                 return ItemViewType.BUSY;
             case SUCCESS:
                 return ItemViewType.SUCCESS;
