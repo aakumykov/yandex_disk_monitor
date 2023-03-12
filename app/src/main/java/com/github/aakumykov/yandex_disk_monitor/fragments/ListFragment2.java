@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.DownloadLinkLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
-import com.github.aakumykov.yandex_disk_monitor.activities.main_activity2.view_controllers.InteractionsDisplayController;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -53,8 +52,6 @@ public class ListFragment2 extends BasicFragment
 
     // Делегаты View
     private DisplayFreezeController mDisplayFreezeController;
-    // TODO: отключить
-    private InteractionsDisplayController mInteractionsDisplayController;
 
     // EventBus
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
@@ -85,7 +82,6 @@ public class ListFragment2 extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
-        mInteractionsDisplayController.attach(mBinding, mEventBus);
         mDisplayFreezeController.attach(mBinding, mStoppableGridLayoutManager);
         mEventBus.register(this);
     }
@@ -93,7 +89,6 @@ public class ListFragment2 extends BasicFragment
     @Override
     public void onStop() {
         super.onStop();
-        mInteractionsDisplayController.detach();
         mDisplayFreezeController.detach();
         mEventBus.unregister(this);
     }
@@ -164,7 +159,6 @@ public class ListFragment2 extends BasicFragment
 
     private void prepareViewControllers() {
         mDisplayFreezeController = new DisplayFreezeController();
-        mInteractionsDisplayController = new InteractionsDisplayController();
     }
 
     private void prepareBackgroundLoadingControllers() {
