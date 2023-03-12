@@ -5,11 +5,13 @@ import android.util.Log;
 
 import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.List;
@@ -74,7 +76,32 @@ public class PagerController {
     private void prepareAdapter() {
         // FIXME: в конструктор
         ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext, mViewHolderCallback);
-        mAdapter = new PagerControllerAdapter(itemViewHolderFactory);
+        DiffUtil.ItemCallback<CloudItem> diffUtilCallback = prepareDiffUtilCallback();
+        mAdapter = new PagerControllerAdapter(diffUtilCallback, itemViewHolderFactory);
+    }
+
+    private DiffUtil.ItemCallback<CloudItem> prepareDiffUtilCallback() {
+        return new DiffUtil.ItemCallback<CloudItem>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
+                return oldItem.id.equals(newItem.id);
+            }
+
+            @Override
+            public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
+                final OpState oldImageOpState = oldItem.getImageState();
+                final OpState newImageOpState = newItem.getImageState();
+
+                final OpState oldLinkOpState = oldItem.getDownloadLinkState();
+                final OpState newLinkOpState = newItem.getDownloadLinkState();
+
+                if (oldLinkOpState.equals(newLinkOpState)) {
+                    return oldImageOpState.equals(newImageOpState);
+                } else {
+                    return false;
+                }
+            }
+        };
     }
 
     private void prepareRecyclerView() {
@@ -126,10 +153,6 @@ public class PagerController {
 
         if (null != mPageChangeListener)
             mPageChangeListener.onPagerItemChanged(mAdapter.getItemAtPosition(position));
-    }
-
-    public void updateItem(@NonNull CloudItem cloudItem) {
-        mAdapter.updateItem(cloudItem);
     }
 
 
