@@ -39,4 +39,6 @@
 
     <color name="recorder_view_border">@color/recording_now</color>
     <color name="recorder_view_bg">#FFDDE9</color>
+
+    <color name="item_view_file_name_background">#C3FFFFFF</color>
 </resources>
