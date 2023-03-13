@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
 import android.view.View;
 import android.widget.TextView;
@@ -8,9 +8,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCallback;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCommand;
 
 public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
 

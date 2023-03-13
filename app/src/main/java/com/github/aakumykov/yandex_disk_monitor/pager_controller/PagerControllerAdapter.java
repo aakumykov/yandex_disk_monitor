@@ -7,8 +7,10 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ItemViewHolder;
 
 import java.util.List;
 import java.util.stream.Collectors;

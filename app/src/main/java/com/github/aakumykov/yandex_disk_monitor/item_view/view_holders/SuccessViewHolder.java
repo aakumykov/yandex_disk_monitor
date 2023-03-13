@@ -1,10 +1,10 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
 import android.view.View;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.ViewHolderCallback;
 import com.github.chrisbanes.photoview.PhotoView;
 import com.squareup.picasso.Picasso;
 

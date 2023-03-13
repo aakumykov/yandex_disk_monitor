@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_controller;
+package com.github.aakumykov.yandex_disk_monitor.item_view;
 
 public final class ItemViewType {
     public static final int IDLE = 10;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_controller;
+package com.github.aakumykov.yandex_disk_monitor.item_view;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -9,11 +9,11 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.BusyViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ErrorViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.IdleViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.ItemViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.view_holders.SuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BusyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SuccessViewHolder;
 
 public class ItemViewHolderFactory {
 
