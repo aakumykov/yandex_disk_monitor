@@ -18,7 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInte
 import java.util.ArrayList;
 import java.util.List;
 
-public class ListAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
+public class GridAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final ItemInteractionListener mItemInteractionListener;
@@ -30,7 +30,7 @@ public class ListAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
     private CloudItem mCurrentCloudItem;
 
 
-    public ListAdapter(boolean isAuthorized,
+    public GridAdapter(boolean isAuthorized,
                        ItemInteractionListener itemInteractionListener,
                        CustomTouchListener customTouchListener,
                        ItemInteractionViewModel itemInteractionViewModel,

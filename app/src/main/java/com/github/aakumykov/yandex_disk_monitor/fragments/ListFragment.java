@@ -33,7 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.ListAdapter;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -59,7 +59,7 @@ public abstract class ListFragment extends BasicFragment implements
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
-    private ListAdapter mListAdapter;
+    private GridAdapter mGridAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
     @Nullable private CloudItem mLastItemInList;
@@ -162,14 +162,14 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void prepareListAdapter() {
 
-        mListAdapter = new ListAdapter(null != mAppPreferences.getYandexAuthToken(),
+        mGridAdapter = new GridAdapter(null != mAppPreferences.getYandexAuthToken(),
                 this,
                 mCustomTouchListener,
                 mItemInteractionViewModel,
                 mPageInteractionViewModel,
                 getViewLifecycleOwner());
 
-        mViewBinding.recyclerView.setAdapter(mListAdapter);
+        mViewBinding.recyclerView.setAdapter(mGridAdapter);
     }
 
     private void prepareAppPreferences() {
@@ -178,7 +178,7 @@ public abstract class ListFragment extends BasicFragment implements
     }
 
     private void onAuthTokenChanged(String authToken) {
-        mListAdapter.setIsAuthorized(null != authToken);
+        mGridAdapter.setIsAuthorized(null != authToken);
     }
 
     @Override
@@ -216,7 +216,7 @@ public abstract class ListFragment extends BasicFragment implements
         else
             mLastItemInList = cloudItemList.get(cloudItemList.size()-1);
 
-        mListAdapter.setList(cloudItemList);
+        mGridAdapter.setList(cloudItemList);
     }
 
     private void onListStateChanged(ListState listState) {
