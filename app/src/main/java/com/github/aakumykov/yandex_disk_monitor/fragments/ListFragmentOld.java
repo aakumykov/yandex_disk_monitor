@@ -141,7 +141,7 @@ public abstract class ListFragmentOld extends BasicFragment implements
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         mPermissionDialogWasShown = true;
-        ListFragmentPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+        ListFragmentOldPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     private void prepareCommentRecorder() {
@@ -314,7 +314,7 @@ public abstract class ListFragmentOld extends BasicFragment implements
 
         switch (mode) {
             case START_REQUESTED:
-                ListFragmentPermissionsDispatcher.requestAudioRecordingWithPermissionCheck(this, recorderEvent.getTargetCloudItem());
+                ListFragmentOldPermissionsDispatcher.requestAudioRecordingWithPermissionCheck(this, recorderEvent.getTargetCloudItem());
                 break;
 
             case STOP_REQUESTED:
