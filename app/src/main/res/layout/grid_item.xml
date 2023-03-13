@@ -56,16 +56,18 @@
         tools:ignore="ImageContrastCheck" />
 
     <ImageView
-        android:id="@+id/recorderButton"
-        style="@style/grid_item_recorder_button"
-        android:contentDescription="@string/description_recorder_button"
+        android:id="@+id/watermarkVideo"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:srcCompat="@drawable/ic_watermark_video"
+        android:background="@drawable/shape_video_watermark_bg"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/imageView"
-        app:layout_constraintEnd_toEndOf="@id/imageView"
-        app:layout_constraintTop_toTopOf="@id/imageView"
-        app:srcCompat="@drawable/ic_recorder_start"
-        tools:ignore="ImageContrastCheck"
-        tools:visibility="gone" />
+        tools:visibility="visible"
+        tools:ignore="ContentDescription" />
 
     <TextView
         android:id="@+id/titleView"

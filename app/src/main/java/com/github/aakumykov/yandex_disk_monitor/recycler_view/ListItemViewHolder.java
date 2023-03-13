@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
@@ -35,7 +36,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final ImageView soundStateView;
     private final ImageView imageView;
     private final TextView titleView;
-    private final View recorderButton;
+    private final View videoWatermark;
 
     public ListItemViewHolder(@NonNull View itemView) {
         super(itemView);
@@ -47,7 +48,8 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
 
         this.imageView = itemView.findViewById(R.id.imageView);
         this.titleView = itemView.findViewById(R.id.titleView);
-        this.recorderButton = itemView.findViewById(R.id.recorderButton);
+
+        this.videoWatermark = itemView.findViewById(R.id.watermarkVideo);
     }
 
 
@@ -67,25 +69,23 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         if (cloudItem.isDir)
             displayAsDir();
         else
-            displayAsImage(cloudItem);
+            displayAsFile(cloudItem);
     }
 
 
     private void displayAsDir() {
         adjustLayoutForDir();
         hideStateViews();
-        hideRecordButton();
         cancelImageLoading();
         displayDirIcon();
     }
 
-    private void displayAsImage(CloudItem cloudItem) {
-//        adjustLayoutForImage();
+    private void displayAsFile(CloudItem cloudItem) {
         showState(cloudItem);
         displayPreview(cloudItem);
-//        showRecordButton();
-//        loadMainImage(cloudItem);
+        toggleVideoWatermark(cloudItem);
     }
+
 
 
     // Картинка предпросмотра
@@ -227,14 +227,6 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         soundStateView.setImageResource(0);
     }
 
-    void showRecordButton() {
-        recorderButton.setVisibility(View.VISIBLE);
-    }
-
-    void hideRecordButton() {
-        recorderButton.setVisibility(View.GONE);
-    }
-
 
     private void adjustLayoutForDir() {
         imageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
@@ -296,7 +288,23 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
         return soundStateView;
     }
 
-    public View getRecorderButton() {
-        return recorderButton;
+
+
+
+    private void toggleVideoWatermark(CloudItem cloudItem) {
+        if (ItemType.VIDEO.equals(cloudItem.itemType))
+            show(videoWatermark);
+        else
+            hide(videoWatermark);
+    }
+
+    private void show(View view) {
+        if (null != view)
+            view.setVisibility(View.VISIBLE);
+    }
+
+    private void hide(View view) {
+        if (null != view)
+            view.setVisibility(View.GONE);
     }
 }

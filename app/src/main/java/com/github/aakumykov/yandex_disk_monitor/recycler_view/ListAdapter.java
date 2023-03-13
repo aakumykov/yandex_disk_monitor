@@ -103,20 +103,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
     private void configureClickListenersForDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
-        viewHolder.getRecorderButton().setOnClickListener(null);
-
         viewHolder.getSoundStateView().setOnClickListener(null);
-    }
-
-
-    private void showHideRecordButton(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
-        if (cloudItem.isDir)
-            viewHolder.hideRecordButton();
-        else
-            if (mIsAuthorized)
-                viewHolder.showRecordButton();
-            else
-                viewHolder.hideRecordButton();
     }
 
 }
