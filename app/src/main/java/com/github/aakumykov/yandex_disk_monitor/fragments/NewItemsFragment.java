@@ -18,7 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.List
 
 import java.util.List;
 
-public class NewItemsFragment extends ListFragment {
+public class NewItemsFragment extends ListFragmentOld {
 
     private ListViewModel mViewModel;
 

@@ -146,7 +146,7 @@ public class TabbedFragment2 extends BasicFragment implements HasCustomTitle, Ha
             switch (position) {
                 case 0:
                 case 1:
-                    return ListFragment2.create();
+                    return ListFragment.create();
                 default:
                     throw new IllegalArgumentException("Некорректная позициия: "+position);
             }
