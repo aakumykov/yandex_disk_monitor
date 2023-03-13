@@ -15,13 +15,13 @@ import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListen
 import java.util.ArrayList;
 import java.util.List;
 
-public class ListAdapter2 extends RecyclerView.Adapter<GridItemViewHolder> {
+public class GridAdapter2 extends RecyclerView.Adapter<GridItemViewHolder> {
 
     private final List<CloudItem> mList = new ArrayList<>();
     private final Context mContext;
     private final LongClickUpDownTouchListener.Callbacks<CloudItem> mCallbacks;
 
-    public ListAdapter2(Context context,
+    public GridAdapter2(Context context,
                         LongClickUpDownTouchListener.Callbacks<CloudItem> callbacks
     ) {
         mContext = context;
