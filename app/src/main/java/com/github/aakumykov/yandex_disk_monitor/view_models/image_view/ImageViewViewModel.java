@@ -206,13 +206,39 @@ public class ImageViewViewModel extends ViewModel {
             return;
         mCurrentDownloadLinkState = downloadLinkState;
 
+        if (cloudItem.isVideo())
+            processDownloadLinkStateOfVideo(cloudItem);
+        else
+            processDownloadLinkStateOfImage(cloudItem);
+    }
 
+    private void processDownloadLinkStateOfImage(CloudItem cloudItem) {
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         switch (downloadLinkState) {
             case IDLE:
                 startGettingDownloadLink(cloudItem);
                 break;
             case SUCCESS:
                 startLoadingImage(cloudItem);
+                break;
+            case BUSY:
+                publishImageState(new BusyImageState());
+                break;
+            case ERROR:
+                publishImageState(new ErrorImageState(cloudItem.getDownloadLinkError()));
+                break;
+            default:
+                EnumUtils.throwUnknownValue(downloadLinkState);
+        }
+    }
+
+    private void processDownloadLinkStateOfVideo(CloudItem cloudItem) {
+        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
+        switch (downloadLinkState) {
+            case IDLE:
+                startGettingDownloadLink(cloudItem);
+                break;
+            case SUCCESS:
                 break;
             case BUSY:
                 publishImageState(new BusyImageState());

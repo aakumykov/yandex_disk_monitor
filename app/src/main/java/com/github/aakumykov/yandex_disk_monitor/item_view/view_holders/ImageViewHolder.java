@@ -10,11 +10,11 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class SuccessViewHolder extends ItemViewHolder {
+public class ImageViewHolder extends ItemViewHolder {
 
     private final PhotoView mImageView;
 
-    public SuccessViewHolder(View view, ViewHolderCallback callback) {
+    public ImageViewHolder(View view, ViewHolderCallback callback) {
         super(view, callback);
         mImageView = view.findViewById(R.id.imageView);
     }
@@ -33,5 +33,10 @@ public class SuccessViewHolder extends ItemViewHolder {
         Picasso.get().load(file)
                 .error(R.drawable.ic_image_error)
                 .into(mImageView);
+    }
+
+    @Override
+    public void release() {
+
     }
 }

@@ -32,4 +32,9 @@ public class ErrorViewHolder extends ItemViewHolder {
         super.fill(cloudItem);
         mErrorView.setText(cloudItem.getImageError());
     }
+
+    @Override
+    public void release() {
+
+    }
 }

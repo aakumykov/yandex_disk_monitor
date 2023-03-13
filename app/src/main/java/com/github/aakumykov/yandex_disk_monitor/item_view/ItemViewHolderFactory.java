@@ -12,8 +12,9 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 
 public class ItemViewHolderFactory {
 
@@ -33,8 +34,10 @@ public class ItemViewHolderFactory {
                 return idleViewHolder(parent);
             case ItemViewType.BUSY:
                 return busyViewHolder(parent);
-            case ItemViewType.SUCCESS:
-                return successViewHolder(parent);
+            case ItemViewType.IMAGE:
+                return imageViewHolder(parent);
+            case ItemViewType.VIDEO:
+                return videoViewHolder(parent);
             case ItemViewType.ERROR:
                 return errorViewHolder(parent);
             default:
@@ -50,8 +53,12 @@ public class ItemViewHolderFactory {
         return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mViewHolderCallback);
     }
 
-    private ItemViewHolder successViewHolder(ViewGroup parent) {
-        return new SuccessViewHolder(inflateLayout(R.layout.item_view_success, parent), mViewHolderCallback);
+    private ItemViewHolder imageViewHolder(ViewGroup parent) {
+        return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent), mViewHolderCallback);
+    }
+
+    private ItemViewHolder videoViewHolder(ViewGroup parent) {
+        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mViewHolderCallback);
     }
 
     private ItemViewHolder errorViewHolder(ViewGroup parent) {

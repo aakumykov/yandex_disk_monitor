@@ -16,6 +16,7 @@ public class CloudItem {
     // == Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
 
     // Вычисляется на основе свойства "name" (из расширения файла)
+    @NonNull
     @ColumnInfo(name = "item_type")
     public final ItemType itemType;
 
@@ -333,5 +334,9 @@ public class CloudItem {
 
     public final String infoForLog() {
         return CloudItem.class.getSimpleName() + " { id = "+id+", name = "+name+" }";
+    }
+
+    public boolean isVideo() {
+        return ItemType.VIDEO.equals(itemType);
     }
 }

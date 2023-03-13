@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 
 class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
+    private static final String TAG = PagerControllerAdapter.class.getSimpleName();
     private final ItemViewHolderFactory mItemViewHolderFactory;
 
 
@@ -45,8 +46,12 @@ class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
         final OpState imageState = cloudItem.getImageState();
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
 
+        if (cloudItem.isVideo() && OpState.isSuccess(downloadLinkState))
+            return ItemViewType.VIDEO;
+
         if (OpState.isSuccess(imageState) && OpState.isSuccess(downloadLinkState))
-            return ItemViewType.SUCCESS;
+                return ItemViewType.IMAGE;
+
 
         switch (imageState) {
             case IDLE:
@@ -54,12 +59,18 @@ class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
                 // У "картинки" только три состояния: загружается, есть, ошибка.
                 return ItemViewType.BUSY;
             case SUCCESS:
-                return ItemViewType.SUCCESS;
+                throw new RuntimeException("ImageState == SUCCESS не должен обрабатываться в этом месте.");
             case ERROR:
                 return ItemViewType.ERROR;
             default:
                 return super.getItemViewType(position);
         }
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ItemViewHolder holder) {
+        super.onViewRecycled(holder);
+        holder.release();
     }
 
     public void setList(final List<CloudItem> newList) {

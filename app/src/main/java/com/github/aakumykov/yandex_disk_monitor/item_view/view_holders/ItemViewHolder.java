@@ -31,4 +31,6 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     protected void sendViewHolderCommand(@NonNull ViewHolderCommand command) {
         mViewHolderCallback.onViewHolderCommand(command);
     }
+
+    public abstract void release();
 }

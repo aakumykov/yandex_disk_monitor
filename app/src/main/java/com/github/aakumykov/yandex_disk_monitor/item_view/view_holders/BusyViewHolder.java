@@ -15,4 +15,9 @@ public class BusyViewHolder extends ItemViewHolder {
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
     }
+
+    @Override
+    public void release() {
+
+    }
 }
