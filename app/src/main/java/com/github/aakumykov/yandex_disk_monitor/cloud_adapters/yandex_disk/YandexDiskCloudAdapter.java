@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
@@ -81,6 +82,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
         final String fileName = resource.getName();
 
         return new CloudItem(
+                ItemTypeDetector.guessItemType(fileName),
                 resource.getName(),
                 id,
                 resource.isDir(),
@@ -119,7 +121,7 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
     private Interceptor interceptor() {
         return chain -> {
             Request request = chain.request().newBuilder()
-                    .addHeader("Content-Type", "application/json")
+                    .addHeader("Content-ItemType", "application/json")
                     .build();
             return chain.proceed(request);
         };

@@ -6,13 +6,19 @@ import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
 @Entity(tableName = "cloud_items")
 public class CloudItem {
 
-    // Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
+    // == Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
+
+    // Вычисляется на основе свойства "name" (из расширения файла)
+    @ColumnInfo(name = "item_type")
+    public final ItemType itemType;
+
     @PrimaryKey @NonNull
     public final String name;
 
@@ -112,7 +118,8 @@ public class CloudItem {
     private int mSoundFileErrorCount;
 
 
-    public CloudItem(@NonNull String name,
+    public CloudItem(@NonNull ItemType itemType,
+                     @NonNull String name,
                      @NonNull String id,
                      boolean isDir,
                      @NonNull String resourceKey,
@@ -123,6 +130,7 @@ public class CloudItem {
                      long fetchTime,
                      @NonNull String fileName
     ) {
+        this.itemType = itemType;
         this.name = name;
         this.id = id;
         this.isDir = isDir;
@@ -140,10 +148,11 @@ public class CloudItem {
         mSoundFileState = SoundFileState.UNKNOWN;
     }
 
-    @Override
+    @Override @NonNull
     public String toString() {
         return "CloudItem{" +
-                "name='" + name + '\'' +
+                "itemType=" + itemType +
+                ", name='" + name + '\'' +
                 ", id='" + id + '\'' +
                 ", resourceKey='" + resourceKey + '\'' +
                 ", resourcePath='" + resourcePath + '\'' +
