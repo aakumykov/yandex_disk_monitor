@@ -33,7 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapter;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapterOld;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -59,7 +59,7 @@ public abstract class ListFragment extends BasicFragment implements
     private FragmentListBinding mViewBinding;
     private ListViewModel mListViewModel;
     private RecorderViewModel mRecorderViewModel;
-    private GridAdapter mGridAdapter;
+    private GridAdapterOld mGridAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
     private ScreenPreferences mScreenPreferences;
     @Nullable private CloudItem mLastItemInList;
@@ -162,7 +162,7 @@ public abstract class ListFragment extends BasicFragment implements
 
     private void prepareListAdapter() {
 
-        mGridAdapter = new GridAdapter(null != mAppPreferences.getYandexAuthToken(),
+        mGridAdapter = new GridAdapterOld(null != mAppPreferences.getYandexAuthToken(),
                 this,
                 mCustomTouchListener,
                 mItemInteractionViewModel,

@@ -1,109 +1,71 @@
 package com.github.aakumykov.yandex_disk_monitor.recycler_view;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
+import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class GridAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
 
-    private final List<CloudItem> mItemList = new ArrayList<>();
-    private final ItemInteractionListener mItemInteractionListener;
-    private final ItemInteractionViewModel mItemInteractionViewModel;
-    private final PageInteractionViewModel mPageInteractionViewModel;
-    private final CustomTouchListener mCustomTouchListener;
-    private final LifecycleOwner mLifecycleOwner;
-    private boolean mIsAuthorized;
-    private CloudItem mCurrentCloudItem;
+    private final List<CloudItem> mList = new ArrayList<>();
+    private final Context mContext;
+    private final LongClickUpDownTouchListener.Callbacks<CloudItem> mCallbacks;
 
-
-    public GridAdapter(boolean isAuthorized,
-                       ItemInteractionListener itemInteractionListener,
-                       CustomTouchListener customTouchListener,
-                       ItemInteractionViewModel itemInteractionViewModel,
-                       PageInteractionViewModel pageInteractionViewModel,
-                       LifecycleOwner lifecycleOwner) {
-        mIsAuthorized = isAuthorized;
-        mItemInteractionListener = itemInteractionListener;
-        mCustomTouchListener = customTouchListener;
-        mItemInteractionViewModel = itemInteractionViewModel;
-        mPageInteractionViewModel = pageInteractionViewModel;
-        mLifecycleOwner = lifecycleOwner;
-
-        mPageInteractionViewModel.getIsPageInTransition().observe(mLifecycleOwner, this::onPageIsInTransitionChanged);
+    public GridAdapter(Context context,
+                       LongClickUpDownTouchListener.Callbacks<CloudItem> callbacks
+    ) {
+        mContext = context;
+        mCallbacks = callbacks;
     }
 
-    private void onPageIsInTransitionChanged(Boolean pageIsInTransition) {
-//        mCustomTouchListener.setEnabled(!pageIsInTransition);
-    }
 
     @NonNull @Override
     public GridItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new GridItemViewHolder(view);
+        final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
+        return new GridItemViewHolder(itemView);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull GridItemViewHolder viewHolder, int position) {
+    public void onBindViewHolder(@NonNull GridItemViewHolder holder, int position) {
+        final CloudItem cloudItem = mList.get(position);
+        holder.fill(cloudItem);
 
-        CloudItem cloudItem = mItemList.get(position);
-
-        viewHolder.fill(cloudItem);
-
-        configureClickListeners(viewHolder, cloudItem);
-
-//        showHideRecordButton(viewHolder, cloudItem);
+        // TODO: переделать это в наследование
+        if (cloudItem.isDir)
+            removeInteractionListeners(holder);
+        else
+            addInteractionListeners(holder, cloudItem);
     }
 
     @Override
     public int getItemCount() {
-        return mItemList.size();
+        return mList.size();
     }
+
 
     public void setList(List<CloudItem> list) {
-        mItemList.clear();
-        mItemList.addAll(list);
-        notifyDataSetChanged();
-    }
-
-    public void setIsAuthorized(boolean isAuthorized) {
-        mIsAuthorized = isAuthorized;
+        mList.clear();
+        mList.addAll(list);
         notifyDataSetChanged();
     }
 
 
-
-    private void configureClickListeners(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
-        if (cloudItem.isDir)
-            configureClickListenersForDir(viewHolder, cloudItem);
-        else
-            configureClickListenersForFile(viewHolder, cloudItem);
+    private void addInteractionListeners(GridItemViewHolder holder, CloudItem cloudItem) {
+        holder.getItemView().setOnTouchListener(new LongClickUpDownTouchListener<>(mContext, cloudItem, mCallbacks));
     }
 
-    private void configureClickListenersForFile(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
-
-        mCurrentCloudItem = cloudItem;
-
-        viewHolder.getItemView().setOnClickListener(v -> mItemInteractionListener.onItemClicked(cloudItem));
-        viewHolder.getItemView().setOnLongClickListener(v -> mItemInteractionListener.onItemLongClicked(cloudItem));
-        viewHolder.getItemView().setOnTouchListener(mCustomTouchListener);
-    }
-
-    private void configureClickListenersForDir(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
-        viewHolder.getSoundStateView().setOnClickListener(null);
+    private void removeInteractionListeners(GridItemViewHolder holder) {
+        holder.getItemView().setOnTouchListener(null);
     }
 
 }

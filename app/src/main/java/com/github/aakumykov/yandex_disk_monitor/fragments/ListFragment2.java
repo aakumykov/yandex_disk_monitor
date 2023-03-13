@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapter2;
+import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -44,7 +44,7 @@ public class ListFragment2 extends BasicFragment
     private FragmentList2Binding mBinding;
 
     // Компоненты RecyclerView
-    private GridAdapter2 mListAdapter;
+    private GridAdapter mListAdapter;
     private StoppableGridLayoutManager mStoppableGridLayoutManager;
 
     // ViewModel
@@ -147,7 +147,7 @@ public class ListFragment2 extends BasicFragment
 
     private void prepareRecyclerView() {
 
-        mListAdapter = new GridAdapter2(requireContext(), this);
+        mListAdapter = new GridAdapter(requireContext(), this);
         mBinding.recyclerView.setAdapter(mListAdapter);
 
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
