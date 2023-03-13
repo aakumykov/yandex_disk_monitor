@@ -15,7 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListen
 import java.util.ArrayList;
 import java.util.List;
 
-public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
+public class ListAdapter2 extends RecyclerView.Adapter<GridItemViewHolder> {
 
     private final List<CloudItem> mList = new ArrayList<>();
     private final Context mContext;
@@ -30,13 +30,13 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
 
 
     @NonNull @Override
-    public ListItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public GridItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new ListItemViewHolder(itemView);
+        return new GridItemViewHolder(itemView);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ListItemViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull GridItemViewHolder holder, int position) {
         final CloudItem cloudItem = mList.get(position);
         holder.fill(cloudItem);
 
@@ -60,11 +60,11 @@ public class ListAdapter2 extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
 
-    private void addInteractionListeners(ListItemViewHolder holder, CloudItem cloudItem) {
+    private void addInteractionListeners(GridItemViewHolder holder, CloudItem cloudItem) {
         holder.getItemView().setOnTouchListener(new LongClickUpDownTouchListener<>(mContext, cloudItem, mCallbacks));
     }
 
-    private void removeInteractionListeners(ListItemViewHolder holder) {
+    private void removeInteractionListeners(GridItemViewHolder holder) {
         holder.getItemView().setOnTouchListener(null);
     }
 

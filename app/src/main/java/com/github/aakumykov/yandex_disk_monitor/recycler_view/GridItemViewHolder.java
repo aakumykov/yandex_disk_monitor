@@ -27,9 +27,9 @@ import com.squareup.picasso.RequestCreator;
 
 import java.io.File;
 
-public class ListItemViewHolder extends RecyclerView.ViewHolder {
+public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
-    private static final String TAG = ListItemViewHolder.class.getSimpleName();
+    private static final String TAG = GridItemViewHolder.class.getSimpleName();
     private final ImageView imageStateView;
     private final ImageView previewStateView;
     private final ImageView downloadLinkStateView;
@@ -38,7 +38,7 @@ public class ListItemViewHolder extends RecyclerView.ViewHolder {
     private final TextView titleView;
     private final View videoWatermark;
 
-    public ListItemViewHolder(@NonNull View itemView) {
+    public GridItemViewHolder(@NonNull View itemView) {
         super(itemView);
 
         this.imageStateView = itemView.findViewById(R.id.imageStateView);

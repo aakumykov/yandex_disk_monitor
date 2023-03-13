@@ -18,7 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInte
 import java.util.ArrayList;
 import java.util.List;
 
-public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
+public class ListAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
 
     private final List<CloudItem> mItemList = new ArrayList<>();
     private final ItemInteractionListener mItemInteractionListener;
@@ -51,13 +51,13 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
     }
 
     @NonNull @Override
-    public ListItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public GridItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new ListItemViewHolder(view);
+        return new GridItemViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ListItemViewHolder viewHolder, int position) {
+    public void onBindViewHolder(@NonNull GridItemViewHolder viewHolder, int position) {
 
         CloudItem cloudItem = mItemList.get(position);
 
@@ -86,14 +86,14 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
 
 
 
-    private void configureClickListeners(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+    private void configureClickListeners(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
         if (cloudItem.isDir)
             configureClickListenersForDir(viewHolder, cloudItem);
         else
             configureClickListenersForFile(viewHolder, cloudItem);
     }
 
-    private void configureClickListenersForFile(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+    private void configureClickListenersForFile(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
 
         mCurrentCloudItem = cloudItem;
 
@@ -102,7 +102,7 @@ public class ListAdapter extends RecyclerView.Adapter<ListItemViewHolder> {
         viewHolder.getItemView().setOnTouchListener(mCustomTouchListener);
     }
 
-    private void configureClickListenersForDir(@NonNull ListItemViewHolder viewHolder, CloudItem cloudItem) {
+    private void configureClickListenersForDir(@NonNull GridItemViewHolder viewHolder, CloudItem cloudItem) {
         viewHolder.getSoundStateView().setOnClickListener(null);
     }
 
