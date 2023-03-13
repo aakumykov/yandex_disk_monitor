@@ -26,7 +26,7 @@ import io.reactivex.Single;
 @Dao
 public abstract class CloudItemsDAO {
 
-    private static final String IMAGE_INFO_FIELDS = "name, id, " +
+    private static final String IMAGE_INFO_FIELDS = "name, id, download_link, " +
             "file_name, image_state, image_file_path, image_error, image_error_count";
 
     private static final String DOWNLOAD_LINK_INFO_FIELDS = "name, id, " +
