@@ -16,7 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
@@ -83,31 +83,31 @@ public class ViewModelsModule {
         );
     }
 
-    // ImageViewViewModel
+    // ImageViewViewModelOld
     @Provides
     @IntoMap
-    @ViewModelKey(ImageViewViewModel.class)
+    @ViewModelKey(ImageViewViewModelOld.class)
     ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository,
                                   ImageDownloadingStarter imageDownloadingStarter,
                                   DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                   SoundCheckerStarter soundCheckerStarter
     ) {
-        return new ImageViewViewModel(cloudItemRepository,
+        return new ImageViewViewModelOld(cloudItemRepository,
                 imageDownloadingStarter,
                 downloadLinkLoadingStarter,
                 soundCheckerStarter);
     }
 
-    // ImageViewViewModel2
+    // ImageViewViewModel
     @Provides
     @IntoMap
-    @ViewModelKey(ImageViewViewModel2.class)
+    @ViewModelKey(ImageViewViewModel.class)
     ViewModel provideImageViewViewModel2(CloudItemRepository cloudItemRepository,
                                   ImageDownloadingStarter imageDownloadingStarter,
                                   DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                   SoundCheckerStarter soundCheckerStarter
     ) {
-        return new ImageViewViewModel2(cloudItemRepository,
+        return new ImageViewViewModel(cloudItemRepository,
                 imageDownloadingStarter,
                 downloadLinkLoadingStarter
                 );

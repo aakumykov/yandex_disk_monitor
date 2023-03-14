@@ -19,7 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerController
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 
 public class ImageViewFragment extends BasicFragment implements
@@ -28,7 +28,7 @@ public class ImageViewFragment extends BasicFragment implements
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private PagerController mPagerController;
-    private ImageViewViewModel2 mViewModel;
+    private ImageViewViewModel mViewModel;
 
 
     public static ImageViewFragment create(String itemId) {
@@ -77,7 +77,7 @@ public class ImageViewFragment extends BasicFragment implements
 
 
     private void prepareViewModel() {
-        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel2.class);
+        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
     }
 
     private void preparePagerController() {

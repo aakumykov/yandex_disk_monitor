@@ -34,7 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;
@@ -48,7 +48,7 @@ public class ImageViewFragmentOld extends BasicFragment implements HasCustomTitl
     private static final String TAG = ImageViewFragmentOld.class.getSimpleName();
 
     private FragmentImageViewBinding mBinding;
-    private ImageViewViewModel mImageViewViewModel;
+    private ImageViewViewModelOld mImageViewViewModel;
     private PageTitleViewModel mPageTitleViewModel;
 
     @Nullable private CommentPlayer mCommentPlayer;
@@ -141,7 +141,7 @@ public class ImageViewFragmentOld extends BasicFragment implements HasCustomTitl
     }
 
     private void prepareImageViewViewModel() {
-        mImageViewViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModel.class);
+        mImageViewViewModel = new ViewModelProvider(this, daggerViewModelsFactory()).get(ImageViewViewModelOld.class);
 
         mImageViewViewModel.getImageState().observe(getViewLifecycleOwner(), this::onImageStateChanged);
         mImageViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), this::onSoundFileStateChanged);
