@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCreatorsFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
@@ -17,21 +17,21 @@ import java.util.stream.Collectors;
 class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
     private static final String TAG = PagerControllerAdapter.class.getSimpleName();
-    private final ViewHolderCreatorsFactory mViewHolderCreatorsFactory;
+    private final ItemViewHolderFactory mItemViewHolderFactory;
     private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
 
     protected PagerControllerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
                                      ItemViewTypeDetectorFactory viewTypeDetectorFactory,
-                                     ViewHolderCreatorsFactory viewHolderCreatorsFactory) {
+                                     ItemViewHolderFactory itemViewHolderFactory) {
         super(diffCallback);
         mItemViewTypeDetectorFactory = viewTypeDetectorFactory;
-        mViewHolderCreatorsFactory = viewHolderCreatorsFactory;
+        mItemViewHolderFactory = itemViewHolderFactory;
     }
 
 
     @NonNull @Override
     public ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return mViewHolderCreatorsFactory.getViewHolderCreator(viewType).createViewHolder(viewType, parent);
+        return mItemViewHolderFactory.createViewHolder(viewType, parent);
     }
 
     @Override
