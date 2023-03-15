@@ -13,8 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCreatorsFactory;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
 
@@ -79,10 +79,13 @@ public class PagerController {
 
     private void prepareAdapter() {
         // FIXME: в конструктор
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext, mViewHolderCallback);
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
+
+        ViewHolderCreatorsFactory viewHolderCreatorsFactory = new ViewHolderCreatorsFactory();
+
         DiffUtil.ItemCallback<CloudItem> diffUtilCallback = prepareDiffUtilCallback();
-        mAdapter = new PagerControllerAdapter(diffUtilCallback, viewTypeDetectorFactory, itemViewHolderFactory);
+
+        mAdapter = new PagerControllerAdapter(diffUtilCallback, viewTypeDetectorFactory, viewHolderCreatorsFactory);
     }
 
     private DiffUtil.ItemCallback<CloudItem> prepareDiffUtilCallback() {
