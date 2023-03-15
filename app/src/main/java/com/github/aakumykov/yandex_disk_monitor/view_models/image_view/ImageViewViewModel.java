@@ -13,13 +13,18 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 
+// TODO: --> ItemViewViewModel
 public class ImageViewViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
+
+    private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
+
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
@@ -31,12 +36,14 @@ public class ImageViewViewModel extends ViewModel {
     @Nullable private LiveData<CloudItem> mItemLiveData;
     private final Observer<CloudItem> mItemObserver;
 
-
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
+                              ItemViewTypeDetectorFactory itemViewTypeDetectorFactory,
                               ImageDownloadingStarter imageDownloadingStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
+        mItemViewTypeDetectorFactory = itemViewTypeDetectorFactory;
+
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 

@@ -30,8 +30,6 @@ public class ItemViewHolderFactory {
 
     public ItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
         switch (viewType) {
-            case ItemViewType.IDLE:
-                return idleViewHolder(parent);
             case ItemViewType.BUSY:
                 return busyViewHolder(parent);
             case ItemViewType.IMAGE:

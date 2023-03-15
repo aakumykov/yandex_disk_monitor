@@ -12,6 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.config.DbConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.DaggerAppComponent;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.DaggerItemViewComponent;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.ItemViewComponent;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
@@ -28,6 +30,7 @@ public class App extends Application {
     private static final String KEY_CURRENT_LAUNCH_TIME = "NEW_LAUNCH_TIME";
     private static AppDatabase sAppDatabase;
     private static AppComponent sAppComponent;
+    private static ItemViewComponent sItemViewComponent;
 
     public static AppPreferences preferences() {
         return getAppComponentStatic().getAppPreferences();
@@ -57,6 +60,10 @@ public class App extends Application {
         return sAppComponent;
     }
 
+    public static ItemViewComponent getItemViewComponentStatic() {
+        return sItemViewComponent;
+    }
+
 
     private void prepareEventBus() {
         EventBus.builder().throwSubscriberException(true).installDefaultEventBus();
@@ -66,6 +73,8 @@ public class App extends Application {
         sAppComponent = DaggerAppComponent.builder()
                 .appModule(new AppModule(this))
                 .build();
+
+        sItemViewComponent = DaggerItemViewComponent.create();
     }
 
     private static void prepareRoom(@NonNull Context applicationContext) {

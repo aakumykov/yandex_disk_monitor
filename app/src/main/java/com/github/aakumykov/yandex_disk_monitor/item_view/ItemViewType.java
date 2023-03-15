@@ -5,5 +5,4 @@ public final class ItemViewType {
     public static final int IMAGE = 30;
     public static final int VIDEO = 35;
     public static final int ERROR = 40;
-    public static final int UNKNOWN = 100;
 }

@@ -6,11 +6,10 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,11 +18,13 @@ class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
     private static final String TAG = PagerControllerAdapter.class.getSimpleName();
     private final ItemViewHolderFactory mItemViewHolderFactory;
-
+    private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
 
     protected PagerControllerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
+                                     ItemViewTypeDetectorFactory viewTypeDetectorFactory,
                                      ItemViewHolderFactory itemViewHolderFactory) {
         super(diffCallback);
+        mItemViewTypeDetectorFactory = viewTypeDetectorFactory;
         mItemViewHolderFactory = itemViewHolderFactory;
     }
 
@@ -41,30 +42,8 @@ class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
     @Override
     public int getItemViewType(int position) {
-
         final CloudItem cloudItem = getItem(position);
-        final OpState imageState = cloudItem.getImageState();
-        final OpState downloadLinkState = cloudItem.getDownloadLinkState();
-
-        if (cloudItem.isVideo() && OpState.isSuccess(downloadLinkState))
-            return ItemViewType.VIDEO;
-
-        if (OpState.isSuccess(imageState) && OpState.isSuccess(downloadLinkState))
-                return ItemViewType.IMAGE;
-
-
-        switch (imageState) {
-            case IDLE:
-            case BUSY:
-                // У "картинки" только три состояния: загружается, есть, ошибка.
-                return ItemViewType.BUSY;
-            case SUCCESS:
-                throw new RuntimeException("ImageState == SUCCESS не должен обрабатываться в этом месте.");
-            case ERROR:
-                return ItemViewType.ERROR;
-            default:
-                return super.getItemViewType(position);
-        }
+        return mItemViewTypeDetectorFactory.viewTypeDetectorFor(cloudItem).getItemViewType(cloudItem);
     }
 
     @Override
