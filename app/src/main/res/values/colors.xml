@@ -41,7 +41,5 @@
     <color name="recorder_view_bg">#FFDDE9</color>
 
     <color name="item_view_file_name_background">#C3FFFFFF</color>
-
     <color name="video_watermark">#8FFFFFFF</color>
-    <color name="video_watermark_dark">#8F000000</color>
 </resources>

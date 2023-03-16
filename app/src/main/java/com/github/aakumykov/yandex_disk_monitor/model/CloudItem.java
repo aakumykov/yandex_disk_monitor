@@ -345,8 +345,4 @@ public class CloudItem {
     public boolean isVideo() {
         return ItemType.VIDEO.equals(itemType);
     }
-
-    public boolean isImage() {
-        return ItemType.IMAGE.equals(itemType);
-    }
 }
