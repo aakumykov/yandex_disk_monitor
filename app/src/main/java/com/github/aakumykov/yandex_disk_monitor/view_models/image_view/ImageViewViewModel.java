@@ -107,10 +107,13 @@ public class ImageViewViewModel extends ViewModel {
     private void onItemChanged(CloudItem cloudItem) {
         mActiveItem = cloudItem;
 
-        if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
-            downloadImageFor(cloudItem);
-        else if (!cloudItem.hasDownloadLink())
+        if (!cloudItem.hasDownloadLink()) {
             getDownloadLinkFor(cloudItem);
+            return;
+        }
+
+        if (cloudItem.isImage() && !cloudItem.hasImage())
+            downloadImageFor(cloudItem);
     }
 
     private void getDownloadLinkFor(CloudItem cloudItem) {

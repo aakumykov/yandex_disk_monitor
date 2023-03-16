@@ -123,6 +123,8 @@
     <string name="ERROR_no_arguments">Ошибка: нет аргументов</string>
     <string name="ERROR_no_item_id">Ошибка: нет id элемента</string>
     <string name="ITEM_VIEW_retry">Попробовать снова</string>
+    <string name="description_video_player_start_view">Кнопка запуска видео плеера</string>
+    <string name="description_video_preview">Изображение предпросмотра видео</string>
 
 
 </resources>
