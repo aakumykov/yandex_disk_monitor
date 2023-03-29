@@ -7,15 +7,23 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerController;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.PagerControllerAdapter;
+import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -81,7 +89,16 @@ public class ImageViewFragment extends BasicFragment implements
     }
 
     private void preparePagerController() {
-        mPagerController = new PagerController(mBinding.recyclerView, RecyclerView.HORIZONTAL, this);
+        PagerRecyclerView<CloudItem> pagerRecyclerView = mBinding.recyclerView;
+
+        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
+
+        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(), this);
+        ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
+
+        PagerControllerAdapter pagerControllerAdapter = new PagerControllerAdapter(diffUtilCallback(), viewTypeDetectorFactory, itemViewHolderFactory);
+
+        mPagerController = new PagerController(pagerRecyclerView, linearLayoutManager, pagerControllerAdapter);
         mPagerController.setPageChangeListener(this);
     }
 
@@ -112,5 +129,30 @@ public class ImageViewFragment extends BasicFragment implements
             mPagerController.displayListFromOffset(preScrolledList.getList(), preScrolledList.startOffsetItemId);
         else
             mPagerController.displayList(preScrolledList.getList());
+    }
+
+
+    private DiffUtil.ItemCallback<CloudItem> diffUtilCallback() {
+        return new DiffUtil.ItemCallback<CloudItem>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
+                return oldItem.id.equals(newItem.id);
+            }
+
+            @Override
+            public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
+                final OpState oldImageOpState = oldItem.getImageState();
+                final OpState newImageOpState = newItem.getImageState();
+
+                final OpState oldLinkOpState = oldItem.getDownloadLinkState();
+                final OpState newLinkOpState = newItem.getDownloadLinkState();
+
+                if (oldLinkOpState.equals(newLinkOpState)) {
+                    return oldImageOpState.equals(newImageOpState);
+                } else {
+                    return false;
+                }
+            }
+        };
     }
 }

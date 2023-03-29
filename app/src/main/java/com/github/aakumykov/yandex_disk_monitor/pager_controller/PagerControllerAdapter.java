@@ -14,15 +14,15 @@ import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_
 import java.util.List;
 import java.util.stream.Collectors;
 
-class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
+public class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
     private static final String TAG = PagerControllerAdapter.class.getSimpleName();
     private final ItemViewHolderFactory mItemViewHolderFactory;
     private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
 
-    protected PagerControllerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
-                                     ItemViewTypeDetectorFactory viewTypeDetectorFactory,
-                                     ItemViewHolderFactory itemViewHolderFactory) {
+    public PagerControllerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
+                                  ItemViewTypeDetectorFactory viewTypeDetectorFactory,
+                                  ItemViewHolderFactory itemViewHolderFactory) {
         super(diffCallback);
         mItemViewTypeDetectorFactory = viewTypeDetectorFactory;
         mItemViewHolderFactory = itemViewHolderFactory;

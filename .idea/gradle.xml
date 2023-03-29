@@ -13,6 +13,7 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$PROJECT_DIR$/okhttp_file_downloader" />
+            <option value="$PROJECT_DIR$/pager_recyclerview" />
             <option value="$PROJECT_DIR$/rx_file_downloader" />
             <option value="$PROJECT_DIR$/yandex_auth_helper" />
             <option value="$PROJECT_DIR$/yandex_disk_utils" />

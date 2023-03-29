@@ -3,20 +3,12 @@ package com.github.aakumykov.yandex_disk_monitor.pager_controller;
 import android.content.Context;
 import android.util.Log;
 
-import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
+import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
 
 import java.util.List;
 
@@ -27,40 +19,37 @@ public class PagerController {
     private static final String TAG = PagerController.class.getSimpleName();
 
     private final Context mContext;
-    private final RecyclerView mRecyclerView;
-    private final ViewHolderCallback mViewHolderCallback;
-
-    @IntRange(from = RecyclerView.HORIZONTAL, to = RecyclerView.VERTICAL)
-    private final int mRecyclerViewOrientation;
+    private final PagerRecyclerView<CloudItem> mPagerRecyclerView;
+    private final LinearLayoutManager mLinearLayoutManager;
+    private final PagerControllerAdapter mPagerControllerAdapter;
 
     @Nullable private PageChangeListener mPageChangeListener;
-
-    private LinearLayoutManager mLinearLayoutManager;
-    private PagerControllerAdapter mAdapter;
-    private boolean mFirstRun = true;
+    private final boolean mFirstRun = true;
 
 
-    public PagerController(RecyclerView recyclerView, int orientation, ViewHolderCallback viewHolderCallback) {
-        mRecyclerView = recyclerView;
-        mContext = recyclerView.getContext();
-        mViewHolderCallback = viewHolderCallback;
-        mRecyclerViewOrientation = orientation;
+    public PagerController(PagerRecyclerView<CloudItem> pagerRecyclerView,
+                           LinearLayoutManager linearLayoutManager,
+                           PagerControllerAdapter pagerControllerAdapter) {
 
-        prepareLayoutManager();
-        prepareAdapter();
+        mPagerRecyclerView = pagerRecyclerView;
+        mLinearLayoutManager = linearLayoutManager;
+        mPagerControllerAdapter = pagerControllerAdapter;
+
+        mContext = pagerRecyclerView.getContext();
+
         prepareRecyclerView();
     }
 
 
 
     public void displayListFromOffset(final List<CloudItem> list, final String itemId) {
-        mAdapter.setList(list);
+        mPagerControllerAdapter.setList(list);
         preScrollAndDisplay(itemId);
     }
 
     public void displayList(List<CloudItem> list) {
-        mAdapter.setList(list);
-        mRecyclerView.setLayoutManager(mLinearLayoutManager);
+        mPagerControllerAdapter.setList(list);
+        mPagerRecyclerView.setLayoutManager(mLinearLayoutManager);
     }
 
     public void setPageChangeListener(@NonNull PageChangeListener listener) {
@@ -71,46 +60,8 @@ public class PagerController {
         mPageChangeListener = null;
     }
 
-
-
-    private void prepareLayoutManager() {
-        mLinearLayoutManager = new LinearLayoutManager(mContext, mRecyclerViewOrientation, false);
-    }
-
-    private void prepareAdapter() {
-        // FIXME: в конструктор
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(mContext, mViewHolderCallback);
-        ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
-        DiffUtil.ItemCallback<CloudItem> diffUtilCallback = prepareDiffUtilCallback();
-        mAdapter = new PagerControllerAdapter(diffUtilCallback, viewTypeDetectorFactory, itemViewHolderFactory);
-    }
-
-    private DiffUtil.ItemCallback<CloudItem> prepareDiffUtilCallback() {
-        return new DiffUtil.ItemCallback<CloudItem>() {
-            @Override
-            public boolean areItemsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
-                return oldItem.id.equals(newItem.id);
-            }
-
-            @Override
-            public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
-                final OpState oldImageOpState = oldItem.getImageState();
-                final OpState newImageOpState = newItem.getImageState();
-
-                final OpState oldLinkOpState = oldItem.getDownloadLinkState();
-                final OpState newLinkOpState = newItem.getDownloadLinkState();
-
-                if (oldLinkOpState.equals(newLinkOpState)) {
-                    return oldImageOpState.equals(newImageOpState);
-                } else {
-                    return false;
-                }
-            }
-        };
-    }
-
     private void prepareRecyclerView() {
-        mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        /*mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
                 if (RecyclerView.SCROLL_STATE_IDLE == newState)
@@ -131,20 +82,20 @@ public class PagerController {
         });
         mRecyclerView.addItemDecoration(new DividerItemDecoration(mContext, mRecyclerViewOrientation));
         mRecyclerView.setAdapter(mAdapter);
-        new PagerSnapHelper().attachToRecyclerView(mRecyclerView);
+        new PagerSnapHelper().attachToRecyclerView(mRecyclerView);*/
     }
 
     private void preScrollAndDisplay(String itemId) {
 
         // TODO: корректное сообщение об ошибке
-        final int position = mAdapter.getItemPosition(itemId);
+        final int position = mPagerControllerAdapter.getItemPosition(itemId);
         if (-1 == position) {
             Log.e(TAG, "Не найден элемент, который нужно отобразить (с id = "+itemId+")");
             return;
         }
 
         mLinearLayoutManager.scrollToPosition(position);
-        mRecyclerView.setLayoutManager(mLinearLayoutManager);
+        mPagerRecyclerView.setLayoutManager(mLinearLayoutManager);
     }
 
     private void notifyAboutCurrentItem() {
@@ -157,7 +108,7 @@ public class PagerController {
         }
 
         if (null != mPageChangeListener)
-            mPageChangeListener.onPagerItemChanged(mAdapter.getItemAtPosition(position));
+            mPageChangeListener.onPagerItemChanged(mPagerControllerAdapter.getItemAtPosition(position));
     }
 
 
