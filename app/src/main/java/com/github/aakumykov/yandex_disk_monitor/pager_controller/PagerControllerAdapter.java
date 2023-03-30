@@ -56,7 +56,7 @@ public class PagerControllerAdapter extends ListAdapter<CloudItem, ItemViewHolde
         submitList(newList);
     }
 
-    public int getItemPosition(String itemId) {
+    public int findItemPosition(String itemId) {
 
         List<CloudItem> currentList = getCurrentList();
         List<CloudItem> filteredList = currentList.stream().filter(item -> item.id.equals(itemId)).collect(Collectors.toList());

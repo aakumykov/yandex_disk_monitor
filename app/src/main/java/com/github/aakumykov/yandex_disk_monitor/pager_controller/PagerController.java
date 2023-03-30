@@ -88,7 +88,7 @@ public class PagerController {
     private void preScrollAndDisplay(String itemId) {
 
         // TODO: корректное сообщение об ошибке
-        final int position = mPagerControllerAdapter.getItemPosition(itemId);
+        final int position = mPagerControllerAdapter.findItemPosition(itemId);
         if (-1 == position) {
             Log.e(TAG, "Не найден элемент, который нужно отобразить (с id = "+itemId+")");
             return;
