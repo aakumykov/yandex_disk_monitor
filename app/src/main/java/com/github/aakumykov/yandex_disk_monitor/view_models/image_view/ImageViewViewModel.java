@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector;
+package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector;
 
 import androidx.annotation.NonNull;
 

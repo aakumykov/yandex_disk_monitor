@@ -23,9 +23,9 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkerStartersMo
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ImageViewTypeDetector;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.ItemViewTypeDetectorFactory;
-import com.github.aakumykov.yandex_disk_monitor.pager_controller.item_view_type_detector.VideoViewTypeDetector;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.VideoViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;

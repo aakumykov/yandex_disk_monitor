@@ -26,6 +26,8 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     @CallSuper
     public void fill(CloudItem cloudItem) {
         mNameView.setText(cloudItem.name);
+        itemView.setTag(R.id.key_view_holder, this);
+        itemView.setTag(R.id.key_view_holder_payload, cloudItem);
     }
 
     protected void sendViewHolderCommand(@NonNull ViewHolderCommand command) {

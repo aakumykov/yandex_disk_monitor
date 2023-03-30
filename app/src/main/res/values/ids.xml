@@ -17,5 +17,7 @@
     <item name="code_skip_next" type="id" />
     <item name="code_skip_prev" type="id" />
     <item name="player_notification_id" type="id" />
+    <item name="key_view_holder_payload" type="id" />
+    <item name="key_view_holder" type="id" />
 
 </resources>
