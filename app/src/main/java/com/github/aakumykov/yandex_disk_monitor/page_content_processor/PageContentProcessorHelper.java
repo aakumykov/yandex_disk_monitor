@@ -4,10 +4,13 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
 
+import javax.annotation.Nullable;
+
 public class PageContentProcessorHelper {
 
     private final VideoPageProcessor mVideoPageProcessor;
     private final ImagePageProcessor mImagePageProcessor;
+    @Nullable PagerRecyclerView.Page mCurrentPage;
 
     public PageContentProcessorHelper(ImagePageProcessor imagePageProcessor, VideoPageProcessor videoPageProcessor) {
         mVideoPageProcessor = videoPageProcessor;
@@ -15,6 +18,8 @@ public class PageContentProcessorHelper {
     }
 
     public void preparePage(@NonNull PagerRecyclerView.Page page) {
+        mCurrentPage = page;
+
         if (page.cloudItem.isVideo())
             mVideoPageProcessor.preparePage(page);
         else
@@ -23,8 +28,12 @@ public class PageContentProcessorHelper {
 
     public void releasePage(@NonNull PagerRecyclerView.Page page) {
         if (page.cloudItem.isVideo())
-            mVideoPageProcessor.preparePage(page);
+            mVideoPageProcessor.releasePage(page);
         else
-            mImagePageProcessor.preparePage(page);
+            mImagePageProcessor.releasePage(page);
+    }
+
+    public void releaseCurrentPage() {
+        releasePage(mCurrentPage);
     }
 }

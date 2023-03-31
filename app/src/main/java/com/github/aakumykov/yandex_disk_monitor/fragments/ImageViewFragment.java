@@ -68,7 +68,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // FIXME:
+        mPageContentProcessorHelper.releaseCurrentPage();
         mBinding = null;
     }
 
