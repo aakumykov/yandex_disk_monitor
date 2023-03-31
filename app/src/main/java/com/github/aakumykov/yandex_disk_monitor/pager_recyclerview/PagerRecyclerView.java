@@ -52,7 +52,7 @@ public class PagerRecyclerView extends RecyclerView implements
         mPageChangeCallback = pageChangeCallback;
     }
 
-    public void unsetCallback() {
+    public void unsetPageChangeCallback() {
         mPageChangeCallback = null;
     }
 
@@ -145,7 +145,7 @@ public class PagerRecyclerView extends RecyclerView implements
 
 
     private boolean isCurrentViewDetached(View view) {
-        return (null != mCurrentPage && mCurrentPage.itemViewHolder.itemView.equals(view));
+        return (null != mCurrentPage && mCurrentPage.itemViewHolder.hasRootView(view));
     }
 
     private CloudItem getCloudItemFromView(View view) {

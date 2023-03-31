@@ -14,13 +14,15 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
 
-    private final ViewHolderCallback mViewHolderCallback;
+    protected final View mItemView;
     protected final TextView mNameView;
+    private final ViewHolderCallback mViewHolderCallback;
 
     public ItemViewHolder(@NonNull View itemView, ViewHolderCallback callback) {
         super(itemView);
-        mViewHolderCallback = callback;
+        mItemView = itemView;
         mNameView = itemView.findViewById(R.id.nameView);
+        mViewHolderCallback = callback;
     }
 
     @CallSuper
@@ -34,5 +36,18 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
         mViewHolderCallback.onViewHolderCommand(command);
     }
 
-    public abstract void release();
+
+    protected void show(View view) {
+        if (null != view)
+            view.setVisibility(View.VISIBLE);
+    }
+
+    protected void hide(View view) {
+        if (null != view)
+            view.setVisibility(View.GONE);
+    }
+
+    public boolean hasRootView(View view) {
+        return mItemView.equals(view);
+    }
 }

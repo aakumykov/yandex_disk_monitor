@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
@@ -31,13 +32,16 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
+import com.google.android.exoplayer2.ExoPlayer;
 
-public class ImageViewFragment extends BasicFragment implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback {
+public class ImageViewFragment extends BasicFragment
+        implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback
+{
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private ImageViewViewModel mViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
-
+    private DualPageExoPlayer mDualPageExoPlayer;
 
     public static ImageViewFragment create(String itemId) {
         ImageViewFragment fragment = new ImageViewFragment();
@@ -52,8 +56,8 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
         prepareViewModel();
-//        preparePagerController();
         prepareRecyclerView();
+        prepareDualPagePlayer();
         startWork();
 
         return mBinding.getRoot();
@@ -62,7 +66,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // FIXME:
+        mDualPageExoPlayer.release();
         mBinding = null;
     }
 
@@ -103,16 +107,8 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
                 linearLayoutManager(), pagerListAdapter);
     }
 
-    private void preparePagerController() {
-        /*PagerRecyclerView<CloudItem> pagerRecyclerView = mBinding.recyclerView;
-
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(), this);
-        ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
-
-        PagerControllerAdapter pagerControllerAdapter = new PagerControllerAdapter(diffUtilCallback(), viewTypeDetectorFactory, itemViewHolderFactory);
-
-        mPagerController = new PagerController(pagerRecyclerView, linearLayoutManager(), pagerControllerAdapter);
-        mPagerController.setPageChangeListener(this);*/
+    private void prepareDualPagePlayer() {
+        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
     }
 
     private void startWork() {
@@ -145,6 +141,10 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     }
 
 
+    private ExoPlayer exoPlayer() {
+        return new ExoPlayer.Builder(requireContext()).build();
+    }
+
     private DiffUtil.ItemCallback<CloudItem> diffUtilCallback() {
         return new DiffUtil.ItemCallback<CloudItem>() {
             @Override
@@ -175,16 +175,20 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-
+        if (cloudItem.isVideo())
+            mDualPageExoPlayer.playCurrentItem();
     }
 
     @Override
     public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
         mViewModel.changeActiveItem(page.cloudItem);
+        mDualPageExoPlayer.addPage(page);
     }
 
     @Override
     public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
         mViewModel.changeActiveItem(newPage.cloudItem);
+        mDualPageExoPlayer.stopSecondaryPlayer();
+        mDualPageExoPlayer.addPage(newPage);
     }
 }

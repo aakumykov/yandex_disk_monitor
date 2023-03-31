@@ -35,8 +35,4 @@ public class ImageViewHolder extends ItemViewHolder {
                 .into(mImageView);
     }
 
-    @Override
-    public void release() {
-
-    }
 }
