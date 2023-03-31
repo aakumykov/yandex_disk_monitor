@@ -16,11 +16,15 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.page_content_processor.ImagePageProcessor;
+import com.github.aakumykov.yandex_disk_monitor.page_content_processor.PageContentProcessorHelper;
+import com.github.aakumykov.yandex_disk_monitor.page_content_processor.VideoPageProcessor;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
@@ -31,12 +35,14 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
+import com.google.android.exoplayer2.ExoPlayer;
 
 public class ImageViewFragment extends BasicFragment implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback {
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private ImageViewViewModel mViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
+    private PageContentProcessorHelper mPageContentProcessorHelper;
 
 
     public static ImageViewFragment create(String itemId) {
@@ -52,7 +58,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
         prepareViewModel();
-//        preparePagerController();
+        preparePageContentProcessor();
         prepareRecyclerView();
         startWork();
 
@@ -83,6 +89,16 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
     }
 
+    private void preparePageContentProcessor() {
+        ExoPlayer exoPlayer = new ExoPlayer.Builder(requireContext()).build();
+        DualPageExoPlayer dualPageExoPlayer = new DualPageExoPlayer(exoPlayer);
+
+        VideoPageProcessor videoPageProcessor = new VideoPageProcessor(dualPageExoPlayer);
+        ImagePageProcessor imagePageProcessor = new ImagePageProcessor();
+
+        mPageContentProcessorHelper = new PageContentProcessorHelper(imagePageProcessor, videoPageProcessor);
+    }
+
     private void prepareRecyclerView() {
         PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
         pagerRecyclerView.setPageChangeCallback(this);
@@ -101,18 +117,6 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         mRecyclerViewPreScrollHelper = new RecyclerViewPreScrollHelper(
                 pagerRecyclerView,
                 linearLayoutManager(), pagerListAdapter);
-    }
-
-    private void preparePagerController() {
-        /*PagerRecyclerView<CloudItem> pagerRecyclerView = mBinding.recyclerView;
-
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(), this);
-        ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
-
-        PagerControllerAdapter pagerControllerAdapter = new PagerControllerAdapter(diffUtilCallback(), viewTypeDetectorFactory, itemViewHolderFactory);
-
-        mPagerController = new PagerController(pagerRecyclerView, linearLayoutManager(), pagerControllerAdapter);
-        mPagerController.setPageChangeListener(this);*/
     }
 
     private void startWork() {
@@ -181,10 +185,14 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     @Override
     public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
         mViewModel.changeActiveItem(page.cloudItem);
+        mPageContentProcessorHelper.preparePage(page);
     }
 
+    // FIXME: объединить общий код методов в один
     @Override
     public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
         mViewModel.changeActiveItem(newPage.cloudItem);
+        mPageContentProcessorHelper.releasePage(oldPage);
+        mPageContentProcessorHelper.preparePage(newPage);
     }
 }
