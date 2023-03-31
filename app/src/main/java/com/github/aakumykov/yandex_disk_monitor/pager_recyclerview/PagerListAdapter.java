@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview;
 
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -9,7 +8,6 @@ import androidx.recyclerview.widget.ListAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 
@@ -46,17 +44,16 @@ public class PagerListAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
         final CloudItem cloudItem = getItem(position);
+
         holder.fill(cloudItem);
 
-        if (cloudItem.isVideo()) {
-            VideoViewHolder videoViewHolder = (VideoViewHolder) holder;
-            videoViewHolder.getMainIcon().setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+        /*holder.mainIcon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (null != mItemClickCallback)
                     mItemClickCallback.onItemClicked(holder.itemView, cloudItem);
-                }
-            });
-        }
+            }
+        });*/
     }
 
     public int findItemPosition(String cloudItemId) {
