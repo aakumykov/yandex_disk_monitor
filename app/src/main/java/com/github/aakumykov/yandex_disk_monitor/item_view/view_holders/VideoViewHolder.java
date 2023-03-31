@@ -72,8 +72,14 @@ public class VideoViewHolder extends ItemViewHolder {
 
     private void displayPreview(CloudItem cloudItem) {
 
-        File previewFile = new File(cloudItem.getPreviewFilePath());
-        Uri previewUri = Uri.fromFile(previewFile);
+        String previewFilePath = cloudItem.getPreviewFilePath();
+
+        if (null == previewFilePath) {
+            mPreviewView.setImageResource(R.drawable.ic_video_placeholder);
+            return;
+        }
+
+        Uri previewUri = Uri.fromFile(new File(previewFilePath));
 
         Picasso.get().load(previewUri)
                 .error(R.drawable.ic_image_error)
