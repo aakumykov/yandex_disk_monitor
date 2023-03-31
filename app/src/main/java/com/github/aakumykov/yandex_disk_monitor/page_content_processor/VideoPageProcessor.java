@@ -32,5 +32,6 @@ public class VideoPageProcessor extends PageContentProcessor {
     @Override
     public void releasePage(@NonNull PagerRecyclerView.Page page) {
         mDualPageExoPlayer.stopSecondaryPlayer();
+        mDualPageExoPlayer.release();
     }
 }
