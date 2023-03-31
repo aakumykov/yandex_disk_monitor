@@ -34,6 +34,7 @@ public class PageContentProcessorHelper {
     }
 
     public void releaseCurrentPage() {
-        releasePage(mCurrentPage);
+        if (null != mCurrentPage)
+            releasePage(mCurrentPage);
     }
 }
