@@ -14,7 +14,6 @@ import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
-import java.util.Random;
 
 public class ImagePageProcessor extends PageContentProcessor {
 
@@ -27,10 +26,7 @@ public class ImagePageProcessor extends PageContentProcessor {
         final CloudItem cloudItem = page.cloudItem;
         mIageViewHolder = (ImageViewHolder) page.itemViewHolder;
 
-        /*final*/ String imageFilePath = cloudItem.getImageFilePath();
-
-        if (new Random().nextBoolean())
-            imageFilePath = null;
+        final String imageFilePath = cloudItem.getImageFilePath();
 
         if (null == imageFilePath) {
             showImageError("ImageFilePath is null");

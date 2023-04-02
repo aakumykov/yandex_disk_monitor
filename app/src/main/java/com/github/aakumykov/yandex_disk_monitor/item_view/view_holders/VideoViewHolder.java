@@ -17,7 +17,7 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class VideoViewHolder extends ItemViewHolder {
+public class VideoViewHolder extends ContentReadyViewHolder {
 
     private static final long PLAYER_CONTROLS_DISMISS_DELAY_MS = 500L;
     private static final String TAG = VideoViewHolder.class.getSimpleName();

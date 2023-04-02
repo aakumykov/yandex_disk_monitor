@@ -21,6 +21,8 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ContentReadyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.page_content_processor.ImagePageProcessor;
 import com.github.aakumykov.yandex_disk_monitor.page_content_processor.PageContentProcessorHelper;
@@ -184,15 +186,28 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
 
     @Override
     public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
-        mViewModel.changeActiveItem(page.cloudItem);
-        mPageContentProcessorHelper.preparePage(page);
+        processNewPage(page);
     }
 
-    // FIXME: объединить общий код методов в один
     @Override
     public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
+        processOldPage(oldPage);
+        processNewPage(newPage);
+    }
+
+    private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
+        if (isReadyTypeViewHolder(oldPage.itemViewHolder))
+            mPageContentProcessorHelper.releasePage(oldPage);
+    }
+
+    private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
         mViewModel.changeActiveItem(newPage.cloudItem);
-        mPageContentProcessorHelper.releasePage(oldPage);
-        mPageContentProcessorHelper.preparePage(newPage);
+
+        if (isReadyTypeViewHolder(newPage.itemViewHolder))
+            mPageContentProcessorHelper.preparePage(newPage);
+    }
+
+    private boolean isReadyTypeViewHolder(ItemViewHolder viewHolder) {
+        return viewHolder instanceof ContentReadyViewHolder;
     }
 }

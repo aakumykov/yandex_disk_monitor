@@ -9,7 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.chrisbanes.photoview.PhotoView;
 
-public class ImageViewHolder extends ItemViewHolder {
+public class ImageViewHolder extends ContentReadyViewHolder {
 
     private final PhotoView mImageView;
     private final TextView mErrorView;
