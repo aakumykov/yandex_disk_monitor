@@ -9,6 +9,7 @@ import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
@@ -20,11 +21,14 @@ public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
     private final ViewHolderCallback mViewHolderCallback;
+    private final DualPageExoPlayer mDualPageExoPlayer;
 
 
-    public ItemViewHolderFactory(Context context, ViewHolderCallback viewHolderCallback) {
+    public ItemViewHolderFactory(Context context, ViewHolderCallback viewHolderCallback,
+                                 DualPageExoPlayer dualPageExoPlayer) {
         mLayoutInflater = LayoutInflater.from(context);
         mViewHolderCallback = viewHolderCallback;
+        mDualPageExoPlayer = dualPageExoPlayer;
     }
 
 
@@ -56,7 +60,8 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {
-        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mViewHolderCallback);
+        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mDualPageExoPlayer,
+                mViewHolderCallback);
     }
 
     private ItemViewHolder errorViewHolder(ViewGroup parent) {

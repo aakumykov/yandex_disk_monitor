@@ -2,6 +2,8 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
@@ -14,6 +16,16 @@ public class BusyViewHolder extends ItemViewHolder {
     @Override
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
+    }
+
+    @Override
+    public void prepare(@NonNull CloudItem cloudItem) {
+
+    }
+
+    @Override
+    public void release(@NonNull CloudItem cloudItem) {
+
     }
 
 }

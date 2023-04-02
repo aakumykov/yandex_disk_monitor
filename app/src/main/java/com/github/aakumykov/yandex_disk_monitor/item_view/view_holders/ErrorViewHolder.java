@@ -4,6 +4,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
@@ -31,5 +33,15 @@ public class ErrorViewHolder extends ItemViewHolder {
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
         mErrorView.setText(cloudItem.getImageError());
+    }
+
+    @Override
+    public void prepare(@NonNull CloudItem cloudItem) {
+
+    }
+
+    @Override
+    public void release(@NonNull CloudItem cloudItem) {
+
     }
 }

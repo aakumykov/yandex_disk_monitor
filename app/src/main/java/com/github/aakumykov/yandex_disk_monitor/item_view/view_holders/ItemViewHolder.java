@@ -32,24 +32,17 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);
     }
 
+
+    @Deprecated
     protected void sendViewHolderCommand(@NonNull ViewHolderCommand command) {
         mViewHolderCallback.onViewHolderCommand(command);
     }
 
 
-    protected void show(View view) {
-        if (null != view)
-            view.setVisibility(View.VISIBLE);
-    }
+    public abstract void prepare(@NonNull CloudItem cloudItem);
 
-    protected void hide(View view) {
-        if (null != view)
-            view.setVisibility(View.GONE);
-    }
+    public abstract void release(@NonNull CloudItem cloudItem);
 
-    public boolean hasRootView(View view) {
-        return mItemView.equals(view);
-    }
 
     protected void showView(View view) {
         if (null != view)

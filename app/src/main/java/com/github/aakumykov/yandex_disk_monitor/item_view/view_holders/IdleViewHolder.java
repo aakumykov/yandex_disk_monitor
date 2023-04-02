@@ -17,4 +17,14 @@ public class IdleViewHolder extends ItemViewHolder {
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
     }
+
+    @Override
+    public void prepare(@NonNull CloudItem cloudItem) {
+
+    }
+
+    @Override
+    public void release(@NonNull CloudItem cloudItem) {
+
+    }
 }
