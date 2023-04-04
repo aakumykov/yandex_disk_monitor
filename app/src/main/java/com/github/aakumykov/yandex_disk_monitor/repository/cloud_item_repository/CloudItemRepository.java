@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.config.ConcurrencyConfig;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -317,5 +318,13 @@ public class CloudItemRepository {
 
     public LiveData<DownloadLinkInfo> getDownloadLink(String itemId) {
         return mItemsDAO.getDownloadLinkInfoAsLiveData(itemId);
+    }
+
+    public CloudItem getItemByName(String name) {
+        return mItemsDAO.getItem(name);
+    }
+
+    public void changeItemType(@NonNull String itemId, @NonNull ItemType itemType) {
+        mItemsDAO.changeItemType(itemId, itemType);
     }
 }

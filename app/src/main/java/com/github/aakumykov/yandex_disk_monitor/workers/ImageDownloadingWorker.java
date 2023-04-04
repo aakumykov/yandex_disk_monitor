@@ -26,6 +26,7 @@ import a.b.okhttp_file_downloader.exceptions.EmptyBodyException;
 
 public class ImageDownloadingWorker extends Worker {
 
+    public static final String KEY_ITEM_NAME = "ITEM_NAME";
     private static final String TAG = ImageDownloadingWorker.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     private final ImageFileRepository mImageFileRepository;
@@ -60,7 +61,10 @@ public class ImageDownloadingWorker extends Worker {
             final File loadedFile = mOkHttpDownloadingHelper.downloadFile(sourceURL);
             final File savedFile = mImageFileRepository.putFile(loadedFile, targetFileName);
             mCloudItemRepository.markAsImageLoadingSuccess(itemName, savedFile);
-            return Result.success();
+            final Data outputData = new Data.Builder()
+                    .putString(KEY_ITEM_NAME, itemName)
+                    .build();
+            return Result.success(outputData);
         }
         catch (EmptyBodyException | IOException e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);

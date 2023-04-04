@@ -9,6 +9,7 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
@@ -326,4 +327,7 @@ public abstract class CloudItemsDAO {
 
     @Query("SELECT "+DOWNLOAD_LINK_INFO_FIELDS+" FROM cloud_items WHERE id = :itemId")
     public abstract LiveData<DownloadLinkInfo> getDownloadLinkInfoAsLiveData(String itemId);
+
+    @Query("UPDATE cloud_items SET item_type = :itemType WHERE id = :itemId")
+    public abstract void changeItemType(String itemId, ItemType itemType);
 }

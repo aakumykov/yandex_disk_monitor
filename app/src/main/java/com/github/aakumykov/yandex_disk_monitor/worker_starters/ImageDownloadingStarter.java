@@ -12,11 +12,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
 import com.github.aakumykov.yandex_disk_monitor.workers.ImageDownloadingWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.SphericImageDetectingWorker;
 
 public class ImageDownloadingStarter extends WorkerStarter {
 
     public final static String TAG = ImageDownloadingStarter.class.getSimpleName();
     private final static String IMAGE_DOWNLOADING_TAG = "IMAGE_DOWNLOADING";
+    private final static String SPHERIC_IMAGE_DETECTING_TAG = "SPHERIC_IMAGE_DETECTING";
 
     public ImageDownloadingStarter(WorkManager workManager) {
         super(workManager);
@@ -51,15 +53,21 @@ public class ImageDownloadingStarter extends WorkerStarter {
                 .putString(WorkerDataConfig.TARGET_FILE_PATH, fileName)
                 .build();
 
-        final OneTimeWorkRequest oneTimeWorkRequest =
+        final OneTimeWorkRequest imageDownloadingWorkRequest =
                 new OneTimeWorkRequest.Builder(ImageDownloadingWorker.class)
                         .setInputData(inputData)
                         .setConstraints(WorkerHelper.networkRequiredConstraint())
                         .addTag(IMAGE_DOWNLOADING_TAG)
                         .build();
 
+        final OneTimeWorkRequest sphericImageDetectingWorkRequest =
+                new OneTimeWorkRequest.Builder(SphericImageDetectingWorker.class)
+                        .addTag(SPHERIC_IMAGE_DETECTING_TAG)
+                        .build();
+
         mWorkManager
-                .beginUniqueWork(TAG, ExistingWorkPolicy.KEEP, oneTimeWorkRequest)
+                .beginUniqueWork(TAG, ExistingWorkPolicy.KEEP, imageDownloadingWorkRequest)
+                .then(sphericImageDetectingWorkRequest)
                 .enqueue();
     }
 
