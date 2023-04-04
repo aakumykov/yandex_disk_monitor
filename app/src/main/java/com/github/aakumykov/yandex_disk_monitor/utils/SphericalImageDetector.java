@@ -11,19 +11,24 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import java.io.File;
 import java.io.IOException;
 
-// FIXME: жёсткая проверка аргументов!
 public class SphericalImageDetector {
 
     private static final String TAG = SphericalImageDetector.class.getSimpleName();
     private static final int WRONG_INTEGER = -1;
+    private static final int IMAGE_WIDTH_THRESHOLD = 5000;
 
 
     public static boolean isSphericalImage(@NonNull File imageFile) {
-        return has2x1dimensions(imageFile) && widthIsOrMore(imageFile,5000);
+
+        if (null == imageFile) {
+            Log.e(TAG, "Image file argument is null. Cannot detect image is spherical, assume it not.");
+            return false; }
+
+        return has2x1dimensions(imageFile) && widthIsOrMore(imageFile, IMAGE_WIDTH_THRESHOLD);
     }
 
 
-    private static boolean has2x1dimensions(File imageFile) {
+    private static boolean has2x1dimensions(@NonNull File imageFile) {
         return 2f == 1f * getExifWidth(imageFile) / getExifHeight(imageFile);
     }
 
@@ -31,13 +36,14 @@ public class SphericalImageDetector {
         return getExifWidth(imageFile) >= widthThreshold;
     }
 
-    private static int getExifWidth(File imageFile) throws NumberFormatException {
+    private static int getExifWidth(@NonNull File imageFile) throws NumberFormatException {
         return integerFromExif(imageFile, ExifInterface.TAG_PIXEL_X_DIMENSION);
     }
 
-    private static int getExifHeight(File imageFile) throws NumberFormatException {
+    private static int getExifHeight(@NonNull File imageFile) throws NumberFormatException {
         return integerFromExif(imageFile, ExifInterface.TAG_PIXEL_Y_DIMENSION);
     }
+
 
     private static int integerFromExif(@NonNull File imageFile, @NonNull String exifTag) {
         try {
@@ -49,8 +55,9 @@ public class SphericalImageDetector {
         }
     }
 
+
     @Nullable
-    private static String getExifValue(@NonNull File imageFile, String exifTag) {
+    private static String getExifValue(@NonNull File imageFile, @NonNull String exifTag) {
         try {
             final ExifInterface exifInterface = new ExifInterface(imageFile);
             return exifInterface.getAttribute(exifTag);
