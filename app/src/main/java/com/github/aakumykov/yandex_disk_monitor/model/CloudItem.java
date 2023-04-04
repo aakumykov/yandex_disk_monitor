@@ -15,7 +15,8 @@ public class CloudItem {
 
     // == Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
 
-    // Вычисляется на основе свойства "name" (из расширения файла)
+    // Вычисляется на основе свойства "name" (т.е. из расширения файла) или на основе exif-данных
+    // изображения.
     @NonNull
     @ColumnInfo(name = "item_type")
     public final ItemType itemType;

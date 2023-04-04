@@ -10,12 +10,15 @@ import javax.inject.Inject;
 public class ItemViewTypeDetectorFactory {
 
     private final ImageViewTypeDetector mImageViewTypeDetector;
+    private final SphericImageViewTypeDetector mSphericImageViewTypeDetector;
     private final VideoViewTypeDetector mVideoViewTypeDetector;
 
     @Inject
     public ItemViewTypeDetectorFactory(ImageViewTypeDetector imageViewTypeDetector,
+                                       SphericImageViewTypeDetector sphericImageViewTypeDetector,
                                        VideoViewTypeDetector videoViewTypeDetector) {
         mImageViewTypeDetector = imageViewTypeDetector;
+        mSphericImageViewTypeDetector = sphericImageViewTypeDetector;
         mVideoViewTypeDetector = videoViewTypeDetector;
     }
 
@@ -25,6 +28,8 @@ public class ItemViewTypeDetectorFactory {
 
         if (ItemType.IMAGE.equals(itemType))
             return mImageViewTypeDetector;
+        else if (ItemType.SPHERIC_IMAGE.equals(itemType))
+            return mSphericImageViewTypeDetector;
         else if (ItemType.VIDEO.equals(itemType))
             return mVideoViewTypeDetector;
         else
