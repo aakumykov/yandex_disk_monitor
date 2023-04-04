@@ -77,6 +77,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     public void onDestroyView() {
         super.onDestroyView();
         mDualPageExoPlayer.release();
+        mPanoViewer.release();
         mBinding = null;
     }
 
