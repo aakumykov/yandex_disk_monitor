@@ -43,17 +43,22 @@ public class SphericImageViewHolder extends ItemViewHolder {
     @Override
     public void prepare(@NonNull CloudItem cloudItem) {
 
-        /*final String imageFilePath = cloudItem.getImageFilePath();
+        final String imageFilePath = cloudItem.getImageFilePath();
 
-        if (null != imageFilePath)
+        if (null != imageFilePath) {
+            mPanoViewer.setTargetView(mSphericImageView);
             mPanoViewer.displayImage(imageFilePath);
+
+            showView(mSphericImageView);
+            hideView(mPreviewView);
+        }
         else
-            showError("Image file path is null");*/
+            showError("Image file path is null");
     }
 
     @Override
     public void release(@NonNull CloudItem cloudItem) {
-
+        mPanoViewer.clear();
     }
 
     private void displayPreview(String imageFilePath) {

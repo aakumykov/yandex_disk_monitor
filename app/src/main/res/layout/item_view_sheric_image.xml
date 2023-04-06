@@ -9,13 +9,17 @@
         android:id="@+id/previewView"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:adjustViewBounds="true"
         android:contentDescription="@string/description_photo_preview"
+        android:scaleType="centerInside"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible" />
+        tools:src="@tools:sample/backgrounds/scenic"
+        tools:visibility="visible"
+        tools:scaleType="centerCrop" />
 
     <FrameLayout
         android:id="@+id/sphericImageView"

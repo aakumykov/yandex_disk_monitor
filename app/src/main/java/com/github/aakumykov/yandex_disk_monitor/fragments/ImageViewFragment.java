@@ -70,7 +70,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     }
 
     private void preparePanoViewer() {
-        mPanoViewer = new PanoViewer();
+        mPanoViewer = new PanoViewer(requireContext());
     }
 
     @Override
@@ -211,4 +211,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     private ExoPlayer exoPlayer() {
         return new ExoPlayer.Builder(requireContext()).build();
     }
+
+
+
 }
