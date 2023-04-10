@@ -27,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerListAdap
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.RecyclerViewPreScrollHelper;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
-import com.github.aakumykov.yandex_disk_monitor.pano_viewer.PanoViewer;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -41,7 +40,6 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
     private ImageViewViewModel mViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
     private DualPageExoPlayer mDualPageExoPlayer;
-    private PanoViewer mPanoViewer;
 
 
     public static ImageViewFragment create(String itemId) {
@@ -58,7 +56,6 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
 
         prepareViewModel();
         prepareDualPageExoPlayer();
-        preparePanoViewer();
         prepareRecyclerView();
         startWork();
 
@@ -69,15 +66,10 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
     }
 
-    private void preparePanoViewer() {
-        mPanoViewer = new PanoViewer(requireContext());
-    }
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         mDualPageExoPlayer.release();
-        mPanoViewer.release();
         mBinding = null;
     }
 
@@ -106,7 +98,7 @@ public class ImageViewFragment extends BasicFragment implements ViewHolderCallba
         pagerRecyclerView.setPageChangeCallback(this);
 
         ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(),
-                this, mDualPageExoPlayer, mPanoViewer);
+                this, mDualPageExoPlayer);
 
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
 

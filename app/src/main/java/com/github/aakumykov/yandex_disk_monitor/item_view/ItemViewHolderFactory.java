@@ -17,22 +17,18 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageView
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pano_viewer.PanoViewer;
 
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
     private final ViewHolderCallback mViewHolderCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
-    private final PanoViewer mPanoViewer;
 
     public ItemViewHolderFactory(Context context, ViewHolderCallback viewHolderCallback,
-                                 DualPageExoPlayer dualPageExoPlayer,
-                                 PanoViewer panoViewer) {
+                                 DualPageExoPlayer dualPageExoPlayer) {
         mLayoutInflater = LayoutInflater.from(context);
         mViewHolderCallback = viewHolderCallback;
         mDualPageExoPlayer = dualPageExoPlayer;
-        mPanoViewer = panoViewer;
     }
 
 
@@ -66,8 +62,7 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
-        return new SphericImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent),
-                mPanoViewer, mViewHolderCallback);
+        return new SphericImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mViewHolderCallback);
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {

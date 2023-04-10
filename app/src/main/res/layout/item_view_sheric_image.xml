@@ -11,30 +11,17 @@
         android:layout_height="0dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/description_photo_preview"
-        android:scaleType="centerInside"
+        android:scaleType="centerCrop"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        tools:scaleType="centerCrop"
         tools:src="@tools:sample/backgrounds/scenic"
-        tools:visibility="visible"
-        tools:scaleType="centerCrop" />
+        tools:visibility="visible" />
 
-    <FrameLayout
-        android:id="@+id/sphericImageView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible">
-
-    </FrameLayout>
-
-    <TextView
+    <!--<TextView
         android:id="@+id/textView2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -44,7 +31,19 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:textSize="34sp"
         android:typeface="serif"
-        android:text="360" />
+        android:textAlignment="center"
+        android:background="#60FFFFFF"
+        android:text="Смотреть\nв 360" />-->
+
+    <ImageView
+        android:id="@+id/panoIcon"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_360" />
 
     <include
         layout="@layout/file_name_view"
