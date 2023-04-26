@@ -34,7 +34,9 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageView
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 import com.google.android.exoplayer2.ExoPlayer;
 
-public class ImageViewFragment extends BasicFragment implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback {
+public class ImageViewFragment extends BasicFragment
+        implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback
+{
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private ImageViewViewModel mViewModel;
