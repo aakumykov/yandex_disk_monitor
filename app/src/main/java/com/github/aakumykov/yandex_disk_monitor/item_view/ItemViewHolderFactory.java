@@ -15,7 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorView
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericImageViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 
 public class ItemViewHolderFactory {
@@ -62,7 +62,7 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
-        return new SphericImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mViewHolderCallback);
+        return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mViewHolderCallback);
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {

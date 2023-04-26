@@ -16,12 +16,12 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class SphericImageViewHolder extends ItemViewHolder {
+public class SphericalImageViewHolder extends ItemViewHolder {
 
-    private static final String TAG = SphericImageViewHolder.class.getSimpleName();
+    private static final String TAG = SphericalImageViewHolder.class.getSimpleName();
     private final ImageView mPreviewView;
 
-    public SphericImageViewHolder(@NonNull View itemView, @NonNull ViewHolderCallback callback) {
+    public SphericalImageViewHolder(@NonNull View itemView, @NonNull ViewHolderCallback callback) {
         super(itemView, callback);
         mPreviewView = itemView.findViewById(R.id.previewView);
     }
