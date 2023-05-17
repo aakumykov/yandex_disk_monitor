@@ -41,6 +41,7 @@ dependencies {
     implementation project(path: ':yandex_auth_helper')
     implementation project(path: ':yandex_disk_utils')
     implementation project(path: ':okhttp_file_downloader')
+    implementation project(path: ':panorama_fragment')
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
 
