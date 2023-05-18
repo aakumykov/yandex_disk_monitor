@@ -64,10 +64,6 @@ public class ImageViewFragment extends BasicFragment
         return mBinding.getRoot();
     }
 
-    private void prepareDualPageExoPlayer() {
-        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
-    }
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -92,12 +88,17 @@ public class ImageViewFragment extends BasicFragment
         mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
     }
 
+    private void prepareDualPageExoPlayer() {
+        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
+    }
+
     private void prepareRecyclerView() {
+
         PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
 
-        new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
-
         pagerRecyclerView.setPageChangeCallback(this);
+
+        new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
         ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(),
                 this, mDualPageExoPlayer);
