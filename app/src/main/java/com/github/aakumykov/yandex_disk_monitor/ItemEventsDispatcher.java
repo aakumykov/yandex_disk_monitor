@@ -27,13 +27,13 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemClickEvent(ItemInputEvent.Click event) {
-        sendEvent(new ItemAction.See(event.cloudItem));
+        mEventBus.post(new ItemAction.See(event.cloudItem));
     }
 
     @Subscribe
     public void onItemLongClickEvent(ItemInputEvent.LongClick event) {
         if (mAppPreferences.hasYandexAuthToken())
-            sendEvent(new ItemAction.StartRecordingComment(event.cloudItem));
+            mEventBus.post(new ItemAction.StartRecordingComment(event.cloudItem));
     }
 
     @Subscribe
@@ -43,16 +43,6 @@ public class ItemEventsDispatcher {
 
     @Subscribe
     public void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
-        sendEvent(new ItemAction.StopRecordingComment(event.cloudItem));
-    }
-
-
-
-    private <T> void sendEvent(T eventObject) {
-        mEventBus.post(eventObject);
-    }
-
-    private <T> void sendStickyEvent(T eventObject) {
-        mEventBus.postSticky(eventObject);
+        mEventBus.post(new ItemAction.StopRecordingComment(event.cloudItem));
     }
 }
