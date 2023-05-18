@@ -17,17 +17,22 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageView
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
-    private final ViewHolderCallback mViewHolderCallback;
+    private final ViewHolderCallback mViewHolderCallback; // TODO: удалить это поле
+    private final ItemClickCallback mItemClickCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
 
-    public ItemViewHolderFactory(Context context, ViewHolderCallback viewHolderCallback,
-                                 DualPageExoPlayer dualPageExoPlayer) {
+    public ItemViewHolderFactory(@NonNull Context context,
+                                 @NonNull ViewHolderCallback viewHolderCallback,
+                                 @NonNull ItemClickCallback itemClickCallback,
+                                 @NonNull DualPageExoPlayer dualPageExoPlayer) {
         mLayoutInflater = LayoutInflater.from(context);
         mViewHolderCallback = viewHolderCallback;
+        mItemClickCallback = itemClickCallback;
         mDualPageExoPlayer = dualPageExoPlayer;
     }
 
@@ -62,7 +67,10 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
-        return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mViewHolderCallback);
+        return new SphericalImageViewHolder(
+                inflateLayout(R.layout.item_view_sheric_image, parent),
+                mViewHolderCallback,
+                mItemClickCallback);
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {

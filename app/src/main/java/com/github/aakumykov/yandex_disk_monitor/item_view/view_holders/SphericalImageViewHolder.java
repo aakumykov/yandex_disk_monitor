@@ -10,25 +10,46 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
+import javax.annotation.Nullable;
+
 public class SphericalImageViewHolder extends ItemViewHolder {
 
     private static final String TAG = SphericalImageViewHolder.class.getSimpleName();
+    private final ItemClickCallback mItemClickCallback;
     private final ImageView mPreviewView;
+    @Nullable private CloudItem mCloudItem;
 
-    public SphericalImageViewHolder(@NonNull View itemView, @NonNull ViewHolderCallback callback) {
+    public SphericalImageViewHolder(@NonNull View itemView,
+                                    @NonNull ViewHolderCallback callback,
+                                    @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, callback);
+
+        mItemClickCallback = itemClickCallback;
+
         mPreviewView = itemView.findViewById(R.id.previewView);
+
+        itemView.findViewById(R.id.panoIcon).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (null != mCloudItem)
+                    mItemClickCallback.onItemClicked(itemView, mCloudItem);
+                else
+                    Log.e(TAG, "CloudItem is null. You must call fill() method first.");
+            }
+        });
     }
 
     @Override
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
+        mCloudItem = cloudItem;
         displayPreview(cloudItem.getPreviewFilePath());
     }
 

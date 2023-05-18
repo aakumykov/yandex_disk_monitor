@@ -100,8 +100,11 @@ public class ImageViewFragment extends BasicFragment
 
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(requireContext(),
-                this, mDualPageExoPlayer);
+        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
+                requireContext(),
+                this,
+                this,
+                mDualPageExoPlayer);
 
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
 
