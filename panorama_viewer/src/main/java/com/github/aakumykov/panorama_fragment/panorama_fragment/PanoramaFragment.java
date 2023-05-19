@@ -228,13 +228,12 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
                 showUserInterface();
         }
 
-        // FIXME: public
-        private void showUserInterface() {
+        public void showUserInterface() {
             showView(mBinding.backButton);
             mIsVisible = true;
         }
 
-        private void hideUserInterface() {
+        public void hideUserInterface() {
             hideView(mBinding.backButton);
             mIsVisible = false;
         }
