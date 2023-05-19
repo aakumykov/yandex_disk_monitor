@@ -34,7 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMain2Binding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragmentOld;
@@ -65,10 +65,10 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity2 extends BasicActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class MainActivity extends BasicActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private static final String TAG = MainActivity2.class.getSimpleName();
-    private ActivityMain2Binding mBinding;
+    private static final String TAG = MainActivity.class.getSimpleName();
+    private ActivityMainBinding mBinding;
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecorderViewController mRecorderViewController;
@@ -132,7 +132,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        MainActivity2PermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
+        MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
     @Override
@@ -172,7 +172,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     // Запросы на начало и прекращение записи
     @Subscribe(sticky = true)
     public void onRecordingStartRequested(ItemAction.StartRecordingComment event) {
-        MainActivity2PermissionsDispatcher.startRecordingAudioWithPermissionCheck(this, event.cloudItem);
+        MainActivityPermissionsDispatcher.startRecordingAudioWithPermissionCheck(this, event.cloudItem);
     }
 
     @Subscribe(sticky = true)
@@ -225,7 +225,7 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
     }
 
     private void prepareLayout() {
-        mBinding = ActivityMain2Binding.inflate(getLayoutInflater());
+        mBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
         setSupportActionBar(mBinding.toolbar);
     }

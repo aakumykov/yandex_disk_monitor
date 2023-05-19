@@ -21,7 +21,7 @@
 
         </activity>
 
-        <activity android:name=".activities.main_activity2.MainActivity2" android:exported="true">
+        <activity android:name=".activities.main_activity2.MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
