@@ -2,21 +2,21 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.view_model.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.view_model.ImageViewViewModelOld;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.preparation_fragment.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.tabbed_fragment.list_fragment.view_model.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
+import com.github.aakumykov.yandex_disk_monitor.download_controllers.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;

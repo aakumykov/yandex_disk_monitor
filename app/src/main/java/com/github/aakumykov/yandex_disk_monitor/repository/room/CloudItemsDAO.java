@@ -9,7 +9,7 @@ import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
 
-import com.github.aakumykov.yandex_disk_monitor.ItemType;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.tabbed_fragment.list_fragment.recycler_view.item_types.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;

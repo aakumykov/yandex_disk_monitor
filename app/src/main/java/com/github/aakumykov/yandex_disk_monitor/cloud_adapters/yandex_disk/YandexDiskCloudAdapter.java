@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.ItemTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.MD5;

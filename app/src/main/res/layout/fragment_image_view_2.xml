@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView
+    <com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.PagerRecyclerView
         android:id="@+id/pagerRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"

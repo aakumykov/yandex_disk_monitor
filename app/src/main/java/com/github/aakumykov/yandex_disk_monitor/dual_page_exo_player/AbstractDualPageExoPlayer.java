@@ -4,10 +4,10 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.view_holders.ItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.Player;

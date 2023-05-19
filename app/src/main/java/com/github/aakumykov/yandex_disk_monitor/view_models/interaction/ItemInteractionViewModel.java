@@ -5,8 +5,8 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_monitor.ItemTouchEvent;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
+import com.github.aakumykov.yandex_disk_monitor.events.ItemTouchEvent;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 

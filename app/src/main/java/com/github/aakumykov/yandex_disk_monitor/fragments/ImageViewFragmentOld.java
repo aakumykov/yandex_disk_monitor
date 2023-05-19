@@ -17,6 +17,8 @@ import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.view_model.ImageViewViewModelOld;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.preparation_fragment.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
@@ -33,8 +35,6 @@ import com.github.aakumykov.yandex_disk_monitor.other.HumorActionGenerator;
 import com.github.aakumykov.yandex_disk_monitor.some_state.AbstractState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.MemoryPolicy;

@@ -3,12 +3,12 @@ package com.github.aakumykov.yandex_disk_monitor.comment_recorder;
 import android.util.Log;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
-import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
-import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
-import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+import com.github.aakumykov.yandex_disk_monitor.events.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
+import com.github.aakumykov.yandex_disk_monitor.utils.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
