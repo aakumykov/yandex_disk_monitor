@@ -29,7 +29,7 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fill(CloudItem cloudItem) {
-        mNameView.setText(cloudItem.name);
+        displayItemNameIfNeeded(cloudItem.name);
         itemView.setTag(R.id.key_view_holder, this);
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);
     }
@@ -54,6 +54,12 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     protected void hideView(View view) {
         if (null != view)
             view.setVisibility(View.GONE);
+    }
+
+
+    private void displayItemNameIfNeeded(String name) {
+        if (null != mNameView)
+            mNameView.setText(name);
     }
 
 
