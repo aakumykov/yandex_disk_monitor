@@ -25,8 +25,11 @@ import javax.annotation.Nullable;
 public class SphericalImageViewHolder extends ItemViewHolder {
 
     private static final String TAG = SphericalImageViewHolder.class.getSimpleName();
+    private static final long PROGRESS_BAR_DISPLAY_TIME_MS = 5000L;
     private final ItemClickCallback mItemClickCallback;
     private final ImageView mPreviewView;
+    private final View mPanoIcon;
+    private final View mProgressBar;
     @Nullable private CloudItem mCloudItem;
 
     public SphericalImageViewHolder(@NonNull View itemView,
@@ -38,11 +41,16 @@ public class SphericalImageViewHolder extends ItemViewHolder {
 
         mPreviewView = itemView.findViewById(R.id.previewView);
 
-        itemView.findViewById(R.id.panoIcon).setOnClickListener(new View.OnClickListener() {
+        mPanoIcon = itemView.findViewById(R.id.panoIcon);
+        mProgressBar = itemView.findViewById(R.id.progressBar);
+
+        mPanoIcon.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (null != mCloudItem)
+                if (null != mCloudItem) {
+                    temporaryDisplayProgressBar();
                     EventBus.getDefault().post(new ItemInputEvent.PanoramaViewRequest(mCloudItem));
+                }
                 else
                     Log.e(TAG, "CloudItem is null. You must call fill() method first.");
             }
@@ -86,5 +94,18 @@ public class SphericalImageViewHolder extends ItemViewHolder {
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
                 });
+    }
+
+    private void temporaryDisplayProgressBar() {
+        mPanoIcon.setVisibility(View.GONE);
+        mProgressBar.setVisibility(View.VISIBLE);
+
+        mPanoIcon.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                mPanoIcon.setVisibility(View.VISIBLE);
+                mProgressBar.setVisibility(View.GONE);
+            }
+        }, PROGRESS_BAR_DISPLAY_TIME_MS);
     }
 }
