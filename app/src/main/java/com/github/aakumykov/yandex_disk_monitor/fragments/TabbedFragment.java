@@ -18,7 +18,7 @@ import androidx.work.Operation;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
+import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
@@ -272,8 +272,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private void processArguments() {
         Bundle arguments = getArguments();
         if (null != arguments) {
-            final String action = arguments.getString(MainActivity.KEY_ACTION);
-            if (MainActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
+            final String action = arguments.getString(OldMainActivity.KEY_ACTION);
+            if (OldMainActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
                 List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
                 showNewItemsTab(newItemsNameList);
             }

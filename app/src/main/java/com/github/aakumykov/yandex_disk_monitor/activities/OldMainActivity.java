@@ -28,7 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
-import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainOldBinding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
@@ -51,17 +51,17 @@ import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsW
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
-public class MainActivity
+public class OldMainActivity
         extends BasicActivity
         implements
             Navigator,
             SharedPreferences.OnSharedPreferenceChangeListener
 {
-    public static final String TAG = MainActivity.class.getSimpleName();
+    public static final String TAG = OldMainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
     public static final String KEY_ACTION = "ACTION";
 
-    private ActivityMainBinding mViewBinding;
+    private ActivityMainOldBinding mViewBinding;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallbacks;
     @Nullable private Fragment mCurrentFragment;
     private FragmentManager mFragmentManager;
@@ -76,7 +76,7 @@ public class MainActivity
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        mViewBinding = ActivityMainBinding.inflate(getLayoutInflater());
+        mViewBinding = ActivityMainOldBinding.inflate(getLayoutInflater());
         setContentView(mViewBinding.getRoot());
         setSupportActionBar(mViewBinding.toolbar);
 
