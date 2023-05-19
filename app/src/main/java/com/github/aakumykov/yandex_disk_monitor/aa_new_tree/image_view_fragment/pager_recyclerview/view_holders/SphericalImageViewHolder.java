@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
 public class SphericalImageViewHolder extends ItemViewHolder {
 
     private static final String TAG = SphericalImageViewHolder.class.getSimpleName();
-    private static final long PROGRESS_BAR_DISPLAY_TIME_MS = 5000L;
+    private static final long PROGRESS_BAR_DISPLAY_TIME_MS = 1000L;
     private final ImageView mPreviewView;
     private final View mPanoIcon;
     private final View mProgressBar;
