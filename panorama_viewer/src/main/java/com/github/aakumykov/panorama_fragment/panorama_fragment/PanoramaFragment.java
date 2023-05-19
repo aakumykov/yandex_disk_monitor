@@ -83,9 +83,7 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
 
         mGestureDetectorCompat = new GestureDetectorCompat(requireContext(), new CustomGestureListener());
 
-        mBinding.toggleFullscreenIcon.setOnClickListener(v -> mFullscreenController.enterFullScreen());
-        mBinding.exitButton.setOnClickListener(v -> exitApp());
-        mBinding.openButton.setOnClickListener(v -> openFile());
+        mBinding.backButton.setOnClickListener(v -> closeActivity());
 
         mPlManager = new PLManager(requireContext());
         mPlManager.setContentView(mBinding.panoramaView);
@@ -129,17 +127,11 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
 
     @Override
     public void onEnterFullScreen() {
-//        mBinding.rootView.setOnClickListener(v -> mFullscreenController.exitFullScreen());
-        mBinding.toggleFullscreenIcon.setOnClickListener(v -> mFullscreenController.exitFullScreen());
-        mBinding.toggleFullscreenIcon.setImageResource(R.drawable.ic_baseline_fullscreen_exit_24);
         mUserInterfaceController.hideUserInterface();
     }
 
     @Override
     public void onExitFullScreen() {
-        mBinding.toggleFullscreenIcon.setOnClickListener(v -> mFullscreenController.enterFullScreen());
-        mBinding.toggleFullscreenIcon.setImageResource(R.drawable.ic_baseline_fullscreen_24);
-
         if (mUserInterfaceWasTouchedByUser)
             mUserInterfaceController.showUserInterface();
     }
@@ -201,14 +193,9 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
     }
 
 
-    private void exitApp() {
+    private void closeActivity() {
         requireActivity().finish();
     }
-
-    private void openFile() {
-        requireActivity().startActivityForResult(openImageIntent(), CODE_OPEN_IMAGE);
-    }
-
 
 
     @SuppressLint("LogNotTimber")
@@ -238,15 +225,11 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
     private class UserInterfaceController {
 
         private void showUserInterface() {
-            showView(mBinding.openButton);
-            showView(mBinding.exitButton);
-            showView(mBinding.toggleFullscreenIcon);
+            showView(mBinding.backButton);
         }
 
         private void hideUserInterface() {
-            hideView(mBinding.openButton);
-            hideView(mBinding.exitButton);
-            hideView(mBinding.toggleFullscreenIcon);
+            hideView(mBinding.backButton);
         }
 
         private void showView(View view) {
