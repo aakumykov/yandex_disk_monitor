@@ -11,7 +11,6 @@ import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -26,18 +25,14 @@ public class SphericalImageViewHolder extends ItemViewHolder {
 
     private static final String TAG = SphericalImageViewHolder.class.getSimpleName();
     private static final long PROGRESS_BAR_DISPLAY_TIME_MS = 5000L;
-    private final ItemClickCallback mItemClickCallback;
     private final ImageView mPreviewView;
     private final View mPanoIcon;
     private final View mProgressBar;
     @Nullable private CloudItem mCloudItem;
 
     public SphericalImageViewHolder(@NonNull View itemView,
-                                    @NonNull ViewHolderCallback callback,
-                                    @NonNull ItemClickCallback itemClickCallback) {
+                                    @NonNull ViewHolderCallback callback) {
         super(itemView, callback);
-
-        mItemClickCallback = itemClickCallback;
 
         mPreviewView = itemView.findViewById(R.id.previewView);
 

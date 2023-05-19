@@ -69,8 +69,7 @@ public class ItemViewHolderFactory {
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
         return new SphericalImageViewHolder(
                 inflateLayout(R.layout.item_view_sheric_image, parent),
-                mViewHolderCallback,
-                mItemClickCallback);
+                mViewHolderCallback);
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {
