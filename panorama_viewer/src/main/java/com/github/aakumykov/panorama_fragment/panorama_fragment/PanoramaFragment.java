@@ -212,24 +212,35 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
         @Override
         public boolean onSingleTapConfirmed(@NonNull MotionEvent e) {
             mUserInterfaceWasTouchedByUser = true;
-
-            if (mFullscreenController.isFullScreen())
-                mFullscreenController.exitFullScreen();
-            else
-                mFullscreenController.enterFullScreen();
-
+            mUserInterfaceController.toggleUserInterface();
             return true;
         }
     }
 
     private class UserInterfaceController {
 
+        private boolean mIsVisible = false;
+
+        public void toggleUserInterface() {
+            if (mIsVisible)
+                hideUserInterface();
+            else
+                showUserInterface();
+        }
+
+        // FIXME: public
         private void showUserInterface() {
             showView(mBinding.backButton);
+            mIsVisible = true;
         }
 
         private void hideUserInterface() {
             hideView(mBinding.backButton);
+            mIsVisible = false;
+        }
+
+        public boolean isVisible() {
+            return mIsVisible;
         }
 
         private void showView(View view) {
