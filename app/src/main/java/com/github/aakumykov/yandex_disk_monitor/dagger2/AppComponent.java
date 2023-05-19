@@ -1,9 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2;
 
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
-import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
-import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
-import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detector.VideoViewTypeDetector;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detectors.ImageViewTypeDetector;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detectors.ItemViewTypeDetectorFactory;
+import com.github.aakumykov.yandex_disk_monitor.aa_new_tree.image_view_fragment.pager_recyclerview.item_view_type_detectors.VideoViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
