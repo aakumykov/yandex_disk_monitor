@@ -7,6 +7,7 @@ public abstract class ItemInputEvent {
     public final Mode mode;
     public final CloudItem cloudItem;
 
+
     public ItemInputEvent(Mode mode, CloudItem cloudItem) {
         this.cloudItem = cloudItem;
         this.mode = mode;
@@ -37,13 +38,19 @@ public abstract class ItemInputEvent {
         }
     }
 
+    public final static class PanoramaViewRequest extends ItemInputEvent {
+        public PanoramaViewRequest(CloudItem cloudItem) {
+            super(Mode.PANORAMA_VIEW, cloudItem);
+        }
+    }
 
 
     public enum Mode {
         TOUCH_DOWN,
         TOUCH_UP,
         CLICK,
-        LONG_CLICK
+        LONG_CLICK,
+        PANORAMA_VIEW
     }
 
 }

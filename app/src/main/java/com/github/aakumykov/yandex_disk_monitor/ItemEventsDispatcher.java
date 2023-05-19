@@ -26,23 +26,30 @@ public class ItemEventsDispatcher {
 
 
     @Subscribe
-    public void onItemClickEvent(ItemInputEvent.Click event) {
+    public void onGridItemClickEvent(ItemInputEvent.Click event) {
         mEventBus.post(new ItemAction.See(event.cloudItem));
     }
 
     @Subscribe
-    public void onItemLongClickEvent(ItemInputEvent.LongClick event) {
+    public void onGridItemLongClickEvent(ItemInputEvent.LongClick event) {
         if (mAppPreferences.hasYandexAuthToken())
             mEventBus.post(new ItemAction.StartRecordingComment(event.cloudItem));
     }
 
     @Subscribe
-    public void onItemTouchDownEvent(ItemInputEvent.TouchDown event) {
+    public void onGridItemTouchDownEvent(ItemInputEvent.TouchDown event) {
 
     }
 
     @Subscribe
-    public void onItemTouchUpEvent(ItemInputEvent.TouchUp event) {
+    public void onGridItemTouchUpEvent(ItemInputEvent.TouchUp event) {
         mEventBus.post(new ItemAction.StopRecordingComment(event.cloudItem));
+    }
+
+
+    // FIXME: зачем прогонять через этот диспетчер, если событие безусловно?
+    @Subscribe
+    public void onPanoramaViewRequestEvent(ItemInputEvent.PanoramaViewRequest event) {
+        mEventBus.post(new ItemAction.PanoramaView(event.cloudItem));
     }
 }

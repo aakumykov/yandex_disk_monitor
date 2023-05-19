@@ -7,6 +7,7 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -14,6 +15,8 @@ import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCall
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 
@@ -39,7 +42,7 @@ public class SphericalImageViewHolder extends ItemViewHolder {
             @Override
             public void onClick(View v) {
                 if (null != mCloudItem)
-                    mItemClickCallback.onItemClicked(itemView, mCloudItem);
+                    EventBus.getDefault().post(new ItemInputEvent.PanoramaViewRequest(mCloudItem));
                 else
                     Log.e(TAG, "CloudItem is null. You must call fill() method first.");
             }

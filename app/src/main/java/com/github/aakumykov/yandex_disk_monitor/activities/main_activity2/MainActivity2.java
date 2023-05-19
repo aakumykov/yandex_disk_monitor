@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
+import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -179,6 +180,27 @@ public class MainActivity2 extends BasicActivity implements SharedPreferences.On
         mCommentRecorder2.stopRecording();
     }
 
+    @Subscribe
+    public void onPanoramaViewRequested(ItemAction.PanoramaView event) {
+        displayPanorama(event.cloudItem);
+    }
+
+    private void displayPanorama(@NonNull CloudItem cloudItem) {
+
+        final String imageFilePath = cloudItem.getImageFilePath();
+
+        if (null != imageFilePath) {
+            Uri fileUri = Uri.fromFile(new File(cloudItem.getImageFilePath()));
+
+            Intent intent = new Intent(this, PanoramaViewerActivity.class);
+            intent.setData(fileUri);
+
+            startActivity(intent);
+        }
+        else {
+            showToast(getString(R.string.ERROR_there_is_no_image_file));
+        }
+    }
 
 
     // Начало и прекращение записи

@@ -126,6 +126,7 @@
     <string name="description_video_control_icon">Кнопка управления видео</string>
     <string name="description_video_preview">Предпросмотр видео</string>
     <string name="description_photo_preview">Предпросмотр фото</string>
+    <string name="ERROR_there_is_no_image_file">Отсутствует файл изображения</string>
 
 
 </resources>

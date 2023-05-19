@@ -27,4 +27,9 @@ public abstract class ItemAction {
     }
 
 
+    public static class PanoramaView extends ItemAction {
+        public PanoramaView(CloudItem cloudItem) {
+            super(cloudItem);
+        }
+    }
 }

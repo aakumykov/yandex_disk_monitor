@@ -1,4 +1,4 @@
-package com.github.aakumykov.panorama_fragment;
+package com.github.aakumykov.panorama_fragment.panorama_fragment;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -17,8 +17,10 @@ import androidx.annotation.Nullable;
 import androidx.core.view.GestureDetectorCompat;
 import androidx.fragment.app.Fragment;
 
+import com.github.aakumykov.panorama_fragment.R;
 import com.github.aakumykov.panorama_fragment.databinding.FragmentPanoramaBinding;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.panoramagl.PLICamera;
 import com.panoramagl.PLImage;
 import com.panoramagl.PLManager;
 import com.panoramagl.PLSphericalPanorama;
@@ -189,7 +191,9 @@ public class PanoramaFragment extends Fragment implements FullscreenController.C
         PLImage plImage = new PLImage(PLUtils.getBitmap(fileBytes));
 
         PLSphericalPanorama panorama = new PLSphericalPanorama();
-        panorama.getCamera().lookAt(30.0f, 90.0f);
+
+        PLICamera camera = panorama.getCamera();
+        camera.zoomIn(true);
 
         panorama.setImage(plImage);
 

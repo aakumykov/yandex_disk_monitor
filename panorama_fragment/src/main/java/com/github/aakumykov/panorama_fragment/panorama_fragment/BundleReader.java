@@ -1,4 +1,4 @@
-package com.github.aakumykov.panorama_fragment;
+package com.github.aakumykov.panorama_fragment.panorama_fragment;
 
 import android.net.Uri;
 import android.os.Bundle;
