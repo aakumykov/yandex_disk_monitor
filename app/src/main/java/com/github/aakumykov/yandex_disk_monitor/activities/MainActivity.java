@@ -39,7 +39,7 @@ import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment2;
+import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -283,7 +283,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
             if (!App.preferences().getPreparationIsDone())
                 setFragment(PreparationFragment.create());
             else
-                setFragment(TabbedFragment2.create());
+                setFragment(TabbedFragment.create());
         }
     }
 
@@ -339,7 +339,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
     private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
-                setFragment(TabbedFragment2.create());
+                setFragment(TabbedFragment.create());
                 break;
 
             case EXIT:

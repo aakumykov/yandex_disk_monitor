@@ -33,7 +33,7 @@ import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ImageViewFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.TabbedFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
@@ -107,7 +107,7 @@ public class OldMainActivity
             if (!mAppPreferences.getPreparationIsDone())
                 setFragment(PreparationFragment.create());
             else
-                setFragment(TabbedFragment.create());
+                setFragment(TabbedFragmentOld.create());
         }
 
         prepareYandexAuthHelper();
@@ -132,7 +132,7 @@ public class OldMainActivity
     private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
-                setFragment(TabbedFragment.create());
+                setFragment(TabbedFragmentOld.create());
                 break;
 
             case EXIT:
@@ -330,9 +330,9 @@ public class OldMainActivity
     @Override
     public void goToMainScreen(boolean clearBackStack) {
         if (clearBackStack)
-            setFragment(TabbedFragment.create());
+            setFragment(TabbedFragmentOld.create());
         else
-            loadFragment(TabbedFragment.create());
+            loadFragment(TabbedFragmentOld.create());
     }
 
     @Override
@@ -421,7 +421,7 @@ public class OldMainActivity
         arguments.putStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST,
                 intentFromNotification.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST));
 
-        TabbedFragment tabbedFragment = TabbedFragment.create();
+        TabbedFragmentOld tabbedFragment = TabbedFragmentOld.create();
         tabbedFragment.setArguments(arguments);
 
         setFragment(tabbedFragment);
