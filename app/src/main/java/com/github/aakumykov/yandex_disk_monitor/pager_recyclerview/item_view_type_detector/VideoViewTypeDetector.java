@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_ty
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 

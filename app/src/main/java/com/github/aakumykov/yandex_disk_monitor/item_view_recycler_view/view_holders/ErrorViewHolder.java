@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders;
 
 import android.view.View;
 import android.widget.Button;
@@ -7,8 +7,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ViewHolderCommand;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class ErrorViewHolder extends ItemViewHolder {

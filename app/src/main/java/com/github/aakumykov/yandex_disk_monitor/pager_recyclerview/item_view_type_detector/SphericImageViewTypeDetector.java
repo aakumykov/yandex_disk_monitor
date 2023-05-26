@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewType;
 
 import javax.inject.Inject;
 
