@@ -31,7 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainOldBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_screen_tabs.TabbedFragmentOld;
+import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
