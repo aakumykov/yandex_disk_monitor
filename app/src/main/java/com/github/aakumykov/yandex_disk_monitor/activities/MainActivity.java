@@ -35,7 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
+import com.github.aakumykov.yandex_disk_monitor.enums.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_screen_tabs.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;

@@ -13,7 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentPreparationBinding;
-import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
+import com.github.aakumykov.yandex_disk_monitor.enums.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
