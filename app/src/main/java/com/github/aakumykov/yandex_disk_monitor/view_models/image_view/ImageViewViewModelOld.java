@@ -79,7 +79,7 @@ public class ImageViewViewModelOld extends ViewModel {
 
         /* Это поле с анонимным классом приходится создавать потому, что метод LiveData#removeObserver()
          не может удалить наблюдателя, если зарегистрировать его "напрямую" через this::onCloudItemChanged
-         (как рекомендует Студия). При этом LeakCanary сообщает об утечки памяти при выходе ImageViewFragmentOld. */
+         (как рекомендует Студия). При этом LeakCanary сообщает об утечки памяти при выходе ItemViewingFragmentOld. */
         mCloudItemObserver = new Observer<CloudItem>() {
             @Override
             public void onChanged(CloudItem cloudItem) {

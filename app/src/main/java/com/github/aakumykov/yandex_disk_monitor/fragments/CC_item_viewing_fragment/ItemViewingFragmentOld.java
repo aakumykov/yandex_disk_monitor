@@ -42,10 +42,10 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class ImageViewFragmentOld extends BasicFragment implements HasCustomTitle, ServiceConnection, HasCustomActions {
+public class ItemViewingFragmentOld extends BasicFragment implements HasCustomTitle, ServiceConnection, HasCustomActions {
 
     public static final String ITEM_ID = "ITEM_ID";
-    private static final String TAG = ImageViewFragmentOld.class.getSimpleName();
+    private static final String TAG = ItemViewingFragmentOld.class.getSimpleName();
 
     private FragmentImageViewBinding mBinding;
     private ImageViewViewModelOld mImageViewViewModel;
@@ -55,8 +55,8 @@ public class ImageViewFragmentOld extends BasicFragment implements HasCustomTitl
     private HumorActionGenerator mHumorActionGenerator;
 
 
-    public static ImageViewFragmentOld create() {
-        return new ImageViewFragmentOld();
+    public static ItemViewingFragmentOld create() {
+        return new ItemViewingFragmentOld();
     }
 
 

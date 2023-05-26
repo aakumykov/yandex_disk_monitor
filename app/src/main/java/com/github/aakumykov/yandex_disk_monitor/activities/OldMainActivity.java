@@ -31,7 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainOldBinding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen.TabbedFragmentOld;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ImageViewFragmentOld;
+import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -444,11 +444,11 @@ public class OldMainActivity
     private void displayImage(CloudItem cloudItem) {
 
         Bundle arguments = new Bundle();
-        arguments.putString(ImageViewFragmentOld.ITEM_ID, cloudItem.id);
-//        arguments.putString(ImageViewFragmentOld.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
-//        arguments.putString(ImageViewFragmentOld.IMAGE_URL, cloudItem.getDownloadLink());
+        arguments.putString(ItemViewingFragmentOld.ITEM_ID, cloudItem.id);
+//        arguments.putString(ItemViewingFragmentOld.IMAGE_FILE_PATH, cloudItem.getImageFilePath());
+//        arguments.putString(ItemViewingFragmentOld.IMAGE_URL, cloudItem.getDownloadLink());
 
-        ImageViewFragmentOld fragment = ImageViewFragmentOld.create();
+        ItemViewingFragmentOld fragment = ItemViewingFragmentOld.create();
         fragment.setArguments(arguments);
 
         loadFragment(fragment);

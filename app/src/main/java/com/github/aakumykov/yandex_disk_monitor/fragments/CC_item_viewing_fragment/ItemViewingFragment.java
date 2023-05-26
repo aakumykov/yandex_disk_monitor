@@ -34,7 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageView
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 import com.google.android.exoplayer2.ExoPlayer;
 
-public class ImageViewFragment extends BasicFragment
+public class ItemViewingFragment extends BasicFragment
         implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback
 {
     public static final String ITEM_ID = "ITEM_ID";
@@ -44,8 +44,8 @@ public class ImageViewFragment extends BasicFragment
     private DualPageExoPlayer mDualPageExoPlayer;
 
 
-    public static ImageViewFragment create(String itemId) {
-        ImageViewFragment fragment = new ImageViewFragment();
+    public static ItemViewingFragment create(String itemId) {
+        ItemViewingFragment fragment = new ItemViewingFragment();
         fragment.setArguments(BundleHelper.create(ITEM_ID, itemId));
         return fragment;
     }

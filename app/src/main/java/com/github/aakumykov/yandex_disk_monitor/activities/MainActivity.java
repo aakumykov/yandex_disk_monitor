@@ -38,8 +38,8 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen.TabbedFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ImageViewFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ImageViewFragmentOld;
+import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ItemViewingFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -291,9 +291,9 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
 
     private void displayItem(CloudItem cloudItem) {
         Bundle arguments = new Bundle();
-        arguments.putString(ImageViewFragmentOld.ITEM_ID, cloudItem.id);
+        arguments.putString(ItemViewingFragmentOld.ITEM_ID, cloudItem.id);
 
-        ImageViewFragment fragment = ImageViewFragment.create(cloudItem.id);
+        ItemViewingFragment fragment = ItemViewingFragment.create(cloudItem.id);
 
         loadFragment(fragment);
     }
