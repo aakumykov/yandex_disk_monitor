@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -8,13 +8,11 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Lifecycle;
-import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
+import com.github.aakumykov.yandex_disk_monitor.adapters.TabsViewPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
@@ -32,7 +30,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     private FragmentTabbedBinding mBinding;
     private TabLayoutMediator mTabLayoutMediator;
-    private ViewPagerAdapter mViewPagerAdapter;
+    private TabsViewPagerAdapter mTabsViewPagerAdapter;
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
     public static Fragment create() {
@@ -44,8 +42,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
-        mViewPagerAdapter = new ViewPagerAdapter(getChildFragmentManager(), getLifecycle());
-        mBinding.viewPager.setAdapter(mViewPagerAdapter);
+        mTabsViewPagerAdapter = new TabsViewPagerAdapter(getChildFragmentManager(), getLifecycle());
+        mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
 
         mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
 
@@ -70,7 +68,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public void onDestroyView() {
         super.onDestroyView();
         mBinding.viewPager.setAdapter(null);
-//        mViewPagerAdapter = null;
+//        mTabsViewPagerAdapter = null;
         mTabLayoutMediator = null;
         mBinding = null;
     }
@@ -120,7 +118,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
 
     private void onConfigureTab(TabLayout.Tab tab, int position) {
-        tab.setText(mViewPagerAdapter.getTabTitle(position));
+        tab.setText(mTabsViewPagerAdapter.getTabTitle(position));
     }
 
 
@@ -135,36 +133,4 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
 
-    private static class ViewPagerAdapter extends FragmentStateAdapter {
-
-        public ViewPagerAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle) {
-            super(fragmentManager, lifecycle);
-        }
-
-        @NonNull @Override
-        public Fragment createFragment(int position) {
-            switch (position) {
-                case 0:
-                case 1:
-                    return ListFragment.create();
-                default:
-                    throw new IllegalArgumentException("Некорректная позициия: "+position);
-            }
-        }
-
-        @Override
-        public int getItemCount() {
-            return 2;
-        }
-
-        public int getTabTitle(int position) {
-            switch (position) {
-                case 0:
-                case 1:
-                    return R.string.TAB_all_items_title;
-                default:
-                    throw new IllegalArgumentException("Некорректная позициия: "+position);
-            }
-        }
-    }
 }

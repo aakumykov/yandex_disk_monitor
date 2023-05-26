@@ -7,14 +7,14 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.fragments.AllItemsFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.NewItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.BB_fragments_in_tabs.AllItemsFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.BB_fragments_in_tabs.NewItemsFragment;
 
-public class TabsPagerAdapter extends FragmentStateAdapter {
+public class TabsViewPagerAdapterOld extends FragmentStateAdapter {
 
     private static final int TABS_COUNT = 2;
 
-    public TabsPagerAdapter(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle) {
+    public TabsViewPagerAdapterOld(@NonNull FragmentManager fragmentManager, @NonNull Lifecycle lifecycle) {
         super(fragmentManager, lifecycle);
     }
 

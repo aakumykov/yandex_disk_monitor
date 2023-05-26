@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -19,7 +19,7 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
-import com.github.aakumykov.yandex_disk_monitor.adapters.TabsPagerAdapter;
+import com.github.aakumykov.yandex_disk_monitor.adapters.TabsViewPagerAdapterOld;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
@@ -54,7 +54,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
     private RecorderViewModel mRecorderViewModel;
     private ItemInteractionViewModel mItemInteractionViewModel;
     private PageInteractionViewModel mPageInteractionViewModel;
-    private TabsPagerAdapter mPagerAdapter;
+    private TabsViewPagerAdapterOld mPagerAdapter;
     private TabLayoutMediator mTabLayoutMediator;
     private int mTabNewItemsCount = 0;
     private ViewPager2.OnPageChangeCallback mPageChangeCallback;
@@ -79,7 +79,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
         mViewBinding = FragmentTabbedBinding.inflate(getLayoutInflater());
 
-        mPagerAdapter = new TabsPagerAdapter(
+        mPagerAdapter = new TabsViewPagerAdapterOld(
                 getChildFragmentManager(),
                 getViewLifecycleOwner().getLifecycle()
         );
