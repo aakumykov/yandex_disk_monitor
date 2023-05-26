@@ -20,11 +20,11 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBin
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.GridAdapter;
+import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.GridAdapter;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;

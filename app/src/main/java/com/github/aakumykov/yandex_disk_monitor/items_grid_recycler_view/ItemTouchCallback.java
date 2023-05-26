@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.recycler_view;
+package com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 

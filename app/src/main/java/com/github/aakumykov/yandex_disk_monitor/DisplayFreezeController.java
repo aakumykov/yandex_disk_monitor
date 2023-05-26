@@ -4,7 +4,7 @@ import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
-import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
+import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
 
 public class DisplayFreezeController {
 
