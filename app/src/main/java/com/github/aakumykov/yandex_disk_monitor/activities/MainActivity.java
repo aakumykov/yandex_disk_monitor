@@ -37,10 +37,10 @@ import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.enu.NavigationDirection;
-import com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen.TabbedFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ItemViewingFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment.ItemViewingFragmentOld;
-import com.github.aakumykov.yandex_disk_monitor.fragments.PreparationFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.AA_first_run.FirstRunFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.BB_tabs_in_main_screen.TabbedFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.DD_item_viewing_fragment.ItemViewingFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.DD_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -282,7 +282,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
     private void loadInitialFragment(@Nullable Bundle savedInstanceState) {
         if (null == savedInstanceState) {
             if (!App.preferences().getPreparationIsDone())
-                setFragment(PreparationFragment.create());
+                setFragment(FirstRunFragment.create());
             else
                 setFragment(TabbedFragment.create());
         }

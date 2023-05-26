@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs.old;
 
 import android.Manifest;
 import android.content.pm.ActivityInfo;
@@ -25,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragmentOldPermissionsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;

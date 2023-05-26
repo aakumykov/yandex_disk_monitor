@@ -1,11 +1,10 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.BB_fragments_in_tabs;
+package com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs.old;
 
 import android.view.View;
 
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ListFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 import java.util.List;

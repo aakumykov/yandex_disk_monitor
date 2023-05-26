@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.CC_item_viewing_fragment;
+package com.github.aakumykov.yandex_disk_monitor.fragments.DD_item_viewing_fragment;
 
 import android.content.ComponentName;
 import android.content.Intent;

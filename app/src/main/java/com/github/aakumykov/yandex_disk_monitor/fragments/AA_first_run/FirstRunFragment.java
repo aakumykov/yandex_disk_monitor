@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.AA_first_run;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -22,15 +22,15 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 
-public class PreparationFragment extends Fragment implements HasCustomTitle {
+public class FirstRunFragment extends Fragment implements HasCustomTitle {
 
-    private static final String TAG = PreparationFragment.class.getSimpleName();
+    private static final String TAG = FirstRunFragment.class.getSimpleName();
     private PreparationViewModel mPreparationViewModel;
     private NavigationViewModel mNavigationViewModel;
     private FragmentPreparationBinding mBinding;
 
-    public static PreparationFragment create() {
-        return new PreparationFragment();
+    public static FirstRunFragment create() {
+        return new FirstRunFragment();
     }
 
     @Nullable @Override

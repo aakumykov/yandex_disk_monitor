@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.AA_tabs_in_main_screen;
+package com.github.aakumykov.yandex_disk_monitor.fragments.BB_tabs_in_main_screen;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

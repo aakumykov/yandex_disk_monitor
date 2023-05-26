@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments;
+package com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -34,11 +34,11 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.List;
 
-public class ListFragment extends BasicFragment
+public class ItemsGridFragment extends BasicFragment
         implements HasCustomTitle, HasCustomActions,
         LongClickUpDownTouchListener.Callbacks<CloudItem>
 {
-    private static final String TAG = ListFragment.class.getSimpleName();
+    private static final String TAG = ItemsGridFragment.class.getSimpleName();
 
     // ViewBinding
     private FragmentList2Binding mBinding;
@@ -61,8 +61,8 @@ public class ListFragment extends BasicFragment
     private DownloadLinkLoadingController mDownloadLinkLoadingController;
 
 
-    public static ListFragment create() {
-        return new ListFragment();
+    public static ItemsGridFragment create() {
+        return new ItemsGridFragment();
     }
 
 
