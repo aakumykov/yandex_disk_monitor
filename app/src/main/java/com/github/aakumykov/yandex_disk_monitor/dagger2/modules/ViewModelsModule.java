@@ -12,7 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.view_models.ListViewModel2;
+import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
@@ -153,13 +153,13 @@ public class ViewModelsModule {
 
     @Provides
     @IntoMap
-    @ViewModelKey(ListViewModel2.class)
+    @ViewModelKey(ItemsGridViewModel.class)
     ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     Provider<SoundDownloader> soundDownloaderProvider
     ) {
-        return new ListViewModel2(cloudItemRepository,
+        return new ItemsGridViewModel(cloudItemRepository,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 soundDownloaderProvider);

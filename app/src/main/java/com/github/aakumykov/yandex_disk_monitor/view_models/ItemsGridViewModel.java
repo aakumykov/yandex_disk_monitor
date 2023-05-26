@@ -17,7 +17,7 @@ import java.util.List;
 
 import javax.inject.Provider;
 
-public class ListViewModel2 extends ViewModel {
+public class ItemsGridViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
@@ -29,10 +29,10 @@ public class ListViewModel2 extends ViewModel {
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
     private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
 
-    public ListViewModel2(CloudItemRepository cloudItemRepository,
-                          PreviewDownloadStarter previewDownloadStarter,
-                          DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                          Provider<SoundDownloader> soundDownloaderProvider
+    public ItemsGridViewModel(CloudItemRepository cloudItemRepository,
+                              PreviewDownloadStarter previewDownloadStarter,
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              Provider<SoundDownloader> soundDownloaderProvider
     ) {
         mCloudItemRepository = cloudItemRepository;
         mPreviewDownloadStarter = previewDownloadStarter;
