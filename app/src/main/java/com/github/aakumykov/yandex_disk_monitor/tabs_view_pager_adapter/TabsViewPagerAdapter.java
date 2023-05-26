@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.adapters;
+package com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
