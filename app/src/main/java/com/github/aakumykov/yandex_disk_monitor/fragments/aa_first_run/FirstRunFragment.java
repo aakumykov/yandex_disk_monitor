@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.AA_first_run;
+package com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;

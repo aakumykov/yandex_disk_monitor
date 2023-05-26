@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs.old;
+package com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.old;
 
 import android.view.View;
 

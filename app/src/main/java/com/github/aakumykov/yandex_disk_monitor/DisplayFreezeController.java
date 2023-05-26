@@ -2,17 +2,17 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.recycler_view.StoppableGridLayoutManager;
 
 public class DisplayFreezeController {
 
     @Nullable private ScrollStoppableLayoutManager mScrollStoppableLayoutManager;
-    @Nullable private FragmentList2Binding mBinding;
+    @Nullable private FragmentItemsGridBinding mBinding;
 
 
-    public void attach(FragmentList2Binding binding, StoppableGridLayoutManager stoppableGridLayoutManager) {
+    public void attach(FragmentItemsGridBinding binding, StoppableGridLayoutManager stoppableGridLayoutManager) {
         mBinding = binding;
         mScrollStoppableLayoutManager = stoppableGridLayoutManager;
     }

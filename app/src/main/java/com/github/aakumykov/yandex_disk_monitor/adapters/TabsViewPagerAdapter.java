@@ -7,7 +7,7 @@ import androidx.lifecycle.Lifecycle;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs.ItemsGridFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.ItemsGridFragment;
 
 public class TabsViewPagerAdapter extends FragmentStateAdapter {
 

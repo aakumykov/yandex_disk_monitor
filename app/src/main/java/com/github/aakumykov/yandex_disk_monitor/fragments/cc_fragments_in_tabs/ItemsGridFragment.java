@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.CC_fragments_in_tabs;
+package com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,7 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentList2Binding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
@@ -41,7 +41,7 @@ public class ItemsGridFragment extends BasicFragment
     private static final String TAG = ItemsGridFragment.class.getSimpleName();
 
     // ViewBinding
-    private FragmentList2Binding mBinding;
+    private FragmentItemsGridBinding mBinding;
 
     // Компоненты RecyclerView
     private GridAdapter mListAdapter;
@@ -69,7 +69,7 @@ public class ItemsGridFragment extends BasicFragment
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentList2Binding.inflate(inflater, container, false);
+        mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
 
         prepareViewModels();
         prepareRecyclerView();
