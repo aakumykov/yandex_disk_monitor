@@ -20,7 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBin
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
-import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.GridAdapter;
+import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.ItemsGridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
@@ -44,7 +44,7 @@ public class ItemsGridFragment extends BasicFragment
     private FragmentItemsGridBinding mBinding;
 
     // Компоненты RecyclerView
-    private GridAdapter mListAdapter;
+    private ItemsGridAdapter mItemsGridAdapter;
     private StoppableGridLayoutManager mStoppableGridLayoutManager;
 
     // ViewModel
@@ -99,7 +99,7 @@ public class ItemsGridFragment extends BasicFragment
         mBinding = null;
 
         mStoppableGridLayoutManager = null;
-        mListAdapter = null;
+        mItemsGridAdapter = null;
     }
 
     @Override
@@ -147,8 +147,8 @@ public class ItemsGridFragment extends BasicFragment
 
     private void prepareRecyclerView() {
 
-        mListAdapter = new GridAdapter(requireContext(), this);
-        mBinding.recyclerView.setAdapter(mListAdapter);
+        mItemsGridAdapter = new ItemsGridAdapter(requireContext(), this);
+        mBinding.recyclerView.setAdapter(mItemsGridAdapter);
 
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
         mBinding.recyclerView.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.HORIZONTAL));
@@ -176,7 +176,7 @@ public class ItemsGridFragment extends BasicFragment
 
 
     private void onListChanged(List<CloudItem> cloudItemList) {
-        mListAdapter.setList(cloudItemList);
+        mItemsGridAdapter.setList(cloudItemList);
     }
 
 
