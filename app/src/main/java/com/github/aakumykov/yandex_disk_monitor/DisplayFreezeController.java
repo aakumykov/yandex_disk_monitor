@@ -2,23 +2,22 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
-import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.SwipeRefreshView;
 
 public class DisplayFreezeController {
 
     @Nullable private ScrollStoppableLayoutManager mScrollStoppableLayoutManager;
-    @Nullable private FragmentItemsGridBinding mBinding;
+    @Nullable private SwipeRefreshView mSwipeRefreshView;
 
 
-    public void attach(FragmentItemsGridBinding binding, StoppableGridLayoutManager stoppableGridLayoutManager) {
-        mBinding = binding;
-        mScrollStoppableLayoutManager = stoppableGridLayoutManager;
+    public void attach(SwipeRefreshView swipeRefreshView, ScrollStoppableLayoutManager scrollStoppableLayoutManager) {
+        mSwipeRefreshView = swipeRefreshView;
+        mScrollStoppableLayoutManager = scrollStoppableLayoutManager;
     }
 
     public void detach() {
-        mBinding = null;
+        mSwipeRefreshView = null;
         mScrollStoppableLayoutManager = null;
     }
 
@@ -46,15 +45,15 @@ public class DisplayFreezeController {
 
 
     private void disableSwipeRefresh() {
-        if (null != mBinding) {
-            mBinding.swipeRefreshLayout.setEnabled(false);
-            mBinding.swipeRefreshLayout.setRefreshing(false);
+        if (null != mSwipeRefreshView) {
+            mSwipeRefreshView.disableSwipeRefresh();
+            mSwipeRefreshView.setRefreshing(false);
         }
     }
 
     private void enableSwipeRefresh() {
-        if (null != mBinding)
-            mBinding.swipeRefreshLayout.setEnabled(true);
+        if (null != mSwipeRefreshView)
+            mSwipeRefreshView.enableSwipeRefresh();
     }
 
 }

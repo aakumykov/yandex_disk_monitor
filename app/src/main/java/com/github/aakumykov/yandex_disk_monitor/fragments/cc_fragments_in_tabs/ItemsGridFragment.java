@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBin
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.SwipeRefreshView;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.ItemsGridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -35,6 +36,7 @@ import java.util.List;
 
 public class ItemsGridFragment extends BasicFragment
         implements HasCustomTitle, HasCustomActions,
+        SwipeRefreshView,
         LongClickUpDownTouchListener.Callbacks<CloudItem>
 {
     private static final String TAG = ItemsGridFragment.class.getSimpleName();
@@ -81,7 +83,7 @@ public class ItemsGridFragment extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
-        mDisplayFreezeController.attach(mBinding, mStoppableGridLayoutManager);
+        mDisplayFreezeController.attach(this, mStoppableGridLayoutManager);
         mEventBus.register(this);
     }
 
@@ -197,5 +199,21 @@ public class ItemsGridFragment extends BasicFragment
     @Override
     public void onTouchLongClicked(CloudItem cloudItem) {
         mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
+    }
+
+    // SwipeRefreshView
+    @Override
+    public void enableSwipeRefresh() {
+        mBinding.swipeRefreshLayout.setEnabled(true);
+    }
+
+    @Override
+    public void disableSwipeRefresh() {
+        mBinding.swipeRefreshLayout.setEnabled(false);
+    }
+
+    @Override
+    public void setRefreshing(boolean isActive) {
+        mBinding.swipeRefreshLayout.setRefreshing(isActive);
     }
 }
