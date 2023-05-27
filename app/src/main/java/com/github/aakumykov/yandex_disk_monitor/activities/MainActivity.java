@@ -12,6 +12,7 @@ import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
@@ -84,6 +85,8 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
     private ItemEventsDispatcher mItemEventsDispatcher;
     private YandexAuthHelper mYandexAuthHelper;
 
+    private boolean mPermissionDialogIsShown = false;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -132,6 +135,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        mPermissionDialogIsShown = true;
         MainActivityPermissionsDispatcher.onRequestPermissionsResult(this, requestCode, grantResults);
     }
 
@@ -430,6 +434,13 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
 
     @NeedsPermission(Manifest.permission.RECORD_AUDIO)
     void startRecordingAudio(CloudItem cloudItem) {
+
+        if (mPermissionDialogIsShown) {
+            mPermissionDialogIsShown = false;
+            showAudioRecordingRepeatHint();
+            return;
+        }
+
         try {
             mCommentRecorder2.startRecording(cloudItem);
         }
@@ -437,6 +448,14 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
             showToast(ExceptionUtils.getErrorMessage(e));
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
         }
+    }
+
+    private void showAudioRecordingRepeatHint() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.AUDIO_RECORDING_repeat_recording_for_the_first_time_hint)
+                .setMessage("")
+                .create()
+                .show();
     }
 
 }

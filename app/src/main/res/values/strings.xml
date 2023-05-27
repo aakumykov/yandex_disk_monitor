@@ -127,6 +127,7 @@
     <string name="description_video_preview">Предпросмотр видео</string>
     <string name="description_photo_preview">Предпросмотр фото</string>
     <string name="ERROR_there_is_no_image_file">Отсутствует файл изображения</string>
+    <string name="AUDIO_RECORDING_repeat_recording_for_the_first_time_hint">Пожалуйста, повторите запись комментария ещё раз</string>
 
 
 </resources>
