@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.DisplayFreezeController;
-import com.github.aakumykov.yandex_disk_monitor.DownloadLinkLoadingController;
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
@@ -58,7 +57,7 @@ public class ItemsGridFragment extends BasicFragment
 
     // Контроллеры фоновой загрузки частей "элементов списка"
 //    private PreviewLoadingController mPreviewLoadingController;
-    private DownloadLinkLoadingController mDownloadLinkLoadingController;
+//    private DownloadLinkLoadingController mDownloadLinkLoadingController;
 
 
     public static ItemsGridFragment create() {
@@ -73,8 +72,8 @@ public class ItemsGridFragment extends BasicFragment
 
         prepareViewModels();
         prepareRecyclerView();
-        prepareViewControllers();
-        prepareBackgroundLoadingControllers();
+        prepareDisplayFreezeController();
+//        prepareBackgroundLoadingControllers();
 
         return mBinding.getRoot();
     }
@@ -97,7 +96,6 @@ public class ItemsGridFragment extends BasicFragment
     public void onDestroyView() {
         super.onDestroyView();
         mBinding = null;
-
         mStoppableGridLayoutManager = null;
         mItemsGridAdapter = null;
     }
@@ -157,7 +155,7 @@ public class ItemsGridFragment extends BasicFragment
         mBinding.recyclerView.setLayoutManager(mStoppableGridLayoutManager);
     }
 
-    private void prepareViewControllers() {
+    private void prepareDisplayFreezeController() {
         mDisplayFreezeController = new DisplayFreezeController();
     }
 
