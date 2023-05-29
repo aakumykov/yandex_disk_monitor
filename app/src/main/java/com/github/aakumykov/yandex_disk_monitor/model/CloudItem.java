@@ -190,7 +190,34 @@ public class CloudItem {
 
     @Override @NonNull
     public String toString() {
-        return CloudItem.class.getSimpleName() + " { " + name + ", is:" + getImageState()+", ls:"+getDownloadLinkState()+"}";
+        return "CloudItem{" +
+                "itemType=" + itemType +
+                ", name='" + name + '\'' +
+                ", id='" + id + '\'' +
+                ", resourceKey='" + resourceKey + '\'' +
+                ", resourcePath='" + resourcePath + '\'' +
+                ", previewURL='" + previewURL + '\'' +
+                ", cTime=" + cTime +
+                ", mTime=" + mTime +
+                ", fetchTime=" + fetchTime +
+                ", isDir=" + isDir +
+                ", fileName='" + fileName + '\'' +
+                ", mPreviewState=" + mPreviewState +
+                ", mPreviewFilePath='" + mPreviewFilePath + '\'' +
+                ", mPreviewError='" + mPreviewError + '\'' +
+                ", mPreviewErrorCount=" + mPreviewErrorCount +
+                ", mDownloadLinkState=" + mDownloadLinkState +
+                ", mDownloadLink='" + mDownloadLink + '\'' +
+                ", mDownloadLinkError='" + mDownloadLinkError + '\'' +
+                ", mDownloadLinkErrorCount=" + mDownloadLinkErrorCount +
+                ", mImageState=" + mImageState +
+                ", mImageFilePath='" + mImageFilePath + '\'' +
+                ", mImageError='" + mImageError + '\'' +
+                ", mImageErrorCount=" + mImageErrorCount +
+                ", mSoundFileState=" + mSoundFileState +
+                ", mSoundFileError='" + mSoundFileError + '\'' +
+                ", mSoundFileErrorCount=" + mSoundFileErrorCount +
+                '}';
     }
 
     public boolean hasPreview() {
