@@ -21,7 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloading
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 
 // TODO: --> ItemViewViewModel
-public class ImageViewViewModel extends ViewModel {
+public class ItemViewViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -39,10 +39,10 @@ public class ImageViewViewModel extends ViewModel {
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
 
-    public ImageViewViewModel(CloudItemRepository cloudItemRepository,
-                              ImageDownloadingStarter imageDownloadingStarter,
-                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                              SoundCheckerStarter soundCheckerStarter
+    public ItemViewViewModel(CloudItemRepository cloudItemRepository,
+                             ImageDownloadingStarter imageDownloadingStarter,
+                             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                             SoundCheckerStarter soundCheckerStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;

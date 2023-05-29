@@ -36,7 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_typ
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -45,7 +45,7 @@ public class ItemViewingFragment extends BasicFragment
 {
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
-    private ImageViewViewModel mViewModel;
+    private ItemViewViewModel mItemViewViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
     private DualPageExoPlayer mDualPageExoPlayer;
 
@@ -99,7 +99,7 @@ public class ItemViewingFragment extends BasicFragment
     public void onViewHolderCommand(ViewHolderCommand command) {
         switch (command) {
             case RELOAD:
-                mViewModel.reloadItem();
+                mItemViewViewModel.reloadItem();
                 break;
             default:
                 EnumUtils.throwUnknownValue(command);
@@ -109,9 +109,9 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void prepareViewModel() {
-        mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
+        mItemViewViewModel = DaggerViewModelsHelper.get(this, ItemViewViewModel.class);
 
-        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+        mItemViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
     }
 
     private void prepareCommentPlayerGUI() {
@@ -168,8 +168,8 @@ public class ItemViewingFragment extends BasicFragment
         // Запускаю CommentPlayerService
         requireContext().startService(CommentPlayerService.intent(requireContext()));
 
-        mViewModel.setScrollOffsetItemId(itemId);
-        mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
+        mItemViewViewModel.setScrollOffsetItemId(itemId);
+        mItemViewViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
 
 
@@ -236,7 +236,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
-        mViewModel.changeActiveItem(newPage.cloudItem);
+        mItemViewViewModel.changeActiveItem(newPage.cloudItem);
 //        mPageContentProcessorHelper.preparePage(newPage);
         newPage.itemViewHolder.prepare(newPage.cloudItem);
     }
@@ -264,7 +264,7 @@ public class ItemViewingFragment extends BasicFragment
 
     private void onPlayerPlayPauseClicked() {
         if (null != mCommentPlayer)
-            mCommentPlayer.playOrPause(mViewModel.getCurrentItem());
+            mCommentPlayer.playOrPause(mItemViewViewModel.getCurrentItem());
     }
 
     private void onPlayerStopClicked() {
