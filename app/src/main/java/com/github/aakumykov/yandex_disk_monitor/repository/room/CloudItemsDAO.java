@@ -41,10 +41,10 @@ public abstract class CloudItemsDAO {
 
 
     // ----- Все элементы -----
-    @Query("SELECT * FROM cloud_items ORDER BY c_time ASC")
+    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 ORDER BY c_time ASC")
     public abstract LiveData<List<CloudItem>> getAllItemsByTimeDirect();
 
-    @Query("SELECT * FROM cloud_items ORDER BY c_time DESC")
+    @Query("SELECT * FROM cloud_items WHERE is_dir = 0 ORDER BY c_time DESC")
     public abstract LiveData<List<CloudItem>> getAllItemsByTimeReverse();
 
 
