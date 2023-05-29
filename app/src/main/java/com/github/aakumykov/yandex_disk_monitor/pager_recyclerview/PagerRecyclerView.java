@@ -78,6 +78,9 @@ public class PagerRecyclerView extends RecyclerView implements
     @Override
     public void onChildViewAttachedToWindow(@NonNull View view) {
 
+        if (view.isInEditMode())
+            return;
+
         if (null == mCurrentPage) {
             mCurrentPage = new Page(getViewHolderFromView(view), getCloudItemFromView(view));
             reportFirstPageAttached();
