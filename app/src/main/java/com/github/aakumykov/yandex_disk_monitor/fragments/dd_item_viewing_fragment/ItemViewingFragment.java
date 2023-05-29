@@ -78,6 +78,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
+        requireContext().startService(CommentPlayerService.intent(requireContext()));
         requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
     }
 
@@ -85,6 +86,7 @@ public class ItemViewingFragment extends BasicFragment
     public void onStop() {
         super.onStop();
         releaseCommentPlayer();
+        requireContext().stopService(CommentPlayerService.intent(requireContext()));
         requireContext().unbindService(this);
     }
 
@@ -165,9 +167,6 @@ public class ItemViewingFragment extends BasicFragment
             return;
         }
 
-        // Запускаю CommentPlayerService
-        requireContext().startService(CommentPlayerService.intent(requireContext()));
-
         mItemViewViewModel.setScrollOffsetItemId(itemId);
         mItemViewViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
@@ -228,6 +227,11 @@ public class ItemViewingFragment extends BasicFragment
     public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
         processOldPage(oldPage);
         processNewPage(newPage);
+    }
+
+    @Override
+    public void onPageDetached(@NonNull PagerRecyclerView.Page page) {
+        onPlayerStopClicked();
     }
 
     private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
