@@ -109,8 +109,8 @@ public class ViewModelsModule {
     ) {
         return new ImageViewViewModel(cloudItemRepository,
                 imageDownloadingStarter,
-                downloadLinkLoadingStarter
-                );
+                downloadLinkLoadingStarter,
+                soundCheckerStarter);
     }
 
     // RecorderViewModel

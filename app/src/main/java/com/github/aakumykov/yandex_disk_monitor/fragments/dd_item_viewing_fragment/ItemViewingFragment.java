@@ -1,6 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment;
 
+import android.content.ComponentName;
+import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +18,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -35,13 +41,16 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScroll
 import com.google.android.exoplayer2.ExoPlayer;
 
 public class ItemViewingFragment extends BasicFragment
-        implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback
+        implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
 {
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private ImageViewViewModel mViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
     private DualPageExoPlayer mDualPageExoPlayer;
+
+    @Nullable CommentPlayer mCommentPlayer;
+    private CommentPlayerGUI mCommentPlayerGUI;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -56,12 +65,27 @@ public class ItemViewingFragment extends BasicFragment
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
-        prepareViewModel();
+        prepareCommentPlayerGUI();
         prepareDualPageExoPlayer();
         prepareRecyclerView();
+
+        prepareViewModel();
         startWork();
 
         return mBinding.getRoot();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        releaseCommentPlayer();
+        requireContext().unbindService(this);
     }
 
     @Override
@@ -86,6 +110,14 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareViewModel() {
         mViewModel = DaggerViewModelsHelper.get(this, ImageViewViewModel.class);
+
+        mViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+    }
+
+    private void prepareCommentPlayerGUI() {
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
     }
 
     private void prepareDualPageExoPlayer() {
@@ -133,9 +165,13 @@ public class ItemViewingFragment extends BasicFragment
             return;
         }
 
+        // Запускаю CommentPlayerService
+        requireContext().startService(CommentPlayerService.intent(requireContext()));
+
         mViewModel.setScrollOffsetItemId(itemId);
         mViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
     }
+
 
     private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
         if (preScrolledList.isScrollRequired()) {
@@ -211,5 +247,28 @@ public class ItemViewingFragment extends BasicFragment
     }
 
 
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder binder) {
+        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+    }
 
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        releaseCommentPlayer();
+    }
+
+    private void releaseCommentPlayer() {
+        mCommentPlayer = null;
+    }
+
+
+    private void onPlayerPlayPauseClicked() {
+        if (null != mCommentPlayer)
+            mCommentPlayer.playOrPause(mViewModel.getCurrentItem());
+    }
+
+    private void onPlayerStopClicked() {
+        if (null != mCommentPlayer)
+            mCommentPlayer.stop();
+    }
 }

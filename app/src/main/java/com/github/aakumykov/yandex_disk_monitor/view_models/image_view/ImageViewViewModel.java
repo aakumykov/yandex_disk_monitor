@@ -12,10 +12,13 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 
 // TODO: --> ItemViewViewModel
 public class ImageViewViewModel extends ViewModel {
@@ -23,24 +26,29 @@ public class ImageViewViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final SoundCheckerStarter mSoundCheckerStarter;
+
+    private boolean mIsFirstRun = true;
 
     @Nullable private CloudItem mActiveItem;
     @Nullable private LiveData<CloudItem> mItemLiveData;
     private final Observer<CloudItem> mItemObserver;
-
-    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
     @Nullable private String mScrollOffsetItemId;
 
-    private boolean mIsFirstRun = true;
+    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
 
     public ImageViewViewModel(CloudItemRepository cloudItemRepository,
                               ImageDownloadingStarter imageDownloadingStarter,
-                              DownloadLinkLoadingStarter downloadLinkLoadingStarter
+                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                              SoundCheckerStarter soundCheckerStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mSoundCheckerStarter = soundCheckerStarter;
+
         mItemObserver = this::onItemChanged;
     }
 
@@ -105,12 +113,10 @@ public class ImageViewViewModel extends ViewModel {
             downloadImageFor(cloudItem);
         else if (!cloudItem.hasDownloadLink())
             getDownloadLinkFor(cloudItem);
-    }
 
-    private void getDownloadLinkFor(CloudItem cloudItem) {
-        if (OpState.isIdle(cloudItem.getDownloadLinkState())) {
-            mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
-        }
+        // Звук обрабатываю, только если загружена картинка.
+        if (OpState.SUCCESS.equals(cloudItem.getImageState()))
+            processSoundFileState(cloudItem);
     }
 
     private void downloadImageFor(CloudItem cloudItem) {
@@ -119,4 +125,28 @@ public class ImageViewViewModel extends ViewModel {
         }
     }
 
+    private void getDownloadLinkFor(CloudItem cloudItem) {
+        if (OpState.isIdle(cloudItem.getDownloadLinkState())) {
+            mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+        }
+    }
+
+    public LiveData<SoundFileState> getSoundFileState() {
+        return mSoundFileStateMutableLiveData;
+    }
+
+    private void processSoundFileState(CloudItem cloudItem) {
+
+        final SoundFileState soundFileState = cloudItem.getSoundFileState();
+
+        if (SoundFileState.UNKNOWN.equals(soundFileState))
+            mSoundCheckerStarter.checkSoundExists(new SoundFileInfo(cloudItem));
+        else
+            mSoundFileStateMutableLiveData.setValue(soundFileState);
+    }
+
+    @Nullable
+    public CloudItem getCurrentItem() {
+        return mActiveItem;
+    }
 }
