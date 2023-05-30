@@ -23,6 +23,8 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.io.File;
 
+import cat.ereza.customactivityoncrash.config.CaocConfig;
+
 public class App extends Application {
 
     private static final String SHARED_PREFS_NAME = "app_preferences";
@@ -43,6 +45,7 @@ public class App extends Application {
         prepareDagger();
         prepareRoom(this);
         prepareCacheDirs();
+        prepareCustomCrashActivity();
         saveLaunchTime();
     }
 
@@ -88,6 +91,16 @@ public class App extends Application {
     private void prepareCacheDirs() {
         createCacheDirIfNotExists(DirsConfig.PREVIEW_DIR_NAME);
         createCacheDirIfNotExists(DirsConfig.IMAGES_DIR_NAME);
+    }
+
+    private void prepareCustomCrashActivity() {
+        CaocConfig.Builder.create()
+                .enabled(true)
+                .backgroundMode(CaocConfig.BACKGROUND_MODE_SHOW_CUSTOM)
+                .logErrorOnRestart(true)
+                .trackActivities(true)
+                .minTimeBetweenCrashesMs(2000)
+                .apply();
     }
 
     private void saveLaunchTime() {
