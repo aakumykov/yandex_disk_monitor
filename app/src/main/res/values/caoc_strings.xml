@@ -3,7 +3,7 @@
     <string name="customactivityoncrash_error_activity_error_occurred_explanation">В приложении возникла ошибка\n(простите за неудобство)</string>
     <string name="customactivityoncrash_error_activity_restart_app">Перезапустить</string>
     <string name="customactivityoncrash_error_activity_close_app">Закрыть</string>
-    <string name="customactivityoncrash_error_activity_error_details">Детали ошибки</string>
+    <string name="customactivityoncrash_error_activity_error_details">Подробности</string>
     <string name="customactivityoncrash_error_activity_error_details_title">Подробности ошибки</string>
     <string name="customactivityoncrash_error_activity_error_details_close">Закрыть</string>
     <string name="customactivityoncrash_error_activity_error_details_copy">Копировать</string>
