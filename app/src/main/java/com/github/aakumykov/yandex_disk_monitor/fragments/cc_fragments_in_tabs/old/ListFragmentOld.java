@@ -27,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.GridAdapterOld;
@@ -84,8 +83,6 @@ public abstract class ListFragmentOld extends BasicFragment implements
         mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
         mItemInteractionViewModel = daggerViewModelProvider.get(ItemInteractionViewModel.class);
         mPageInteractionViewModel = daggerViewModelProvider.get(PageInteractionViewModel.class);
-
-        mListViewModel.setNavigator((Navigator) requireActivity());
 
         prepareCommentRecorder();
 

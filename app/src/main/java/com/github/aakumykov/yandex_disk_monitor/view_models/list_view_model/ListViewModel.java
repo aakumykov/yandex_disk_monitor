@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -85,8 +84,6 @@ public class ListViewModel extends ViewModel {
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundUploadingStarter mSoundUploadingStarter;
 
-    private Navigator mNavigator; // Устанавливать через сеттер после каждого поворота экрана!
-
     @NonNull
     private ListingParams mCurrentListingParams = new ListingParams(
             SortingMode.TIME_REVERSE,
@@ -136,10 +133,6 @@ public class ListViewModel extends ViewModel {
         mCompositeDisposable.dispose();
     }
 
-
-    public void setNavigator(@NonNull Navigator navigator) {
-        mNavigator = navigator;
-    }
 
     // Издатели всякого разного
     private LiveData<SortingMode> getSortingModeLiveData() {

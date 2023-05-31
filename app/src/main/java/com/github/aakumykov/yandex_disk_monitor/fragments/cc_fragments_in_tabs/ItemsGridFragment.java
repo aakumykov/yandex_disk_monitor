@@ -18,7 +18,6 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.SwipeRefreshView;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.ItemsGridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
@@ -127,7 +126,7 @@ public class ItemsGridFragment extends BasicFragment
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
-                        () -> ((Navigator) requireActivity()).goToPreferences()
+                        () -> showToast(R.string.not_implemented_yet)
                 ),
                 new CustomMenuAction(
                         R.id.actionAuthorization,

@@ -27,7 +27,6 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapterOld;
@@ -251,7 +250,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
-                        () -> ((Navigator) requireActivity()).goToPreferences()
+                        () -> showToast(R.string.not_implemented_yet)
                 )
                 , new CustomMenuAction(
                         R.id.actionAuthorization,

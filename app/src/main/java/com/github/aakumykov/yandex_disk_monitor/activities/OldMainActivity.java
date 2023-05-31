@@ -32,10 +32,8 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainOldBindi
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragmentOld;
-import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -53,9 +51,7 @@ import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
 public class OldMainActivity
         extends BasicActivity
-        implements
-            Navigator,
-            SharedPreferences.OnSharedPreferenceChangeListener
+        implements SharedPreferences.OnSharedPreferenceChangeListener
 {
     public static final String TAG = OldMainActivity.class.getSimpleName();
     public static final String ACTION_SHOW_NEW_ITEMS = "ACTION_SHOW_NEW_ITEMS";
@@ -278,13 +274,13 @@ public class OldMainActivity
                     R.id.actionAuthorization,
                     R.drawable.ic_logout,
                     R.string.MENU_ITEM_logout,
-                    this::logout);
+                    () -> showToast(R.string.not_implemented_yet));
         else
             MenuHelper.updateItem(menu,
                     R.id.actionAuthorization,
                     R.drawable.ic_login,
                     R.string.MENU_ITEM_login,
-                    this::  login);
+                    () -> showToast(R.string.not_implemented_yet));
     }
 
 
@@ -298,7 +294,7 @@ public class OldMainActivity
     }
 
 
-    @Override
+    /*@Override
     public void goBack() {
         mFragmentManager.popBackStack();
     }
@@ -343,7 +339,7 @@ public class OldMainActivity
     @Override
     public void exitApp() {
         finishAndRemoveTask();
-    }
+    }*/
 
 
     /**
