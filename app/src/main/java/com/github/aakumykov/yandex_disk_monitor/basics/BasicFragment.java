@@ -47,17 +47,21 @@ public abstract class BasicFragment extends Fragment {
 
 
     protected void showErrorSnackbar(@NonNull View anchorView,
-                                       @NonNull String errorMsg, @Nullable Runnable action) {
+                                     @NonNull String errorMsg,
+                                     @NonNull String actionLabel,
+                                     @Nullable Runnable action) {
         showSnackbar(anchorView,
                 errorMsg,
+                actionLabel,
                 action,
                 R.color.error_snackbar_text);
     }
 
     private void showSnackbar(@NonNull View anchorView,
-                                @NonNull String message,
-                                @Nullable Runnable action,
-                                @ColorRes int textColor
+                              @NonNull String message,
+                              @NonNull String actionLabel,
+                              @Nullable Runnable action,
+                              @ColorRes int textColor
     ) {
         hideSnackbar();
 
@@ -65,7 +69,7 @@ public abstract class BasicFragment extends Fragment {
                 .setTextColor(getResources().getColor(textColor));
 
         if (null != action)
-                mSnackbar.setAction(R.string.one_more_time, v -> action.run());
+                mSnackbar.setAction(actionLabel, v -> action.run());
 
         mSnackbar.show();
     }
