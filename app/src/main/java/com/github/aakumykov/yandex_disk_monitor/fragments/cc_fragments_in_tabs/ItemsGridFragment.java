@@ -25,8 +25,13 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -56,6 +61,8 @@ public class ItemsGridFragment extends BasicFragment
     // EventBus
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
 
+    private GlobalActionsViewModel mGlobalActionsViewModel;
+
     // Контроллеры фоновой загрузки частей "элементов списка"
 //    private PreviewLoadingController mPreviewLoadingController;
 //    private DownloadLinkLoadingController mDownloadLinkLoadingController;
@@ -69,8 +76,7 @@ public class ItemsGridFragment extends BasicFragment
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
-
+        prepareLayout(inflater, container);
         prepareViewModels();
         prepareRecyclerView();
         prepareDisplayFreezeController();
@@ -139,9 +145,18 @@ public class ItemsGridFragment extends BasicFragment
     }
 
 
+    private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
+        mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
+        mBinding.swipeRefreshLayout.setOnRefreshListener(() -> mItemsGridViewModel.refreshList());
+    }
+
     private void prepareViewModels() {
         mItemsGridViewModel = DaggerViewModelsHelper.get(this, ItemsGridViewModel.class);
         mItemsGridViewModel.getList().observe(getViewLifecycleOwner(), this::onListChanged);
+        mItemsGridViewModel.getListState().observe(getViewLifecycleOwner(), this::onListStateChanged);
+
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
+        mGlobalActionsViewModel.getGlobalActions().observe(getViewLifecycleOwner(), this::onGlobalActionRequested);
     }
 
     private void prepareRecyclerView() {
@@ -176,6 +191,40 @@ public class ItemsGridFragment extends BasicFragment
 
     private void onListChanged(List<CloudItem> cloudItemList) {
         mItemsGridAdapter.setList(cloudItemList);
+    }
+
+    private void onListStateChanged(ListState listState) {
+        switch (listState.mode) {
+            case IDLE:
+                setRefreshing(false);
+                break;
+
+            case PROGRESS:
+                setRefreshing(true);
+                break;
+
+            case ERROR:
+                setRefreshing(false);
+
+                final ErrorListState errorListState = (ErrorListState) listState;
+                showErrorSnackbar(mBinding.getRoot(),
+                        errorListState.getMessage(),
+                        getString(R.string.SNACKBAR_action_retry),
+                        () -> mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH));
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(listState.mode);
+        }
+    }
+
+
+    private void onGlobalActionRequested(GlobalAction globalAction) {
+        if (globalAction == GlobalAction.REFRESH) {
+            mItemsGridViewModel.refreshList();
+        } else {
+            EnumUtils.throwUnknownValue(globalAction);
+        }
     }
 
 

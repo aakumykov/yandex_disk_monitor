@@ -1,25 +1,46 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models;
 
+import android.util.Log;
+
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
+import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.List;
 
 import javax.inject.Provider;
 
+import io.reactivex.Single;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.observers.DisposableSingleObserver;
+import io.reactivex.schedulers.Schedulers;
+
 public class ItemsGridViewModel extends ViewModel {
 
+    private static final String TAG = ItemsGridViewModel.class.getSimpleName();
+
+    private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
+    private ListingRepository mListingRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 //    private final SoundCheckerStarter mSoundCheckerStarter;
@@ -29,12 +50,22 @@ public class ItemsGridViewModel extends ViewModel {
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
     private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
 
-    public ItemsGridViewModel(CloudItemRepository cloudItemRepository,
+    private final MutableLiveData<ListState> mListStateMutableLiveData = new MutableLiveData<>();
+
+    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    private boolean mIsRefreshingNow = false;
+
+
+    public ItemsGridViewModel(AppPreferences appPreferences,
+                              CloudItemRepository cloudItemRepository,
+                              ListingRepository listingRepository,
                               PreviewDownloadStarter previewDownloadStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               Provider<SoundDownloader> soundDownloaderProvider
     ) {
+        mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
+        mListingRepository = listingRepository;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;
@@ -44,13 +75,64 @@ public class ItemsGridViewModel extends ViewModel {
 
 
     public LiveData<List<CloudItem>> getList() {
-        return mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE);
+        // FIXME: сделать динамическим
+        return mCloudItemRepository.getAllItems(ListSortingConfig.DEFAULT_SORTING_MODE);
     }
+
+    public LiveData<ListState> getListState() {
+        return mListStateMutableLiveData;
+    }
+
+    public void refreshList() {
+
+        if (mIsRefreshingNow)
+            return;
+
+        // FIXME:
+        final Single<List<CloudItem>> checkingSingle;
+//        if (mAppPreferences.getIsDirectSortOrder())
+            checkingSingle = mListingRepository.checkForNewInReverseSortingMode();
+//        else
+//            checkingSingle = mListingRepository.checkForNewInDirectSortingMode();
+
+
+
+        mCompositeDisposable.add(
+                checkingSingle
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+
+                        .doOnSubscribe(s -> {
+                            mIsRefreshingNow = true;
+                            mListStateMutableLiveData.setValue(new BusyListState(R.string.checking_for_new_items));
+                        })
+                        .doOnTerminate(() -> {
+                            mIsRefreshingNow = false;
+                            mListStateMutableLiveData.setValue(new IdleListState());
+                        })
+
+                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                            @Override
+                            public void onSuccess(List<CloudItem> cloudItemList) {
+//                                increaseAllItemsDisplayWindow(cloudItemList.size());
+//                                sendToast(new PluralTextMessage(R.plurals.new_elements, cloudItemList.size()));
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                mListStateMutableLiveData.setValue(new ErrorListState(e));
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        })
+        );
+    }
+
 
     @Override
     protected void onCleared() {
         super.onCleared();
         unsubscribeFromListChanges();
+        mCompositeDisposable.dispose();
     }
 
 
@@ -87,4 +169,5 @@ public class ItemsGridViewModel extends ViewModel {
             mSoundDownloaderProvider.get().checkAndDownloadSoundFor(soundFileInfo.id);
         }
     }
+
 }

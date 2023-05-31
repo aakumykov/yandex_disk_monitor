@@ -92,7 +92,10 @@
     <string name="PREF_KEY_yandex_auth_token">yandex_auth_token</string>
     <string name="PREF_KEY_share_name">share_name</string>
     <string name="FRAGMENT_VIEW_no_image_url">Нет ссылки на изображение</string>
-    <string name="one_more_time">Ещё раз</string>
+
+    <string name="SNACKBAR_action_one_more_time">Ещё раз</string>
+    <string name="SNACKBAR_action_retry" type="id">Повторить</string>
+
     <string name="error_there_is_no_item_id">Отсутствует id элемента</string>
     <string name="error_item_id_is_null">Пустой Id элемента</string>
     <string name="error_there_is_no_item">Элемент не найден</string>
@@ -128,6 +131,5 @@
     <string name="description_photo_preview">Предпросмотр фото</string>
     <string name="ERROR_there_is_no_image_file">Отсутствует файл изображения</string>
     <string name="AUDIO_RECORDING_repeat_recording_for_the_first_time_hint">Пожалуйста, повторите запись комментария ещё раз</string>
-
 
 </resources>

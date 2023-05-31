@@ -14,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorde
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
@@ -154,12 +155,17 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ItemsGridViewModel.class)
-    ViewModel provideListViewModel2(CloudItemRepository cloudItemRepository,
+    ViewModel provideListViewModel2(AppPreferences appPreferences,
+                                    CloudItemRepository cloudItemRepository,
+                                    ListingRepository listingRepository,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     Provider<SoundDownloader> soundDownloaderProvider
     ) {
-        return new ItemsGridViewModel(cloudItemRepository,
+        return new ItemsGridViewModel(
+                appPreferences,
+                cloudItemRepository,
+                listingRepository,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 soundDownloaderProvider);
@@ -178,5 +184,12 @@ public class ViewModelsModule {
     @ViewModelKey(NavigationViewModel.class)
     ViewModel provideNavigationViewModel() {
         return new NavigationViewModel();
+    }
+
+    @Provides
+    @IntoMap
+    @ViewModelKey(GlobalActionsViewModel.class)
+    ViewModel provideGlobalActionsViewModel() {
+        return new GlobalActionsViewModel();
     }
 }

@@ -20,6 +20,8 @@ import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.google.android.material.tabs.TabLayout;
@@ -35,6 +37,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private TabsViewPagerAdapter mTabsViewPagerAdapter;
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
     private NavigationViewModel mNavigationViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
 
     public static Fragment create() {
         return new TabbedFragment();
@@ -47,6 +50,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
+
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
 
         mTabsViewPagerAdapter = new TabsViewPagerAdapter(getChildFragmentManager(), getLifecycle());
         mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
@@ -110,7 +115,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_refresh,
                         R.string.checking_for_new_items,
                         true,
-                        () -> showToast(R.string.not_implemented_yet)
+                        () -> mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH)
                 ),
                 new CustomMenuAction(
                         R.id.actionPreferences,
@@ -144,6 +149,5 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mBinding.viewPager.setUserInputEnabled(true);
         TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
     }
-
 
 }
