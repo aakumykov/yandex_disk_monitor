@@ -106,6 +106,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.id.actionRefresh,
+                        R.drawable.ic_refresh,
+                        R.string.checking_for_new_items,
+                        true,
+                        () -> showToast(R.string.not_implemented_yet)
+                ),
+                new CustomMenuAction(
                         R.id.actionPreferences,
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
@@ -116,7 +123,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.id.actionAuthorization,
                         R.drawable.ic_login,
                         R.string.MENU_ITEM_login,
-                        true,
+                        false,
                         () -> {}
                 )
         };

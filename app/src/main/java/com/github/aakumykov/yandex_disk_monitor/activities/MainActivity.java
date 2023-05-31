@@ -384,13 +384,13 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
         mItemEventsDispatcher = App.getAppComponentStatic().getInputEventsDispatcher();
     }
 
-
     private void updateMenu() {
         generateMenu();
         updateIndividualMenuItems();
     }
 
     private void generateMenu() {
+
         final Menu menu = mBinding.toolbar.getMenu();
         menu.clear();
 
