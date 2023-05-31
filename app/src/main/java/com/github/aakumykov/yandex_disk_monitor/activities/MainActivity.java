@@ -38,11 +38,11 @@ import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
-import com.github.aakumykov.yandex_disk_monitor.enums.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragmentOld;
+import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -53,8 +53,9 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.view_models.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
@@ -348,11 +349,12 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
             case MAIN_SCREEN:
                 setFragment(TabbedFragment.create());
                 break;
-
             case EXIT:
                 finishAndRemoveTask();
                 break;
-
+            case APP_SETTINGS:
+                loadFragment(SettingsFragment.create());
+                break;
             default:
                 EnumUtils.throwUnknownValue(navigationDirection);
         }

@@ -16,10 +16,12 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.Navigator;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
+import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -32,6 +34,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private TabLayoutMediator mTabLayoutMediator;
     private TabsViewPagerAdapter mTabsViewPagerAdapter;
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
+    private NavigationViewModel mNavigationViewModel;
 
     public static Fragment create() {
         return new TabbedFragment();
@@ -40,7 +43,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
+
+        mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
 
         mTabsViewPagerAdapter = new TabsViewPagerAdapter(getChildFragmentManager(), getLifecycle());
         mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
@@ -104,7 +110,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_preferences,
                         R.string.MENU_ITEM_preferences,
                         false,
-                        () -> ((Navigator) requireActivity()).goToPreferences()
+                        () -> mNavigationViewModel.navigateTo(NavigationDirection.APP_SETTINGS)
                 ),
                 new CustomMenuAction(
                         R.id.actionAuthorization,
