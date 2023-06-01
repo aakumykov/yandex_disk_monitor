@@ -20,7 +20,7 @@ import java.io.File;
 
 public class ImageViewHolder extends ItemViewHolder {
 
-    private static final String TAG = ImageViewHolder.class.getSimpleName();
+    private static final String TAG = ItemViewHolder.class.getSimpleName();
     private final PhotoView mImageView;
     private final TextView mErrorView;
 
@@ -37,17 +37,12 @@ public class ImageViewHolder extends ItemViewHolder {
     @Override
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
-
-        Log.d(TAG, "fill(), "+cloudItem.name);
-
-        if (cloudItem.hasPreview())
-            displayPreview(cloudItem.getPreviewFilePath());
     }
 
     @Override
     public void prepare(@NonNull CloudItem cloudItem) {
 
-        /*final String imageFilePath = cloudItem.getImageFilePath();
+        final String imageFilePath = cloudItem.getImageFilePath();
 
         if (null == imageFilePath) {
             showError("ImageFilePath is null");
@@ -70,7 +65,7 @@ public class ImageViewHolder extends ItemViewHolder {
                         showError(ExceptionUtils.getErrorMessage(e));
                         Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                     }
-                });*/
+                });
     }
 
     @Override
@@ -98,28 +93,5 @@ public class ImageViewHolder extends ItemViewHolder {
         mImageView.setImageResource(R.drawable.ic_image_placeholder);
         showView(mImageView);
         hideView(mErrorView);
-    }
-
-
-    private void displayPreview(String imageFilePath) {
-
-        showView(mImageView);
-
-        final Uri fileUri = Uri.fromFile(new File(imageFilePath));
-
-        Picasso.get().load(fileUri)
-                .placeholder(R.drawable.ic_image_placeholder)
-                .into(mImageView, new Callback() {
-                    @Override
-                    public void onSuccess() {
-
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        showError(ExceptionUtils.getErrorMessage(e));
-                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                    }
-                });
     }
 }

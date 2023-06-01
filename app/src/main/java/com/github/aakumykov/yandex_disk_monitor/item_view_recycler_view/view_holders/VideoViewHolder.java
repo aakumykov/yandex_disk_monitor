@@ -22,8 +22,8 @@ import java.io.File;
 
 public class VideoViewHolder extends ItemViewHolder {
 
-    private static final String TAG = VideoViewHolder.class.getSimpleName();
     private static final long PLAYER_CONTROLS_DISMISS_DELAY_MS = 500L;
+    private static final String TAG = VideoViewHolder.class.getSimpleName();
     private final StyledPlayerView mPlayerView;
     private final ImageView mMainIcon;
     private final ImageView mPreviewView;
@@ -45,9 +45,6 @@ public class VideoViewHolder extends ItemViewHolder {
     @Override
     public void fill(CloudItem cloudItem) {
         super.fill(cloudItem);
-
-        Log.d(TAG, "fill(), "+cloudItem);
-
         displayPreview(cloudItem);
 
         mMainIcon.setOnClickListener(new View.OnClickListener() {
