@@ -66,7 +66,7 @@ public class CloudItemRepository {
     // Список всех элементов
     public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
         switch (sortingMode) {
-            case TIME_DIRECT:
+            case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
                 return mItemsDAO.getAllItemsByTimeDirect();
             default:
                 return mItemsDAO.getAllItemsByTimeReverse();
@@ -81,7 +81,7 @@ public class CloudItemRepository {
 
     public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
         switch (sortingMode) {
-            case TIME_DIRECT:
+            case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
                 return mItemsDAO.getNewItemsByTimeDirect(fromTime);
             default:
                 return mItemsDAO.getNewItemsByTimeReverse(fromTime);

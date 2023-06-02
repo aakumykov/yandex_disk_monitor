@@ -75,7 +75,7 @@ public class ItemViewViewModel extends ViewModel {
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), list -> {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), list -> {
             mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
 
             /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,

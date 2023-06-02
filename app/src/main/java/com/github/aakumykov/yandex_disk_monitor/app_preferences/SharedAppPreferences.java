@@ -80,10 +80,10 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
     @Override
-    public boolean getIsDirectSortOrder() {
+    public boolean getIsSortFromNewToOld() {
         return mSharedPreferences.getBoolean(
-                string(R.string.PREF_KEY_is_direct_sort_order),
-                mResources.getBoolean(R.bool.default_is_direct_sort_order)
+                string(R.string.PREF_KEY_sort_from_new_to_old),
+                mResources.getBoolean(R.bool.default_sort_from_new_to_old)
         );
     }
 

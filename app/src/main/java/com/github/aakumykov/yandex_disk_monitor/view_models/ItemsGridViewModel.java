@@ -3,7 +3,6 @@ package com.github.aakumykov.yandex_disk_monitor.view_models;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -14,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
+import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
@@ -50,7 +50,7 @@ public class ItemsGridViewModel extends ViewModel {
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
     private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
 
-    private final MutableLiveData<ListState> mListStateMutableLiveData = new MutableLiveData<>();
+    private final SingleLiveEvent<ListState> mListStateSingleLiveEvent = new SingleLiveEvent<>();
 
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private boolean mIsRefreshingNow = false;
@@ -80,7 +80,7 @@ public class ItemsGridViewModel extends ViewModel {
     }
 
     public LiveData<ListState> getListState() {
-        return mListStateMutableLiveData;
+        return mListStateSingleLiveEvent;
     }
 
     public void refreshList() {
@@ -90,10 +90,10 @@ public class ItemsGridViewModel extends ViewModel {
 
         // FIXME:
         final Single<List<CloudItem>> checkingSingle;
-//        if (mAppPreferences.getIsDirectSortOrder())
-            checkingSingle = mListingRepository.checkForNewInReverseSortingMode();
-//        else
-//            checkingSingle = mListingRepository.checkForNewInDirectSortingMode();
+        if (mAppPreferences.getIsSortFromNewToOld())
+            checkingSingle = mListingRepository.checkForNewItemsWithSortingFromNewToOld();
+        else
+            checkingSingle = mListingRepository.checkForNewItemsWithSortingFromOldToNew();
 
 
 
@@ -104,11 +104,11 @@ public class ItemsGridViewModel extends ViewModel {
 
                         .doOnSubscribe(s -> {
                             mIsRefreshingNow = true;
-                            mListStateMutableLiveData.setValue(new BusyListState(R.string.checking_for_new_items));
+                            mListStateSingleLiveEvent.setValue(new BusyListState(R.string.checking_for_new_items));
                         })
                         .doOnTerminate(() -> {
                             mIsRefreshingNow = false;
-                            mListStateMutableLiveData.setValue(new IdleListState());
+                            mListStateSingleLiveEvent.setValue(new IdleListState());
                         })
 
                         .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
@@ -120,7 +120,7 @@ public class ItemsGridViewModel extends ViewModel {
 
                             @Override
                             public void onError(Throwable e) {
-                                mListStateMutableLiveData.setValue(new ErrorListState(e));
+                                mListStateSingleLiveEvent.setValue(new ErrorListState(e));
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })

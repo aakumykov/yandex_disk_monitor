@@ -71,7 +71,7 @@ public class ListViewModel extends ViewModel {
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
 
-    private SortingMode mSortingMode = SortingMode.TIME_REVERSE; // TODO: нужно ли здесь?
+    private SortingMode mSortingMode = SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW; // TODO: нужно ли здесь?
 
     private final MutableLiveData<SortingMode> mSortingModeMutableLiveData = new MutableLiveData<>();
 
@@ -86,8 +86,8 @@ public class ListViewModel extends ViewModel {
 
     @NonNull
     private ListingParams mCurrentListingParams = new ListingParams(
-            SortingMode.TIME_REVERSE,
-            LimitsConfig.LISTING_LIMIT
+            SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW,
+            LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE
     );
 
     private final MutableLiveData<ListingParams> mListingParamsMutableLiveData =
@@ -150,7 +150,7 @@ public class ListViewModel extends ViewModel {
                         final SortingMode sortingMode = listingParams.sortingMode;
                         final int displayWindow = listingParams.displayWindow;
 
-                        return (SortingMode.TIME_REVERSE.equals(sortingMode)) ?
+                        return (SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(sortingMode)) ?
                                         mListingRepository.getAllItemsFromNewToOld(displayWindow) :
                                         mListingRepository.getAllItemsFromOldToNew(displayWindow);
                     }
@@ -244,8 +244,8 @@ public class ListViewModel extends ViewModel {
     private void loadNewItems() {
 
         final Single<List<CloudItem>> checkingSingle = (isReverseSortingMode()) ?
-                mListingRepository.checkForNewInReverseSortingMode() :
-                mListingRepository.checkForNewInDirectSortingMode();
+                mListingRepository.checkForNewItemsWithSortingFromNewToOld() :
+                mListingRepository.checkForNewItemsWithSortingFromOldToNew();
 
         mCompositeDisposable.add(
                 checkingSingle
@@ -397,8 +397,8 @@ public class ListViewModel extends ViewModel {
         }
 
         Single<List<CloudItem>> loadItemsSingle = isReverseSortingMode() ?
-                mListingRepository.loadMoreInReverseSorting(lastItemInList, LimitsConfig.LISTING_LIMIT) :
-                mListingRepository.loadMoreInDirectSorting(lastItemInList, LimitsConfig.LISTING_LIMIT);
+                mListingRepository.loadMoreInReverseSorting(lastItemInList, LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE) :
+                mListingRepository.loadMoreInDirectSorting(lastItemInList, LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
 
         mCompositeDisposable.add(
                 loadItemsSingle
@@ -419,7 +419,7 @@ public class ListViewModel extends ViewModel {
 
 
     private boolean isReverseSortingMode() {
-        return SortingMode.TIME_REVERSE.equals(mSortingMode);
+        return SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(mSortingMode);
     }
 
     public void increaseAllItemsDisplayWindow(int amount) {

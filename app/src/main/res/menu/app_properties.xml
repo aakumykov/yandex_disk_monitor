@@ -5,6 +5,6 @@
         android:id="@+id/actionAppProperties"
         android:contentDescription=""
         android:icon="@drawable/ic_app_properties"
-        android:title="Свойства приложения" />
+        android:title="Системные свойства приложения" />
 
 </menu>

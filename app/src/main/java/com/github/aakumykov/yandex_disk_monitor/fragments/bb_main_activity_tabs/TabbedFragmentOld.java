@@ -213,14 +213,14 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
                                         R.drawable.ic_sort_by_time_reverse,
                                         R.string.MENU_ITEM_sort_by_time_reverse,
                                         false,
-                                        () -> changeSortingMode(SortingMode.TIME_REVERSE)
+                                        () -> changeSortingMode(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW)
                                 ),
                                 new CustomMenuAction(
                                         R.id.actionSortDirect,
                                         R.drawable.ic_sort_by_time_direct,
                                         R.string.MENU_ITEM_sort_by_time_direct,
                                         false,
-                                        () -> changeSortingMode(SortingMode.TIME_DIRECT)
+                                        () -> changeSortingMode(SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD)
                                 )
                         }
                 ),
@@ -343,21 +343,21 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
     private void storeSortingMode(SortingMode sortingMode) {
 
-        final boolean isDirect = SortingMode.TIME_DIRECT.equals(sortingMode);
+        final boolean isDirect = SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(sortingMode);
 
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                .putBoolean(getString(R.string.PREF_KEY_is_direct_sort_order), isDirect)
+                .putBoolean(getString(R.string.PREF_KEY_sort_from_new_to_old), isDirect)
                 .apply();
     }
 
     private void restoreSortingMode() {
 
-        final boolean defaultIsDirect = SortingMode.TIME_DIRECT.equals(ListSortingConfig.DEFAULT_SORTING_MODE);
+        final boolean defaultIsDirect = SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(ListSortingConfig.DEFAULT_SORTING_MODE);
 
         final boolean isDirect = PreferenceManager.getDefaultSharedPreferences(requireContext())
-                .getBoolean(getString(R.string.PREF_KEY_is_direct_sort_order), defaultIsDirect);
+                .getBoolean(getString(R.string.PREF_KEY_sort_from_new_to_old), defaultIsDirect);
 
-        final SortingMode sortingMode = (isDirect) ? SortingMode.TIME_DIRECT : SortingMode.TIME_REVERSE;
+        final SortingMode sortingMode = (isDirect) ? SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD : SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW;
 
         mListViewModel.setSortingMode(sortingMode);
     }

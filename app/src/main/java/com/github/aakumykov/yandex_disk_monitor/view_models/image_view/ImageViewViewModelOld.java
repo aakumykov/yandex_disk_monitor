@@ -292,7 +292,7 @@ public class ImageViewViewModelOld extends ViewModel {
 
 
     public LiveData<List<CloudItem>> getItemList() {
-        return mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE);
+        return mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW);
     }
 
     public LiveData<CloudItem> getItem(String itemId) {
@@ -336,7 +336,7 @@ public class ImageViewViewModelOld extends ViewModel {
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.TIME_REVERSE), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
             @Override
             public LiveData<PreScrolledList> apply(List<CloudItem> list) {
 

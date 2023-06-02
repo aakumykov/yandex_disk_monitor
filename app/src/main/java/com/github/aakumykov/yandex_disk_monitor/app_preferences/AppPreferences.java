@@ -16,7 +16,7 @@ public interface AppPreferences {
     boolean getPreparationIsDone();
     void setPreparationIsDone(boolean value);
 
-    boolean getIsDirectSortOrder();
+    boolean getIsSortFromNewToOld();
 
     String getYandexAuthToken();
     void setYandexAuthToken(String authToken);

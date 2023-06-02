@@ -56,14 +56,15 @@ public class UpdatesFetcher {
     public Single<List<CloudItem>> fetchAllPhotos() {
 
         final String resourceKey = mAppPreferences.getResourceKey();
-        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
 
         if (TextUtils.isEmpty(resourceKey))
             return resourceKeyIsNullError();
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(resourceKey);
 
-        return mYandexDiskCloudAdapter.getList(requestParams, 0, LimitsConfig.LISTING_LIMIT, isDirectSortOrder)
+        return mYandexDiskCloudAdapter.getList(requestParams, 0,
+                        LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE,
+                        mAppPreferences.getIsSortFromNewToOld())
                 .flatMap(new Function<List<CloudItem>, SingleSource<List<CloudItem>>>() {
                     @Override
                     public SingleSource<List<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
@@ -75,7 +76,7 @@ public class UpdatesFetcher {
     private Single<List<CloudItem>> fetchNewPhoto() {
 
         final String resourceKey = mAppPreferences.getResourceKey();
-        final boolean isDirectSortOrder = mAppPreferences.getIsDirectSortOrder();
+        final boolean isDirectSortOrder = mAppPreferences.getIsSortFromNewToOld();
 
         if (TextUtils.isEmpty(resourceKey))
             return resourceKeyIsNullError();
@@ -97,7 +98,7 @@ public class UpdatesFetcher {
 
                         return mYandexDiskCloudAdapter.getList(requestParams,
                                 offset,
-                                LimitsConfig.LISTING_LIMIT,
+                                LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE,
                                 isDirectSortOrder);
                     }
                 });
@@ -121,32 +122,33 @@ public class UpdatesFetcher {
         return getItemsRecursively(offset, listFetchResult)
                 .flatMap(new Function<ListFetchResult<CloudItem>, SingleSource<List<CloudItem>>>() {
                     @Override
-                    public SingleSource<List<CloudItem>> apply(ListFetchResult<CloudItem> cloudItemListFetchResult) throws Exception {
-                        List<CloudItem> cloudItemList = cloudItemListFetchResult.getPayload();
+                    public SingleSource<List<CloudItem>> apply(ListFetchResult<CloudItem> fetchResult) throws Exception {
+                        List<CloudItem> cloudItemList = fetchResult.getPayload();
                         mCloudItemRepository.addList(cloudItemList);
                         return Single.just(cloudItemList);
                     }
                 });
     }
 
-    private Single<ListFetchResult<CloudItem>> getItemsRecursively(final int offset, final ListFetchResult<CloudItem> intermediateResult) {
+    private Single<ListFetchResult<CloudItem>> getItemsRecursively(final int offset,
+                                                                   final ListFetchResult<CloudItem> intermediateFetchResult) {
 
         return getNewerItemsFromYandex(offset)
                 .flatMap(new Function<List<CloudItem>, SingleSource<? extends ListFetchResult<CloudItem>>>() {
                     @Override
                     public SingleSource<? extends ListFetchResult<CloudItem>> apply(List<CloudItem> cloudItemList) throws Exception {
 
-                        intermediateResult.appendPayload(cloudItemList);
+                        intermediateFetchResult.appendPayload(cloudItemList);
 
                         final int fetchedCount = cloudItemList.size();
 
                         if (0 == fetchedCount)
-                            return Single.just(intermediateResult);
+                            return Single.just(intermediateFetchResult);
                         else
-                            return getItemsRecursively(offset+fetchedCount, intermediateResult)
+                            return getItemsRecursively(offset+fetchedCount, intermediateFetchResult)
                                     .onErrorReturn(throwable -> {
-                                        intermediateResult.setError(throwable);
-                                        return intermediateResult;
+                                        intermediateFetchResult.setError(throwable);
+                                        return intermediateFetchResult;
                                     });
                     }
                 });
@@ -163,6 +165,6 @@ public class UpdatesFetcher {
 
         // Получение всегда идёт в прямом режиме (isDirectSortingOrder = true)
         return mYandexDiskCloudAdapter.getList(requestParams, offset,
-                        LimitsConfig.LISTING_LIMIT, true);
+                        LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE, true);
     }
 }

@@ -74,8 +74,8 @@
     <string name="PREF_KEY_preparation_is_done" translatable="false">preparation_is_done</string>
     <string name="ERROR_there_is_no_resource_key">Отсутствует ключ наблюдаемого ресурса</string>
     <string name="preparing_app_to_work">Подготовка к работе…</string>
-    <string name="PREF_KEY_is_direct_sort_order">is_direct_sort_order</string>
-    <string name="PREF_TITLE_is_direct_sort_order">Старые фото в начале</string>
+    <string name="PREF_KEY_sort_from_new_to_old">sort_from_new_to_old</string>
+    <string name="PREF_TITLE_sort_from_new_to_old">Сортировать от новых к старым</string>
 
     <string name="PREPARATION_FRAGMENT_continue">Продолжить</string>
     <string name="PREPARATION_FRAGMENT_preparation_success">Подготовка к работе завершена</string>

@@ -147,7 +147,7 @@ public class ItemsGridFragment extends BasicFragment
 
     private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
         mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
-        mBinding.swipeRefreshLayout.setOnRefreshListener(() -> mItemsGridViewModel.refreshList());
+        mBinding.swipeRefreshLayout.setOnRefreshListener(() -> onSwipeRefreshRequested());
     }
 
     private void prepareViewModels() {
@@ -228,6 +228,11 @@ public class ItemsGridFragment extends BasicFragment
     }
 
 
+    private void onSwipeRefreshRequested() {
+        mItemsGridViewModel.refreshList();
+    }
+
+
     // LongClickUpDownTouchListener.Callbacks
     @Override
     public void onTouchedDown(CloudItem cloudItem) {
@@ -248,6 +253,7 @@ public class ItemsGridFragment extends BasicFragment
     public void onTouchLongClicked(CloudItem cloudItem) {
         mEventBus.post(new ItemInputEvent.LongClick(cloudItem));
     }
+
 
     // SwipeRefreshView
     @Override

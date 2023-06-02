@@ -50,9 +50,9 @@
             app:useSimpleSummaryProvider="true" />
 
         <SwitchPreference
-            android:key="R.string.PREF_KEY_is_direct_sort_order"
-            android:defaultValue="@bool/default_is_direct_sort_order"
-            android:title="@string/PREF_TITLE_is_direct_sort_order" />
+            android:key="@string/PREF_KEY_sort_from_new_to_old"
+            android:defaultValue="@bool/default_sort_from_new_to_old"
+            android:title="@string/PREF_TITLE_sort_from_new_to_old" />
 
     </PreferenceCategory>
 

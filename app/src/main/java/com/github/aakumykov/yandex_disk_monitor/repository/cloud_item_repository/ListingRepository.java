@@ -53,13 +53,13 @@ public class ListingRepository {
 
 
 
-    public Single<List<CloudItem>> checkForNewInReverseSortingMode() {
+    public Single<List<CloudItem>> checkForNewItemsWithSortingFromNewToOld() {
         final int offset = mAllItemsDAO.getItemsCount();
         return mUpdatesFetcher.fetchAllItemsAfterOffset(offset);
     }
 
     // FIXME: не реализовано
-    public Single<List<CloudItem>> checkForNewInDirectSortingMode() {
+    public Single<List<CloudItem>> checkForNewItemsWithSortingFromOldToNew() {
         return Single.error(new RuntimeException("не реализовано"));
     }
 }

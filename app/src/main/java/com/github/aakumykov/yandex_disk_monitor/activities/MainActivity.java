@@ -133,6 +133,12 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        final String sortingKey = getString(R.string.PREF_KEY_sort_from_new_to_old);
+        final boolean hasSortValue = sharedPreferences.contains(sortingKey);
+        boolean currentValue = sharedPreferences.getBoolean(
+                sortingKey,
+                false);
+
         updateMenu();
     }
 
