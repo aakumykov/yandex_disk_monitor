@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">OkHttpFileUploader</string>
+    <string name="BUTTON_yandex_auth_no">Аутентификация в Яндекс (-)</string>
+    <string name="BUTTON_yandex_auth_yes">Аутентификация в Яндекс (+)</string>
+</resources>

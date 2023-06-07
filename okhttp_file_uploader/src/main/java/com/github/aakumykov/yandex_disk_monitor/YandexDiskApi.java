@@ -1,0 +1,18 @@
+package com.github.aakumykov.yandex_disk_monitor;
+
+import com.yandex.disk.rest.json.Link;
+
+import retrofit2.Call;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.Headers;
+import retrofit2.http.Query;
+
+public interface YandexDiskApi {
+
+    @GET("/v1/disk/resources/upload")
+    @Headers({"Content-Type: application/json"})
+    Call<Link> getLinkForFileUpload(@Header("Authorization") String authToken,
+                                    @Query("path") String remotePath,
+                                    @Query("overwrite") boolean overwriteIfExists);
+}
