@@ -85,6 +85,7 @@ public class PreparationViewModel extends ViewModel {
     }
 
 
+    // FIXME: shareName не уникально
     private void loadAllItemsFromResource(@NonNull final String key) {
 
         final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(key, null);
