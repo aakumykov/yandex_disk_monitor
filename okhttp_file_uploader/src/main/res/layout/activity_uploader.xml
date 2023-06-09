@@ -21,11 +21,18 @@
         android:text="Выбрать картинку" />
 
     <Button
-        android:id="@+id/getUploadLinkButton"
+        android:id="@+id/startUploadingButton"
         android:backgroundTint="#00ACC1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Получить ссылку на отправку" />
+        android:text="Отправить файл на сервер" />
+
+    <Button
+        android:id="@+id/cancelUploadingButton"
+        android:backgroundTint="#FF8A65"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Прервать отправку" />
 
     <ImageButton
         android:id="@+id/clearButton"
@@ -52,6 +59,7 @@
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
     <ListView
+        android:background="#EDE7F6"
         android:id="@+id/messageView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

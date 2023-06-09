@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -18,17 +19,23 @@ import com.github.aakumykov.yandex_auth_helper.YandexAuthHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.yandex.disk.rest.json.Link;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
-import io.reactivex.Single;
-import io.reactivex.SingleEmitter;
-import io.reactivex.SingleObserver;
-import io.reactivex.SingleOnSubscribe;
+import io.reactivex.Completable;
+import io.reactivex.CompletableEmitter;
+import io.reactivex.CompletableObserver;
+import io.reactivex.CompletableOnSubscribe;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
-import io.reactivex.functions.Action;
 import io.reactivex.schedulers.Schedulers;
+import okhttp3.Call;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 import retrofit2.Response;
@@ -43,9 +50,12 @@ public class UploaderActivity extends BasicActivity implements YandexAuthHelper.
     private static final int CODE_OPEN_FILE = 10;
     private static final int CODE_YANDEX_AUTH = 20;
     private static final String YANDEX_AUTH_TOKEN = "YANDEX_AUTH_TOKEN";
+    private static final MediaType MEDIA_TYPE_OCTET_STREAM = MediaType.get("application/octet-stream");
     @Nullable private YandexAuthHelper mYandexAuthHelper;
     @Nullable private String mYandexAuthToken;
     @Nullable String mFileUploadLink;
+    @Nullable Uri mPickedFileUri;
+    @Nullable private Call mFileUploadingCall;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,7 +63,14 @@ public class UploaderActivity extends BasicActivity implements YandexAuthHelper.
 
         mBinding.authButton.setOnClickListener(v -> startAuthInYandex());
         mBinding.pickFileButton.setOnClickListener(v -> selectFile());
-        mBinding.getUploadLinkButton.setOnClickListener(v -> getFileUploadingLink());
+        mBinding.startUploadingButton.setOnClickListener(v -> uploadFile());
+        mBinding.cancelUploadingButton.setOnClickListener(v -> {
+            if (null != mFileUploadingCall) {
+                mFileUploadingCall.cancel();
+                mFileUploadingCall = null;
+                showInfo("Отправка отменена");
+            }
+        });
         mBinding.clearButton.setOnClickListener(v -> {
             clearImage();
             clearScreenLog();
@@ -67,55 +84,91 @@ public class UploaderActivity extends BasicActivity implements YandexAuthHelper.
             processInputIntent(intent);
     }
 
+    private void uploadFile() {
+        Completable.create(new CompletableOnSubscribe() {
+            @Override
+            public void subscribe(CompletableEmitter emitter) throws Exception {
+                final String uploadLink = getFileUploadingLink();
+                uploadPickedFile(uploadLink);
+            }
+        })
+        .subscribeOn(Schedulers.io())
+        .observeOn(AndroidSchedulers.mainThread())
+        .subscribe(new CompletableObserver() {
+            @Override
+            public void onSubscribe(Disposable d) {
+                showProgressBar();
+            }
+
+            @Override
+            public void onComplete() {
+                hideProgressBar();
+                showInfo("Успешно завершено");
+            }
+
+            @Override
+            public void onError(Throwable e) {
+                hideProgressBar();
+                showError(e);
+                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+            }
+        });
+    }
+
     private void updateAuthButton() {
         mBinding.authButton.setText(getString((null != mYandexAuthToken) ?
                 R.string.BUTTON_yandex_auth_yes : R.string.BUTTON_yandex_auth_no));
     }
 
-    private void getFileUploadingLink() {
-        Single.create(new SingleOnSubscribe<Link>() {
-                    @Override
-                    public void subscribe(SingleEmitter<Link> emitter) throws Exception {
+    private String getFileUploadingLink() throws IOException, IllegalStateException {
 
-                        Response<Link> response = getWebApi()
-                                .getLinkForFileUpload(mYandexAuthToken,"uploads", true)
-                                .execute();
+        Response<Link> response = getWebApi()
+                .getLinkForFileUpload(mYandexAuthToken, "uploads", true)
+                .execute();
 
-                        if (response.isSuccessful())
-                            emitter.onSuccess(response.body());
-                        else
-                            emitter.onError(new Exception(response.code()+": "+response.message()));
-                    }
-                })
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
+        if (!response.isSuccessful())
+            throw new IllegalStateException(response.code() + ": " + response.message());
 
-                .doOnTerminate(new Action() {
-                    @Override
-                    public void run() throws Exception {
-                        hideProgressBar();
-                    }
-                })
-                .subscribe(new SingleObserver<Link>() {
-                    @Override
-                    public void onSubscribe(Disposable d) {
-                        showProgressBar();
-                    }
+        final Link link = response.body();
+        if (null == link)
+            throw new IllegalStateException("Полученный объект Link == null");
 
-                    @Override
-                    public void onSuccess(Link link) {
-                        mFileUploadLink = link.getHref();
-                        showInfo("Ссылка для отправки: "+link);
-                    }
+        final String href = link.getHref();
+        if (TextUtils.isEmpty(href.trim()))
+            throw new IllegalStateException("Получена пустая ссылка.");
 
-                    @Override
-                    public void onError(Throwable e) {
-                        showError(e);
-                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                    }
-                });
+        return href;
     }
 
+    private void uploadPickedFile(@NonNull String serverUrl) throws IOException {
+
+        if (null == mPickedFileUri) {
+            showError("Не выбран файл");
+            return;
+        }
+
+        final File file = new File(mPickedFileUri.getPath());
+
+        OkHttpClient client = new OkHttpClient();
+
+        RequestBody body = RequestBody.create(MEDIA_TYPE_OCTET_STREAM, file);
+
+        Request request = new Request.Builder()
+                .url(serverUrl)
+                .put(body)
+                .build();
+
+        mFileUploadingCall = client.newCall(request);
+
+        okhttp3.Response response = mFileUploadingCall.execute();
+
+        final ResponseBody responseBody = response.body();
+        if (null == responseBody)
+            throw new IllegalStateException("Тело ответа == null");
+
+        final String respBodyString = responseBody.string();
+        Log.d(TAG, "uploadPickedFile(), respBodyString: "+respBodyString);
+    }
 
 
     private void startAuthInYandex() {
@@ -203,17 +256,17 @@ public class UploaderActivity extends BasicActivity implements YandexAuthHelper.
             return;
         }
 
-        final Uri fileUri = IntentUriExtractor.getUri(data, TAG);
-        if (null == fileUri) {
+        mPickedFileUri = IntentUriExtractor.getUri(data, TAG);
+        if (null == mPickedFileUri) {
             showError("Uri файла из Intent-а == null");
             return;
         }
 
-//        uploadFileTo(fileUri);
-        showInfo(fileUri.toString());
+        displayPickedImage(mPickedFileUri);
+        showInfo("Файл выбран: "+mPickedFileUri.toString());
     }
 
-    private void uploadFileTo(Uri fileUri, @NonNull String remoreUrl) {
+    private void displayPickedImage(Uri fileUri) {
 
         /*try (ParcelFileDescriptor parcelFileDescriptor = getContentResolver().openFileDescriptor(fileUri, "r")) {
             FileInputStream fileInputStream = new FileInputStream(parcelFileDescriptor.getFileDescriptor());
@@ -282,8 +335,8 @@ public class UploaderActivity extends BasicActivity implements YandexAuthHelper.
 
     private void restoreAuthToken() {
         mYandexAuthToken = restoreString(YANDEX_AUTH_TOKEN);
-        showInfo(mYandexAuthToken);
-        Log.d(TAG, "Токен авторизации Яндекс восстановлен: "+mYandexAuthToken);
+        showInfo("Токен авторизации в Яндекс: "+mYandexAuthToken);
+        Log.d(TAG, "Токен авторизации в Яндекс восстановлен: "+mYandexAuthToken);
     }
 
     private void storeString(@NonNull String key, String value) {
