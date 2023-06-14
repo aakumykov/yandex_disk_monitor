@@ -34,7 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.GridViewModel;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -49,7 +49,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
     private static final String TAG = TabbedFragmentOld.class.getSimpleName();
 
     private FragmentTabbedBinding mViewBinding;
-    private ListViewModel mListViewModel;
+    private GridViewModel mGridViewModel;
     private RecorderViewModel mRecorderViewModel;
     private ItemInteractionViewModel mItemInteractionViewModel;
     private PageInteractionViewModel mPageInteractionViewModel;
@@ -67,7 +67,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
         final ViewModelProvider daggerViewModelProvider = new ViewModelProvider(requireActivity(), daggerViewModelsFactory());
 
-        mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
+        mGridViewModel = daggerViewModelProvider.get(GridViewModel.class);
         mRecorderViewModel = daggerViewModelProvider.get(RecorderViewModel.class);
         mItemInteractionViewModel = daggerViewModelProvider.get(ItemInteractionViewModel.class);
         mPageInteractionViewModel = daggerViewModelProvider.get(PageInteractionViewModel.class);
@@ -113,7 +113,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
             @Override
             public void onTabUnselected(TabLayout.Tab tab) {
                 if (isNewItemsTab(tab))
-                    mListViewModel.setNewItemsTabLastVisitTime(currentTime());
+                    mGridViewModel.setNewItemsTabLastVisitTime(currentTime());
             }
 
             @Override
@@ -236,14 +236,14 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> mListViewModel.refreshList()
+                        () -> mGridViewModel.refreshList()
                 )
                 , new CustomMenuAction(
                         R.id.actionDelete,
                         R.drawable.ic_delete,
                         R.string.MENU_ITEM_clear_db,
                         true,
-                        () -> mListViewModel.clearDB()
+                        () -> mGridViewModel.clearDB()
                 )
                 , new CustomMenuAction(
                         R.id.actionPreferences,
@@ -263,7 +263,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
     }
 
     private void onProbeMenuItemClicked() {
-//        mListViewModel.probe()
+//        mGridViewModel.probe()
         showToast("Нет проб");
     }
 
@@ -281,7 +281,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
 
     private void changeSortingMode(SortingMode sortingMode) {
-        mListViewModel.setSortingMode(sortingMode);
+        mGridViewModel.setSortingMode(sortingMode);
         storeSortingMode(sortingMode);
     }
 
@@ -325,11 +325,11 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
 
     private void subscribeToNewItems() {
-        mListViewModel.getNewItemsLiveDataForTab().observe(getViewLifecycleOwner(), this::onNewTabItems);
+        mGridViewModel.getNewItemsLiveDataForTab().observe(getViewLifecycleOwner(), this::onNewTabItems);
     }
 
     private void unsubscribeFromNewItems() {
-        mListViewModel.getNewItemsLiveDataForTab().removeObserver(this::onNewTabItems);
+        mGridViewModel.getNewItemsLiveDataForTab().removeObserver(this::onNewTabItems);
     }
 
     private void onNewTabItems(List<CloudItem> cloudItemList) {
@@ -359,7 +359,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
         final SortingMode sortingMode = (isDirect) ? SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD : SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW;
 
-        mListViewModel.setSortingMode(sortingMode);
+        mGridViewModel.setSortingMode(sortingMode);
     }
 
     private boolean isNewItemsTab(TabLayout.Tab tab) {

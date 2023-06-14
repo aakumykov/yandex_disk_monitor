@@ -20,7 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewV
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.GridViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -52,11 +52,11 @@ public class ViewModelsModule {
     }
 
 
-    // ListViewModel
+    // GridViewModel
     @Provides
     @IntoMap
-    @ViewModelKey(ListViewModel.class)
-    ViewModel provideListViewModel(
+    @ViewModelKey(GridViewModel.class)
+    ViewModel provideGridViewModel(
             CloudItemRepository cloudItemRepository,
             ListingRepository listingRepository,
             UpdatesFetcher updatesFetcher,
@@ -69,7 +69,7 @@ public class ViewModelsModule {
             SoundDownloadingStarter soundDownloadingStarter,
             SoundUploadingStarter soundUploadingStarter
     ) {
-        return new ListViewModel(
+        return new GridViewModel(
                 cloudItemRepository,
                 listingRepository,
                 updatesFetcher,

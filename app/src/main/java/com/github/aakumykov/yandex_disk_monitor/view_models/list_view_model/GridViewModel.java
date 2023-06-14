@@ -51,9 +51,9 @@ import io.reactivex.disposables.CompositeDisposable;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class ListViewModel extends ViewModel {
+public class GridViewModel extends ViewModel {
 
-    private static final String TAG = ListViewModel.class.getSimpleName();
+    private static final String TAG = GridViewModel.class.getSimpleName();
 
     private final CloudItemRepository mCloudItemRepository;
     private final ListingRepository mListingRepository;
@@ -94,7 +94,7 @@ public class ListViewModel extends ViewModel {
             new MutableLiveData<>();
 
 
-    public ListViewModel(CloudItemRepository cloudItemRepository,
+    public GridViewModel(CloudItemRepository cloudItemRepository,
                          ListingRepository listingRepository,
                          UpdatesFetcher updatesFetcher,
                          TimeRepository timeRepository,

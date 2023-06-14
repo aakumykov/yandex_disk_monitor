@@ -14,13 +14,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.GridViewModel;
 
 import java.util.List;
 
 public class NewItemsFragment extends ListFragmentOld {
 
-    private ListViewModel mViewModel;
+    private GridViewModel mViewModel;
 
     public static Fragment create() {
         return new NewItemsFragment();
@@ -38,7 +38,7 @@ public class NewItemsFragment extends ListFragmentOld {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(ListViewModel.class);
+        mViewModel = new ViewModelProvider(requireActivity(), daggerViewModelsFactory()).get(GridViewModel.class);
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 

@@ -42,7 +42,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.ScreenUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemClicksViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.GridViewModel;
 
 import java.io.File;
 import java.util.List;
@@ -56,7 +56,7 @@ public abstract class ListFragmentOld extends BasicFragment implements
 
     private static final String TAG = ListFragmentOld.class.getSimpleName();
     private FragmentListBinding mViewBinding;
-    private ListViewModel mListViewModel;
+    private GridViewModel mGridViewModel;
     private RecorderViewModel mRecorderViewModel;
     private GridAdapterOld mGridAdapter;
     private ItemClicksViewModel mItemClicksViewModel;
@@ -80,7 +80,7 @@ public abstract class ListFragmentOld extends BasicFragment implements
 
         final ViewModelProvider daggerViewModelProvider = new ViewModelProvider(requireActivity(), daggerViewModelsFactory());
 
-        mListViewModel = daggerViewModelProvider.get(ListViewModel.class);
+        mGridViewModel = daggerViewModelProvider.get(GridViewModel.class);
         mItemInteractionViewModel = daggerViewModelProvider.get(ItemInteractionViewModel.class);
         mPageInteractionViewModel = daggerViewModelProvider.get(PageInteractionViewModel.class);
 
@@ -124,8 +124,8 @@ public abstract class ListFragmentOld extends BasicFragment implements
         mViewBinding.recyclerView.addItemDecoration(hItemDecoration);
         mViewBinding.recyclerView.addItemDecoration(vItemDecoration);
 
-        mListViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
-        mListViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onListStateChanged);
+        mGridViewModel.getToastLiveData().observe(getViewLifecycleOwner(), this::onNewToast);
+        mGridViewModel.getListStateLiveData().observe(getViewLifecycleOwner(), this::onListStateChanged);
 
         mViewBinding.swipeRefreshLayout.setOnRefreshListener(this::onRefreshRequested);
 
@@ -200,8 +200,8 @@ public abstract class ListFragmentOld extends BasicFragment implements
     // Методы, использующиеся в классах-потомках
     protected abstract LiveData<List<CloudItem>> getListLiveData();
 
-    protected ListViewModel viewModel() {
-        return mListViewModel;
+    protected GridViewModel viewModel() {
+        return mGridViewModel;
     }
 
 
@@ -294,7 +294,7 @@ public abstract class ListFragmentOld extends BasicFragment implements
 
     // Другие методы
     private void onRefreshRequested() {
-        mListViewModel.refreshList();
+        mGridViewModel.refreshList();
     }
 
     protected abstract void onLoadMoreClicked(View view);
