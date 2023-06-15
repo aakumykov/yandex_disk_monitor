@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -35,7 +36,7 @@ public class PreparationViewModel extends ViewModel {
 
     private static final String TAG = PreparationViewModel.class.getSimpleName();
     private final AppPreferences mAppPreferences;
-    private final CloudClient<Resource,Resource,CloudItem> mYandexDiskClient;
+    private final CloudClient<Resource,Resource,CloudItem, SortingMode> mYandexDiskClient;
     private final CloudItemRepository mCloudItemRepository;
 
     private int mCurrentOffset = 0;
