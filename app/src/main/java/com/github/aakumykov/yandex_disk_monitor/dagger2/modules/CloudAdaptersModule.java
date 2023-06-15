@@ -12,4 +12,9 @@ public class CloudAdaptersModule {
     YandexDiskCloudAdapter provideYandexDiskCloudAdapter() {
         return new YandexDiskCloudAdapter();
     }
+
+    /*@Provides
+    YandexDiskClient provideYandexDiskClient() {
+        return new YandexDiskClient();
+    }*/
 }

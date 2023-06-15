@@ -8,18 +8,19 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_client.CloudClient;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskRequestParams;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskClient;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_disk_utils.share_info_fetcher.YandexDiskShareInfoFetcher;
+import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,7 +35,7 @@ public class PreparationViewModel extends ViewModel {
 
     private static final String TAG = PreparationViewModel.class.getSimpleName();
     private final AppPreferences mAppPreferences;
-    private final YandexDiskCloudAdapter mYandexDiskCloudAdapter;
+    private final CloudClient<Resource,Resource,CloudItem> mYandexDiskClient;
     private final CloudItemRepository mCloudItemRepository;
 
     private int mCurrentOffset = 0;
@@ -46,11 +47,11 @@ public class PreparationViewModel extends ViewModel {
     private final MutableLiveData<TextMessage> mErrorMessageLiveData = new MutableLiveData<>();
 
     public PreparationViewModel(AppPreferences appPreferences,
-                                YandexDiskCloudAdapter yandexDiskCloudAdapter,
+                                YandexDiskClient yandexDiskClient,
                                 CloudItemRepository cloudItemRepository
     ) {
         mAppPreferences = appPreferences;
-        mYandexDiskCloudAdapter = yandexDiskCloudAdapter;
+        mYandexDiskClient = yandexDiskClient;
         mCloudItemRepository = cloudItemRepository;
 
         mOperationStateLiveData.setValue(OpState.IDLE);
@@ -82,21 +83,19 @@ public class PreparationViewModel extends ViewModel {
             setErrorState(R.string.ERROR_there_is_no_resource_key);
             return; }
 
-        loadAllItemsFromResource(resourceKey);
+        loadItemsFromResource(resourceKey);
     }
 
 
-    // FIXME: shareName не уникально
-    private void loadAllItemsFromResource(@NonNull final String key) {
+    // FIXME: shareName сейчас не уникально
+    private void loadItemsFromResource(@NonNull final String key) {
 
-        final YandexDiskRequestParams requestParams = new YandexDiskRequestParams(key, null);
-
-        final Disposable disposable = mYandexDiskCloudAdapter.getList(
-                        requestParams,
-                        mCurrentOffset,
-                        LimitsConfig.PREPARATION_LOADING_PORTION_SIZE,
-                        true
-                )
+        final Disposable disposable = mYandexDiskClient.getItemsListAsync(
+                key,
+                null,
+                CloudClient.SortingMode.C_TIME_FROM_NEW_TO_OLD,
+                mCurrentOffset,
+                LimitsConfig.PREPARATION_LOADING_PORTION_SIZE)
 
                 .doOnTerminate(() -> {
                     String shareName = new YandexDiskShareInfoFetcher().getShareName(key);
@@ -106,9 +105,7 @@ public class PreparationViewModel extends ViewModel {
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
 
-                .doOnSubscribe(s -> {
-                    setProgressState(R.string.preparing_app_to_work);
-                })
+                .doOnSubscribe(s -> setProgressState(R.string.preparing_app_to_work))
 
                 .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                     @Override
@@ -137,29 +134,13 @@ public class PreparationViewModel extends ViewModel {
 
         if (filteredList.size() < LimitsConfig.PREPARATION_LOADING_PORTION_SIZE) {
             mCurrentOffset += originalList.size();
-            loadAllItemsFromResource(publicResourceKey);
+            loadItemsFromResource(publicResourceKey);
         }
         else {
             mAppPreferences.setPreparationIsDone(true);
             setSuccessState();
         }
     }
-
-    private void saveAndLoadMore(List<CloudItem> cloudItemList, String resourceKey) {
-
-        mCloudItemRepository.addList(cloudItemList);
-
-        final int listSize = cloudItemList.size();
-        if (listSize > 0) {
-            mCurrentOffset += listSize;
-            loadAllItemsFromResource(resourceKey);
-        }
-        else {
-            mAppPreferences.setPreparationIsDone(true);
-            setSuccessState();
-        }
-    }
-
 
     private void setSuccessState() {
         mOperationStateLiveData.setValue(OpState.SUCCESS);
