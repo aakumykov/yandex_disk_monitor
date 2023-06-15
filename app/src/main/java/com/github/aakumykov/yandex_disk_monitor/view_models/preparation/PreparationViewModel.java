@@ -8,12 +8,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.github.aakumykov.yandex_disk_client.CloudClient;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SimpleTextMessage;
@@ -21,7 +20,6 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskClient;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_disk_utils.share_info_fetcher.YandexDiskShareInfoFetcher;
-import com.yandex.disk.rest.json.Resource;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,7 +34,7 @@ public class PreparationViewModel extends ViewModel {
 
     private static final String TAG = PreparationViewModel.class.getSimpleName();
     private final AppPreferences mAppPreferences;
-    private final CloudClient<Resource,Resource,CloudItem, SortingMode> mYandexDiskClient;
+    private final YandexDiskClient mYandexDiskClient;
     private final CloudItemRepository mCloudItemRepository;
 
     private int mCurrentOffset = 0;
@@ -84,17 +82,17 @@ public class PreparationViewModel extends ViewModel {
             setErrorState(R.string.ERROR_there_is_no_resource_key);
             return; }
 
-        loadItemsFromResource(resourceKey);
+        loadItemsFromCloud(resourceKey);
     }
 
 
     // FIXME: shareName сейчас не уникально
-    private void loadItemsFromResource(@NonNull final String key) {
+    private void loadItemsFromCloud(@NonNull final String key) {
 
         final Disposable disposable = mYandexDiskClient.getListAsync(
                 key,
                 null,
-                CloudClient.SortingMode.C_TIME_FROM_NEW_TO_OLD,
+                mYandexDiskClient.convertSortingMode(ListSortingConfig.DEFAULT_SORTING_MODE),
                 mCurrentOffset,
                 LimitsConfig.PREPARATION_LOADING_PORTION_SIZE)
 
@@ -135,7 +133,7 @@ public class PreparationViewModel extends ViewModel {
 
         if (filteredList.size() < LimitsConfig.PREPARATION_LOADING_PORTION_SIZE) {
             mCurrentOffset += originalList.size();
-            loadItemsFromResource(publicResourceKey);
+            loadItemsFromCloud(publicResourceKey);
         }
         else {
             mAppPreferences.setPreparationIsDone(true);

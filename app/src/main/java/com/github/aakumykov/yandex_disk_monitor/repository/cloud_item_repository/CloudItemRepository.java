@@ -11,8 +11,8 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.config.ConcurrencyConfig;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
+import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
@@ -64,12 +64,12 @@ public class CloudItemRepository {
 
 
     // Список всех элементов
-    public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
+    public LiveData<List<CloudItem>> getAllItems(ClientSortingMode sortingMode) {
         switch (sortingMode) {
             case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
-                return mItemsDAO.getAllItemsByTimeDirect();
-            default:
                 return mItemsDAO.getAllItemsByTimeReverse();
+            default:
+                return mItemsDAO.getAllItemsByTimeDirect();
         }
     }
 
@@ -79,7 +79,7 @@ public class CloudItemRepository {
         return mItemsDAO.getNewItemsSimple(tabTime);
     }
 
-    public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
+    public LiveData<List<CloudItem>> getNewItems(ClientSortingMode sortingMode, long fromTime) {
         switch (sortingMode) {
             case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
                 return mItemsDAO.getNewItemsByTimeDirect(fromTime);

@@ -5,10 +5,13 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_client.YandexDiskCloudClient;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
@@ -22,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskClient;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.List;
@@ -31,6 +35,9 @@ import javax.inject.Provider;
 import io.reactivex.Single;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.functions.Action;
+import io.reactivex.functions.Consumer;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
@@ -40,6 +47,7 @@ public class ItemsGridViewModel extends ViewModel {
 
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
+    private final YandexDiskCloudClient<CloudItem, ClientSortingMode> mYandexDiskClient;
     private ListingRepository mListingRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
@@ -54,10 +62,12 @@ public class ItemsGridViewModel extends ViewModel {
 
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private boolean mIsRefreshingNow = false;
+    private boolean mIsLoadingNow = false;
 
 
     public ItemsGridViewModel(AppPreferences appPreferences,
                               CloudItemRepository cloudItemRepository,
+                              YandexDiskClient yandexDiskClient,
                               ListingRepository listingRepository,
                               PreviewDownloadStarter previewDownloadStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
@@ -65,6 +75,7 @@ public class ItemsGridViewModel extends ViewModel {
     ) {
         mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
+        mYandexDiskClient = yandexDiskClient;
         mListingRepository = listingRepository;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
@@ -170,4 +181,56 @@ public class ItemsGridViewModel extends ViewModel {
         }
     }
 
+    public void loadMoreItems() {
+
+        if (mIsLoadingNow)
+            return;
+
+        final String resourceKey = mAppPreferences.getResourceKey();
+
+        if (null == resourceKey) {
+            Log.e(TAG, "loadMoreItems: resourceKey is null");
+            return; }
+
+        final int currentListSize = mCloudItemRepository.getExistingItemsCount();
+        final ClientSortingMode sortingMode = ListSortingConfig.DEFAULT_SORTING_MODE; // FIXME: сделать динамическим
+
+
+        final Single<List<CloudItem>> loadingSingle = mYandexDiskClient.getListAsync(resourceKey,
+                null,
+                mYandexDiskClient.convertSortingMode(sortingMode),
+                currentListSize,
+                LimitsConfig.LOAD_MORE_PORTION_SIZE
+        )
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnSubscribe(new Consumer<Disposable>() {
+                    @Override
+                    public void accept(Disposable disposable) throws Exception {
+                        mIsLoadingNow = true;
+                        mListStateSingleLiveEvent.setValue(new BusyListState(R.string.loading_more_items));
+                    }
+                })
+                .doOnTerminate(new Action() {
+                    @Override
+                    public void run() throws Exception {
+                        mIsLoadingNow = false;
+                        mListStateSingleLiveEvent.setValue(new IdleListState());
+                    }
+                });
+
+        mCompositeDisposable.add(loadingSingle.subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+            @Override
+            public void onSuccess(List<CloudItem> list) {
+                mListStateSingleLiveEvent.setValue(new IdleListState());
+                mCloudItemRepository.addList(list);
+            }
+
+            @Override
+            public void onError(Throwable e) {
+                mListStateSingleLiveEvent.setValue(new ErrorListState(e));
+                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+            }
+        }));
+    }
 }

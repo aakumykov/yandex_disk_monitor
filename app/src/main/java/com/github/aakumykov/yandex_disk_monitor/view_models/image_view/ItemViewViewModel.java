@@ -10,8 +10,8 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
@@ -75,7 +75,7 @@ public class ItemViewViewModel extends ViewModel {
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), list -> {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), list -> {
             mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
 
             /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,

@@ -1,13 +1,13 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 
 public class ListingParams {
 
-    public final SortingMode sortingMode;
+    public final ClientSortingMode sortingMode;
     public final int displayWindow;
 
-    public ListingParams(SortingMode sortingMode, int displayWindow) {
+    public ListingParams(ClientSortingMode sortingMode, int displayWindow) {
         this.sortingMode = sortingMode;
         this.displayWindow = displayWindow;
     }

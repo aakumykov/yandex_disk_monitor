@@ -13,8 +13,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.BusyImageState;
 import com.github.aakumykov.yandex_disk_monitor.image_state.ErrorImageState;
@@ -292,7 +292,7 @@ public class ImageViewViewModelOld extends ViewModel {
 
 
     public LiveData<List<CloudItem>> getItemList() {
-        return mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW);
+        return mCloudItemRepository.getAllItems(ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW);
     }
 
     public LiveData<CloudItem> getItem(String itemId) {
@@ -336,7 +336,7 @@ public class ImageViewViewModelOld extends ViewModel {
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
             @Override
             public LiveData<PreScrolledList> apply(List<CloudItem> list) {
 
