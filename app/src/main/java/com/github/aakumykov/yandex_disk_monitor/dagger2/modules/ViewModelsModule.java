@@ -159,6 +159,7 @@ public class ViewModelsModule {
     @ViewModelKey(ItemsGridViewModel.class)
     ViewModel provideListViewModel2(AppPreferences appPreferences,
                                     CloudItemRepository cloudItemRepository,
+                                    YandexDiskClient yandexDiskClient,
                                     ListingRepository listingRepository,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
@@ -167,6 +168,7 @@ public class ViewModelsModule {
         return new ItemsGridViewModel(
                 appPreferences,
                 cloudItemRepository,
+                yandexDiskClient,
                 listingRepository,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
