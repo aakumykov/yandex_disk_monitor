@@ -22,6 +22,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_disk_utils.share_info_fetcher.YandexDiskShareInfoFetcher;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.CompositeDisposable;
@@ -112,7 +113,8 @@ public class PreparationViewModel extends ViewModel {
                 .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                     @Override
                     public void onSuccess(List<CloudItem> cloudItemList) {
-                        saveAndLoadMore(cloudItemList, key);
+//                        saveAndLoadMore(cloudItemList, key);
+                        saveSkippingDirs(cloudItemList, key);
                     }
 
                     @Override
@@ -123,6 +125,24 @@ public class PreparationViewModel extends ViewModel {
                 });
 
         mCompositeDisposable.add(disposable);
+    }
+
+    private void saveSkippingDirs(List<CloudItem> originalList, String publicResourceKey) {
+
+        mCloudItemRepository.addList(originalList);
+
+        final List<CloudItem> filteredList = originalList.stream()
+                .filter(cloudItem -> !cloudItem.isDir)
+                .collect(Collectors.toList());
+
+        if (filteredList.size() < LimitsConfig.PREPARATION_LOADING_PORTION_SIZE) {
+            mCurrentOffset += originalList.size();
+            loadAllItemsFromResource(publicResourceKey);
+        }
+        else {
+            mAppPreferences.setPreparationIsDone(true);
+            setSuccessState();
+        }
     }
 
     private void saveAndLoadMore(List<CloudItem> cloudItemList, String resourceKey) {
