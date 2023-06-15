@@ -148,6 +148,7 @@ public class ItemsGridFragment extends BasicFragment
     private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
         mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
         mBinding.swipeRefreshLayout.setOnRefreshListener(() -> onSwipeRefreshRequested());
+        mBinding.loadMoreButton.setOnClickListener(v -> onLoadMoreClicked());
     }
 
     private void prepareViewModels() {
@@ -230,6 +231,10 @@ public class ItemsGridFragment extends BasicFragment
 
     private void onSwipeRefreshRequested() {
         mItemsGridViewModel.refreshList();
+    }
+
+    private void onLoadMoreClicked() {
+        showToast("Хочу ещё");
     }
 
 
