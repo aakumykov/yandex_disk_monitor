@@ -90,7 +90,7 @@ public class PreparationViewModel extends ViewModel {
     // FIXME: shareName сейчас не уникально
     private void loadItemsFromResource(@NonNull final String key) {
 
-        final Disposable disposable = mYandexDiskClient.getItemsListAsync(
+        final Disposable disposable = mYandexDiskClient.getListAsync(
                 key,
                 null,
                 CloudClient.SortingMode.C_TIME_FROM_NEW_TO_OLD,
