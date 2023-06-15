@@ -2,15 +2,13 @@ package com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.ItemTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.CloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.utils.MD5;
+import com.github.aakumykov.yandex_disk_monitor.utils.YandexDiskResourceConverter;
 import com.github.aakumykov.yandex_disk_monitor.web_apis.YandexDiskWebApi;
 import com.yandex.disk.rest.json.Link;
 import com.yandex.disk.rest.json.Resource;
 
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -74,31 +72,12 @@ public class YandexDiskCloudAdapter implements CloudAdapter<Resource> {
 
     @Override
     public CloudItem object2cloudItem(@NonNull Resource resource) {
-
-        final long fetchTime = new Date().getTime();
-
-        final String id = hashFromName(resource);
-
-        final String fileName = resource.getName();
-
-        return new CloudItem(
-                ItemTypeDetector.guessItemType(fileName),
-                resource.getName(),
-                id,
-                resource.isDir(),
-                resource.getPublicKey(),
-                resource.getPath().getPath(),
-                resource.getPreview(),
-                resource.getCreated().getTime(),
-                resource.getModified().getTime(),
-                fetchTime,
-                fileName
-        );
+        return YandexDiskResourceConverter.resource2cloudItem(resource);
     }
 
-    @NonNull @Override
+    @NonNull @Override @Deprecated
     public String hashFromName(@NonNull Resource resource) {
-        return MD5.hash(resource.getName());
+        throw new RuntimeException("Не используется");
     }
 
 
