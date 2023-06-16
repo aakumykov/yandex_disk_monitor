@@ -1,8 +1,8 @@
 package com.github.aakumykov.yandex_disk_monitor.config;
 
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 
 public final class ListSortingConfig {
     private ListSortingConfig() {}
-    public static final ClientSortingMode DEFAULT_SORTING_MODE = ClientSortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD;
+    public static final SortingMode DEFAULT_SORTING_MODE = SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD;
 }

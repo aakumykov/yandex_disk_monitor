@@ -23,7 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.TabMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -213,14 +213,14 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
                                         R.drawable.ic_sort_by_time_reverse,
                                         R.string.MENU_ITEM_sort_by_time_reverse,
                                         false,
-                                        () -> changeSortingMode(ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW)
+                                        () -> changeSortingMode(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW)
                                 ),
                                 new CustomMenuAction(
                                         R.id.actionSortDirect,
                                         R.drawable.ic_sort_by_time_direct,
                                         R.string.MENU_ITEM_sort_by_time_direct,
                                         false,
-                                        () -> changeSortingMode(ClientSortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD)
+                                        () -> changeSortingMode(SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD)
                                 )
                         }
                 ),
@@ -280,7 +280,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
     }
 
 
-    private void changeSortingMode(ClientSortingMode sortingMode) {
+    private void changeSortingMode(SortingMode sortingMode) {
         mListViewModel.setSortingMode(sortingMode);
         storeSortingMode(sortingMode);
     }
@@ -341,9 +341,9 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
         return new Date().getTime();
     }
 
-    private void storeSortingMode(ClientSortingMode sortingMode) {
+    private void storeSortingMode(SortingMode sortingMode) {
 
-        final boolean isDirect = ClientSortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(sortingMode);
+        final boolean isDirect = SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(sortingMode);
 
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
                 .putBoolean(getString(R.string.PREF_KEY_sort_from_new_to_old), isDirect)
@@ -352,12 +352,12 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
     private void restoreSortingMode() {
 
-        final boolean defaultIsDirect = ClientSortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(ListSortingConfig.DEFAULT_SORTING_MODE);
+        final boolean defaultIsDirect = SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD.equals(ListSortingConfig.DEFAULT_SORTING_MODE);
 
         final boolean isDirect = PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .getBoolean(getString(R.string.PREF_KEY_sort_from_new_to_old), defaultIsDirect);
 
-        final ClientSortingMode sortingMode = (isDirect) ? ClientSortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD : ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW;
+        final SortingMode sortingMode = (isDirect) ? SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD : SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW;
 
         mListViewModel.setSortingMode(sortingMode);
     }

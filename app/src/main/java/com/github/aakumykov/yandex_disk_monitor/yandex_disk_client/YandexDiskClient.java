@@ -3,22 +3,22 @@ package com.github.aakumykov.yandex_disk_monitor.yandex_disk_client;
 import com.github.aakumykov.yandex_disk_client.LibrarySortingMode;
 import com.github.aakumykov.yandex_disk_client.YandexDiskCloudClient;
 import com.github.aakumykov.yandex_disk_monitor.CloudItemCreationHelper;
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.yandex.disk.rest.json.Resource;
 
 import javax.inject.Inject;
 
-public class YandexDiskClient extends YandexDiskCloudClient<CloudItem, ClientSortingMode> {
+public class YandexDiskClient extends YandexDiskCloudClient<CloudItem, SortingMode> {
 
     @Inject
     public YandexDiskClient() {}
 
     @Override
-    public LibrarySortingMode convertSortingMode(ClientSortingMode clientSortingMode) {
+    public LibrarySortingMode externalToLibrarySortingMode(SortingMode externalSortingMode) {
 
-        switch (clientSortingMode) {
+        switch (externalSortingMode) {
 
             case BY_FILE_NAME_DIRECT:
                 return LibrarySortingMode.NAME_DIRECT;
@@ -33,7 +33,7 @@ public class YandexDiskClient extends YandexDiskCloudClient<CloudItem, ClientSor
                 return LibrarySortingMode.C_TIME_FROM_OLD_TO_NEW;
 
             default:
-                throw EnumUtils.unknownValueException(clientSortingMode);
+                throw EnumUtils.unknownValueException(externalSortingMode);
         }
     }
 

@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_models;
 
 import android.util.Log;
 
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
@@ -11,13 +12,14 @@ import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepositoryDuplicateException;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -47,7 +49,7 @@ public class ItemsGridViewModel extends ViewModel {
 
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
-    private final YandexDiskCloudClient<CloudItem, ClientSortingMode> mYandexDiskClient;
+    private final YandexDiskCloudClient<CloudItem, SortingMode> mYandexDiskClient;
     private ListingRepository mListingRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
@@ -63,6 +65,7 @@ public class ItemsGridViewModel extends ViewModel {
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
     private boolean mIsRefreshingNow = false;
     private boolean mIsLoadingNow = false;
+    private int mRefreshingStartOffset = 0;
 
 
     public ItemsGridViewModel(AppPreferences appPreferences,
@@ -95,17 +98,86 @@ public class ItemsGridViewModel extends ViewModel {
     }
 
     public void refreshList() {
+//        refreshListOld();
+        mRefreshingStartOffset = 0;
+        refreshListNew(mRefreshingStartOffset);
+    }
+
+    private void refreshListNew(final int startOffset) {
 
         if (mIsRefreshingNow)
             return;
 
-        // FIXME:
+        final String resourceKey = mAppPreferences.getResourceKey();
+        if (null == resourceKey) {
+            Log.e(TAG, "loadMoreItems: resourceKey is null");
+            return; }
+
+
+        final Single<List<CloudItem>> refreshingSingle = mYandexDiskClient
+                .getListAsync(resourceKey,
+                        null,
+                        ListSortingConfig.DEFAULT_SORTING_MODE,
+                        startOffset,
+                        LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
+
+        Disposable refreshingDisposable = refreshingSingle
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnSubscribe(disposable -> mIsRefreshingNow = true)
+                .doOnTerminate(() -> mIsRefreshingNow = false)
+                .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                    @Override
+                    public void onSuccess(List<CloudItem> list) {
+                        setIdleListState();
+                        saveAndLoadMore(list);
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+                        setErrorListState(e);
+                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    }
+                });
+
+        mCompositeDisposable.add(refreshingDisposable);
+    }
+
+    private void saveAndLoadMore(List<CloudItem> list) {
+        try {
+            for (CloudItem cloudItem : list)
+                mCloudItemRepository.addItem(cloudItem);
+
+            mRefreshingStartOffset += list.size();
+            refreshListNew(mRefreshingStartOffset);
+        }
+        catch (CloudItemRepositoryDuplicateException e) {
+            Log.d(TAG, "saveAndLoadMore: дошли до начала существующего списка, " +
+                    "получение новых элементов завершено.");
+        }
+    }
+
+    private void setIdleListState() {
+        mListStateSingleLiveEvent.setValue(new IdleListState());
+    }
+
+    private void setBusyListState(@StringRes int messageStringRes) {
+        mListStateSingleLiveEvent.setValue(new BusyListState(messageStringRes));
+    }
+
+    private void setErrorListState(Throwable t) {
+        mListStateSingleLiveEvent.setValue(new ErrorListState(t));
+    }
+
+    private void refreshListOld() {
+        if (mIsRefreshingNow)
+            return;
+
         final Single<List<CloudItem>> checkingSingle;
         if (mAppPreferences.getIsSortFromNewToOld())
             checkingSingle = mListingRepository.checkForNewItemsWithSortingFromNewToOld();
         else
             checkingSingle = mListingRepository.checkForNewItemsWithSortingFromOldToNew();
-
 
 
         mCompositeDisposable.add(
@@ -131,7 +203,7 @@ public class ItemsGridViewModel extends ViewModel {
 
                             @Override
                             public void onError(Throwable e) {
-                                mListStateSingleLiveEvent.setValue(new ErrorListState(e));
+                                setErrorListState(e);
                                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
                             }
                         })
@@ -193,12 +265,12 @@ public class ItemsGridViewModel extends ViewModel {
             return; }
 
         final int currentListSize = mCloudItemRepository.getExistingItemsCount();
-        final ClientSortingMode sortingMode = ListSortingConfig.DEFAULT_SORTING_MODE; // FIXME: сделать динамическим
+        final SortingMode sortingMode = ListSortingConfig.DEFAULT_SORTING_MODE; // FIXME: сделать динамическим
 
 
         final Single<List<CloudItem>> loadingSingle = mYandexDiskClient.getListAsync(resourceKey,
                 null,
-                mYandexDiskClient.convertSortingMode(sortingMode),
+                sortingMode,
                 currentListSize,
                 LimitsConfig.LOAD_MORE_PORTION_SIZE
         )
@@ -208,27 +280,27 @@ public class ItemsGridViewModel extends ViewModel {
                     @Override
                     public void accept(Disposable disposable) throws Exception {
                         mIsLoadingNow = true;
-                        mListStateSingleLiveEvent.setValue(new BusyListState(R.string.loading_more_items));
+                        setBusyListState(R.string.loading_more_items);
                     }
                 })
                 .doOnTerminate(new Action() {
                     @Override
                     public void run() throws Exception {
                         mIsLoadingNow = false;
-                        mListStateSingleLiveEvent.setValue(new IdleListState());
+                        setIdleListState();
                     }
                 });
 
         mCompositeDisposable.add(loadingSingle.subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
             @Override
             public void onSuccess(List<CloudItem> list) {
-                mListStateSingleLiveEvent.setValue(new IdleListState());
+                setIdleListState();
                 mCloudItemRepository.addList(list);
             }
 
             @Override
             public void onError(Throwable e) {
-                mListStateSingleLiveEvent.setValue(new ErrorListState(e));
+                setErrorListState(e);
                 Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
             }
         }));

@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteConstraintException;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -11,8 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.config.ConcurrencyConfig;
 import com.github.aakumykov.yandex_disk_monitor.decorators.DisplayedItem;
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
@@ -22,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemResettingDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.io.File;
 import java.util.List;
@@ -64,12 +66,23 @@ public class CloudItemRepository {
 
 
     // Список всех элементов
-    public LiveData<List<CloudItem>> getAllItems(ClientSortingMode sortingMode) {
+    public LiveData<List<CloudItem>> getAllItems(SortingMode sortingMode) {
         switch (sortingMode) {
+
             case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
-                return mItemsDAO.getAllItemsByTimeReverse();
+                return mItemsDAO.getAllItemsByTimeFromNewToOld();
+
+            case BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW:
+                return mItemsDAO.getAllItemsByTimeFromOldToNew();
+
+            case BY_FILE_NAME_DIRECT:
+//                return mItemsDAO.getAllItemsByNameDirect();
+
+            case BY_FILE_NAME_REVERSE:
+//                return mItemsDAO.getAllItemsByNameDirect();
+
             default:
-                return mItemsDAO.getAllItemsByTimeDirect();
+                throw EnumUtils.unknownValueException(sortingMode);
         }
     }
 
@@ -79,7 +92,7 @@ public class CloudItemRepository {
         return mItemsDAO.getNewItemsSimple(tabTime);
     }
 
-    public LiveData<List<CloudItem>> getNewItems(ClientSortingMode sortingMode, long fromTime) {
+    public LiveData<List<CloudItem>> getNewItems(SortingMode sortingMode, long fromTime) {
         switch (sortingMode) {
             case BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD:
                 return mItemsDAO.getNewItemsByTimeDirect(fromTime);
@@ -146,8 +159,17 @@ public class CloudItemRepository {
         mItemsDAO.update(cloudItem);
     }
 
-    public void addItem(CloudItem cloudItem) {
-        mItemsDAO.addItem(cloudItem);
+    public void addItem(CloudItem cloudItem) throws CloudItemRepositoryDuplicateException {
+        // При получении списка из облака каталоги всегда (для Яндекс.Диска)
+        // идут первыми, поэтому их нужно пропускать.
+        if (cloudItem.isDir)
+            mItemsDAO.addItemIgnoringDuplicates(cloudItem);
+        else
+            try {
+                mItemsDAO.addItemFailingOnDuplicates(cloudItem);
+            } catch (SQLiteConstraintException e) {
+                throw new CloudItemRepositoryDuplicateException(e);
+            }
     }
 
 

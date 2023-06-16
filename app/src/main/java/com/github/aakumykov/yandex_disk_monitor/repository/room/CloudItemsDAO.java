@@ -1,10 +1,14 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.room;
 
+import static androidx.room.OnConflictStrategy.ABORT;
 import static androidx.room.OnConflictStrategy.REPLACE;
+
+import android.database.sqlite.SQLiteConstraintException;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Transaction;
 import androidx.room.Update;
@@ -42,10 +46,10 @@ public abstract class CloudItemsDAO {
 
     // ----- Все элементы -----
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 ORDER BY c_time ASC")
-    public abstract LiveData<List<CloudItem>> getAllItemsByTimeDirect();
+    public abstract LiveData<List<CloudItem>> getAllItemsByTimeFromOldToNew();
 
     @Query("SELECT * FROM cloud_items WHERE is_dir = 0 ORDER BY c_time DESC")
-    public abstract LiveData<List<CloudItem>> getAllItemsByTimeReverse();
+    public abstract LiveData<List<CloudItem>> getAllItemsByTimeFromNewToOld();
 
 
     // ----- Новые элементы -----
@@ -69,8 +73,14 @@ public abstract class CloudItemsDAO {
     // TODO: убрать "allowMainThreadQueries"
 
     // FIXME: сделать Rx и обрабатывать ошибки.
-    @Insert(onConflict = REPLACE)
-    public abstract void addItem(CloudItem cloudItem);
+
+
+    @Insert(onConflict = ABORT)
+    public abstract void addItemFailingOnDuplicates(CloudItem cloudItem) throws SQLiteConstraintException;
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    public abstract void addItemIgnoringDuplicates(CloudItem cloudItem);
+
 
     @Transaction @Insert(onConflict = REPLACE)
     public abstract void addList(List<CloudItem> list);

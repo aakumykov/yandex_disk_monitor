@@ -92,7 +92,7 @@ public class PreparationViewModel extends ViewModel {
         final Disposable disposable = mYandexDiskClient.getListAsync(
                 key,
                 null,
-                mYandexDiskClient.convertSortingMode(ListSortingConfig.DEFAULT_SORTING_MODE),
+                ListSortingConfig.DEFAULT_SORTING_MODE,
                 mCurrentOffset,
                 LimitsConfig.PREPARATION_LOADING_PORTION_SIZE)
 

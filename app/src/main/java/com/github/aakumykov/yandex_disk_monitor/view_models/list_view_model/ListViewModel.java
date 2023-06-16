@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
-import com.github.aakumykov.yandex_disk_monitor.enums.ClientSortingMode;
+import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -71,9 +71,9 @@ public class ListViewModel extends ViewModel {
     private final TimeRepository mTimeRepository;
     private final AppPreferences mAppPreferences;
 
-    private ClientSortingMode mSortingMode = ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW; // TODO: нужно ли здесь?
+    private SortingMode mSortingMode = SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW; // TODO: нужно ли здесь?
 
-    private final MutableLiveData<ClientSortingMode> mSortingModeMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<SortingMode> mSortingModeMutableLiveData = new MutableLiveData<>();
 
     private long mNewItemsTabLastVisitTime;
 
@@ -86,7 +86,7 @@ public class ListViewModel extends ViewModel {
 
     @NonNull
     private ListingParams mCurrentListingParams = new ListingParams(
-            ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW,
+            SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW,
             LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE
     );
 
@@ -135,7 +135,7 @@ public class ListViewModel extends ViewModel {
 
 
     // Издатели всякого разного
-    private LiveData<ClientSortingMode> getSortingModeLiveData() {
+    private LiveData<SortingMode> getSortingModeLiveData() {
         return mSortingModeMutableLiveData;
     }
 
@@ -147,10 +147,10 @@ public class ListViewModel extends ViewModel {
                     @Override
                     public LiveData<List<CloudItem>> apply(ListingParams listingParams) {
 
-                        final ClientSortingMode sortingMode = listingParams.sortingMode;
+                        final SortingMode sortingMode = listingParams.sortingMode;
                         final int displayWindow = listingParams.displayWindow;
 
-                        return (ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(sortingMode)) ?
+                        return (SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(sortingMode)) ?
                                         mListingRepository.getAllItemsFromNewToOld(displayWindow) :
                                         mListingRepository.getAllItemsFromOldToNew(displayWindow);
                     }
@@ -162,9 +162,9 @@ public class ListViewModel extends ViewModel {
     }
 
     public LiveData<List<CloudItem>> getNewItemsLiveDataForApp() {
-        return Transformations.switchMap(getSortingModeLiveData(), new Function<ClientSortingMode, LiveData<List<CloudItem>>>() {
+        return Transformations.switchMap(getSortingModeLiveData(), new Function<SortingMode, LiveData<List<CloudItem>>>() {
             @Override
-            public LiveData<List<CloudItem>> apply(ClientSortingMode sortingMode) {
+            public LiveData<List<CloudItem>> apply(SortingMode sortingMode) {
                 final long maxAge = new Date().getTime() - mAppPreferences.getNewItemsMaxAge();
                 return mCloudItemRepository.getNewItems(sortingMode, maxAge);
             }
@@ -364,7 +364,7 @@ public class ListViewModel extends ViewModel {
         mListStateMutableLiveData.postValue(state);
     }
 
-    public void setSortingMode(ClientSortingMode sortingMode) {
+    public void setSortingMode(SortingMode sortingMode) {
         mSortingMode = sortingMode;
         mSortingModeMutableLiveData.setValue(mSortingMode);
     }
@@ -388,7 +388,7 @@ public class ListViewModel extends ViewModel {
             return;
         }
 
-        final ClientSortingMode currentSortingMode = mSortingModeMutableLiveData.getValue();
+        final SortingMode currentSortingMode = mSortingModeMutableLiveData.getValue();
 
         if (null == currentSortingMode) {
             Log.e(TAG, "Current sorting mode is null");
@@ -419,7 +419,7 @@ public class ListViewModel extends ViewModel {
 
 
     private boolean isReverseSortingMode() {
-        return ClientSortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(mSortingMode);
+        return SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW.equals(mSortingMode);
     }
 
     public void increaseAllItemsDisplayWindow(int amount) {
