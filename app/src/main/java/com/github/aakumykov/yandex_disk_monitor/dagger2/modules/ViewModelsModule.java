@@ -160,7 +160,6 @@ public class ViewModelsModule {
     ViewModel provideListViewModel2(AppPreferences appPreferences,
                                     CloudItemRepository cloudItemRepository,
                                     YandexDiskClient yandexDiskClient,
-                                    ListingRepository listingRepository,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     Provider<SoundDownloader> soundDownloaderProvider
@@ -169,7 +168,6 @@ public class ViewModelsModule {
                 appPreferences,
                 cloudItemRepository,
                 yandexDiskClient,
-                listingRepository,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 soundDownloaderProvider);

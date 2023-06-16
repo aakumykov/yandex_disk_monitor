@@ -234,7 +234,7 @@ public class ItemsGridFragment extends BasicFragment
     }
 
     private void onLoadMoreClicked() {
-        mItemsGridViewModel.loadMoreItems();
+        mItemsGridViewModel.loadMoreItemsFromBottom();
     }
 
 

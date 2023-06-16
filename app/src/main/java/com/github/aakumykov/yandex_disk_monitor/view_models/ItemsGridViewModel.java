@@ -20,7 +20,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepositoryDuplicateException;
-import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
@@ -50,7 +49,6 @@ public class ItemsGridViewModel extends ViewModel {
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final YandexDiskCloudClient<CloudItem, SortingMode> mYandexDiskClient;
-    private ListingRepository mListingRepository;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 //    private final SoundCheckerStarter mSoundCheckerStarter;
@@ -63,6 +61,7 @@ public class ItemsGridViewModel extends ViewModel {
     private final SingleLiveEvent<ListState> mListStateSingleLiveEvent = new SingleLiveEvent<>();
 
     private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
+    
     private boolean mIsRefreshingNow = false;
     private boolean mIsLoadingNow = false;
     private int mRefreshingStartOffset = 0;
@@ -71,7 +70,6 @@ public class ItemsGridViewModel extends ViewModel {
     public ItemsGridViewModel(AppPreferences appPreferences,
                               CloudItemRepository cloudItemRepository,
                               YandexDiskClient yandexDiskClient,
-                              ListingRepository listingRepository,
                               PreviewDownloadStarter previewDownloadStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               Provider<SoundDownloader> soundDownloaderProvider
@@ -79,14 +77,20 @@ public class ItemsGridViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskClient = yandexDiskClient;
-        mListingRepository = listingRepository;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;
 
         subscribeToListChanges();
     }
-
+    
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        unsubscribeFromListChanges();
+        mCompositeDisposable.dispose();
+    }
+    
 
     public LiveData<List<CloudItem>> getList() {
         // FIXME: сделать динамическим
@@ -98,13 +102,66 @@ public class ItemsGridViewModel extends ViewModel {
     }
 
     public void refreshList() {
-//        refreshListOld();
         mRefreshingStartOffset = 0;
-        refreshListNew(mRefreshingStartOffset);
+        loadNewItemsFromTop();
     }
 
-    private void refreshListNew(final int startOffset) {
+    public void loadMoreItemsFromBottom() {
 
+        if (mIsLoadingNow)
+            return;
+
+        final String resourceKey = mAppPreferences.getResourceKey();
+
+        if (null == resourceKey) {
+            Log.e(TAG, "loadMoreItems: resourceKey is null");
+            return; }
+
+        final int currentListSize = mCloudItemRepository.getExistingItemsCount();
+        final SortingMode sortingMode = ListSortingConfig.DEFAULT_SORTING_MODE; // FIXME: сделать динамическим
+
+
+        final Single<List<CloudItem>> loadingSingle = mYandexDiskClient.getListAsync(resourceKey,
+                        null,
+                        sortingMode,
+                        currentListSize,
+                        LimitsConfig.LOAD_MORE_PORTION_SIZE
+                )
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnSubscribe(new Consumer<Disposable>() {
+                    @Override
+                    public void accept(Disposable disposable) throws Exception {
+                        mIsLoadingNow = true;
+                        setBusyListState(R.string.loading_more_items);
+                    }
+                })
+                .doOnTerminate(new Action() {
+                    @Override
+                    public void run() throws Exception {
+                        mIsLoadingNow = false;
+                        setIdleListState();
+                    }
+                });
+
+        mCompositeDisposable.add(loadingSingle.subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+            @Override
+            public void onSuccess(List<CloudItem> list) {
+                setIdleListState();
+                mCloudItemRepository.addList(list);
+            }
+
+            @Override
+            public void onError(Throwable e) {
+                setErrorListState(e);
+                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+            }
+        }));
+    }
+    
+    
+    private void loadNewItemsFromTop() {
+        
         if (mIsRefreshingNow)
             return;
 
@@ -118,7 +175,7 @@ public class ItemsGridViewModel extends ViewModel {
                 .getListAsync(resourceKey,
                         null,
                         ListSortingConfig.DEFAULT_SORTING_MODE,
-                        startOffset,
+                        mRefreshingStartOffset,
                         LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
 
         Disposable refreshingDisposable = refreshingSingle
@@ -149,7 +206,7 @@ public class ItemsGridViewModel extends ViewModel {
                 mCloudItemRepository.addItem(cloudItem);
 
             mRefreshingStartOffset += list.size();
-            refreshListNew(mRefreshingStartOffset);
+            loadNewItemsFromTop();
         }
         catch (CloudItemRepositoryDuplicateException e) {
             Log.d(TAG, "saveAndLoadMore: дошли до начала существующего списка, " +
@@ -168,57 +225,8 @@ public class ItemsGridViewModel extends ViewModel {
     private void setErrorListState(Throwable t) {
         mListStateSingleLiveEvent.setValue(new ErrorListState(t));
     }
-
-    private void refreshListOld() {
-        if (mIsRefreshingNow)
-            return;
-
-        final Single<List<CloudItem>> checkingSingle;
-        if (mAppPreferences.getIsSortFromNewToOld())
-            checkingSingle = mListingRepository.checkForNewItemsWithSortingFromNewToOld();
-        else
-            checkingSingle = mListingRepository.checkForNewItemsWithSortingFromOldToNew();
-
-
-        mCompositeDisposable.add(
-                checkingSingle
-                        .subscribeOn(Schedulers.io())
-                        .observeOn(AndroidSchedulers.mainThread())
-
-                        .doOnSubscribe(s -> {
-                            mIsRefreshingNow = true;
-                            mListStateSingleLiveEvent.setValue(new BusyListState(R.string.checking_for_new_items));
-                        })
-                        .doOnTerminate(() -> {
-                            mIsRefreshingNow = false;
-                            mListStateSingleLiveEvent.setValue(new IdleListState());
-                        })
-
-                        .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
-                            @Override
-                            public void onSuccess(List<CloudItem> cloudItemList) {
-//                                increaseAllItemsDisplayWindow(cloudItemList.size());
-//                                sendToast(new PluralTextMessage(R.plurals.new_elements, cloudItemList.size()));
-                            }
-
-                            @Override
-                            public void onError(Throwable e) {
-                                setErrorListState(e);
-                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                            }
-                        })
-        );
-    }
-
-
-    @Override
-    protected void onCleared() {
-        super.onCleared();
-        unsubscribeFromListChanges();
-        mCompositeDisposable.dispose();
-    }
-
-
+    
+    
     private void subscribeToListChanges() {
         mSoundNeedingListLiveData = mCloudItemRepository.getSoundInfoNeedingItem();
         mSoundNeedingListLiveData.observeForever(this::onSoundNeedingListChanged);
@@ -252,57 +260,5 @@ public class ItemsGridViewModel extends ViewModel {
             mSoundDownloaderProvider.get().checkAndDownloadSoundFor(soundFileInfo.id);
         }
     }
-
-    public void loadMoreItems() {
-
-        if (mIsLoadingNow)
-            return;
-
-        final String resourceKey = mAppPreferences.getResourceKey();
-
-        if (null == resourceKey) {
-            Log.e(TAG, "loadMoreItems: resourceKey is null");
-            return; }
-
-        final int currentListSize = mCloudItemRepository.getExistingItemsCount();
-        final SortingMode sortingMode = ListSortingConfig.DEFAULT_SORTING_MODE; // FIXME: сделать динамическим
-
-
-        final Single<List<CloudItem>> loadingSingle = mYandexDiskClient.getListAsync(resourceKey,
-                null,
-                sortingMode,
-                currentListSize,
-                LimitsConfig.LOAD_MORE_PORTION_SIZE
-        )
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnSubscribe(new Consumer<Disposable>() {
-                    @Override
-                    public void accept(Disposable disposable) throws Exception {
-                        mIsLoadingNow = true;
-                        setBusyListState(R.string.loading_more_items);
-                    }
-                })
-                .doOnTerminate(new Action() {
-                    @Override
-                    public void run() throws Exception {
-                        mIsLoadingNow = false;
-                        setIdleListState();
-                    }
-                });
-
-        mCompositeDisposable.add(loadingSingle.subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
-            @Override
-            public void onSuccess(List<CloudItem> list) {
-                setIdleListState();
-                mCloudItemRepository.addList(list);
-            }
-
-            @Override
-            public void onError(Throwable e) {
-                setErrorListState(e);
-                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-            }
-        }));
-    }
+    
 }
