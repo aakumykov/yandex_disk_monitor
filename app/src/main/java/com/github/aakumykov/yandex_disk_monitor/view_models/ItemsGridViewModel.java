@@ -170,6 +170,10 @@ public class ItemsGridViewModel extends ViewModel {
             Log.e(TAG, "loadMoreItems: resourceKey is null");
             return; }
 
+        // Не очень красиво, но изменение состояния "работы" происходит здесь, а не
+        // в методе "doOnSubscribe()". Причина - текущий метод вызывается рекурсивно
+        // несколько раз, и в противном случае индикатор ожидания мерцает.
+        setBusyListState(R.string.loading_more_items);
 
         final Single<List<CloudItem>> refreshingSingle = mYandexDiskClient
                 .getListAsync(resourceKey,
@@ -186,7 +190,6 @@ public class ItemsGridViewModel extends ViewModel {
                 .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
                     @Override
                     public void onSuccess(List<CloudItem> list) {
-                        setIdleListState();
                         saveAndLoadMore(list);
                     }
 
@@ -209,6 +212,8 @@ public class ItemsGridViewModel extends ViewModel {
             loadNewItemsFromTop();
         }
         catch (CloudItemRepositoryDuplicateException e) {
+            // "Состояние покоя" устанавливается здесь, по выходе из двухзвенной рекурсии.
+            setIdleListState();
             Log.d(TAG, "saveAndLoadMore: дошли до начала существующего списка, " +
                     "получение новых элементов завершено.");
         }
