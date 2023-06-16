@@ -71,7 +71,7 @@
             android:clickable="true"
             android:contentDescription="@string/description_load_more_button"
             android:focusable="true"
-            app:fabSize="mini"
+            app:fabSize="normal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:srcCompat="@drawable/ic_load_more" />
