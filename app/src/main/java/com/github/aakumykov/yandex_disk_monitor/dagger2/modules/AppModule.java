@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.NewAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
@@ -50,6 +51,12 @@ public class AppModule {
     @Provides
     AppPreferences provideAppPreferences(Context context, SharedPreferences sharedPreferences) {
         return new SharedAppPreferences(context, sharedPreferences);
+    }
+
+    @AppScope
+    @Provides
+    NewAppPreferences provideNewAppPreferences(Context context, SharedPreferences sharedPreferences) {
+        return new NewAppPreferences(context, sharedPreferences);
     }
 
     // AppDatabase (Room)

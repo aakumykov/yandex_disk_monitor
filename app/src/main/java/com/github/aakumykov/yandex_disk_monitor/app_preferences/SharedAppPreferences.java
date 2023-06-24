@@ -132,7 +132,7 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
 
-    private String string(@StringRes int stringRes) {
+    protected String string(@StringRes int stringRes) {
         return mResources.getString(stringRes);
     }
 

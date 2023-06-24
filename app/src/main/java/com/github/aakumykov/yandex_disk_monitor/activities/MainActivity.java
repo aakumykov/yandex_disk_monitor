@@ -2,7 +2,6 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.Manifest;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,7 +16,6 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -32,7 +30,8 @@ import com.github.aakumykov.yandex_disk_monitor.SoundFileStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.UpdatesCheckPreference;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.NewAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
@@ -69,7 +68,7 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity extends BasicActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class MainActivity extends BasicActivity /*implements SharedPreferences.OnSharedPreferenceChangeListener*/ {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
@@ -83,7 +82,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
     @Nullable private Fragment mCurrentFragment;
 
-    private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
+    private NewAppPreferences mAppPreferences;
 
     private ItemEventsDispatcher mItemEventsDispatcher;
     private YandexAuthHelper mYandexAuthHelper;
@@ -101,6 +100,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
         prepareYandexAuthHelper();
+        prepareNewAppPreferences();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -109,12 +109,21 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
         loadInitialFragment(savedInstanceState);
     }
 
+    private void prepareNewAppPreferences() {
+        mAppPreferences = App.getAppComponentStatic().getNewAppPreferences();
+        mAppPreferences.getUpdateCheckPreference().observe(this, this::onUpdatesCheckPreferenceChanged);
+    }
+
+    private void onUpdatesCheckPreferenceChanged(UpdatesCheckPreference updatesCheckPreference) {
+        Log.d(TAG, "onUpdatesCheckPreferenceChanged: ");
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
         mItemEventsDispatcher.activate();
         mEventBus.register(this);
-        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
+//        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
@@ -122,7 +131,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
         super.onStop();
         mItemEventsDispatcher.deactivate();
         mEventBus.unregister(this);
-        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
+//        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @Override
@@ -131,7 +140,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    @Override
+    /*@Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         final String sortingKey = getString(R.string.PREF_KEY_sort_from_new_to_old);
         final boolean hasSortValue = sharedPreferences.contains(sortingKey);
@@ -140,7 +149,7 @@ public class MainActivity extends BasicActivity implements SharedPreferences.OnS
                 false);
 
         updateMenu();
-    }
+    }*/
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {

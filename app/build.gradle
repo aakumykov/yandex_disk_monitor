@@ -130,4 +130,8 @@ dependencies {
 
     implementation 'cat.ereza:customactivityoncrash:2.4.0'
 
+    implementation 'com.frybits.rx.preferences:core:1.0.0'
+//    implementation 'com.frybits.rx.preferences:livedata:1.0.0'
+    implementation 'com.frybits.rx.preferences:rx2:1.0.0'
+
 }
