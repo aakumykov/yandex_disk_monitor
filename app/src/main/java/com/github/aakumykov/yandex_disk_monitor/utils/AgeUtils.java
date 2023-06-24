@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.utils;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class NewItemsMaxAgeUtils {
+public class AgeUtils {
 
     private static final String AGE_PARSE_REGEX = "^(\\d+)([a-z]+)$";
 

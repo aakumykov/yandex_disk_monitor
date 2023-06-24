@@ -36,7 +36,7 @@
         <item>30m</item>
         <item>45m</item>
 
-        <item>@string/default_new_items_max_age</item>
+        <item>1h</item>
         <item>3h</item>
         <item>6h</item>
 

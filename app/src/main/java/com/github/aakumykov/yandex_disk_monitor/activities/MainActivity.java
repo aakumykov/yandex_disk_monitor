@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,7 +17,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.LifecycleObserver;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -32,7 +33,6 @@ import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
@@ -65,12 +65,11 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.io.File;
 
-import io.reactivex.disposables.CompositeDisposable;
 import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity extends BasicActivity {
+public class MainActivity extends BasicActivity implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
@@ -84,15 +83,12 @@ public class MainActivity extends BasicActivity {
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
     @Nullable private Fragment mCurrentFragment;
 
-//    private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
-    private AppPreferences mAppPreferences;
+    private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
 
     private ItemEventsDispatcher mItemEventsDispatcher;
     private YandexAuthHelper mYandexAuthHelper;
 
     private boolean mPermissionDialogIsShown = false;
-
-    private final CompositeDisposable mCompositeDisposable = new CompositeDisposable();
 
 
     @Override
@@ -105,8 +101,6 @@ public class MainActivity extends BasicActivity {
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
         prepareYandexAuthHelper();
-//        prepareSharedPreferences();
-        prepareObservableAppPreferences();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -115,17 +109,12 @@ public class MainActivity extends BasicActivity {
         loadInitialFragment(savedInstanceState);
     }
 
-    private void prepareObservableAppPreferences() {
-        mAppPreferences = new ObservableAppPreferences(this);
-        getLifecycle().addObserver((LifecycleObserver) mAppPreferences);
-    }
-
     @Override
     protected void onStart() {
         super.onStart();
         mItemEventsDispatcher.activate();
         mEventBus.register(this);
-
+        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
     }
 
     @Override
@@ -133,19 +122,24 @@ public class MainActivity extends BasicActivity {
         super.onStop();
         mItemEventsDispatcher.deactivate();
         mEventBus.unregister(this);
-
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        mCompositeDisposable.dispose();
+        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         mYandexAuthHelper.processAuthResult(requestCode, resultCode, data);
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        final String sortingKey = getString(R.string.PREF_KEY_sort_from_new_to_old);
+        final boolean hasSortValue = sharedPreferences.contains(sortingKey);
+        boolean currentValue = sharedPreferences.getBoolean(
+                sortingKey,
+                false);
+
+        updateMenu();
     }
 
     @Override
@@ -390,42 +384,6 @@ public class MainActivity extends BasicActivity {
                     }
                 }
         );
-    }
-
-    private void prepareSharedPreferences() {
-
-        throw new RuntimeException("Не реализовано");
-
-        /*final Rx2SharedPreferences rx2SharedPreferences = Rx2SharedPreferences.create(PreferenceManager.getDefaultSharedPreferences(this));
-
-        final Observable<Boolean> updatesCheckEnabled = rx2SharedPreferences.getBoolean(getString(R.string.PREF_KEY_check_for_updates), UpdatesCheckConfig.DEFAULT_UPDATES_CHECK_ENABLED).asObservable();
-        final Observable<Integer> updatesCheckInterval = rx2SharedPreferences.getInteger(getString(R.string.PREF_KEY_updates_checking_interval), UpdatesCheckConfig.DEFAULT_UPDATES_CHECK_INTERVAL_MINUTES).asObservable();
-        final Observable<String> newItemsMaxAgeString = rx2SharedPreferences.getString(getString(R.string.PREF_KEY_new_items_max_age), getString(R.string.default_new_items_max_age)).asObservable();
-
-        final Disposable disposable = Observable.combineLatest(updatesCheckEnabled, updatesCheckInterval, newItemsMaxAgeString, new Function3<Boolean, Integer, String, UpdatesCheckPreference>() {
-            @Override
-            public UpdatesCheckPreference apply(Boolean isEnabled, Integer interval, String newItemsMaxAgeString) throws Exception {
-                return new UpdatesCheckPreference();
-            }
-        })
-        .subscribeWith(new DisposableObserver<UpdatesCheckPreference>() {
-            @Override
-            public void onNext(UpdatesCheckPreference updatesCheckConfig) {
-
-            }
-
-            @Override
-            public void onError(Throwable e) {
-
-            }
-
-            @Override
-            public void onComplete() {
-
-            }
-        });
-
-        mCompositeDisposable.add(disposable);*/
     }
 
     private void prepareItemEventsDispatcher() {
