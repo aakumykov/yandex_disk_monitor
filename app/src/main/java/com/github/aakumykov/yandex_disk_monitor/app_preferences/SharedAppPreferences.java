@@ -12,7 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.NewItemsMaxAgeUtils;
 
 public class SharedAppPreferences implements AppPreferences {
 
@@ -53,7 +53,7 @@ public class SharedAppPreferences implements AppPreferences {
 
         final String maxAgePref = mSharedPreferences.getString(newItemsMaxAgeKey, defaultNewItemsMaxAge);
 
-        return AgeUtils.age2long(maxAgePref);
+        return NewItemsMaxAgeUtils.age2long(maxAgePref);
     }
 
     @Nullable @Override
