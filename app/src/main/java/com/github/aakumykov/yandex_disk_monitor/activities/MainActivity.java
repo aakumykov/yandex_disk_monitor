@@ -111,6 +111,7 @@ public class MainActivity extends BasicActivity /*implements SharedPreferences.O
 
     private void prepareNewAppPreferences() {
         mAppPreferences = App.getAppComponentStatic().getNewAppPreferences();
+        mAppPreferences.getUpdateCheckPreference().observe(this, this::onUpdatesCheckPreferenceChanged);
     }
 
     private void onUpdatesCheckPreferenceChanged(UpdatesCheckPreference updatesCheckPreference) {
@@ -123,7 +124,6 @@ public class MainActivity extends BasicActivity /*implements SharedPreferences.O
         mItemEventsDispatcher.activate();
         mEventBus.register(this);
 //        PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(this);
-        mAppPreferences.getUpdateCheckPreference().observe(this, this::onUpdatesCheckPreferenceChanged);
     }
 
     @Override
@@ -132,7 +132,6 @@ public class MainActivity extends BasicActivity /*implements SharedPreferences.O
         mItemEventsDispatcher.deactivate();
         mEventBus.unregister(this);
 //        PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(this);
-        mAppPreferences.getUpdateCheckPreference().removeObservers(this);
     }
 
     @Override
