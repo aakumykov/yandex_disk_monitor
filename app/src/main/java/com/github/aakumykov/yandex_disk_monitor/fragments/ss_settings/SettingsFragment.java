@@ -11,9 +11,9 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 
 public class SettingsFragment extends PreferenceFragmentCompat implements HasCustomTitle {
@@ -31,7 +31,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
 
         mContext = requireContext();
 
-        mAppPreferences = new SharedAppPreferences(mContext);
+        mAppPreferences = App.getAppComponentStatic().getAppPreferences();
 
         setPreferencesFromResource(R.xml.preferences, rootKey);
 

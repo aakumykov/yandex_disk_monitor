@@ -12,10 +12,10 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
 import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
@@ -44,7 +44,7 @@ public class UpdatesCheckWorker extends RxWorker {
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
-        AppPreferences appPreferences = new SharedAppPreferences(appContext);
+        AppPreferences appPreferences = App.getAppComponentStatic().getAppPreferences();
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
         mUpdatesFetcher = new UpdatesFetcher(appPreferences, cloudItemRepository, yandexDiskCloudAdapter);

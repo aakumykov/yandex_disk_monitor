@@ -9,7 +9,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.utils.AgeUtils;
@@ -20,9 +19,9 @@ public class SharedAppPreferences implements AppPreferences {
     private final SharedPreferences mSharedPreferences;
     private MutableLiveData<String> mAuthTokenMutableLiveData;
 
-    public SharedAppPreferences(Context context) {
+    public SharedAppPreferences(Context context, SharedPreferences sharedPreferences) {
         mResources = context.getResources();
-        mSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+        mSharedPreferences = sharedPreferences;
         prepareLiveData();
     }
 

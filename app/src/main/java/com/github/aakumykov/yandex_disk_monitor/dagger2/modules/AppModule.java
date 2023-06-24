@@ -1,8 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
@@ -36,12 +38,18 @@ public class AppModule {
         return app.getApplicationContext();
     }
 
+    @AppScope
+    @Provides
+    SharedPreferences provideDefaultSharedPreferences(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context);
+    }
+
     // TODO: переименовать, чтобы отличать
     // SharedAppPReferences (это не то же самое, что системные SharedPreferences! Это собственный класс.
     @AppScope
     @Provides
-    AppPreferences provideAppPreferences(Context context) {
-        return new SharedAppPreferences(context);
+    AppPreferences provideAppPreferences(Context context, SharedPreferences sharedPreferences) {
+        return new SharedAppPreferences(context, sharedPreferences);
     }
 
     // AppDatabase (Room)

@@ -13,9 +13,9 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import androidx.work.WorkerParameters;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.concurrent.TimeUnit;
@@ -28,7 +28,7 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
 
     public CheckForUpdatesSettingsWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
-        mAppPreferences = new SharedAppPreferences(context);
+        mAppPreferences = App.getAppComponentStatic().getAppPreferences();
     }
 
 
