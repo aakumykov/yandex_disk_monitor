@@ -1,8 +1,11 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Resources;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
@@ -42,6 +45,18 @@ public class AppModule {
     @Provides
     AppPreferences provideAppPreferences(Context context) {
         return new SharedAppPreferences(context);
+    }
+
+    @AppScope
+    @Provides
+    SharedPreferences provideDefaultSharedPreferences(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context);
+    }
+
+    @AppScope
+    @Provides
+    Resources provideResources(Context context) {
+        return context.getResources();
     }
 
     // AppDatabase (Room)
