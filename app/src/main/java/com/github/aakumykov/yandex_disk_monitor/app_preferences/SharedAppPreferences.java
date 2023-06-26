@@ -39,11 +39,6 @@ public class SharedAppPreferences implements AppPreferences {
     }
 
     @Override
-    public void setUpdatesCheckEnabled(boolean b) {
-        mSharedPreferences.edit().putBoolean(string(R.string.PREF_KEY_check_for_updates), b).apply();
-    }
-
-    @Override
     public long getUpdatesCheckInterval() {
         return mSharedPreferences.getInt(
                 string(R.string.PREF_KEY_updates_checking_interval),

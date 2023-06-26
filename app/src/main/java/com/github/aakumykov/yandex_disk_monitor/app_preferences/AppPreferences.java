@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData;
 public interface AppPreferences {
 
     boolean getUpdatesCheckEnabled();
-    void setUpdatesCheckEnabled(boolean b);
 
     long getUpdatesCheckInterval();
 

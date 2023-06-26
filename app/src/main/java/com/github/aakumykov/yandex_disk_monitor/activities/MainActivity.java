@@ -30,7 +30,9 @@ import com.github.aakumykov.yandex_disk_monitor.SoundFileStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
+import com.github.aakumykov.yandex_disk_monitor.UpdateCheckConfig;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
@@ -55,6 +57,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSchedulingHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
@@ -82,6 +85,7 @@ public class MainActivity extends BasicActivity {
     @Nullable private Fragment mCurrentFragment;
 
     private final AppPreferences mAppPreferences = App.getAppComponentStatic().getAppPreferences();
+    private final ObservableAppPreferences mObservableAppPreferences = App.getAppComponentStatic().getObservableAppPreferences();
 
     private ItemEventsDispatcher mItemEventsDispatcher;
     private YandexAuthHelper mYandexAuthHelper;
@@ -99,12 +103,51 @@ public class MainActivity extends BasicActivity {
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
         prepareYandexAuthHelper();
+        prepareAppPreferences();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
 
         askForInitialPermissions();
         loadInitialFragment(savedInstanceState);
+    }
+
+    private void prepareAppPreferences() {
+        getLifecycle().addObserver(mObservableAppPreferences);
+        mObservableAppPreferences.getUpdateCheckConfigLiveData().observe(this, this::onUpdateCheckConfigChanged);
+    }
+
+    // TODO: инкапсулировать?...
+    // FIXME: в случае неудачи, настройка должна возвращаться назад!
+    private void onUpdateCheckConfigChanged(UpdateCheckConfig updateCheckConfig) {
+        if (updateCheckConfig.isEnabled()) {
+            CheckForUpdatesSchedulingHelper.enableUpdatesChecking(this, updateCheckConfig)
+                    .observe(this, opState -> {
+                        switch (opState) {
+                            case SUCCESS:
+                                showToast(R.string.updates_check_is_scheduled);
+                                break;
+                            case ERROR:
+                                break;
+                            default:
+                                break;
+                        }
+                    });
+        }
+        else {
+            CheckForUpdatesSchedulingHelper.disableUpdatesChecking(this)
+                    .observe(this, opState -> {
+                        switch (opState) {
+                            case SUCCESS:
+                                showToast(R.string.updates_check_is_unscheduled);
+                                break;
+                            case ERROR:
+                                break;
+                            default:
+                                break;
+                        }
+                    });
+        }
     }
 
     @Override
