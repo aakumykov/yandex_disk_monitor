@@ -1,34 +1,36 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.lifecycle.Observer;
 import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 import androidx.preference.SwitchPreferenceCompat;
 
+import com.frybits.rx.preferences.rx2.Rx2Preference;
+import com.frybits.rx.preferences.rx2.Rx2SharedPreferences;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.UpdateCheckConfig;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSchedulingHelper;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+
+import io.reactivex.Observer;
+import io.reactivex.disposables.Disposable;
 
 public class SettingsFragment extends PreferenceFragmentCompat implements HasCustomTitle {
 
     private static final String TAG = SettingsFragment.class.getSimpleName();
     private AppPreferences mAppPreferences;
-    private ObservableAppPreferences mObservableAppPreferences;
-    private Context mContext;
 
     public static SettingsFragment create() {
         return new SettingsFragment();
@@ -36,20 +38,43 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
 
     @Override
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-
-        mContext = requireContext();
-
         mAppPreferences = App.getAppComponentStatic().getAppPreferences();
-        mObservableAppPreferences = App.getAppComponentStatic().getObservableAppPreferences();
-
         setPreferencesFromResource(R.xml.preferences, rootKey);
-
         addResourceKeyPreferenceItem();
+    }
 
-        mObservableAppPreferences.getUpdateCheckConfigLiveData().observe(this, new Observer<UpdateCheckConfig>() {
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        /*App.getAppComponentStatic().getObservableAppPreferences().getUpdateCheckConfigLiveData().observe(this, new Observer<UpdateCheckConfig>() {
             @Override
             public void onChanged(UpdateCheckConfig updateCheckConfig) {
                 onUpdateCheckConfigChanged(updateCheckConfig);
+            }
+        });*/
+
+        Rx2SharedPreferences rx2SharedPreferences = Rx2SharedPreferences.create(PreferenceManager.getDefaultSharedPreferences(requireContext()));
+        Rx2Preference<Boolean> booleanRx2Preference = rx2SharedPreferences.getBoolean(getString(R.string.PREF_KEY_check_for_updates));
+        booleanRx2Preference.asObservable().subscribe(new Observer<Boolean>() {
+            @Override
+            public void onSubscribe(Disposable d) {
+                Log.d(TAG, "onSubscribe() called with: d = [" + d + "]");
+            }
+
+            @Override
+            public void onNext(Boolean aBoolean) {
+                Log.d(TAG, "onNext() called with: aBoolean = [" + aBoolean + "]");
+            }
+
+            @Override
+            public void onError(Throwable e) {
+                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+            }
+
+            @Override
+            public void onComplete() {
+                Log.d(TAG, "onComplete() called");
             }
         });
     }
@@ -120,14 +145,14 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
 
 
     private PreferenceCategory prefCategory(@StringRes int categoryKeyResource, @StringRes int categoryTitleResource) {
-        PreferenceCategory preferenceCategory = new PreferenceCategory(mContext);
+        PreferenceCategory preferenceCategory = new PreferenceCategory(requireContext());
         preferenceCategory.setKey(string(categoryKeyResource));
         preferenceCategory.setTitle(categoryTitleResource);
         return preferenceCategory;
     }
 
     private <T> EditTextPreference editTextPreference(@StringRes int keyResource, @StringRes int titleResource, T defaultValue) {
-        EditTextPreference editTextPreference = new EditTextPreference(mContext);
+        EditTextPreference editTextPreference = new EditTextPreference(requireContext());
 
         editTextPreference.setDialogTitle(titleResource);
 
