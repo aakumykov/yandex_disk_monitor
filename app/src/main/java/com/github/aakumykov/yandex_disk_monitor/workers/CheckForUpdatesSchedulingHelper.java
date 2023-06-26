@@ -31,10 +31,10 @@ public class CheckForUpdatesSchedulingHelper {
                 periodicWorkRequest
         );
 
-        return stateToopState(operation.getState());
+        return stateToOpState(operation.getState());
     }
 
-    private static LiveData<OpState> stateToopState(LiveData<Operation.State> state) {
+    private static LiveData<OpState> stateToOpState(LiveData<Operation.State> state) {
         return Transformations.map(state, new Function<Operation.State, OpState>() {
             @Override
             public OpState apply(Operation.State state) {
@@ -51,7 +51,7 @@ public class CheckForUpdatesSchedulingHelper {
     }
 
     public static LiveData<OpState> disableUpdatesChecking(Context context) {
-        return stateToopState(
+        return stateToOpState(
                 WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorker.TAG)
                         .getState()
         );
