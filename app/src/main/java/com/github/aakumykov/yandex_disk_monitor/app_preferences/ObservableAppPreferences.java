@@ -16,6 +16,7 @@ import com.frybits.rx.preferences.rx2.Rx2Preference;
 import com.frybits.rx.preferences.rx2.Rx2SharedPreferences;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.UpdateCheckConfig;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import javax.inject.Inject;
@@ -24,6 +25,7 @@ import io.reactivex.Observable;
 import io.reactivex.Observer;
 import io.reactivex.disposables.Disposable;
 
+@AppScope
 public class ObservableAppPreferences implements DefaultLifecycleObserver {
 
     private static final String TAG = ObservableAppPreferences.class.getSimpleName();
