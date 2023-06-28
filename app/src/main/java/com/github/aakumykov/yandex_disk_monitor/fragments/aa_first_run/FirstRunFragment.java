@@ -22,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.Navigatio
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.preparation.PreparationViewModel;
 
+// FIXME: начальная загрузка элементов идёт бесконечно, если в папке только 1 фото
 public class FirstRunFragment extends Fragment implements HasCustomTitle {
 
     private static final String TAG = FirstRunFragment.class.getSimpleName();
