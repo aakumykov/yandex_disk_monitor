@@ -19,7 +19,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepositoryDuplicateException;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
@@ -52,6 +51,7 @@ public class ItemsGridViewModel extends ViewModel {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 //    private final SoundCheckerStarter mSoundCheckerStarter;
+    private final NewItemsCloudFetcher mNewItemsFetcher;
     private final Provider<SoundDownloader> mSoundDownloaderProvider;
 
     private LiveData<List<SoundFileInfo>> mSoundNeedingListLiveData;
@@ -64,12 +64,12 @@ public class ItemsGridViewModel extends ViewModel {
     
     private boolean mIsRefreshingNow = false;
     private boolean mIsLoadingNow = false;
-    private int mRefreshingStartOffset = 0;
 
 
     public ItemsGridViewModel(AppPreferences appPreferences,
                               CloudItemRepository cloudItemRepository,
                               YandexDiskClient yandexDiskClient,
+                              NewItemsCloudFetcher newItemsFetcher,
                               PreviewDownloadStarter previewDownloadStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               Provider<SoundDownloader> soundDownloaderProvider
@@ -77,6 +77,7 @@ public class ItemsGridViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskClient = yandexDiskClient;
+        mNewItemsFetcher = newItemsFetcher;
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;
@@ -102,8 +103,73 @@ public class ItemsGridViewModel extends ViewModel {
     }
 
     public void refreshList() {
-        mRefreshingStartOffset = 0;
-        loadNewItemsFromTop();
+
+        if (mIsRefreshingNow)
+            return;
+
+        /*final Disposable disposable = mNewItemsCloudFetcher.fetchNewItems()
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .doOnSubscribe(new Consumer<Disposable>() {
+                    @Override
+                    public void accept(Disposable disposable) throws Exception {
+                        mIsRefreshingNow = true;
+                        setBusyListState(R.string.checking_for_new_items);
+                    }
+                })
+                .doOnTerminate(new Action() {
+                    @Override
+                    public void run() throws Exception {
+                        mIsRefreshingNow = false;
+                        setIdleListState();
+                    }
+                })
+                .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
+                    @Override
+                    public void onSuccess(List<CloudItem> list) {
+                        // TODO: посылать Toast-сообщение
+                        Log.d(TAG, "Число новых элементов: "+list.size());
+                    }
+
+                    @Override
+                    public void onError(Throwable e) {
+                        setErrorListState(e);
+                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    }
+                });*/
+
+        Disposable disposable = mNewItemsFetcher.fetchNewItems()
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .doOnSubscribe(new Consumer<Disposable>() {
+                            @Override
+                            public void accept(Disposable disposable) throws Exception {
+                                mIsRefreshingNow = true;
+                                setBusyListState(R.string.checking_for_new_items);
+                            }
+                        })
+                        .doOnTerminate(new Action() {
+                            @Override
+                            public void run() throws Exception {
+                                mIsRefreshingNow = false;
+                                setIdleListState();
+                            }
+                        })
+                        .subscribeWith(new DisposableSingleObserver<Integer>() {
+                            @Override
+                            public void onSuccess(Integer integer) {
+                                // TODO: посылать Toast-сообщение
+                                Log.d(TAG, "Число новых элементов: "+integer);
+                            }
+
+                            @Override
+                            public void onError(Throwable e) {
+                                setErrorListState(e);
+                                Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                            }
+                        });
+
+        mCompositeDisposable.add(disposable);
     }
 
     public void loadMoreItemsFromBottom() {
@@ -159,65 +225,6 @@ public class ItemsGridViewModel extends ViewModel {
         }));
     }
     
-    
-    private void loadNewItemsFromTop() {
-        
-        if (mIsRefreshingNow)
-            return;
-
-        final String resourceKey = mAppPreferences.getResourceKey();
-        if (null == resourceKey) {
-            Log.e(TAG, "loadMoreItems: resourceKey is null");
-            return; }
-
-        /* Не очень красиво устанавливать состояние "занято" здесь, а не
-        в методе "doOnSubscribe()". Причина - текущий метод вызывается рекурсивно
-        несколько раз, и в противном случае индикатор ожидания мерцает.*/
-        setBusyListState(R.string.loading_more_items);
-
-        final Single<List<CloudItem>> refreshingSingle = mYandexDiskClient.getListAsync(
-                resourceKey,
-                null,
-                ListSortingConfig.DEFAULT_SORTING_MODE,
-                mRefreshingStartOffset,
-                LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
-
-        Disposable refreshingDisposable = refreshingSingle
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnSubscribe(disposable -> mIsRefreshingNow = true)
-                .doOnTerminate(() -> mIsRefreshingNow = false)
-                .subscribeWith(new DisposableSingleObserver<List<CloudItem>>() {
-                    @Override
-                    public void onSuccess(List<CloudItem> list) {
-                        saveAndLoadMore(list);
-                    }
-
-                    @Override
-                    public void onError(Throwable e) {
-                        setErrorListState(e);
-                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
-                    }
-                });
-
-        mCompositeDisposable.add(refreshingDisposable);
-    }
-
-    private void saveAndLoadMore(List<CloudItem> list) {
-        try {
-            for (CloudItem cloudItem : list)
-                mCloudItemRepository.addItem(cloudItem);
-
-            mRefreshingStartOffset += list.size();
-            loadNewItemsFromTop();
-        }
-        catch (CloudItemRepositoryDuplicateException e) {
-            // "Состояние покоя" устанавливается здесь, по выходе из двухзвенной рекурсии.
-            setIdleListState();
-            Log.d(TAG, "saveAndLoadMore: дошли до начала существующего списка, " +
-                    "получение новых элементов завершено.");
-        }
-    }
 
     private void setIdleListState() {
         mListStateSingleLiveEvent.setValue(new IdleListState());
