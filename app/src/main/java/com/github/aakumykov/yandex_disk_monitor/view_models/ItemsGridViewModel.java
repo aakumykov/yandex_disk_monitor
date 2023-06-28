@@ -175,12 +175,12 @@ public class ItemsGridViewModel extends ViewModel {
         // несколько раз, и в противном случае индикатор ожидания мерцает.
         setBusyListState(R.string.loading_more_items);
 
-        final Single<List<CloudItem>> refreshingSingle = mYandexDiskClient
-                .getListAsync(resourceKey,
-                        null,
-                        ListSortingConfig.DEFAULT_SORTING_MODE,
-                        mRefreshingStartOffset,
-                        LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
+        final Single<List<CloudItem>> refreshingSingle = mYandexDiskClient.getListAsync(
+                resourceKey,
+                null,
+                ListSortingConfig.DEFAULT_SORTING_MODE,
+                mRefreshingStartOffset,
+                LimitsConfig.CHECK_FOR_UPDATES_LOADING_PORTION_SIZE);
 
         Disposable refreshingDisposable = refreshingSingle
                 .subscribeOn(Schedulers.io())

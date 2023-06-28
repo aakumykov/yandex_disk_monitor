@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.work.RxWorker;
 import androidx.work.WorkerParameters;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
@@ -44,10 +45,11 @@ public class UpdatesCheckWorker extends RxWorker {
     public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
-        AppPreferences appPreferences = new SharedAppPreferences(appContext);
+        AppPreferences appPreferences = App.getAppComponentStatic().getAppPreferences();
         CloudItemRepository cloudItemRepository = CloudItemRepository.getInstance(getApplicationContext());
         YandexDiskCloudAdapter yandexDiskCloudAdapter = new YandexDiskCloudAdapter();
         mUpdatesFetcher = new UpdatesFetcher(appPreferences, cloudItemRepository, yandexDiskCloudAdapter);
+//        mUpdatesFetcher = App.getAppComponentStatic().getUpdatesFetcher();
     }
 
     @NonNull @Override
@@ -61,11 +63,8 @@ public class UpdatesCheckWorker extends RxWorker {
                     @Override
                     public SingleSource<? extends Result> apply(List<String> itemsNameList) throws Exception {
 
-                        final int count = itemsNameList.size();
-
-                        if (count > 0) {
+                        if (itemsNameList.size() > 0)
                             showSuccessNotification(itemsNameList);
-                        }
 
                         return Single.just(Result.success());
                     }

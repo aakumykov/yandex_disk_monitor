@@ -432,6 +432,7 @@ public class MainActivity extends BasicActivity {
         menu.clear();
 
         getMenuInflater().inflate(R.menu.app_properties, menu);
+        getMenuInflater().inflate(R.menu.check_for_updates, menu);
 
         if (mCurrentFragment instanceof HasCustomActions) {
             final CustomMenuAction[] customActions = ((HasCustomActions) mCurrentFragment).getCustomActions();
