@@ -37,6 +37,7 @@ public class NewItemsCloudFetcher {
         mCloudItemRepository = cloudItemRepository;
     }
 
+
     /**
      * Получает из облака новые элементы, начиная с начала списка (отсортированного по времени,
      * от новых к старым) до того момента, как начнутся элементы, уже загруженные программой.
@@ -45,15 +46,16 @@ public class NewItemsCloudFetcher {
         return Single.fromCallable(new Callable<Integer>() {
             @Override
             public Integer call() throws Exception {
-                return loadItemsFromOffset(0, new ArrayList<>());
+                return loadFromOffsetUntilFirstExistingItem(0, new ArrayList<>());
             }
         });
     }
 
+
     /**
      * Возвращает число загруженных элементов.
      */
-    private Integer loadItemsFromOffset(
+    private Integer loadFromOffsetUntilFirstExistingItem(
             final int offset,
             final List<CloudItem> alreadyLoadedList
     )
@@ -72,6 +74,7 @@ public class NewItemsCloudFetcher {
         return saveAndLoadMore(list, alreadyLoadedList);
     }
 
+
     private Integer saveAndLoadMore(
             List<CloudItem> justLoadedList,
             final List<CloudItem> existingItemsList
@@ -87,7 +90,7 @@ public class NewItemsCloudFetcher {
                 successfullySavedItemsCount += 1;
             }
 
-            return loadItemsFromOffset(successfullySavedItemsCount, existingItemsList);
+            return loadFromOffsetUntilFirstExistingItem(successfullySavedItemsCount, existingItemsList);
         }
         catch (CloudItemRepositoryDuplicateException e) {
             Log.d(TAG, "saveAndLoadMore: дошли до начала существующего списка, " +
