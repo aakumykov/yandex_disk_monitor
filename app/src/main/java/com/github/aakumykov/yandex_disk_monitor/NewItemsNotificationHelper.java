@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.IntentConstants;
 import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
-import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
 
 
 public class NewItemsNotificationHelper {
@@ -44,7 +43,7 @@ public class NewItemsNotificationHelper {
                 mContext,
                 NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID
         )
-        .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
+        .setContentTitle(text)
         .setSmallIcon(R.drawable.ic_updates_check_success)
         .setUsesChronometer(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
