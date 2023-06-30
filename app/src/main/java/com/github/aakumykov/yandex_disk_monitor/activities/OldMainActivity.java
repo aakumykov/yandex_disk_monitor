@@ -27,7 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
-import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainOldBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragmentOld;
@@ -46,7 +46,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.Navigatio
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesSettingsWorker;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerOld;
 import com.gitlab.aakumykov.yandex_auth_helper.YandexAuthHelper;
 
 public class OldMainActivity
@@ -392,8 +392,8 @@ public class OldMainActivity
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
 
-//        if (null != notificationManager.getNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID))
-//        notificationManager.deleteNotificationChannel(NotificationsConfig.UPDATES_CHECK_CHANNEL_ID);
+//        if (null != notificationManager.getNotificationChannel(NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID))
+//        notificationManager.deleteNotificationChannel(NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID);
 
         notificationManager.createNotificationChannel(notificationChannel());
     }
@@ -401,7 +401,7 @@ public class OldMainActivity
     private NotificationChannelCompat notificationChannel() {
 
         return new NotificationChannelCompat.Builder(
-                NotificationsConfig.UPDATES_CHECK_CHANNEL_ID,
+                NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID,
                 NotificationManagerCompat.IMPORTANCE_LOW
         )
                 .setName(getString(R.string.NOTIFICATION_CHANNEL_updates_check_channel_name))
@@ -414,8 +414,8 @@ public class OldMainActivity
 
         Bundle arguments = new Bundle();
         arguments.putString(KEY_ACTION, ACTION_SHOW_NEW_ITEMS);
-        arguments.putStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST,
-                intentFromNotification.getStringArrayListExtra(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST));
+        arguments.putStringArrayList(UpdatesCheckWorkerOld.KEY_NEW_ITEMS_NAME_LIST,
+                intentFromNotification.getStringArrayListExtra(UpdatesCheckWorkerOld.KEY_NEW_ITEMS_NAME_LIST));
 
         TabbedFragmentOld tabbedFragment = TabbedFragmentOld.create();
         tabbedFragment.setArguments(arguments);

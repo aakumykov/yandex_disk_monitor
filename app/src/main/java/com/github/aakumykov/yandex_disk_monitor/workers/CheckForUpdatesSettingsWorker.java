@@ -58,14 +58,14 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
         final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest();
 
         WorkManager.getInstance(context()).enqueueUniquePeriodicWork(
-                        UpdatesCheckWorker.TAG,
+                        UpdatesCheckWorkerOld.TAG,
                         ExistingPeriodicWorkPolicy.REPLACE,
                         periodicWorkRequest);
     }
 
     private void unScheduleUpdatesCheck() {
         WorkManager.getInstance(context())
-                .cancelUniqueWork(UpdatesCheckWorker.TAG);
+                .cancelUniqueWork(UpdatesCheckWorkerOld.TAG);
     }
 
     private PeriodicWorkRequest createUpdatedCheckWorkRequest() {
@@ -78,14 +78,14 @@ public class CheckForUpdatesSettingsWorker extends SettingsWorker {
         final long updateCheckInterval = mAppPreferences.getUpdatesCheckInterval();
 
         return new PeriodicWorkRequest.Builder(
-                UpdatesCheckWorker.class,
+                UpdatesCheckWorkerOld.class,
                 updateCheckInterval,
                 TimeUnit.MINUTES,
                 MIN_PERIODIC_FLEX_MILLIS,
                 TimeUnit.MILLISECONDS
         )
                 .setConstraints(constraints)
-                .addTag(UpdatesCheckWorker.TAG)
+                .addTag(UpdatesCheckWorkerOld.TAG)
                 .build();
     }
 }

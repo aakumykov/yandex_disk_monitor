@@ -16,10 +16,9 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
-import com.github.aakumykov.yandex_disk_monitor.config.RequestCodes;
+import com.github.aakumykov.yandex_disk_monitor.config.IntentConstants;
+import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -34,15 +33,15 @@ import io.reactivex.Single;
 import io.reactivex.SingleSource;
 import io.reactivex.functions.Function;
 
-public class UpdatesCheckWorker extends RxWorker {
+public class UpdatesCheckWorkerOld extends RxWorker {
 
-    public static final String TAG = UpdatesCheckWorker.class.getSimpleName();
+    public static final String TAG = UpdatesCheckWorkerOld.class.getSimpleName();
     public static final String KEY_NEW_ITEMS_NAME_LIST = "NEW_ITEMS_NAME_LIST";
     private static final int SUCCESS_NOTIFICATION_ID = 10;
     private final UpdatesFetcher mUpdatesFetcher;
 
 
-    public UpdatesCheckWorker(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
+    public UpdatesCheckWorkerOld(@NonNull Context appContext, @NonNull WorkerParameters workerParams) {
         super(appContext, workerParams);
 
         AppPreferences appPreferences = App.getAppComponentStatic().getAppPreferences();
@@ -79,7 +78,7 @@ public class UpdatesCheckWorker extends RxWorker {
 
         String text = textMessage.getText(getApplicationContext());
 
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID)
                 .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
                 .setSmallIcon(R.drawable.ic_updates_check_success)
                 .setUsesChronometer(true)
@@ -97,7 +96,7 @@ public class UpdatesCheckWorker extends RxWorker {
 
         final int id = textMessage.hashCode();
 
-        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationsConfig.UPDATES_CHECK_CHANNEL_ID)
+        Notification notification = new NotificationCompat.Builder(getApplicationContext(), NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID)
                 .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
                 .setContentText(errorDetails)
                 .setSmallIcon(R.drawable.ic_updates_check_error)
@@ -122,7 +121,7 @@ public class UpdatesCheckWorker extends RxWorker {
 
         return PendingIntent.getActivity(
                 getApplicationContext(),
-                RequestCodes.CODE_SHOW_NEW_ITEMS,
+                IntentConstants.CODE_SHOW_NEW_ITEMS,
                 intent,
                 PendingIntent.FLAG_CANCEL_CURRENT
         );

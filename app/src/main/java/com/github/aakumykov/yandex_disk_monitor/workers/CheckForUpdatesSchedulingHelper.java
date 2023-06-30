@@ -26,7 +26,7 @@ public class CheckForUpdatesSchedulingHelper {
         final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest(updateCheckConfig);
 
         Operation operation = WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                UpdatesCheckWorker.TAG,
+                UpdatesCheckWorkerOld.TAG,
                 ExistingPeriodicWorkPolicy.REPLACE,
                 periodicWorkRequest
         );
@@ -52,7 +52,7 @@ public class CheckForUpdatesSchedulingHelper {
 
     public static LiveData<OpState> disableUpdatesChecking(Context context) {
         return stateToOpState(
-                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorker.TAG)
+                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorkerOld.TAG)
                         .getState()
         );
     }
@@ -65,14 +65,14 @@ public class CheckForUpdatesSchedulingHelper {
                 .build();
 
         return new PeriodicWorkRequest.Builder(
-                UpdatesCheckWorker.class,
+                UpdatesCheckWorkerOld.class,
                 updateCheckConfig.getCheckInterval(),
                 TimeUnit.MINUTES,
                 MIN_PERIODIC_FLEX_MILLIS,
                 TimeUnit.MILLISECONDS
         )
                 .setConstraints(constraints)
-                .addTag(UpdatesCheckWorker.TAG)
+                .addTag(UpdatesCheckWorkerOld.TAG)
                 .build();
     }
 }

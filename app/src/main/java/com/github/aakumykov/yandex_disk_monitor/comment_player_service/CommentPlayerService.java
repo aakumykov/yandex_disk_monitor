@@ -16,7 +16,7 @@ import com.github.aakumykov.sound_player_api.SoundItem;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
-import com.github.aakumykov.yandex_disk_monitor.config.NotificationsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 
 /**
  * Содержит в себе CommentPlayer и, реагируя на изменения его статуса,
@@ -54,7 +54,7 @@ public class CommentPlayerService extends Service {
 
         mPlayerNotificationsFactory = new PlayerNotificationsFactory(
                 this,
-                NotificationsConfig.PLAYER_CHANNEL_ID,
+                NotificationChennelsConfig.PLAYER_CHANNEL_ID,
                 playerActionsFactory);
 
         mCommentPlayer = App.getAppComponentStatic().getCommentPlayer();
@@ -68,7 +68,7 @@ public class CommentPlayerService extends Service {
         mPlayerStateObserver = (Observer<PlayerState>) this::onNewPlayerState;
         mPlayerState.observeForever(mPlayerStateObserver);
 
-        NotificationChannelHelper.createNotificationChannel(this, NotificationsConfig.PLAYER_CHANNEL_ID,
+        NotificationChannelHelper.createNotificationChannel(this, NotificationChennelsConfig.PLAYER_CHANNEL_ID,
                 NotificationManagerCompat.IMPORTANCE_LOW, getString(R.string.player_notifications_channel_name),
                 getString(R.string.player_notifications_channel_description));
     }

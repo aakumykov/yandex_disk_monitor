@@ -35,7 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.list_view_model.ListViewModel;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorker;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerOld;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
@@ -273,7 +273,7 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
         if (null != arguments) {
             final String action = arguments.getString(OldMainActivity.KEY_ACTION);
             if (OldMainActivity.ACTION_SHOW_NEW_ITEMS.equals(action)) {
-                List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorker.KEY_NEW_ITEMS_NAME_LIST);
+                List<String> newItemsNameList = arguments.getStringArrayList(UpdatesCheckWorkerOld.KEY_NEW_ITEMS_NAME_LIST);
                 showNewItemsTab(newItemsNameList);
             }
         }
@@ -287,9 +287,9 @@ public class TabbedFragmentOld extends BasicFragment implements HasCustomTitle, 
 
     private void startWorkerManually() {
 
-        OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(UpdatesCheckWorker.class)
+        OneTimeWorkRequest oneTimeWorkRequest = new OneTimeWorkRequest.Builder(UpdatesCheckWorkerOld.class)
                 .setInitialDelay(3, TimeUnit.SECONDS)
-                .addTag(UpdatesCheckWorker.TAG)
+                .addTag(UpdatesCheckWorkerOld.TAG)
                 .build();
 
         WorkManager.getInstance(requireContext()).enqueue(oneTimeWorkRequest)
