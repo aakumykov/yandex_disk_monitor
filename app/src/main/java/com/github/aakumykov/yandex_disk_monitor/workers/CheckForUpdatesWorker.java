@@ -18,8 +18,8 @@ import java.io.IOException;
 public class CheckForUpdatesWorker extends Worker {
 
     public static final String TAG = CheckForUpdatesWorker.class.getSimpleName();
-    private static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
-    private NewItemsCloudFetcher mNewItemsCloudFetcher;
+    public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
+    private final NewItemsCloudFetcher mNewItemsCloudFetcher;
 
     public CheckForUpdatesWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);

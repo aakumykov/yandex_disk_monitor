@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,7 +8,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
@@ -25,6 +23,7 @@ import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.WorkerUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
@@ -160,10 +159,25 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
         final WorkManager workManager = WorkManager.getInstance(requireContext());
 
-        workManager.getWorkInfoByIdLiveData(workId).observe(getViewLifecycleOwner(), new Observer<WorkInfo>() {
+        workManager.getWorkInfoByIdLiveData(workId).observe(getViewLifecycleOwner(), new WorkerObserver() {
             @Override
-            public void onChanged(WorkInfo workInfo) {
-                Log.d(TAG, "onChanged() called with: workInfo = [" + workInfo + "]");
+            public void onSucceeded(WorkInfo workInfo) {
+                final int count = workInfo.getOutputData().getInt(CheckForUpdatesWorker.KEY_NEW_ITEMS_COUNT, -1);
+                switch (count) {
+                    case 0:
+                        showToast("Нет новых элементов");
+                        break;
+                    case -1:
+                        showToast("Ошибка проверки новых элементов:"+ WorkerUtils.getError(workInfo));
+                        break;
+                    default:
+                        showToast("Новых элементов: "+count);
+                }
+            }
+
+            @Override
+            public void onFailed(WorkInfo workInfo) {
+                showToast("Ошибка проверки новых элементов:"+ WorkerUtils.getError(workInfo));
             }
         });
 
