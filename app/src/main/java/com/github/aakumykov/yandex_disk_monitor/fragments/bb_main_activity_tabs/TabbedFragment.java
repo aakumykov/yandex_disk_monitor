@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.work.Constraints;
+import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
@@ -150,9 +152,16 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     }
 
     private void checkForUpdatesWithWorker() {
+
+        final Constraints constraints = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
+                .build();
+
         OneTimeWorkRequest oneTimeWorkRequest =
                 new OneTimeWorkRequest.Builder(CheckForUpdatesWorker.class)
                         .addTag(CheckForUpdatesWorker.TAG)
+                        .setConstraints(constraints)
                         .build();
 
         final UUID workId = oneTimeWorkRequest.getId();
