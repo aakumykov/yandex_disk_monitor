@@ -1,72 +1,86 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import android.app.Activity;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
-import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.config.IntentConstants;
 import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
 import com.github.aakumykov.yandex_disk_monitor.utils.HumanDateUtils;
 
-// TODO: переделать в Объект
+
 public class NewItemsNotificationHelper {
 
     private static final int NOTIFICATION_ID = 10;
+    private final Context mContext;
+    private final Class<? extends Activity> mPendingIntentActivityClass;
 
-    public static void showNotification(@NonNull Context context, Integer newItemsCount) {
+    public NewItemsNotificationHelper(Context context,
+                                      Class<? extends Activity> pendingIntentActivityClass) {
+        mContext = context;
+        mPendingIntentActivityClass = pendingIntentActivityClass;
+    }
+
+    public static NewItemsNotificationHelper create(Context context, Class<? extends Activity> pendingIntentActivityClass) {
+        return new NewItemsNotificationHelper(context, pendingIntentActivityClass);
+    }
+
+    public void showNotification(Integer newItemsCount) {
 
         final TextMessage textMessage = new PluralTextMessage(R.plurals.new_elements, newItemsCount);
 
-        String text = textMessage.getText(context);
+        String text = textMessage.getText(mContext);
 
         Notification notification = new NotificationCompat.Builder(
-                context,
+                mContext,
                 NotificationChennelsConfig.UPDATES_CHECK_CHANNEL_ID
         )
         .setContentTitle(text + " (" + HumanDateUtils.currentTime() + ")")
         .setSmallIcon(R.drawable.ic_updates_check_success)
         .setUsesChronometer(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
-        .setContentIntent(createPendingIntent(context))
+        .setContentIntent(createPendingIntent())
         .setAutoCancel(true)
         .build();
 
-        displayNotification(context, notification);
+        displayNotification(notification);
     }
 
-    private static void displayNotification(Context context, Notification notification) {
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification);
+    private void displayNotification(Notification notification) {
+        NotificationManagerCompat.from(mContext).notify(NOTIFICATION_ID, notification);
     }
 
-    private static PendingIntent createPendingIntent(Context context) {
+    private PendingIntent createPendingIntent() {
 
-        final Intent intent = createNewItemsIntent(context);
+        final Intent intent = createNewItemsIntent();
 
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-        return PendingIntent.getActivity(context,
+        return PendingIntent.getActivity(
+                mContext,
                 IntentConstants.CODE_SHOW_NEW_ITEMS,
-                intent, pendingIntentFlags());
+                intent,
+                pendingIntentFlags()
+        );
     }
 
-    private static int pendingIntentFlags() {
+    private int pendingIntentFlags() {
         int flag = PendingIntent.FLAG_CANCEL_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
             flag |= PendingIntent.FLAG_IMMUTABLE;
         return flag;
     }
 
-    private static Intent createNewItemsIntent(Context context) {
-        Intent intent = new Intent(context, OldMainActivity.class);
+    private Intent createNewItemsIntent() {
+        Intent intent = new Intent(mContext, mPendingIntentActivityClass);
         intent.setAction(IntentConstants.ACTION_SHOW_NEW_ITEMS);
         return intent;
     }

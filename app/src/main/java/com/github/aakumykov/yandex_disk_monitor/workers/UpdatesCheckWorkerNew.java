@@ -10,6 +10,7 @@ import androidx.work.WorkerParameters;
 import com.github.aakumykov.yandex_disk_client.CloudClient;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.NewItemsNotificationHelper;
+import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
 import com.github.aakumykov.yandex_disk_monitor.activities.NewItemsNotificationChannelHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher;
@@ -49,6 +50,7 @@ public class UpdatesCheckWorkerNew extends Worker {
 
     private void showNewItemsNotification(Integer newItemsCount) {
         NewItemsNotificationChannelHelper.createNotificationChannel(mContext);
-        NewItemsNotificationHelper.showNotification(mContext, newItemsCount);
+        NewItemsNotificationHelper.create(mContext, MainActivity.class)
+                .showNotification(newItemsCount);
     }
 }
