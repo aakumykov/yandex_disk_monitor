@@ -138,7 +138,7 @@ public class ItemsGridViewModel extends ViewModel {
                     }
                 });*/
 
-        Disposable disposable = mNewItemsFetcher.fetchNewItems()
+        Disposable disposable = mNewItemsFetcher.fetchNewItemsAsync()
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .doOnSubscribe(new Consumer<Disposable>() {
@@ -272,5 +272,5 @@ public class ItemsGridViewModel extends ViewModel {
             mSoundDownloaderProvider.get().checkAndDownloadSoundFor(soundFileInfo.id);
         }
     }
-    
+
 }

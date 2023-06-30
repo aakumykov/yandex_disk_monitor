@@ -42,13 +42,17 @@ public class NewItemsCloudFetcher {
      * Получает из облака новые элементы, начиная с начала списка (отсортированного по времени,
      * от новых к старым) до того момента, как начнутся элементы, уже загруженные программой.
      */
-    public Single<Integer> fetchNewItems() {
+    public Single<Integer> fetchNewItemsAsync() {
         return Single.fromCallable(new Callable<Integer>() {
             @Override
             public Integer call() throws Exception {
-                return loadFromOffsetUntilFirstExistingItem(0, new ArrayList<>());
+                return fetchNewItems();
             }
         });
+    }
+
+    public Integer fetchNewItems() throws IOException, CloudClient.CloudClientException {
+        return loadFromOffsetUntilFirstExistingItem(0, new ArrayList<>());
     }
 
 

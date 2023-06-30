@@ -16,13 +16,11 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.SwipeRefreshView;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.adapter.ItemsGridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
@@ -39,7 +37,7 @@ import org.greenrobot.eventbus.Subscribe;
 import java.util.List;
 
 public class ItemsGridFragment extends BasicFragment
-        implements HasCustomTitle, HasCustomActions,
+        implements HasCustomTitle,
         SwipeRefreshView,
         LongClickUpDownTouchListener.Callbacks<CloudItem>
 {
@@ -121,27 +119,6 @@ public class ItemsGridFragment extends BasicFragment
     @Subscribe(sticky = true)
     public void onRecordingStopped(RecordingEvent.Stopped stopped) {
         mDisplayFreezeController.unfreezeView();
-    }
-
-
-    @Override
-    public CustomMenuAction[] getCustomActions() {
-        return new CustomMenuAction[] {
-                new CustomMenuAction(
-                        R.id.actionPreferences,
-                        R.drawable.ic_preferences,
-                        R.string.MENU_ITEM_preferences,
-                        false,
-                        () -> showToast(R.string.not_implemented_yet)
-                ),
-                new CustomMenuAction(
-                        R.id.actionAuthorization,
-                        R.drawable.ic_login,
-                        R.string.MENU_ITEM_login,
-                        true,
-                        () -> {}
-                )
-        };
     }
 
 

@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +9,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -24,14 +29,18 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.Globa
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
+import com.github.aakumykov.yandex_disk_monitor.workers.CheckForUpdatesWorker;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.UUID;
+
 public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
 
+    private static final String TAG = TabbedFragment.class.getSimpleName();
     private FragmentTabbedBinding mBinding;
     private TabLayoutMediator mTabLayoutMediator;
     private TabsViewPagerAdapter mTabsViewPagerAdapter;
@@ -111,6 +120,13 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.id.actionCheckForUpdates,
+                        R.drawable.ic_airplane,
+                        R.string.MENU_ITEM_check_for_updates,
+                        true,
+                        () -> { checkForUpdatesWithWorker(); }
+                ),
+                new CustomMenuAction(
                         R.id.actionRefresh,
                         R.drawable.ic_refresh,
                         R.string.checking_for_new_items,
@@ -132,6 +148,26 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         () -> {}
                 )
         };
+    }
+
+    private void checkForUpdatesWithWorker() {
+        OneTimeWorkRequest oneTimeWorkRequest =
+                new OneTimeWorkRequest.Builder(CheckForUpdatesWorker.class)
+                        .addTag(CheckForUpdatesWorker.TAG)
+                        .build();
+
+        final UUID workId = oneTimeWorkRequest.getId();
+
+        final WorkManager workManager = WorkManager.getInstance(requireContext());
+
+        workManager.getWorkInfoByIdLiveData(workId).observe(getViewLifecycleOwner(), new Observer<WorkInfo>() {
+            @Override
+            public void onChanged(WorkInfo workInfo) {
+                Log.d(TAG, "onChanged() called with: workInfo = [" + workInfo + "]");
+            }
+        });
+
+        workManager.enqueue(oneTimeWorkRequest);
     }
 
 

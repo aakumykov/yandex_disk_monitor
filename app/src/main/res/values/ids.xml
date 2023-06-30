@@ -19,5 +19,6 @@
     <item name="player_notification_id" type="id" />
     <item name="key_view_holder_payload" type="id" />
     <item name="key_view_holder" type="id" />
+    <item name="actionCheckForUpdates" type="id" />
 
 </resources>
