@@ -34,6 +34,33 @@ public class CheckForUpdatesSchedulingHelper {
         return stateToOpState(operation.getState());
     }
 
+    public static LiveData<OpState> disableUpdatesChecking(Context context) {
+        return stateToOpState(
+                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorkerOld.TAG)
+                        .getState()
+        );
+    }
+
+
+    private static PeriodicWorkRequest createUpdatedCheckWorkRequest(UpdateCheckConfig updateCheckConfig) {
+
+        final Constraints constraints = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true)
+                .build();
+
+        return new PeriodicWorkRequest.Builder(
+                UpdatesCheckWorkerNew.class,
+                updateCheckConfig.getCheckInterval(),
+                TimeUnit.MINUTES,
+                MIN_PERIODIC_FLEX_MILLIS,
+                TimeUnit.MILLISECONDS
+        )
+                .setConstraints(constraints)
+                .addTag(UpdatesCheckWorkerOld.TAG)
+                .build();
+    }
+
     private static LiveData<OpState> stateToOpState(LiveData<Operation.State> state) {
         return Transformations.map(state, new Function<Operation.State, OpState>() {
             @Override
@@ -48,31 +75,5 @@ public class CheckForUpdatesSchedulingHelper {
                     return OpState.IDLE;
             }
         });
-    }
-
-    public static LiveData<OpState> disableUpdatesChecking(Context context) {
-        return stateToOpState(
-                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorkerOld.TAG)
-                        .getState()
-        );
-    }
-
-    private static PeriodicWorkRequest createUpdatedCheckWorkRequest(UpdateCheckConfig updateCheckConfig) {
-
-        final Constraints constraints = new Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .setRequiresBatteryNotLow(true)
-                .build();
-
-        return new PeriodicWorkRequest.Builder(
-                UpdatesCheckWorkerOld.class,
-                updateCheckConfig.getCheckInterval(),
-                TimeUnit.MINUTES,
-                MIN_PERIODIC_FLEX_MILLIS,
-                TimeUnit.MILLISECONDS
-        )
-                .setConstraints(constraints)
-                .addTag(UpdatesCheckWorkerOld.TAG)
-                .build();
     }
 }

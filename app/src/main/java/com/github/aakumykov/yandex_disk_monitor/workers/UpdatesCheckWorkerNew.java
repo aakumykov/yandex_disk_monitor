@@ -21,7 +21,6 @@ import java.io.IOException;
 public class UpdatesCheckWorkerNew extends Worker {
 
     public static final String TAG = UpdatesCheckWorkerNew.class.getSimpleName();
-    public static final String KEY_NEW_ITEMS_COUNT = "NEW_ITEMS_COUNT";
     private final NewItemsCloudFetcher mNewItemsCloudFetcher;
     private final Context mContext;
 
