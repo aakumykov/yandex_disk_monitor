@@ -6,6 +6,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.view.View;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -55,7 +56,8 @@ public class NewItemsNotificationHelper {
     }
 
     private void displayNotification(Notification notification) {
-        NotificationManagerCompat.from(mContext).notify(NOTIFICATION_ID, notification);
+        NotificationManagerCompat.from(mContext).notify(
+                View.generateViewId(), notification);
     }
 
     private PendingIntent createPendingIntent() {
