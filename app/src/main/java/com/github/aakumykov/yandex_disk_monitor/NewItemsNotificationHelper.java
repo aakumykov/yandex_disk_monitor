@@ -45,7 +45,7 @@ public class NewItemsNotificationHelper {
         )
         .setContentTitle(text)
         .setSmallIcon(R.drawable.ic_updates_check_success)
-        .setUsesChronometer(true)
+//        .setUsesChronometer(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setContentIntent(createPendingIntent())
         .setAutoCancel(true)
