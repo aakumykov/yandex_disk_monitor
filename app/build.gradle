@@ -18,6 +18,12 @@ android {
 //        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders = [YANDEX_CLIENT_ID:"b89f9a14361f4aaf883409c47072df38"]
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
     buildFeatures {
         viewBinding true
