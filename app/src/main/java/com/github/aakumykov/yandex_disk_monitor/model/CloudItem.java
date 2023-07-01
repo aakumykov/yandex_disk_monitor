@@ -120,12 +120,6 @@ public class CloudItem {
     private int mSoundFileErrorCount;
 
 
-    // Свойства, устанавливаемые отдельно (не все)
-    @Nullable
-    @ColumnInfo(name = "update_check_id")
-    private String updateCheckId;
-
-
     public CloudItem(@NonNull ItemType itemType,
                      @NonNull String name,
                      @NonNull String id,
@@ -141,7 +135,6 @@ public class CloudItem {
         this.itemType = itemType;
         this.name = name;
         this.id = id;
-        this.updateCheckId = updateCheckId;
         this.isDir = isDir;
         this.resourceKey = resourceKey;
         this.resourcePath = resourcePath;
@@ -380,16 +373,4 @@ public class CloudItem {
     public boolean isVideo() {
         return ItemType.VIDEO.equals(itemType);
     }
-
-
-
-    @Nullable
-    public String getUpdateCheckId() {
-        return updateCheckId;
-    }
-
-    public void setUpdateCheckId(@Nullable String updateCheckId) {
-        this.updateCheckId = updateCheckId;
-    }
-
 }
