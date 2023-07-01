@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.repository.room;
 
+import androidx.room.AutoMigration;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
 
@@ -8,7 +9,11 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 @Database(
         entities = { CloudItem.class },
-        version = 37
+        exportSchema = true,
+        version = 38,
+        autoMigrations = {
+                @AutoMigration(from = 37, to = 38)
+        }
 )
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -21,4 +26,5 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract SoundFileStateDAO getSoundFileStateDAO();
 
     public abstract CloudItemResettingDAO getCloudItemResettingDAO();
+
 }
