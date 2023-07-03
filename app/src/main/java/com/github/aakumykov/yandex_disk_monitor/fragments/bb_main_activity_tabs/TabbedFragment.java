@@ -65,10 +65,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
-        final Bundle arguments = getArguments();
-        if (null != arguments)
-            mNewItemsId = arguments.getString(NewItemsConstants.KEY_NEW_ITEMS_ID);
-
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
@@ -76,6 +72,12 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
 
         mTabsViewPagerAdapter = new TabsViewPagerAdapter(getChildFragmentManager(), getLifecycle());
+
+        final Bundle arguments = getArguments();
+        if (null != arguments) {
+            mNewItemsId = arguments.getString(NewItemsConstants.KEY_NEW_ITEMS_ID);
+            mTabsViewPagerAdapter.setNewItemsId(mNewItemsId);
+        }
 
         mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
 
