@@ -54,7 +54,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
@@ -74,6 +73,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         super.onStart();
         mTabLayoutMediator.attach();
         mEventBus.register(this);
+        mTabsViewPagerAdapter.setNewItemsId(newItemsIdFromArguments());
     }
 
     @Override
@@ -182,5 +182,4 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mBinding.viewPager.setUserInputEnabled(true);
         TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
     }
-
 }

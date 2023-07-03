@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.basics;
 
+import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
@@ -11,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
@@ -79,4 +81,13 @@ public abstract class BasicFragment extends Fragment {
         if (null != mSnackbar)
             mSnackbar.dismiss();
     }
+
+
+    protected String newItemsIdFromArguments() {
+        final Bundle arguments = getArguments();
+        if (null == arguments)
+            return null;
+        return arguments.getString(NewItemsConstants.KEY_NEW_ITEMS_ID);
+    }
+
 }

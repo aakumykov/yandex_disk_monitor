@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.DividerItemDecoration;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -36,7 +38,7 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.util.List;
 
-public class ItemsGridFragment extends BasicFragment
+public abstract class ItemsGridFragment extends BasicFragment
         implements HasCustomTitle,
         SwipeRefreshView,
         LongClickUpDownTouchListener.Callbacks<CloudItem>
@@ -51,7 +53,7 @@ public class ItemsGridFragment extends BasicFragment
     private StoppableGridLayoutManager mStoppableGridLayoutManager;
 
     // ViewModel
-    private ItemsGridViewModel mItemsGridViewModel;
+    protected ItemsGridViewModel mItemsGridViewModel;
 
     // Делегаты View
     private DisplayFreezeController mDisplayFreezeController;
@@ -64,11 +66,6 @@ public class ItemsGridFragment extends BasicFragment
     // Контроллеры фоновой загрузки частей "элементов списка"
 //    private PreviewLoadingController mPreviewLoadingController;
 //    private DownloadLinkLoadingController mDownloadLinkLoadingController;
-
-
-    public static ItemsGridFragment create() {
-        return new ItemsGridFragment();
-    }
 
 
     @Nullable @Override
@@ -106,9 +103,7 @@ public class ItemsGridFragment extends BasicFragment
     }
 
     @Override
-    public String getTitle() {
-        return getString(R.string.ALL_ITEMS_FRAGMENT_page_title);
-    }
+    public abstract String getTitle();
 
 
     @Subscribe(sticky = true)
@@ -130,12 +125,14 @@ public class ItemsGridFragment extends BasicFragment
 
     private void prepareViewModels() {
         mItemsGridViewModel = DaggerViewModelsHelper.get(this, ItemsGridViewModel.class);
-        mItemsGridViewModel.getList().observe(getViewLifecycleOwner(), this::onListChanged);
+        getItemsListLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
         mItemsGridViewModel.getListState().observe(getViewLifecycleOwner(), this::onListStateChanged);
 
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
         mGlobalActionsViewModel.getGlobalActions().observe(getViewLifecycleOwner(), this::onGlobalActionRequested);
     }
+
+    protected abstract LiveData<List<CloudItem>> getItemsListLiveData();
 
     private void prepareRecyclerView() {
 
@@ -251,5 +248,20 @@ public class ItemsGridFragment extends BasicFragment
     @Override
     public void setRefreshing(boolean isActive) {
         mBinding.swipeRefreshLayout.setRefreshing(isActive);
+    }
+
+
+    protected void showError(@StringRes int errorMsgId) {
+        showError(getString(errorMsgId));
+    }
+
+    protected void showError(String errorMsg) {
+        mBinding.errorView.setText(errorMsg);
+        mBinding.errorView.setVisibility(View.VISIBLE);
+    }
+
+    protected void hideError() {
+        mBinding.errorView.setText("");
+        mBinding.errorView.setVisibility(View.GONE);
     }
 }

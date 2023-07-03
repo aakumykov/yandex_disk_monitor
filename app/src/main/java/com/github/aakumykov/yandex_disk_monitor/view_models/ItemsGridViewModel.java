@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.view_models;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
@@ -274,4 +275,11 @@ public class ItemsGridViewModel extends ViewModel {
         }
     }
 
+    public LiveData<List<CloudItem>> getListWithNewItemsId(@NonNull String newItemsId) {
+        return mCloudItemRepository.getItemsWithCheckingId(newItemsId);
+    }
+
+    public LiveData<List<CloudItem>> getListNewerThanTime(long period) {
+        return mCloudItemRepository.getNewItems(SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD, period);
+    }
 }

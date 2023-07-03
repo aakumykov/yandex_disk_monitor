@@ -134,5 +134,6 @@
     <string name="description_load_more_button">Загрузить ещё</string>
     <string name="loading_more_items">Подгрузка элементов</string>
     <string name="MENU_ITEM_check_for_updates">Проверить обновления</string>
+    <string name="ERROR_no_new_items_id">Отсутствует id новых элементов</string>
 
 </resources>

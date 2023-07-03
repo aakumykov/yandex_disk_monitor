@@ -59,6 +59,9 @@ public abstract class CloudItemsDAO {
     @Query("SELECT * FROM cloud_items WHERE fetch_time > :fromTime ORDER BY c_time DESC")
     public abstract LiveData<List<CloudItem>> getNewItemsByTimeReverse(long fromTime);
 
+    @Query("SELECT * FROM cloud_items WHERE update_check_id = :newItemsId")
+    public abstract LiveData<List<CloudItem>> getItemsWithCheckingId(String newItemsId);
+
 
     @Query("SELECT EXISTS(SELECT 1 FROM cloud_items WHERE name = :name)")
     public abstract boolean hasItem(String name);
@@ -340,4 +343,5 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET item_type = :itemType WHERE id = :itemId")
     public abstract void changeItemType(String itemId, ItemType itemType);
+
 }

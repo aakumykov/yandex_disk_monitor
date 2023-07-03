@@ -349,4 +349,8 @@ public class CloudItemRepository {
     public void changeItemType(@NonNull String itemId, @NonNull ItemType itemType) {
         mItemsDAO.changeItemType(itemId, itemType);
     }
+
+    public LiveData<List<CloudItem>> getItemsWithCheckingId(@NonNull String newItemsId) {
+        return mItemsDAO.getItemsWithCheckingId(newItemsId);
+    }
 }

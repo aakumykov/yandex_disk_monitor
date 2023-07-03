@@ -111,21 +111,20 @@ public class MainActivity extends BasicActivity {
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
 
         askForInitialPermissions();
-        processInputIntent(savedInstanceState);
+        processInputIntent(getIntent(), savedInstanceState);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         Log.d(TAG, "onNewIntent()");
-        processInputIntent(null);
+        processInputIntent(intent, null);
     }
 
-    private void processInputIntent(@Nullable Bundle savedInstanceState) {
+    private void processInputIntent(Intent intent, @Nullable Bundle savedInstanceState) {
 
         Log.d(TAG, "processInputIntent()");
 
-        final Intent intent = getIntent();
         final String action = intent.getAction();
 
         final Bundle fragmentArguments = (NewItemsConstants.ACTION_SHOW_NEW_ITEMS.equals(action)) ?
