@@ -41,6 +41,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragment;
+import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
@@ -50,9 +51,9 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.IntentUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -111,6 +112,8 @@ public class MainActivity extends BasicActivity {
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
 
         askForInitialPermissions();
+
+        // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
     }
 
@@ -125,13 +128,10 @@ public class MainActivity extends BasicActivity {
 
         Log.d(TAG, "processInputIntent()");
 
-        final String action = intent.getAction();
-
-        final Bundle fragmentArguments = (NewItemsConstants.ACTION_SHOW_NEW_ITEMS.equals(action)) ?
-                BundleHelper.create(NewItemsConstants.KEY_NEW_ITEMS_ID, intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID)) :
-                null;
-
-        loadTabbedFragment(savedInstanceState, fragmentArguments);
+        if (IntentUtils.actionEquals(intent, NewItemsConstants.ACTION_SHOW_NEW_ITEMS))
+            loadNewItemsFragment(intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID));
+        else
+            loadInitialFragment(savedInstanceState);
     }
 
     private void prepareAppPreferences() {
@@ -345,15 +345,17 @@ public class MainActivity extends BasicActivity {
     }
 
 
-    private void loadTabbedFragment(@Nullable Bundle savedInstanceState,
-                                    @Nullable Bundle arguments) {
-        if (!App.preferences().getPreparationIsDone()) {
-            setFragment(FirstRunFragment.create());
-            return;
+    private void loadInitialFragment(@Nullable Bundle savedInstanceState) {
+        if (null == savedInstanceState) {
+            if (App.preferences().getPreparationIsDone())
+                setFragment(TabbedFragment.create());
+            else
+                setFragment(FirstRunFragment.create());
         }
+    }
 
-        if (null == savedInstanceState)
-            setFragment(TabbedFragment.create(arguments));
+    private void loadNewItemsFragment(final String newItemsId) {
+        setFragment(NewItemsWithIdFragment.create(newItemsId));
     }
 
 
@@ -408,7 +410,7 @@ public class MainActivity extends BasicActivity {
     private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
-                setFragment(TabbedFragment.create(null));
+                setFragment(TabbedFragment.create());
                 break;
             case EXIT:
                 finishAndRemoveTask();

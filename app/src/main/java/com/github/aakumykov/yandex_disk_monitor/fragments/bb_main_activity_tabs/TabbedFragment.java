@@ -45,10 +45,8 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private NavigationViewModel mNavigationViewModel;
     private GlobalActionsViewModel mGlobalActionsViewModel;
 
-    public static Fragment create(@Nullable Bundle arguments) {
-        TabbedFragment tabbedFragment = new TabbedFragment();
-        tabbedFragment.setArguments(arguments);
-        return tabbedFragment;
+    public static Fragment create() {
+        return new TabbedFragment();
     }
 
 
@@ -73,7 +71,6 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         super.onStart();
         mTabLayoutMediator.attach();
         mEventBus.register(this);
-        mTabsViewPagerAdapter.setNewItemsId(newItemsIdFromArguments());
     }
 
     @Override

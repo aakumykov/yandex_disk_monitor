@@ -28,13 +28,13 @@ public class NewItemsWithIdFragment extends ItemsGridFragment {
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        mNewItemsId = newItemsIdFromArguments();
         return super.onCreateView(inflater, container, savedInstanceState);
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        mNewItemsId = newItemsIdFromArguments();
         if (null == mNewItemsId)
             showError(R.string.ERROR_no_new_items_id);
         else
