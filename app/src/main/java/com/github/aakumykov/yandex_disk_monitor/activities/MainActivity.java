@@ -36,6 +36,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPre
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicActivity;
 import com.github.aakumykov.yandex_disk_monitor.comment_recorder.CommentRecorder2;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
+import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
@@ -49,6 +50,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
+import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
@@ -109,7 +111,28 @@ public class MainActivity extends BasicActivity {
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
 
         askForInitialPermissions();
-        loadInitialFragment(savedInstanceState);
+        processInputIntent(savedInstanceState);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        Log.d(TAG, "onNewIntent()");
+        processInputIntent(null);
+    }
+
+    private void processInputIntent(@Nullable Bundle savedInstanceState) {
+
+        Log.d(TAG, "processInputIntent()");
+
+        final Intent intent = getIntent();
+        final String action = intent.getAction();
+
+        final Bundle fragmentArguments = (NewItemsConstants.ACTION_SHOW_NEW_ITEMS.equals(action)) ?
+                BundleHelper.create(NewItemsConstants.KEY_NEW_ITEMS_ID, intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID)) :
+                null;
+
+        loadTabbedFragment(savedInstanceState, fragmentArguments);
     }
 
     private void prepareAppPreferences() {
@@ -323,13 +346,15 @@ public class MainActivity extends BasicActivity {
     }
 
 
-    private void loadInitialFragment(@Nullable Bundle savedInstanceState) {
-        if (null == savedInstanceState) {
-            if (!App.preferences().getPreparationIsDone())
-                setFragment(FirstRunFragment.create());
-            else
-                setFragment(TabbedFragment.create());
+    private void loadTabbedFragment(@Nullable Bundle savedInstanceState,
+                                    @Nullable Bundle arguments) {
+        if (!App.preferences().getPreparationIsDone()) {
+            setFragment(FirstRunFragment.create());
+            return;
         }
+
+        if (null == savedInstanceState)
+            setFragment(TabbedFragment.create(arguments));
     }
 
 
@@ -384,7 +409,7 @@ public class MainActivity extends BasicActivity {
     private void onNewNavigationEvent(NavigationDirection navigationDirection) {
         switch (navigationDirection) {
             case MAIN_SCREEN:
-                setFragment(TabbedFragment.create());
+                setFragment(TabbedFragment.create(null));
                 break;
             case EXIT:
                 finishAndRemoveTask();

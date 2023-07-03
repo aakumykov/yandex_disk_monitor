@@ -8,10 +8,11 @@ import android.content.Intent;
 import android.os.Build;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
-import com.github.aakumykov.yandex_disk_monitor.config.IntentConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
@@ -33,7 +34,7 @@ public class NewItemsNotificationHelper {
         return new NewItemsNotificationHelper(context, pendingIntentActivityClass);
     }
 
-    public void showNotification(Integer newItemsCount) {
+    public void showNotification(final Integer newItemsCount, final String newItemsId) {
 
         final TextMessage textMessage = new PluralTextMessage(R.plurals.new_elements, newItemsCount);
 
@@ -47,7 +48,7 @@ public class NewItemsNotificationHelper {
         .setSmallIcon(R.drawable.ic_updates_check_success)
 //        .setUsesChronometer(true)
         .setPriority(NotificationCompat.PRIORITY_LOW)
-        .setContentIntent(createPendingIntent())
+        .setContentIntent(createPendingIntent(newItemsId))
         .setAutoCancel(true)
         .build();
 
@@ -59,15 +60,15 @@ public class NewItemsNotificationHelper {
                 View.generateViewId(), notification);
     }
 
-    private PendingIntent createPendingIntent() {
+    private PendingIntent createPendingIntent(@NonNull final String newItemsId) {
 
-        final Intent intent = createNewItemsIntent();
+        final Intent intent = createNewItemsIntent(newItemsId);
 
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         return PendingIntent.getActivity(
                 mContext,
-                IntentConstants.CODE_SHOW_NEW_ITEMS,
+                NewItemsConstants.CODE_SHOW_NEW_ITEMS,
                 intent,
                 pendingIntentFlags()
         );
@@ -80,9 +81,10 @@ public class NewItemsNotificationHelper {
         return flag;
     }
 
-    private Intent createNewItemsIntent() {
+    private Intent createNewItemsIntent(@NonNull final String newItemsId) {
         Intent intent = new Intent(mContext, mPendingIntentActivityClass);
-        intent.setAction(IntentConstants.ACTION_SHOW_NEW_ITEMS);
+        intent.setAction(NewItemsConstants.ACTION_SHOW_NEW_ITEMS);
+        intent.putExtra(NewItemsConstants.KEY_NEW_ITEMS_ID, newItemsId);
         return intent;
     }
 }

@@ -57,6 +57,6 @@ public class UpdatesCheckWorkerNew extends Worker {
         NewItemsNotificationChannelHelper.createNotificationChannel(mContext);
 
         NewItemsNotificationHelper.create(mContext, MainActivity.class)
-                .showNotification(newItemsCount);
+                .showNotification(newItemsCount, mUpdateCheckingId);
     }
 }

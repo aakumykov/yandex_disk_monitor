@@ -17,7 +17,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.activities.OldMainActivity;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.cloud_adapters.yandex_disk.YandexDiskCloudAdapter;
-import com.github.aakumykov.yandex_disk_monitor.config.IntentConstants;
+import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.config_system.NotificationChennelsConfig;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
 import com.github.aakumykov.yandex_disk_monitor.other.PluralTextMessage;
@@ -121,7 +121,7 @@ public class UpdatesCheckWorkerOld extends RxWorker {
 
         return PendingIntent.getActivity(
                 getApplicationContext(),
-                IntentConstants.CODE_SHOW_NEW_ITEMS,
+                NewItemsConstants.CODE_SHOW_NEW_ITEMS,
                 intent,
                 PendingIntent.FLAG_CANCEL_CURRENT
         );
