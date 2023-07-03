@@ -29,6 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskCli
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.util.List;
+import java.util.UUID;
 
 import javax.inject.Provider;
 
@@ -69,7 +70,7 @@ public class ItemsGridViewModel extends ViewModel {
     public ItemsGridViewModel(AppPreferences appPreferences,
                               CloudItemRepository cloudItemRepository,
                               YandexDiskClient yandexDiskClient,
-                              NewItemsCloudFetcher newItemsFetcher,
+                              NewItemsCloudFetcherFactory newItemsCloudFetcherFactory,
                               PreviewDownloadStarter previewDownloadStarter,
                               DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               Provider<SoundDownloader> soundDownloaderProvider
@@ -77,7 +78,7 @@ public class ItemsGridViewModel extends ViewModel {
         mAppPreferences = appPreferences;
         mCloudItemRepository = cloudItemRepository;
         mYandexDiskClient = yandexDiskClient;
-        mNewItemsFetcher = newItemsFetcher;
+        mNewItemsFetcher = newItemsCloudFetcherFactory.create(UUID.randomUUID().toString());
         mPreviewDownloadStarter = previewDownloadStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;

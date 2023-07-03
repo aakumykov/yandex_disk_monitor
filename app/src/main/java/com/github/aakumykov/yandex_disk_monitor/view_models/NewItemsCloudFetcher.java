@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-import javax.inject.Inject;
-
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedInject;
 import io.reactivex.Single;
 
 // TODO: экзампляр этого класса должна создавать фабрика из-за вариативности облачного клиента.
@@ -27,14 +27,17 @@ public class NewItemsCloudFetcher {
     private final AppPreferences mAppPreferences;
     private final YandexDiskClient mYandexDiskClient;
     private final CloudItemRepository mCloudItemRepository;
+    private final String mUpdateCheckingId;
 
-    @Inject
+    @AssistedInject
     public NewItemsCloudFetcher(AppPreferences appPreferences,
                                 YandexDiskClient yandexDiskClient,
-                                CloudItemRepository cloudItemRepository) {
+                                CloudItemRepository cloudItemRepository,
+                                @Assisted String updateCheckingId) {
         mAppPreferences = appPreferences;
         mYandexDiskClient = yandexDiskClient;
         mCloudItemRepository = cloudItemRepository;
+        mUpdateCheckingId = updateCheckingId;
     }
 
 
@@ -89,7 +92,11 @@ public class NewItemsCloudFetcher {
             int successfullySavedItemsCount = 0;
 
             for (CloudItem cloudItem : justLoadedList) {
+
+                cloudItem.setUpdateCheckId(mUpdateCheckingId.toString());
+
                 mCloudItemRepository.addItem(cloudItem);
+
                 existingItemsList.add(cloudItem);
                 successfullySavedItemsCount += 1;
             }

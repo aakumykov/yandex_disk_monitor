@@ -17,17 +17,22 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.IOException;
+import java.util.UUID;
 
 public class UpdatesCheckWorkerNew extends Worker {
 
     public static final String TAG = UpdatesCheckWorkerNew.class.getSimpleName();
     private final NewItemsCloudFetcher mNewItemsCloudFetcher;
     private final Context mContext;
+    private final String mUpdateCheckingId;
 
     public UpdatesCheckWorkerNew(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
-        mNewItemsCloudFetcher = App.getAppComponentStatic().getNewItemsCloudFetcher();
+        mUpdateCheckingId = UUID.randomUUID().toString();
         mContext = context;
+        mNewItemsCloudFetcher = App.getAppComponentStatic()
+                .getNewItemsCloudFetcherFactory()
+                .create(mUpdateCheckingId);
     }
 
     @NonNull @Override
@@ -48,7 +53,9 @@ public class UpdatesCheckWorkerNew extends Worker {
     }
 
     private void showNewItemsNotification(Integer newItemsCount) {
+
         NewItemsNotificationChannelHelper.createNotificationChannel(mContext);
+
         NewItemsNotificationHelper.create(mContext, MainActivity.class)
                 .showNotification(newItemsCount);
     }

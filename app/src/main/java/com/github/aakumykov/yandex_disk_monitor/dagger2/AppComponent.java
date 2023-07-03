@@ -31,7 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
-import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcherFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
@@ -88,5 +88,6 @@ public interface AppComponent {
     ItemViewTypeDetectorFactory getItemViewTypeDetectorFactory();
 
     UpdatesFetcher getUpdatesFetcher();
-    NewItemsCloudFetcher getNewItemsCloudFetcher();
+
+    NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
 }

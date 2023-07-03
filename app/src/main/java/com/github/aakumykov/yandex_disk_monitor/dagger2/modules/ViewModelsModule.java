@@ -12,7 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher;
+import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcherFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
@@ -161,7 +161,7 @@ public class ViewModelsModule {
     ViewModel provideListViewModel2(AppPreferences appPreferences,
                                     CloudItemRepository cloudItemRepository,
                                     YandexDiskClient yandexDiskClient,
-                                    NewItemsCloudFetcher newItemsCloudFetcher,
+                                    NewItemsCloudFetcherFactory newItemsCloudFetcherFactory,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     Provider<SoundDownloader> soundDownloaderProvider
@@ -170,7 +170,7 @@ public class ViewModelsModule {
                 appPreferences,
                 cloudItemRepository,
                 yandexDiskClient,
-                newItemsCloudFetcher,
+                newItemsCloudFetcherFactory,
                 previewDownloadStarter,
                 downloadLinkLoadingStarter,
                 soundDownloaderProvider);
