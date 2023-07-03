@@ -17,11 +17,13 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
+import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
+import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
@@ -44,14 +46,29 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
     private NavigationViewModel mNavigationViewModel;
     private GlobalActionsViewModel mGlobalActionsViewModel;
+    @Nullable private String mNewItemsId;
 
     public static Fragment create() {
         return new TabbedFragment();
     }
 
+    public static TabbedFragment create(@NonNull String newItemsId) {
+        TabbedFragment tabbedFragment = new TabbedFragment();
+        tabbedFragment.setArguments(BundleHelper.create(
+                NewItemsConstants.KEY_NEW_ITEMS_ID,
+                newItemsId
+        ));
+        return tabbedFragment;
+    }
+
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+
+        final Bundle arguments = getArguments();
+        if (null != arguments)
+            mNewItemsId = arguments.getString(NewItemsConstants.KEY_NEW_ITEMS_ID);
+
         mBinding = FragmentTabbedBinding.inflate(inflater, container, false);
 
         mNavigationViewModel = DaggerViewModelsHelper.get(requireActivity(), NavigationViewModel.class);
@@ -59,7 +76,11 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
 
         mTabsViewPagerAdapter = new TabsViewPagerAdapter(getChildFragmentManager(), getLifecycle());
+
         mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
+
+        if (null != mNewItemsId)
+            mBinding.viewPager.setCurrentItem(1, false);
 
         mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
 

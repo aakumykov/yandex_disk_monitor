@@ -53,7 +53,6 @@ import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalData
 import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.utils.IntentUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -125,13 +124,9 @@ public class MainActivity extends BasicActivity {
     }
 
     private void processInputIntent(Intent intent, @Nullable Bundle savedInstanceState) {
-
         Log.d(TAG, "processInputIntent()");
-
-        if (IntentUtils.actionEquals(intent, NewItemsConstants.ACTION_SHOW_NEW_ITEMS))
-            loadNewItemsFragment(intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID));
-        else
-            loadInitialFragment(savedInstanceState);
+        final String newItemsId = intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID);
+        loadInitialFragment(savedInstanceState, newItemsId);
     }
 
     private void prepareAppPreferences() {
@@ -177,7 +172,6 @@ public class MainActivity extends BasicActivity {
         super.onStart();
         mItemEventsDispatcher.activate();
         mEventBus.register(this);
-
     }
 
     @Override
@@ -345,13 +339,20 @@ public class MainActivity extends BasicActivity {
     }
 
 
-    private void loadInitialFragment(@Nullable Bundle savedInstanceState) {
-        if (null == savedInstanceState) {
-            if (App.preferences().getPreparationIsDone())
-                setFragment(TabbedFragment.create());
-            else
-                setFragment(FirstRunFragment.create());
+    private void loadInitialFragment(@Nullable final Bundle savedInstanceState,
+                                     @Nullable final String newItemsId) {
+        if (null != savedInstanceState)
+            return;
+
+        if (!App.preferences().getPreparationIsDone()) {
+            setFragment(FirstRunFragment.create());
+            return;
         }
+
+        if (null != newItemsId)
+            setFragment(TabbedFragment.create(newItemsId));
+        else
+            setFragment(TabbedFragment.create());
     }
 
     private void loadNewItemsFragment(final String newItemsId) {
