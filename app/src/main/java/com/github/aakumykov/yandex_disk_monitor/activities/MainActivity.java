@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 
@@ -222,6 +223,14 @@ public class MainActivity extends BasicActivity {
     }
 
 
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (KeyEvent.KEYCODE_DEL == keyCode) {
+            mFragmentManager.popBackStack();
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
+    }
 
     // Просмотр элемента
     @Subscribe
