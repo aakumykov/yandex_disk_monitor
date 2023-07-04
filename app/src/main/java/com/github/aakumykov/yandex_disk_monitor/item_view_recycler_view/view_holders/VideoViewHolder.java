@@ -75,14 +75,14 @@ public class VideoViewHolder extends ItemViewHolder {
 
     public void showPreview() {
         hideView(mPlayerView);
-        showMainIcon(R.drawable.ic_play);
+        showMainIcon(R.drawable.ic_video_play);
         showView(mPreviewView);
     }
 
     public void showWaiting() {
         hideView(mPlayerView);
         showPreview();
-        showMainIcon(R.drawable.ic_waiting);
+        showMainIcon(R.drawable.ic_video_play_waiting);
     }
 
     public void showVideoReadyToPlay() {
