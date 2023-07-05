@@ -12,7 +12,6 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
 @Entity(tableName = "cloud_items")
 public class CloudItem {
-
     // == Свойства, доступные из объекта Resource (Yandex Disk API) сразу.
 
     // Вычисляется на основе свойства "name" (т.е. из расширения файла) или на основе exif-данных
@@ -120,6 +119,15 @@ public class CloudItem {
     private int mSoundFileErrorCount;
 
 
+    @NonNull
+    @ColumnInfo(name = "video_file_state", defaultValue = OpState.IDLE_STRING)
+    private OpState mVideoFileState;
+
+    @Nullable
+    @ColumnInfo(name = "video_file_error")
+    private String mVideoFileError;
+
+
     // Свойства, устанавливаемые отдельно (не все)
     @Nullable
     @ColumnInfo(name = "update_check_id")
@@ -155,6 +163,7 @@ public class CloudItem {
         mDownloadLinkState = OpState.IDLE;
         mImageState = OpState.IDLE;
         mSoundFileState = SoundFileState.UNKNOWN;
+        mVideoFileState = OpState.IDLE;
     }
 
     /*@Override @NonNull
@@ -330,6 +339,25 @@ public class CloudItem {
 
     public void setSoundFileErrorCount(int soundErrorCount) {
         mSoundFileErrorCount = soundErrorCount;
+    }
+
+
+    @NonNull
+    public OpState getVideoFileState() {
+        return mVideoFileState;
+    }
+
+    public void setVideoFileState(@NonNull OpState videoFileState) {
+        mVideoFileState = videoFileState;
+    }
+
+    @Nullable
+    public String getVideoFileError() {
+        return mVideoFileError;
+    }
+
+    public void setVideoFileError(@Nullable String videoFileError) {
+        mVideoFileError = videoFileError;
     }
 
 

@@ -10,9 +10,10 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 @Database(
         entities = { CloudItem.class },
         exportSchema = true,
-        version = 38,
+        version = 39,
         autoMigrations = {
-                @AutoMigration(from = 37, to = 38)
+                @AutoMigration(from = 37, to = 38),
+                @AutoMigration(from = 38, to = 39)
         }
 )
 public abstract class AppDatabase extends RoomDatabase {
