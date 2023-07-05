@@ -43,7 +43,7 @@ public class ImageViewViewModelOld extends ViewModel {
 
     private LiveData<CloudItem> mCloudItemLiveData;
 
-    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<PreScrolledItemsList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
 
     private final MutableLiveData<AbstractState> mImageStateMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
@@ -61,7 +61,7 @@ public class ImageViewViewModelOld extends ViewModel {
     @Nullable private LiveData<CloudItem> mItemLiveData2;
     private SoundFileState mCurrentSoundFileState;
 
-    private PreScrolledList mPreScrolledList;
+    private PreScrolledItemsList mPreScrolledItemsList;
 
     private final boolean mIsFirstRun = true;
     @Nullable private String mScrollOffsetItemId;
@@ -335,13 +335,13 @@ public class ImageViewViewModelOld extends ViewModel {
 //            processSoundFileState(cloudItem);
     }
 
-    public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), new Function<List<CloudItem>, LiveData<PreScrolledList>>() {
+    public LiveData<PreScrolledItemsList> getPreScrolledList() {
+        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), new Function<List<CloudItem>, LiveData<PreScrolledItemsList>>() {
             @Override
-            public LiveData<PreScrolledList> apply(List<CloudItem> list) {
+            public LiveData<PreScrolledItemsList> apply(List<CloudItem> list) {
 
-                mPreScrolledList = new PreScrolledList(list, mScrollOffsetItemId);
-                mPreScrolledListMutableLiveData.setValue(mPreScrolledList);
+                mPreScrolledItemsList = new PreScrolledItemsList(list, mScrollOffsetItemId);
+                mPreScrolledListMutableLiveData.setValue(mPreScrolledItemsList);
 
                 mScrollOffsetItemId = null;
 

@@ -37,7 +37,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledList;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledItemsList;
 import com.google.android.exoplayer2.ExoPlayer;
 
 public class ItemViewingFragment extends BasicFragment
@@ -170,14 +170,14 @@ public class ItemViewingFragment extends BasicFragment
     }
 
 
-    private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
-        if (preScrolledList.isScrollRequired()) {
+    private void onPreScrolledListChanged(PreScrolledItemsList preScrolledItemsList) {
+        if (preScrolledItemsList.isScrollRequired()) {
             mRecyclerViewPreScrollHelper.displayWithPreScroll(
-                    preScrolledList.getList(),
-                    preScrolledList.startOffsetItemId);
+                    preScrolledItemsList.getList(),
+                    preScrolledItemsList.startOffsetItemId);
         }
         else {
-            mRecyclerViewPreScrollHelper.displayFromBeginning(preScrolledList.getList());
+            mRecyclerViewPreScrollHelper.displayFromBeginning(preScrolledItemsList.getList());
         }
     }
 

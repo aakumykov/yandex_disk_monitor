@@ -35,7 +35,7 @@ public class ItemViewViewModel extends ViewModel {
     private final Observer<CloudItem> mItemObserver;
     @Nullable private String mScrollOffsetItemId;
 
-    private final MutableLiveData<PreScrolledList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
+    private final MutableLiveData<PreScrolledItemsList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
 
@@ -74,12 +74,12 @@ public class ItemViewViewModel extends ViewModel {
         subscribeToNewItem();
     }
 
-    public LiveData<PreScrolledList> getPreScrolledList() {
+    public LiveData<PreScrolledItemsList> getPreScrolledList() {
         return Transformations.switchMap(
                 mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW),
                 list -> {
-                    mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
-                    /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,
+                    mPreScrolledListMutableLiveData.setValue(new PreScrolledItemsList(list, mScrollOffsetItemId));
+                    /* Первый раз нужно отдать PreScrolledItemsList с установленным значением элемента,
                     * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
                     * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
                     * а это не нужно, ведь пользователь может прокрутить его в другое место. */

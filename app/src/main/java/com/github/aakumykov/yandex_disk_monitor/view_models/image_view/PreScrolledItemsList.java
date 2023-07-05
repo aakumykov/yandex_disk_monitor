@@ -8,12 +8,12 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PreScrolledList {
+public class PreScrolledItemsList {
 
     private final List<CloudItem> mList = new ArrayList<>();
     @Nullable public final String startOffsetItemId;
 
-    public PreScrolledList(List<CloudItem> list, @Nullable String startOffsetItemId) {
+    public PreScrolledItemsList(List<CloudItem> list, @Nullable String startOffsetItemId) {
         mList.addAll(list);
         this.startOffsetItemId = startOffsetItemId;
     }
@@ -30,7 +30,7 @@ public class PreScrolledList {
 
     @NonNull @Override
     public String toString() {
-        return "PreScrolledList{" +
+        return "PreScrolledItemsList{" +
                 "size: " + mList.size() +
                 ", isScrollRequired=" + isScrollRequired() +
                 ", mStartOffsetItemId='" + startOffsetItemId + '\'' +
