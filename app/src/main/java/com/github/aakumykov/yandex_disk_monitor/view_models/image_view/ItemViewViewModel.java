@@ -59,8 +59,8 @@ public class ItemViewViewModel extends ViewModel {
     }
 
     public void setScrollOffsetItemId(@NonNull String itemId) {
-        /* Устанавливает id элемента, к которому нужно (предварительно) прокрутить список,
-        только при первом открытии фрагмента.*/
+        /* Устанавливает id элемента, к которому нужно (предварительно) прокрутить список.
+        Это делается только при первом открытии фрагмента.*/
         if (mIsFirstRun) {
             mIsFirstRun = false;
             mScrollOffsetItemId = itemId;
@@ -75,17 +75,18 @@ public class ItemViewViewModel extends ViewModel {
     }
 
     public LiveData<PreScrolledList> getPreScrolledList() {
-        return Transformations.switchMap(mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW), list -> {
-            mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
-
-            /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,
-            * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
-            * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
-            * а это не нужно, ведь пользователь может прокрутить его в другое место. */
-            mScrollOffsetItemId = null;
-
-            return mPreScrolledListMutableLiveData;
-        });
+        return Transformations.switchMap(
+                mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW),
+                list -> {
+                    mPreScrolledListMutableLiveData.setValue(new PreScrolledList(list, mScrollOffsetItemId));
+                    /* Первый раз нужно отдать PreScrolledList с установленным значением элемента,
+                    * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
+                    * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
+                    * а это не нужно, ведь пользователь может прокрутить его в другое место. */
+                    mScrollOffsetItemId = null;
+                    return mPreScrolledListMutableLiveData;
+                }
+        );
     }
 
     public void reloadItem() {

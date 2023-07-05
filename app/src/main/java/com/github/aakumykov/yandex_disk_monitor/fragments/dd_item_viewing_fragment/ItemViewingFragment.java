@@ -48,7 +48,6 @@ public class ItemViewingFragment extends BasicFragment
     private ItemViewViewModel mItemViewViewModel;
     private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
     private DualPageExoPlayer mDualPageExoPlayer;
-
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
 
@@ -65,9 +64,9 @@ public class ItemViewingFragment extends BasicFragment
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
+        prepareRecyclerView();
         prepareCommentPlayerGUI();
         prepareDualPageExoPlayer();
-        prepareRecyclerView();
 
         prepareViewModel();
         startWork();
@@ -99,32 +98,14 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onViewHolderCommand(ViewHolderCommand command) {
-        switch (command) {
-            case RELOAD:
-                mItemViewViewModel.reloadItem();
-                break;
-            default:
-                EnumUtils.throwUnknownValue(command);
+        if (command == ViewHolderCommand.RELOAD) {
+            mItemViewViewModel.reloadItem();
+        } else {
+            EnumUtils.throwUnknownValue(command);
         }
     }
 
 
-
-    private void prepareViewModel() {
-        mItemViewViewModel = DaggerViewModelsHelper.get(this, ItemViewViewModel.class);
-
-        mItemViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
-    }
-
-    private void prepareCommentPlayerGUI() {
-        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
-        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
-    }
-
-    private void prepareDualPageExoPlayer() {
-        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
-    }
 
     private void prepareRecyclerView() {
 
@@ -153,6 +134,23 @@ public class ItemViewingFragment extends BasicFragment
                 linearLayoutManager(), pagerListAdapter);
     }
 
+    private void prepareCommentPlayerGUI() {
+        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
+    }
+
+    private void prepareDualPageExoPlayer() {
+        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
+    }
+
+
+    private void prepareViewModel() {
+        mItemViewViewModel = DaggerViewModelsHelper.get(this, ItemViewViewModel.class);
+
+        mItemViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+    }
+
     private void startWork() {
 
         Bundle arguments = getArguments();
@@ -174,11 +172,11 @@ public class ItemViewingFragment extends BasicFragment
 
     private void onPreScrolledListChanged(PreScrolledList preScrolledList) {
         if (preScrolledList.isScrollRequired()) {
-//            mPagerController.displayListFromOffset(preScrolledList.getList(), preScrolledList.startOffsetItemId);
-            mRecyclerViewPreScrollHelper.displayWithPreScroll(preScrolledList.getList(), preScrolledList.startOffsetItemId);
+            mRecyclerViewPreScrollHelper.displayWithPreScroll(
+                    preScrolledList.getList(),
+                    preScrolledList.startOffsetItemId);
         }
         else {
-//            mPagerController.displayList(preScrolledList.getList());
             mRecyclerViewPreScrollHelper.displayFromBeginning(preScrolledList.getList());
         }
     }
@@ -208,9 +206,11 @@ public class ItemViewingFragment extends BasicFragment
         };
     }
 
+
     private LinearLayoutManager linearLayoutManager() {
         return new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
     }
+
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
