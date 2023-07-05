@@ -43,8 +43,8 @@ public class VideoViewHolder extends ItemViewHolder {
 
 
     @Override
-    public void fill(CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void setupWithCloudItem(CloudItem cloudItem) {
+        super.setupWithCloudItem(cloudItem);
         displayPreview(cloudItem);
 
         mMainIcon.setOnClickListener(new View.OnClickListener() {

@@ -135,8 +135,8 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareCommentPlayerGUI() {
-        mBinding.primaryPlayerButton.setOnClickListener(v -> onPlayerPlayPauseClicked());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> onPlayerStopClicked());
+        mBinding.primaryPlayerButton.setOnClickListener(v -> playPauseCommentPlayer());
+        mBinding.secondaryPlayerButton.setOnClickListener(v -> stopCommentPlayer());
         mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
     }
 
@@ -182,6 +182,66 @@ public class ItemViewingFragment extends BasicFragment
     }
 
 
+    @Override
+    public void onItemClicked(View itemView, CloudItem cloudItem) {
+
+    }
+
+
+    @Override
+    public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
+        processNewPage(page);
+    }
+
+    @Override
+    public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
+        processOldPage(oldPage);
+        processNewPage(newPage);
+    }
+
+    @Override
+    public void onPageDetached(@NonNull PagerRecyclerView.Page page) {
+        stopCommentPlayer();
+    }
+
+
+    private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
+        mItemViewViewModel.changeActiveItem(newPage.cloudItem);
+        newPage.itemViewHolder.prepare(newPage.cloudItem);
+    }
+
+    private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
+        oldPage.itemViewHolder.release(oldPage.cloudItem);
+    }
+
+
+    @Override
+    public void onServiceConnected(ComponentName name, IBinder binder) {
+        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+    }
+
+    @Override
+    public void onServiceDisconnected(ComponentName name) {
+        releaseCommentPlayer();
+    }
+
+    private void releaseCommentPlayer() {
+        mCommentPlayer = null;
+    }
+
+
+    private void playPauseCommentPlayer() {
+        if (null != mCommentPlayer)
+            mCommentPlayer.playOrPause(mItemViewViewModel.getCurrentItem());
+    }
+
+    private void stopCommentPlayer() {
+        if (null != mCommentPlayer)
+            mCommentPlayer.stop();
+    }
+
+
+
     private DiffUtil.ItemCallback<CloudItem> diffUtilCallback() {
         return new DiffUtil.ItemCallback<CloudItem>() {
             @Override
@@ -206,73 +266,12 @@ public class ItemViewingFragment extends BasicFragment
         };
     }
 
-
     private LinearLayoutManager linearLayoutManager() {
         return new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
     }
-
-
-    @Override
-    public void onItemClicked(View itemView, CloudItem cloudItem) {
-
-    }
-
-
-    @Override
-    public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
-        processNewPage(page);
-    }
-
-    @Override
-    public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
-        processOldPage(oldPage);
-        processNewPage(newPage);
-    }
-
-    @Override
-    public void onPageDetached(@NonNull PagerRecyclerView.Page page) {
-        onPlayerStopClicked();
-    }
-
-    private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
-//        mPageContentProcessorHelper.releasePage(oldPage);
-        oldPage.itemViewHolder.release(oldPage.cloudItem);
-    }
-
-    private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
-        mItemViewViewModel.changeActiveItem(newPage.cloudItem);
-//        mPageContentProcessorHelper.preparePage(newPage);
-        newPage.itemViewHolder.prepare(newPage.cloudItem);
-    }
-
 
     private ExoPlayer exoPlayer() {
         return new ExoPlayer.Builder(requireContext()).build();
     }
 
-
-    @Override
-    public void onServiceConnected(ComponentName name, IBinder binder) {
-        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
-    }
-
-    @Override
-    public void onServiceDisconnected(ComponentName name) {
-        releaseCommentPlayer();
-    }
-
-    private void releaseCommentPlayer() {
-        mCommentPlayer = null;
-    }
-
-
-    private void onPlayerPlayPauseClicked() {
-        if (null != mCommentPlayer)
-            mCommentPlayer.playOrPause(mItemViewViewModel.getCurrentItem());
-    }
-
-    private void onPlayerStopClicked() {
-        if (null != mCommentPlayer)
-            mCommentPlayer.stop();
-    }
 }

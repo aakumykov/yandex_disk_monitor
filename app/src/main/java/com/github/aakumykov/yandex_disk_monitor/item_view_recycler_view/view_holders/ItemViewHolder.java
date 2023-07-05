@@ -28,7 +28,7 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     @CallSuper
-    public void fill(CloudItem cloudItem) {
+    public void setupWithCloudItem(CloudItem cloudItem) {
         displayItemNameIfNeeded(cloudItem.name);
         itemView.setTag(R.id.key_view_holder, this);
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);

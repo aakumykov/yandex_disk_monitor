@@ -35,8 +35,8 @@ public class ImageViewHolder extends ItemViewHolder {
 
     // TODO: зачем тогда этот метод?
     @Override
-    public void fill(CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void setupWithCloudItem(CloudItem cloudItem) {
+        super.setupWithCloudItem(cloudItem);
     }
 
     @Override
