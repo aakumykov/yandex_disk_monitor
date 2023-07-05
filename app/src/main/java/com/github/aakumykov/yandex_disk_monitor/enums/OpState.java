@@ -6,6 +6,10 @@ public enum OpState {
     SUCCESS,
     ERROR;
 
+    // Костыль, нужный для указания defaultValue в Room-аннотации к полю с типом OpState.
+    public static final String IDLE_STRING = "IDLE";
+
+
     public static boolean isBusy(OpState state) {
         return BUSY.equals(state);
     }
