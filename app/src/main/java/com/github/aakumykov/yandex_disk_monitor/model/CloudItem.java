@@ -233,6 +233,9 @@ public class CloudItem {
                 ", mSoundFileState=" + mSoundFileState +
                 ", mSoundFileError='" + mSoundFileError + '\'' +
                 ", mSoundFileErrorCount=" + mSoundFileErrorCount +
+                ", mVideoFileState=" + mVideoFileState +
+                ", mVideoFileError='" + mVideoFileError + '\'' +
+                ", updateCheckId='" + updateCheckId + '\'' +
                 '}';
     }
 
