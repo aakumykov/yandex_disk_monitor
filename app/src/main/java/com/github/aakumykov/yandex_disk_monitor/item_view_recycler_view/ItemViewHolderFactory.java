@@ -52,27 +52,27 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder idleViewHolder(ViewGroup parent) {
-        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent));
+        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
     }
 
     private ItemViewHolder busyViewHolder(ViewGroup parent) {
-        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent));
+        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mItemClickCallback);
     }
 
     private ItemViewHolder imageViewHolder(ViewGroup parent) {
-        return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent));
+        return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent), mItemClickCallback);
     }
 
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
-        return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent));
+        return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mItemClickCallback);
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {
-        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mDualPageExoPlayer);
+        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mItemClickCallback, mDualPageExoPlayer);
     }
 
     private ItemViewHolder errorViewHolder(ViewGroup parent) {
-        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent));
+        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent), mItemClickCallback);
     }
 
 

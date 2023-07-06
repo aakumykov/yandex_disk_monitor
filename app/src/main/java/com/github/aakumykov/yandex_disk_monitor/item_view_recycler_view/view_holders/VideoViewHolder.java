@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
@@ -28,9 +29,10 @@ public class VideoViewHolder extends ItemViewHolder {
     private final ImageView mPreviewView;
     private final DualPageExoPlayer mDualPageExoPlayer;
 
-    public VideoViewHolder(View view,
-                           DualPageExoPlayer dualPageExoPlayer) {
-        super(view);
+    public VideoViewHolder(@NonNull View view,
+                           @NonNull ItemClickCallback itemClickCallback,
+                           @NonNull DualPageExoPlayer dualPageExoPlayer) {
+        super(view, itemClickCallback);
 
         mPlayerView = view.findViewById(R.id.playerView);
         mPreviewView = view.findViewById(R.id.previewView);

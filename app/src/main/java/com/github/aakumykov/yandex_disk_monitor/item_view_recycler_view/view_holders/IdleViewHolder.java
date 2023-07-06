@@ -5,11 +5,12 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public class IdleViewHolder extends ItemViewHolder {
 
-    public IdleViewHolder(@NonNull View view) {
-        super(view);
+    public IdleViewHolder(@NonNull View view, @NonNull ItemClickCallback itemClickCallback) {
+        super(view, itemClickCallback);
     }
 
     @Override

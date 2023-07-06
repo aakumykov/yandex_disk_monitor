@@ -5,11 +5,12 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public class BusyViewHolder extends ItemViewHolder {
 
-    public BusyViewHolder(View view) {
-        super(view);
+    public BusyViewHolder(@NonNull View view, @NonNull ItemClickCallback itemClickCallback) {
+        super(view, itemClickCallback);
     }
 
     @Override

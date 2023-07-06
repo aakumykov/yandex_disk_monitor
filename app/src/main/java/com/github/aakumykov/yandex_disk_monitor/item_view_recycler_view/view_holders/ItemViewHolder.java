@@ -10,16 +10,20 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = ItemViewHolder.class.getSimpleName();
     protected final View mItemView;
+    protected final ItemClickCallback mItemClickCallback;
     protected final TextView mNameView;
 
-    public ItemViewHolder(@NonNull View itemView) {
+    public ItemViewHolder(@NonNull View itemView,
+                          @NonNull ItemClickCallback itemClickCallback) {
         super(itemView);
         mItemView = itemView;
+        mItemClickCallback = itemClickCallback;
         mNameView = itemView.findViewById(R.id.nameView);
     }
 

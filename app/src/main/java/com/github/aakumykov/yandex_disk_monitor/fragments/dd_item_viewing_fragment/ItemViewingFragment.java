@@ -175,7 +175,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
-
+        mItemViewViewModel.reloadItem();
     }
 
 

@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.chrisbanes.photoview.PhotoView;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -23,8 +24,8 @@ public class ImageViewHolder extends ItemViewHolder {
     private final PhotoView mImageView;
     private final TextView mErrorView;
 
-    public ImageViewHolder(View view) {
-        super(view);
+    public ImageViewHolder(@NonNull View view, @NonNull ItemClickCallback itemClickCallback) {
+        super(view, itemClickCallback);
         mImageView = view.findViewById(R.id.imageView);
         mErrorView = view.findViewById(R.id.errorMessageView);
 

@@ -1,25 +1,24 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders;
 
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public class ErrorViewHolder extends ItemViewHolder {
 
     private final TextView mErrorView;
-    private final Button mRetryButton;
 
-    public ErrorViewHolder(View view) {
-        super(view);
+    public ErrorViewHolder(@NonNull View view, @NonNull ItemClickCallback itemClickCallback) {
+        super(view, itemClickCallback);
+
         mErrorView = view.findViewById(R.id.errorView);
-        mRetryButton = view.findViewById(R.id.retryButton);
 
-        mRetryButton.setOnClickListener(new View.OnClickListener() {
+        view.findViewById(R.id.retryButton).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
