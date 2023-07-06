@@ -113,8 +113,7 @@ public class ItemViewingFragment extends BasicFragment
         PagerListAdapter pagerListAdapter = new PagerListAdapter(
                 diffUtilCallback(),
                 itemViewHolderFactory,
-                viewTypeDetectorFactory,
-                this);
+                viewTypeDetectorFactory);
 
         mRecyclerViewPreScrollHelper = new RecyclerViewPreScrollHelper(
                 pagerRecyclerView,
