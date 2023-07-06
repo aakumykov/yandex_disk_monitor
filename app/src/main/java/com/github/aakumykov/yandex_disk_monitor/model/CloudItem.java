@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.model;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.room.ColumnInfo;
@@ -131,7 +133,7 @@ public class CloudItem {
     // Свойства, устанавливаемые отдельно (не все)
     @Nullable
     @ColumnInfo(name = "update_check_id")
-    private String updateCheckId;
+    private String mUpdateCheckId;
 
 
     public CloudItem(@NonNull ItemType itemType,
@@ -146,18 +148,17 @@ public class CloudItem {
                      long fetchTime,
                      @NonNull String fileName
     ) {
-        this.itemType = itemType;
-        this.name = name;
-        this.id = id;
-        this.updateCheckId = updateCheckId;
+        this.itemType = checkNotNull(itemType);
+        this.name = checkNotNull(name);
+        this.id = checkNotNull(id);
         this.isDir = isDir;
-        this.resourceKey = resourceKey;
+        this.resourceKey = checkNotNull(resourceKey);
         this.resourcePath = resourcePath;
         this.previewURL = previewURL;
         this.cTime = cTime;
         this.mTime = mTime;
         this.fetchTime = fetchTime;
-        this.fileName = fileName;
+        this.fileName = checkNotNull(fileName);
 
         mPreviewState = OpState.IDLE;
         mDownloadLinkState = OpState.IDLE;
@@ -235,7 +236,7 @@ public class CloudItem {
                 ", mSoundFileErrorCount=" + mSoundFileErrorCount +
                 ", mVideoFileState=" + mVideoFileState +
                 ", mVideoFileError='" + mVideoFileError + '\'' +
-                ", updateCheckId='" + updateCheckId + '\'' +
+                ", updateCheckId='" + mUpdateCheckId + '\'' +
                 '}';
     }
 
@@ -416,11 +417,11 @@ public class CloudItem {
 
     @Nullable
     public String getUpdateCheckId() {
-        return updateCheckId;
+        return mUpdateCheckId;
     }
 
     public void setUpdateCheckId(@Nullable String updateCheckId) {
-        this.updateCheckId = updateCheckId;
+        mUpdateCheckId = updateCheckId;
     }
 
 }
