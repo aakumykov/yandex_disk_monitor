@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
@@ -51,7 +52,10 @@ public class VideoViewHolder extends ItemViewHolder {
         mMainIcon.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                mDualPageExoPlayer.playCurrentItem();
+                if (OpState.isSuccess(cloudItem.getVideoFileState()))
+                    mDualPageExoPlayer.playCurrentItem();
+                else
+                    mItemClickCallback.onItemClicked(mItemView, cloudItem);
             }
         });
     }

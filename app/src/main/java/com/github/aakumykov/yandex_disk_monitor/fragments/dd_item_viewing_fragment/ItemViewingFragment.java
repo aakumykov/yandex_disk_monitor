@@ -61,11 +61,12 @@ public class ItemViewingFragment extends BasicFragment
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
-        prepareRecyclerView();
         prepareCommentPlayerGUI();
         prepareDualPageExoPlayer();
 
         prepareViewModel();
+
+        prepareRecyclerView(); // Вызывать перед началом работы, так как раньше подготавливаются компоненты для него.
         startWork();
 
         return mBinding.getRoot();
@@ -170,7 +171,8 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-
+        if (cloudItem.isVideo())
+            startDownloadVideo();
     }
 
     @Override
@@ -265,4 +267,8 @@ public class ItemViewingFragment extends BasicFragment
         return new ExoPlayer.Builder(requireContext()).build();
     }
 
+
+    private void startDownloadVideo() {
+
+    }
 }
