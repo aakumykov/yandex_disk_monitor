@@ -265,21 +265,25 @@ public abstract class CloudItemsDAO {
         setSoundError(itemId, errorMsg);
     }
 
+    @Transaction
     public void markAsSoundDownloadingBusy(String itemId) {
         setSoundFileState(itemId, SoundFileState.DOWNLOADING_NOW);
         clearSoundError(itemId);
     }
 
+    @Transaction
     public void markAsVideoDownloadingBusy(String itemId) {
         setVideoFileState(itemId, OpState.BUSY);
         clearVideoError(itemId);
     }
 
+    @Transaction
     public void markAsVideoDownloadingSuccess(String itemId) {
         setVideoFileState(itemId, OpState.SUCCESS);
         clearVideoError(itemId);
     }
 
+    @Transaction
     public void markAsVideoDownloadingError(String itemId, String errorMsg) {
         setVideoFileState(itemId, OpState.ERROR);
         setVideoError(itemId, errorMsg);
