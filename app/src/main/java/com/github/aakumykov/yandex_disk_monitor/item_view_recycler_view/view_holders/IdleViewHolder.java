@@ -14,8 +14,8 @@ public class IdleViewHolder extends ItemViewHolder {
     }
 
     @Override
-    public void setupWithCloudItem(CloudItem cloudItem) {
-        super.setupWithCloudItem(cloudItem);
+    public void fillWithCloudItem(CloudItem cloudItem) {
+        super.fillWithCloudItem(cloudItem);
     }
 
     @Override

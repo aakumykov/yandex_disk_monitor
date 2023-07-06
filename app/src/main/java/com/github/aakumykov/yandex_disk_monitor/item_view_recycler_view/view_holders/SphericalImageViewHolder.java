@@ -52,8 +52,8 @@ public class SphericalImageViewHolder extends ItemViewHolder {
     }
 
     @Override
-    public void setupWithCloudItem(CloudItem cloudItem) {
-        super.setupWithCloudItem(cloudItem);
+    public void fillWithCloudItem(CloudItem cloudItem) {
+        super.fillWithCloudItem(cloudItem);
         mCloudItem = cloudItem;
         // FIXME: вызывать displayPreview() из prepare()?
         displayPreview(cloudItem.getPreviewFilePath());

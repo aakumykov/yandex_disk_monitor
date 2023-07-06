@@ -45,7 +45,7 @@ public class PagerListAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
     public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
         final CloudItem cloudItem = getItem(position);
 
-        holder.setupWithCloudItem(cloudItem);
+        holder.fillWithCloudItem(cloudItem);
 
         /*holder.mainIcon.setOnClickListener(new View.OnClickListener() {
             @Override
