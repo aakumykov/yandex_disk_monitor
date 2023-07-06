@@ -31,12 +31,14 @@
         android:id="@+id/videoViewHolderMainIcon"
         android:layout_width="128dp"
         android:layout_height="128dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         android:contentDescription="@string/description_video_control_icon"
-        app:srcCompat="@drawable/ic_video_play" />
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@drawable/ic_video_waiting"
+        tools:visibility="visible" />
 
     <include
         layout="@layout/file_name_view"

@@ -5,7 +5,7 @@
     android:viewportHeight="24">
     <path
         android:pathData="M7.75,4.545V5,19.455L19.465,12ZM8.25,5.455 L18.533,12 8.25,18.545Z"
-        android:strokeWidth="0.2"
-        android:fillColor="#80FFFFFF"
-        android:strokeColor="#80000000"/>
+        android:strokeWidth="@dimen/icon_outline_width"
+        android:fillColor="@color/video_action_icon_white"
+        android:strokeColor="@color/video_action_icon_black"/>
 </vector>

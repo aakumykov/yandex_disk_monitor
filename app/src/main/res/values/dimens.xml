@@ -16,4 +16,6 @@
 
     <dimen name="sound_player_primary_button_size">48dp</dimen>
     <dimen name="sound_player_secondary_button_size">36dp</dimen>
+
+    <item name="icon_outline_width" type="dimen" format="float">0.5</item>
 </resources>

@@ -42,4 +42,6 @@
 
     <color name="item_view_file_name_background">#C3FFFFFF</color>
     <color name="video_watermark">#8FFFFFFF</color>
+    <color name="video_action_icon_white">#80FFFFFF</color>
+    <color name="video_action_icon_black">#80000000</color>
 </resources>
