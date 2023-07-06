@@ -290,6 +290,18 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundDownloadingBusy(itemId);
     }
 
+    public void markAsVideoDownloadingBusy(@NonNull String itemId) {
+        mItemsDAO.markAsVideoDownloadingBusy(itemId);
+    }
+
+    public void markAsVideoDownloadingSuccess(@NonNull String itemId) {
+        mItemsDAO.markAsVideoDownloadingSuccess(itemId);
+    }
+
+    public void markAsVideoDownloadingError(@NonNull String itemId, String errorMsg) {
+        mItemsDAO.markAsVideoDownloadingError(itemId, errorMsg);
+    }
+
     public void markHasNoSound(String itemId) {
         mItemsDAO.markHasNoSoundFile(itemId);
     }
@@ -338,7 +350,7 @@ public class CloudItemRepository {
         mItemResettingDAO.resetImageState(itemId);
     }
 
-    public LiveData<DownloadLinkInfo> getDownloadLink(String itemId) {
+    public LiveData<DownloadLinkInfo> getDownloadLinkLiveData(String itemId) {
         return mItemsDAO.getDownloadLinkInfoAsLiveData(itemId);
     }
 
@@ -353,4 +365,14 @@ public class CloudItemRepository {
     public LiveData<List<CloudItem>> getItemsWithCheckingId(@NonNull String newItemsId) {
         return mItemsDAO.getItemsWithCheckingId(newItemsId);
     }
+
+    @Nullable
+    public String getDownloadLink(@NonNull String itemId) {
+        return mItemsDAO.getDownloadLink(itemId);
+    }
+
+    public CloudItem getItemById(@NonNull String itemId) {
+        return mItemsDAO.getItemById(itemId);
+    }
+
 }

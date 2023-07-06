@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator;
+package com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 

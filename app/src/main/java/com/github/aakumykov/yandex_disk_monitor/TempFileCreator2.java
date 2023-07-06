@@ -1,7 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor;
 
+import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.sound_data_source.file_name_generator.FileNameGenerator;
 
 import java.io.File;
 import java.io.IOException;

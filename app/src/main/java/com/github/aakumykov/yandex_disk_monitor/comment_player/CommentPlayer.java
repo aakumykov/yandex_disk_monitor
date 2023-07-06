@@ -12,9 +12,9 @@ import com.github.aakumykov.sound_player_api.SoundItem;
 import com.github.aakumykov.sound_player_api.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile;
-import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -125,7 +125,7 @@ public class CommentPlayer {
     private void play(@NonNull CloudItem cloudItem) {
         try {
             mCurrentItem = cloudItem;
-            final File file = mSoundLocalDataSource.getSoundFile(cloudItem.id);
+            final File file = mSoundLocalDataSource.getFile(cloudItem);
             final SoundFile soundFile = new SoundFile(cloudItem.id, cloudItem.name, file);
             mSoundPlayer.play(soundFile);
         }

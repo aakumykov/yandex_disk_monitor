@@ -7,8 +7,8 @@ import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.sound_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
@@ -76,9 +76,9 @@ public class CommentRecorder2 {
         mAudioRecorder.stopRecording();
 
         try {
-            mSoundLocalDataSource2.putSoundFile(mTempRecordingFile, mCloudItem);
+            mSoundLocalDataSource2.putFile(mTempRecordingFile, mCloudItem);
             mSoundStateChanger.setState(mCloudItem, SoundFileState.EXISTS_LOCALLY);
-            mSoundUploadingStarter.uploadSoundForItem(mSoundLocalDataSource2.getSoundFile(mCloudItem), mCloudItem);
+            mSoundUploadingStarter.uploadSoundForItem(mSoundLocalDataSource2.getFile(mCloudItem), mCloudItem);
 
             mEventBus.postSticky(new RecordingEvent.Stopped(mCloudItem));
         }

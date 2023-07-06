@@ -1,0 +1,87 @@
+package com.github.aakumykov.yandex_disk_monitor.workers;
+
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
+import android.content.Context;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.work.WorkerParameters;
+
+import com.github.aakumykov.okhttp_file_downloader.OkHttpFileDownloader;
+import com.github.aakumykov.okhttp_file_downloader.exceptions.BadResponseException;
+import com.github.aakumykov.okhttp_file_downloader.exceptions.EmptyBodyException;
+import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
+import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+
+import java.io.File;
+import java.io.IOException;
+
+public class VideoDownloadingWorker extends BasicWorker {
+
+    private static final String TAG = VideoDownloadingWorker.class.getSimpleName();
+    private final AppPreferences mAppPreferences;
+    private final CloudItemRepository mCloudItemRepository;
+    private final VideoLocalDataSource mVideoLocalDataSource;
+
+    public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
+        super(context, workerParams);
+        final AppComponent appComponent = App.getAppComponentStatic();
+        mAppPreferences = appComponent.getAppPreferences();
+        mCloudItemRepository = appComponent.getCloudItemRepository();
+        mVideoLocalDataSource = appComponent.getVideoLocalDataSource();
+    }
+
+    // FIXME: проверить, будут ли перезапускаться задачи при исключениях и возврате ошибки
+
+    @NonNull @Override
+    public Result doWork() {
+
+        final String itemId = getItemId();
+        checkNotNull(itemId);
+
+
+        final String resourceKey = mAppPreferences.getResourceKey();
+        if (null == resourceKey)
+            return failLogAndResult("resourceKey is null");
+
+
+        final String downloadLink = mCloudItemRepository.getDownloadLink(itemId);
+        if (null == downloadLink)
+            return failLogAndResult("Download link is null for item with id: '"+itemId+"'");
+
+
+        final CloudItem cloudItem = mCloudItemRepository.getItemById(itemId);
+        if (null == cloudItem)
+            return failLogAndResult("There is no CloudItem with id: '"+itemId+"'");
+
+
+        // Собственно скачивание
+        mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
+
+        try {
+            final File downloadedFile = OkHttpFileDownloader.downloadFile(downloadLink);
+            mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
+            mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
+            return Result.success();
+        }
+        catch (IOException | BadResponseException | EmptyBodyException e) {
+            final String errorMsg = ExceptionUtils.getErrorMessage(e);
+            mCloudItemRepository.markAsVideoDownloadingError(itemId, errorMsg);
+            Log.e(TAG, errorMsg, e);
+            return failLogAndResult(errorMsg);
+        }
+    }
+
+    @NonNull
+    private Result failLogAndResult(String errorMsg) {
+        Log.e(TAG, "resourceKey is null");
+        return Result.failure(WorkerDataHelper.error(errorMsg));
+    }
+}

@@ -8,6 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadS
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
 import dagger.Module;
 import dagger.Provides;
@@ -43,5 +44,10 @@ public class WorkerStartersModule {
     @Provides
     SoundUploadingStarter provideSoundUploaderStarter(WorkManager workManager) {
         return new SoundUploadingStarter(workManager);
+    }
+
+    @Provides
+    VideoDownloadingStarter provideVideoDownloadingStarter(WorkManager workManager) {
+        return new VideoDownloadingStarter(workManager);
     }
 }

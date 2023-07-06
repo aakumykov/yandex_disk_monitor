@@ -16,7 +16,13 @@ public class DirsModule {
 
     @Provides
     @Named("sound_dir")
-    File provideSoundDir(Context context) {
-        return new File(context.getCacheDir(), DirsConfig.SOUND_DIR_NAME);
+    File provideSoundDir(Context appContext) {
+        return new File(appContext.getCacheDir(), DirsConfig.SOUND_DIR_NAME);
+    }
+
+    @Provides
+    @Named("video_dir")
+    File provideVideoDir(Context appContext) {
+        return new File(appContext.getCacheDir(), DirsConfig.VIDEO_DIR_NAME);
     }
 }

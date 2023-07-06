@@ -6,13 +6,10 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.work.Data;
-import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
-import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
@@ -23,7 +20,7 @@ import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 import java.io.File;
 import java.io.IOException;
 
-public class SoundDownloadingWorker extends Worker {
+public class SoundDownloadingWorker extends BasicWorker {
 
     private static final String TAG = SoundDownloadingWorker.class.getSimpleName();
     private final AppPreferences mAppPreferences;
@@ -45,9 +42,7 @@ public class SoundDownloadingWorker extends Worker {
     @NonNull @Override
     public Result doWork() {
 
-        final Data inputData = getInputData();
-        final String itemId = inputData.getString(WorkerDataConfig.ITEM_ID);
-
+        final String itemId = getItemId();
         checkNotNull(itemId);
 
         final String resourceKey = mAppPreferences.getResourceKey();

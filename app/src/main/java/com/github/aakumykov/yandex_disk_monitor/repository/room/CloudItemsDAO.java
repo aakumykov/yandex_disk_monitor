@@ -270,6 +270,21 @@ public abstract class CloudItemsDAO {
         clearSoundError(itemId);
     }
 
+    public void markAsVideoDownloadingBusy(String itemId) {
+        setVideoFileState(itemId, OpState.BUSY);
+        clearVideoError(itemId);
+    }
+
+    public void markAsVideoDownloadingSuccess(String itemId) {
+        setVideoFileState(itemId, OpState.SUCCESS);
+        clearVideoError(itemId);
+    }
+
+    public void markAsVideoDownloadingError(String itemId, String errorMsg) {
+        setVideoFileState(itemId, OpState.ERROR);
+        setVideoError(itemId, errorMsg);
+    }
+
     @Transaction
     public void markHasNoSoundFile(String itemId) {
         setSoundFileState(itemId, SoundFileState.NOT_EXISTS_REMOTELY);
@@ -299,8 +314,17 @@ public abstract class CloudItemsDAO {
             "WHERE id = :itemId")
     protected abstract void setSoundError(String itemId, String errorMsg);
 
+    @Query("UPDATE cloud_items SET video_file_error = :errorMsg WHERE id = :itemId")
+    protected abstract void setVideoError(String itemId, String errorMsg);
+
     @Query("UPDATE cloud_items SET sound_file_error = null, sound_file_error_count = 0 WHERE id = :itemId")
     protected abstract void clearSoundError(String itemId);
+
+    @Query("UPDATE cloud_items SET video_file_state = :opState WHERE id = :itemId")
+    public abstract void setVideoFileState(String itemId, OpState opState);
+
+    @Query("UPDATE cloud_items SET video_file_error = null WHERE id = :itemId")
+    protected abstract void clearVideoError(String itemId);
 
     @Query("UPDATE cloud_items SET preview_error = null, preview_error_count = 0 WHERE name = :itemName")
     protected abstract void clearPreviewError(String itemName);
@@ -343,5 +367,9 @@ public abstract class CloudItemsDAO {
 
     @Query("UPDATE cloud_items SET item_type = :itemType WHERE id = :itemId")
     public abstract void changeItemType(String itemId, ItemType itemType);
+
+
+    @Query("SELECT download_link FROM cloud_items WHERE id = :itemId")
+    public abstract String getDownloadLink(String itemId);
 
 }

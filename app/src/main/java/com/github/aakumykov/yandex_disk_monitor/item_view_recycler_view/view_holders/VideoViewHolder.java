@@ -28,7 +28,7 @@ public class VideoViewHolder extends ItemViewHolder {
     private static final long PLAYER_CONTROLS_DISMISS_DELAY_MS = 500L;
     private static final String TAG = VideoViewHolder.class.getSimpleName();
     private final ImageView mPreviewView;
-    private final ImageView mMainIcon;
+    private final ImageView mVideoActionIcon;
     private final DualPageExoPlayer mDualPageExoPlayer;
     private final StyledPlayerView mPlayerView;
     @Nullable private CloudItem mCurrentItem;
@@ -39,7 +39,7 @@ public class VideoViewHolder extends ItemViewHolder {
         super(view, itemClickCallback);
 
         mPreviewView = view.findViewById(R.id.previewView);
-        mMainIcon = view.findViewById(R.id.videoViewHolderMainIcon);
+        mVideoActionIcon = view.findViewById(R.id.videoActionIcon);
         mPlayerView = view.findViewById(R.id.playerView);
 
         mDualPageExoPlayer = dualPageExoPlayer;
@@ -51,10 +51,15 @@ public class VideoViewHolder extends ItemViewHolder {
         super.fillWithCloudItem(cloudItem);
 
         mCurrentItem = cloudItem;
-        mMainIcon.setOnClickListener(this::onVideoIconClicked);
+        mVideoActionIcon.setOnClickListener(this::onVideoIconClicked);
 
         displayPreview(cloudItem);
-        changeMainIcon(cloudItem);
+        changeVideoActionIcon(cloudItem);
+
+        /*if (cloudItem.hasDownloadLink())
+            changeVideoActionIcon(cloudItem);
+        else
+            showItemIsInPreparingState();*/
     }
 
 
@@ -123,8 +128,14 @@ public class VideoViewHolder extends ItemViewHolder {
                 });
     }
 
-    private void changeMainIcon(CloudItem cloudItem) {
-        mMainIcon.setImageResource(imageForVideoState(cloudItem));
+    private void showItemIsInPreparingState() {
+        mVideoActionIcon.setImageResource(R.drawable.ic_video_waiting);
+        showView(mVideoActionIcon);
+    }
+
+    private void changeVideoActionIcon(CloudItem cloudItem) {
+        mVideoActionIcon.setImageResource(imageForVideoState(cloudItem));
+        showView(mVideoActionIcon);
     }
 
 

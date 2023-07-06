@@ -14,6 +14,6 @@ public class DirHelper {
     public static void createIfNotExists(File dir) throws IOException {
         if (!dir.exists())
             if (!dir.mkdirs())
-                throw new IOException("Ошибка создания каталога '"+dir.getAbsolutePath()+"'");
+                throw new IOException("Error creating dir '"+dir.getAbsolutePath()+"'");
     }
 }

@@ -28,7 +28,7 @@
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
     <ImageView
-        android:id="@+id/videoViewHolderMainIcon"
+        android:id="@+id/videoActionIcon"
         android:layout_width="128dp"
         android:layout_height="128dp"
         android:contentDescription="@string/description_video_control_icon"

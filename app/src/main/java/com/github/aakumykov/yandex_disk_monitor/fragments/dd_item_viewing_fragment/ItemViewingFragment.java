@@ -171,7 +171,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
         if (cloudItem.isVideo())
-            startDownloadVideo();
+            mItemViewViewModel.startDownloadVideo(cloudItem.id);
     }
 
     @Override
@@ -266,8 +266,4 @@ public class ItemViewingFragment extends BasicFragment
         return new ExoPlayer.Builder(requireContext()).build();
     }
 
-
-    private void startDownloadVideo() {
-
-    }
 }

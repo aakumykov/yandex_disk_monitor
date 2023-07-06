@@ -19,6 +19,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
 // TODO: --> ItemViewViewModel
 public class ItemViewViewModel extends ViewModel {
@@ -27,6 +28,7 @@ public class ItemViewViewModel extends ViewModel {
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final SoundCheckerStarter mSoundCheckerStarter;
+    private final VideoDownloadingStarter mVideoDownloadingStarter;
 
     private boolean mIsFirstRun = true;
 
@@ -42,12 +44,14 @@ public class ItemViewViewModel extends ViewModel {
     public ItemViewViewModel(CloudItemRepository cloudItemRepository,
                              ImageDownloadingStarter imageDownloadingStarter,
                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                             SoundCheckerStarter soundCheckerStarter
+                             SoundCheckerStarter soundCheckerStarter,
+                             VideoDownloadingStarter videoDownloadingStarter
     ) {
         mCloudItemRepository = cloudItemRepository;
         mImageDownloadingStarter = imageDownloadingStarter;
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundCheckerStarter = soundCheckerStarter;
+        mVideoDownloadingStarter = videoDownloadingStarter;
 
         mItemObserver = this::onItemChanged;
     }
@@ -149,5 +153,9 @@ public class ItemViewViewModel extends ViewModel {
     @Nullable
     public CloudItem getCurrentItem() {
         return mActiveItem;
+    }
+
+    public void startDownloadVideo(String itemId) {
+        mVideoDownloadingStarter.loadVideoFile(itemId);
     }
 }
