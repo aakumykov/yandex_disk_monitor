@@ -22,16 +22,13 @@ import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCall
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
-    private final ViewHolderCallback mViewHolderCallback; // TODO: удалить это поле
     private final ItemClickCallback mItemClickCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
 
     public ItemViewHolderFactory(@NonNull Context context,
-                                 @NonNull ViewHolderCallback viewHolderCallback,
                                  @NonNull ItemClickCallback itemClickCallback,
                                  @NonNull DualPageExoPlayer dualPageExoPlayer) {
         mLayoutInflater = LayoutInflater.from(context);
-        mViewHolderCallback = viewHolderCallback;
         mItemClickCallback = itemClickCallback;
         mDualPageExoPlayer = dualPageExoPlayer;
     }
@@ -55,30 +52,27 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder idleViewHolder(ViewGroup parent) {
-        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent), mViewHolderCallback);
+        return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent));
     }
 
     private ItemViewHolder busyViewHolder(ViewGroup parent) {
-        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mViewHolderCallback);
+        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent));
     }
 
     private ItemViewHolder imageViewHolder(ViewGroup parent) {
-        return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent), mViewHolderCallback);
+        return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent));
     }
 
     private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
-        return new SphericalImageViewHolder(
-                inflateLayout(R.layout.item_view_sheric_image, parent),
-                mViewHolderCallback);
+        return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent));
     }
 
     private ItemViewHolder videoViewHolder(ViewGroup parent) {
-        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mDualPageExoPlayer,
-                mViewHolderCallback);
+        return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mDualPageExoPlayer);
     }
 
     private ItemViewHolder errorViewHolder(ViewGroup parent) {
-        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent), mViewHolderCallback);
+        return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent));
     }
 
 

@@ -9,8 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
@@ -18,13 +16,11 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     private static final String TAG = ItemViewHolder.class.getSimpleName();
     protected final View mItemView;
     protected final TextView mNameView;
-    private final ViewHolderCallback mViewHolderCallback;
 
-    public ItemViewHolder(@NonNull View itemView, ViewHolderCallback callback) {
+    public ItemViewHolder(@NonNull View itemView) {
         super(itemView);
         mItemView = itemView;
         mNameView = itemView.findViewById(R.id.nameView);
-        mViewHolderCallback = callback;
     }
 
     @CallSuper
@@ -32,12 +28,6 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
         displayItemNameIfNeeded(cloudItem.name);
         itemView.setTag(R.id.key_view_holder, this);
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);
-    }
-
-
-    @Deprecated
-    protected void sendViewHolderCommand(@NonNull ViewHolderCommand command) {
-        mViewHolderCallback.onViewHolderCommand(command);
     }
 
 

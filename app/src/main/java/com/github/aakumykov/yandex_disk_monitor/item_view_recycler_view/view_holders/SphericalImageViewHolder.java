@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -30,9 +29,8 @@ public class SphericalImageViewHolder extends ItemViewHolder {
     private final View mProgressBar;
     @Nullable private CloudItem mCloudItem;
 
-    public SphericalImageViewHolder(@NonNull View itemView,
-                                    @NonNull ViewHolderCallback callback) {
-        super(itemView, callback);
+    public SphericalImageViewHolder(@NonNull View itemView) {
+        super(itemView);
 
         mPreviewView = itemView.findViewById(R.id.previewView);
 

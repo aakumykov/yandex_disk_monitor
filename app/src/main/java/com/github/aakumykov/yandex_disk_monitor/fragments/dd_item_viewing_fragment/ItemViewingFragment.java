@@ -25,8 +25,6 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Bi
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCommand;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerListAdapter;
@@ -35,13 +33,12 @@ import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.RecyclerViewP
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledItemsList;
 import com.google.android.exoplayer2.ExoPlayer;
 
 public class ItemViewingFragment extends BasicFragment
-        implements ViewHolderCallback, ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
+        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
 {
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
@@ -96,16 +93,6 @@ public class ItemViewingFragment extends BasicFragment
         mBinding = null;
     }
 
-    @Override
-    public void onViewHolderCommand(ViewHolderCommand command) {
-        if (command == ViewHolderCommand.RELOAD) {
-            mItemViewViewModel.reloadItem();
-        } else {
-            EnumUtils.throwUnknownValue(command);
-        }
-    }
-
-
 
     private void prepareRecyclerView() {
 
@@ -117,7 +104,6 @@ public class ItemViewingFragment extends BasicFragment
 
         ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
                 requireContext(),
-                this,
                 this,
                 mDualPageExoPlayer);
 

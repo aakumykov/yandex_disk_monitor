@@ -9,7 +9,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ViewHolderCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.chrisbanes.photoview.PhotoView;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -24,8 +23,8 @@ public class ImageViewHolder extends ItemViewHolder {
     private final PhotoView mImageView;
     private final TextView mErrorView;
 
-    public ImageViewHolder(View view, ViewHolderCallback callback) {
-        super(view, callback);
+    public ImageViewHolder(View view) {
+        super(view);
         mImageView = view.findViewById(R.id.imageView);
         mErrorView = view.findViewById(R.id.errorMessageView);
 
