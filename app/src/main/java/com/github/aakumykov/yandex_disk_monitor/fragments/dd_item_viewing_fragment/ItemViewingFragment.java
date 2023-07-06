@@ -187,6 +187,11 @@ public class ItemViewingFragment extends BasicFragment
 
     }
 
+    @Override
+    public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
+
+    }
+
 
     @Override
     public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
