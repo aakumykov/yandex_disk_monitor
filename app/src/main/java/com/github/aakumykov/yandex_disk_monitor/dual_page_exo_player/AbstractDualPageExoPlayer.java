@@ -1,7 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player;
 
-import android.util.Log;
-
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.ItemViewHolder;
@@ -63,7 +61,7 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
         if (isVideoViewHolder(mSecondaryPageViewHolder)) {
             final VideoViewHolder videoViewHolder = (VideoViewHolder) mSecondaryPageViewHolder;
             videoViewHolder.getPlayerView().setPlayer(null);
-            videoViewHolder.showPreview();
+            videoViewHolder.switchFromVideoToPreview();
         }
     }
 
@@ -98,7 +96,7 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
 
     @Override
     public void onPlaybackStateChanged(int playbackState) {
-        switch (playbackState) {
+        /*switch (playbackState) {
             case Player.STATE_IDLE:
                 showVideoPreview();
                 break;
@@ -116,10 +114,10 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
 
             default:
                 Log.e(TAG, "Неизвестное значение playbackState: "+playbackState);
-        }
+        }*/
     }
 
-    private void showVideoReadyToPlay() {
+    /*private void showVideoReadyToPlay() {
         if (isVideoViewHolder(mPrimaryPageViewHolder))
             ((VideoViewHolder) mPrimaryPageViewHolder).showVideoReadyToPlay();
     }
@@ -132,6 +130,6 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
     private void showVideoPreview() {
         if (isVideoViewHolder(mPrimaryPageViewHolder))
             ((VideoViewHolder) mPrimaryPageViewHolder).showPreview();
-    }
+    }*/
 }
 

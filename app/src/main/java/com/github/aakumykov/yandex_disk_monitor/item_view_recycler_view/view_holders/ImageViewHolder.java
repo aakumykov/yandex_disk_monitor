@@ -40,7 +40,7 @@ public class ImageViewHolder extends ItemViewHolder {
     }
 
     @Override
-    public void prepare(@NonNull CloudItem cloudItem) {
+    public void prepareForViewing(@NonNull CloudItem cloudItem) {
 
         final String imageFilePath = cloudItem.getImageFilePath();
 
@@ -69,7 +69,7 @@ public class ImageViewHolder extends ItemViewHolder {
     }
 
     @Override
-    public void release(@NonNull CloudItem cloudItem) {
+    public void releaseFromViewing(@NonNull CloudItem cloudItem) {
         Picasso.get().cancelRequest(mImageView);
     }
 

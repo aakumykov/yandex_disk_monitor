@@ -199,11 +199,11 @@ public class ItemViewingFragment extends BasicFragment
 
     private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
         mItemViewViewModel.changeActiveItem(newPage.cloudItem);
-        newPage.itemViewHolder.prepare(newPage.cloudItem);
+        newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
     }
 
     private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
-        oldPage.itemViewHolder.release(oldPage.cloudItem);
+        oldPage.itemViewHolder.releaseFromViewing(oldPage.cloudItem);
     }
 
 

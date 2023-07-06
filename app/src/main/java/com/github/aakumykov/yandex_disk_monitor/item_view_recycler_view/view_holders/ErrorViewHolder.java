@@ -33,12 +33,12 @@ public class ErrorViewHolder extends ItemViewHolder {
     }
 
     @Override
-    public void prepare(@NonNull CloudItem cloudItem) {
+    public void prepareForViewing(@NonNull CloudItem cloudItem) {
 
     }
 
     @Override
-    public void release(@NonNull CloudItem cloudItem) {
+    public void releaseFromViewing(@NonNull CloudItem cloudItem) {
 
     }
 }

@@ -7,6 +7,7 @@ import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
@@ -14,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
 import com.squareup.picasso.Callback;
@@ -25,19 +27,20 @@ public class VideoViewHolder extends ItemViewHolder {
 
     private static final long PLAYER_CONTROLS_DISMISS_DELAY_MS = 500L;
     private static final String TAG = VideoViewHolder.class.getSimpleName();
-    private final StyledPlayerView mPlayerView;
-    private final ImageView mMainIcon;
     private final ImageView mPreviewView;
+    private final ImageView mMainIcon;
     private final DualPageExoPlayer mDualPageExoPlayer;
+    private final StyledPlayerView mPlayerView;
+    @Nullable private CloudItem mCurrentItem;
 
     public VideoViewHolder(@NonNull View view,
                            @NonNull ItemClickCallback itemClickCallback,
                            @NonNull DualPageExoPlayer dualPageExoPlayer) {
         super(view, itemClickCallback);
 
-        mPlayerView = view.findViewById(R.id.playerView);
         mPreviewView = view.findViewById(R.id.previewView);
         mMainIcon = view.findViewById(R.id.videoViewHolderMainIcon);
+        mPlayerView = view.findViewById(R.id.playerView);
 
         mDualPageExoPlayer = dualPageExoPlayer;
     }
@@ -47,30 +50,31 @@ public class VideoViewHolder extends ItemViewHolder {
     public void fillWithCloudItem(CloudItem cloudItem) {
         super.fillWithCloudItem(cloudItem);
 
-        displayPreview(cloudItem);
+        mCurrentItem = cloudItem;
+        mMainIcon.setOnClickListener(this::onVideoIconClicked);
 
-        mMainIcon.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (OpState.isSuccess(cloudItem.getVideoFileState()))
-                    mDualPageExoPlayer.playCurrentItem();
-                else
-                    mItemClickCallback.onItemClicked(mItemView, cloudItem);
-            }
-        });
+        displayPreview(cloudItem);
+        changeMainIcon(cloudItem);
     }
 
+
     @Override
-    public void prepare(@NonNull CloudItem cloudItem) {
+    public void prepareForViewing(@NonNull CloudItem cloudItem) {
         final PagerRecyclerView.Page page = new PagerRecyclerView.Page(this, cloudItem);
         mDualPageExoPlayer.addPage(page);
     }
 
     @Override
-    public void release(@NonNull CloudItem cloudItem) {
+    public void releaseFromViewing(@NonNull CloudItem cloudItem) {
         mDualPageExoPlayer.stopSecondaryPlayer();
     }
 
+
+    // Методы, дёргаемые из DialPageExoPlayer-а
+    public void switchFromVideoToPreview() {
+        hideView(mPlayerView);
+        showView(mPreviewView);
+    }
 
     @Deprecated
     public StyledPlayerView getPlayerView() {
@@ -78,24 +82,18 @@ public class VideoViewHolder extends ItemViewHolder {
     }
 
 
-    public void showPreview() {
-        hideView(mPlayerView);
-        showMainIcon(R.drawable.ic_video_play);
-        showView(mPreviewView);
-    }
 
-    public void showWaiting() {
-        hideView(mPlayerView);
-        showPreview();
-        showMainIcon(R.drawable.ic_video_play_waiting);
-    }
+    private void onVideoIconClicked(View view) {
 
-    public void showVideoReadyToPlay() {
-        hideView(mMainIcon);
-        hideView(mPreviewView);
-        showView(mPlayerView);
+        if (null == mCurrentItem) {
+            Log.e(TAG, "onVideoIconClicked(): current item is null");
+            return;
+        }
 
-        hidePlayerControls();
+        if (OpState.isSuccess(mCurrentItem.getVideoFileState()))
+            mDualPageExoPlayer.playCurrentItem();
+        else
+            mItemClickCallback.onItemClicked(mItemView, mCurrentItem);
     }
 
 
@@ -125,22 +123,34 @@ public class VideoViewHolder extends ItemViewHolder {
                 });
     }
 
-
-    private void showMainIcon(@DrawableRes int drawableRes) {
-        mMainIcon.setImageResource(drawableRes);
-        showView(mMainIcon);
-    }
-
-    private void hideMainIcon() {
-        hideView(mMainIcon);
+    private void changeMainIcon(CloudItem cloudItem) {
+        mMainIcon.setImageResource(imageForVideoState(cloudItem));
     }
 
 
+    // Инкапсуляционные методы
+    @DrawableRes
+    private int imageForVideoState(CloudItem cloudItem) {
+        final OpState videoFileState = cloudItem.getVideoFileState();
+        switch (videoFileState) {
+            case IDLE:
+                return R.drawable.ic_video_download;
+            case BUSY:
+                return R.drawable.ic_video_waiting;
+            case SUCCESS:
+                return R.drawable.ic_video_play;
+            case ERROR:
+                return R.drawable.ic_video_error;
+            default:
+                EnumUtils.throwUnknownValue(videoFileState);
+                return -1;
+        }
+    }
+
+
+/*
     private void hidePlayerControls() {
         mPlayerView.postDelayed(mPlayerView::hideController, PLAYER_CONTROLS_DISMISS_DELAY_MS);
     }
-
-    public View getMainIcon() {
-        return mMainIcon;
-    }
+*/
 }

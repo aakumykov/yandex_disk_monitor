@@ -35,9 +35,9 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    public abstract void prepare(@NonNull CloudItem cloudItem);
+    public abstract void prepareForViewing(@NonNull CloudItem cloudItem);
 
-    public abstract void release(@NonNull CloudItem cloudItem);
+    public abstract void releaseFromViewing(@NonNull CloudItem cloudItem);
 
 
     protected void showView(View view) {
