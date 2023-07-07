@@ -7,7 +7,6 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
-import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -20,6 +19,8 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoad
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
+
+import java.util.List;
 
 // TODO: --> ItemViewViewModel
 public class ItemViewViewModel extends ViewModel {
@@ -54,6 +55,23 @@ public class ItemViewViewModel extends ViewModel {
         mVideoDownloadingStarter = videoDownloadingStarter;
 
         mItemObserver = this::onItemChanged;
+
+        subscribeToListForUseInPreScrolledList();
+    }
+
+    private void subscribeToListForUseInPreScrolledList() {
+        mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW)
+                        .observeForever(new Observer<List<CloudItem>>() {
+                            @Override
+                            public void onChanged(List<CloudItem> list) {
+                                mPreScrolledListMutableLiveData.setValue(new PreScrolledItemsList(list, mScrollOffsetItemId));
+                                /* Первый раз нужно отдать PreScrolledItemsList с установленным значением элемента,
+                                 * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
+                                 * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
+                                 * а это не нужно, ведь пользователь может прокрутить его в другое место. */
+                                mScrollOffsetItemId = null;
+                            }
+                        });
     }
 
     @Override
@@ -78,19 +96,9 @@ public class ItemViewViewModel extends ViewModel {
         subscribeToNewItem();
     }
 
+    // FIXME: сомнительная конструкция
     public LiveData<PreScrolledItemsList> getPreScrolledList() {
-        return Transformations.switchMap(
-                mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW),
-                list -> {
-                    mPreScrolledListMutableLiveData.setValue(new PreScrolledItemsList(list, mScrollOffsetItemId));
-                    /* Первый раз нужно отдать PreScrolledItemsList с установленным значением элемента,
-                    * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
-                    * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
-                    * а это не нужно, ведь пользователь может прокрутить его в другое место. */
-                    mScrollOffsetItemId = null;
-                    return mPreScrolledListMutableLiveData;
-                }
-        );
+        return mPreScrolledListMutableLiveData;
     }
 
     public void reloadItem() {
