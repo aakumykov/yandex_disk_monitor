@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.BusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.IdleViewHolder;
@@ -17,7 +18,6 @@ import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_hol
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.VideoViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
 
 public class ItemViewHolderFactory {
 

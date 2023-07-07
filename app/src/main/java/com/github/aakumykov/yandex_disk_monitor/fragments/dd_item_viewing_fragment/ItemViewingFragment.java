@@ -25,12 +25,12 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Bi
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewHolderFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.PagerListAdapter;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.RecyclerViewPreScrollHelper;
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerListAdapter;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.RecyclerViewPreScrollHelper;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;

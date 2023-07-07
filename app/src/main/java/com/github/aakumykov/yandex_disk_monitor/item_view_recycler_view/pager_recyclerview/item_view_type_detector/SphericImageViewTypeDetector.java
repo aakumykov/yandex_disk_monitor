@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.item_view_type_detector;
+package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.item_view_type_detector;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewType;
 

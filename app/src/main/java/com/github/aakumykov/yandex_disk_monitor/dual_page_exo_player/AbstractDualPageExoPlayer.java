@@ -2,10 +2,10 @@ package com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player;
 
 import androidx.annotation.Nullable;
 
+import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.pager_recyclerview.PagerRecyclerView;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.Player;

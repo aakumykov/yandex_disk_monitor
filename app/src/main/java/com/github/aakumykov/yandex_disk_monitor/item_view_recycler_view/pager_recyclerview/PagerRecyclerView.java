@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.pager_recyclerview;
+package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview;
 
 
 import android.content.Context;
