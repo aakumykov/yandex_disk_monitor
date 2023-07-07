@@ -24,13 +24,20 @@ public class RecyclerViewPreScrollHelper {
 
     public void displayWithPreScroll(List<CloudItem> list, String offsetItemId) {
         mPagerListAdapter.submitList(list);
+        mPagerListAdapter.notifyDataSetChanged();
+
         int position = mPagerListAdapter.findItemPosition(offsetItemId);
         mLayoutManager.scrollToPosition(position);
-        mRecyclerView.setLayoutManager(mLayoutManager);
+
+//        if (null == mRecyclerView.getLayoutManager())
+            mRecyclerView.setLayoutManager(mLayoutManager);
     }
 
     public void displayFromBeginning(List<CloudItem> list) {
         mPagerListAdapter.submitList(list);
-        mRecyclerView.setLayoutManager(mLayoutManager);
+        mPagerListAdapter.notifyDataSetChanged();
+
+//        if (null == mRecyclerView.getLayoutManager())
+            mRecyclerView.setLayoutManager(mLayoutManager);
     }
 }
