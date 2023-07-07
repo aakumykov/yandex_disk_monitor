@@ -413,6 +413,9 @@ public class CloudItem {
         return ItemType.VIDEO.equals(itemType);
     }
 
+    public boolean isImage() {
+        return ItemType.IMAGE.equals(itemType);
+    }
 
 
     @Nullable
