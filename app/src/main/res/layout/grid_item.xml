@@ -19,6 +19,16 @@
         android:contentDescription="@string/description_cloud_item_image"
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
+    <ImageView
+        android:id="@+id/videoStateView"
+        style="@style/item_state_view"
+        android:contentDescription="@string/description_cloud_item_video_state"
+        app:layout_constraintEnd_toStartOf="@id/soundStateView"
+        app:layout_constraintTop_toTopOf="@id/imageView"
+        app:srcCompat="@drawable/ic_state_video_waiting"
+        tools:ignore="ImageContrastCheck" />
+
+<!--  FIXME: убрать или использовать на благо?  -->
     <androidx.constraintlayout.utils.widget.ImageFilterView
         android:id="@+id/soundStateView"
         style="@style/item_state_view"

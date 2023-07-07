@@ -135,5 +135,6 @@
     <string name="loading_more_items">Подгрузка элементов</string>
     <string name="MENU_ITEM_check_for_updates">Проверить обновления</string>
     <string name="ERROR_no_new_items_id">Отсутствует id новых элементов</string>
+    <string name="description_cloud_item_video_state">Состояние видео файла</string>
 
 </resources>

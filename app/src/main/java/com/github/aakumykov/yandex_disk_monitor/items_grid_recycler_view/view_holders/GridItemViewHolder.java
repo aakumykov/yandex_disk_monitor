@@ -31,6 +31,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = GridItemViewHolder.class.getSimpleName();
     private final ImageView imageStateView;
+    private final ImageView videoStateView;
     private final ImageView previewStateView;
     private final ImageView downloadLinkStateView;
     private final ImageView soundStateView;
@@ -42,6 +43,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
 
         this.imageStateView = itemView.findViewById(R.id.imageStateView);
+        this.videoStateView = itemView.findViewById(R.id.videoStateView);
         this.downloadLinkStateView = itemView.findViewById(R.id.downloadLinkStateView);
         this.previewStateView = itemView.findViewById(R.id.previewStateView);
         this.soundStateView = itemView.findViewById(R.id.soundStateView);
@@ -149,11 +151,17 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         final OpState downloadLinkState = cloudItem.getDownloadLinkState();
         final OpState previewState = cloudItem.getPreviewState();
         final OpState imageState = cloudItem.getImageState();
+        final OpState videoState = cloudItem.getVideoFileState();
         final SoundFileState soundFileState = cloudItem.getSoundFileState();
 
         displayLinkState(downloadLinkState);
         displayPreviewState(previewState);
         displayImageState(imageState);
+
+        if (cloudItem.isVideo())
+            displayVideoState(videoState);
+        else
+            hideVideoState();
 
         displaySoundState(soundFileState);
     }
@@ -213,6 +221,35 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
                 EnumUtils.throwUnknownValue(imageState);
         }
         this.imageStateView.setImageResource(imageResource);
+    }
+
+    private void displayVideoState(OpState videoState) {
+        int imageResource = -1;
+        switch (videoState) {
+            case IDLE:
+                break;
+            case SUCCESS:
+                imageResource = R.drawable.ic_state_video_exists;
+                break;
+            case BUSY:
+                imageResource = R.drawable.ic_state_video_waiting;
+                break;
+            case ERROR:
+                imageResource = R.drawable.ic_state_video_error;
+                break;
+            default:
+                EnumUtils.throwUnknownValue(videoState);
+        }
+        if (-1 != imageResource) {
+            this.videoStateView.setImageResource(imageResource);
+            show(this.videoStateView);
+        }
+        else
+            hideVideoState();
+    }
+
+    private void hideVideoState() {
+        hide(this.videoStateView);
     }
 
     private void displaySoundState(SoundFileState soundFileState) {
