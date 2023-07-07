@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview;
+package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview;
 
 
 import android.content.Context;
@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.argument_utils.ArgumentUtils;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders.ItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 /**

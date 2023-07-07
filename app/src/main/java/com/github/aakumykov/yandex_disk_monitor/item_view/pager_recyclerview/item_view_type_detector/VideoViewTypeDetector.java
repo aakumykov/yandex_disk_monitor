@@ -1,9 +1,9 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.item_view_type_detector;
+package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector;
 
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 

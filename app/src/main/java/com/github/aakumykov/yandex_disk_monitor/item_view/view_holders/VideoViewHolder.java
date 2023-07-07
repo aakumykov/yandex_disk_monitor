@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
 import android.net.Uri;
 import android.util.Log;
@@ -12,8 +12,8 @@ import androidx.annotation.Nullable;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;

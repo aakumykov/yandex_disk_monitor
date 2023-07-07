@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
 import android.net.Uri;
 import android.util.Log;
@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view_recycler_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
