@@ -112,16 +112,25 @@ public class ItemViewViewModel extends ViewModel {
 
 
     private void onItemChanged(CloudItem cloudItem) {
+
         mActiveItem = cloudItem;
 
-        if (!cloudItem.hasImage() && cloudItem.hasDownloadLink())
-            downloadImageFor(cloudItem);
-        else if (!cloudItem.hasDownloadLink())
+        if (!cloudItem.hasDownloadLink()) {
             getDownloadLinkFor(cloudItem);
+            return;
+        }
 
-        // Звук обрабатываю, только если загружена картинка.
-        if (OpState.SUCCESS.equals(cloudItem.getImageState()))
-            processSoundFileState(cloudItem);
+        if (cloudItem.isImage()) {
+            if (cloudItem.hasImage()) {
+                // Звук обрабатываю, только если картинка загружена.
+                if (OpState.SUCCESS.equals(cloudItem.getImageState()))
+                    processSoundFileState(cloudItem);
+            }
+            else {
+                if (cloudItem.hasDownloadLink())
+                    downloadImageFor(cloudItem);
+            }
+        }
     }
 
     private void downloadImageFor(CloudItem cloudItem) {
