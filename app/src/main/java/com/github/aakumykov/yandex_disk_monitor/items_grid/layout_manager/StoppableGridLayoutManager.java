@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.layout_manager;
+package com.github.aakumykov.yandex_disk_monitor.items_grid.layout_manager;
 
 import android.content.Context;
 

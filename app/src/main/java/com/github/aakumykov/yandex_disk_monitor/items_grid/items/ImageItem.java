@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.items;
+package com.github.aakumykov.yandex_disk_monitor.items_grid.items;
 
 public class ImageItem extends ListItem {
 

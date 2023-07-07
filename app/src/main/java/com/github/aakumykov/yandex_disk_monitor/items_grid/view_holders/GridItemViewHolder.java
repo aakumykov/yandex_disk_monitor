@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.items_grid_recycler_view.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.items_grid.view_holders;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
