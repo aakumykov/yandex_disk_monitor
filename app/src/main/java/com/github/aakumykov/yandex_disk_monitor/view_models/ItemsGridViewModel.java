@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
@@ -281,5 +282,12 @@ public class ItemsGridViewModel extends ViewModel {
 
     public LiveData<List<CloudItem>> getListNewerThanTime(long period) {
         return mCloudItemRepository.getNewItems(SortingMode.BY_FILE_CREATION_TIME_FROM_NEW_TO_OLD, period);
+    }
+
+    public void probeToggleVideoState(CloudItem cloudItem) {
+        if (OpState.isSuccess(cloudItem.getVideoFileState()))
+            mCloudItemRepository.markAsVideoDownloadingBusy(cloudItem.id);
+        else
+            mCloudItemRepository.markAsVideoDownloadingSuccess(cloudItem.id);
     }
 }

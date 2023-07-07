@@ -225,7 +225,10 @@ public abstract class ItemsGridFragment extends BasicFragment
 
     @Override
     public void onTouchClicked(CloudItem cloudItem) {
-        mEventBus.post(new ItemInputEvent.Click(cloudItem));
+        if (cloudItem.isVideo())
+            mItemsGridViewModel.probeToggleVideoState(cloudItem);
+        else
+            mEventBus.post(new ItemInputEvent.Click(cloudItem));
     }
 
     @Override
