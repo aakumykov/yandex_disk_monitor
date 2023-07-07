@@ -167,4 +167,13 @@ public class ItemViewViewModel extends ViewModel {
     public void startDownloadVideo(String itemId) {
         mVideoDownloadingStarter.loadVideoFile(itemId);
     }
+
+    public void probeUpdateVideoItem() {
+        if (null != mActiveItem) {
+            if (OpState.isBusy(mActiveItem.getVideoFileState()))
+                mCloudItemRepository.markAsVideoDownloadingSuccess(mActiveItem.id);
+            else
+                mCloudItemRepository.markAsVideoDownloadingBusy(mActiveItem.id);
+        }
+    }
 }

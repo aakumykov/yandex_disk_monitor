@@ -24,6 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPl
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerListAdapter;
@@ -31,6 +32,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.RecyclerViewPreScrollHelper;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
@@ -38,7 +40,8 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScroll
 import com.google.android.exoplayer2.ExoPlayer;
 
 public class ItemViewingFragment extends BasicFragment
-        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
+        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection,
+        HasCustomActions
 {
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
@@ -266,4 +269,16 @@ public class ItemViewingFragment extends BasicFragment
         return new ExoPlayer.Builder(requireContext()).build();
     }
 
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.id.actionProbeUpdateVideoItem,
+                        R.drawable.ic_probe,
+                        R.string.MENU_ITEM_probe,
+                        true,
+                        mItemViewViewModel::probeUpdateVideoItem
+                )
+        };
+    }
 }
