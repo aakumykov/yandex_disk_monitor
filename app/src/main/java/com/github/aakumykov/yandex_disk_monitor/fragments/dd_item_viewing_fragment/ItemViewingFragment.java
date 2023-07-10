@@ -66,7 +66,9 @@ public class ItemViewingFragment extends BasicFragment
 
         prepareViewModel();
 
-        prepareRecyclerView(); // Вызывать перед началом работы, так как раньше подготавливаются компоненты для него.
+        // prepareRecyclerView() вызывать непосредственно перед методом startWork(),
+        // так как раньше подготавливаются компоненты для него.
+        prepareRecyclerView();
         startWork();
 
         return mBinding.getRoot();
@@ -103,6 +105,7 @@ public class ItemViewingFragment extends BasicFragment
 
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
+        // TODO: в Dagger это
         ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
                 requireContext(),
                 this,
@@ -117,7 +120,8 @@ public class ItemViewingFragment extends BasicFragment
 
         mRecyclerViewPreScrollHelper = new RecyclerViewPreScrollHelper(
                 pagerRecyclerView,
-                linearLayoutManager(), pagerListAdapter);
+                linearLayoutManager(),
+                pagerListAdapter);
     }
 
     private void prepareCommentPlayerGUI() {
@@ -133,7 +137,6 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareViewModel() {
         mItemViewViewModel = DaggerViewModelsHelper.get(this, ItemViewViewModel.class);
-
         mItemViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
     }
 
