@@ -29,7 +29,6 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadS
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskClient;
 
 import javax.inject.Provider;
@@ -107,17 +106,8 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ItemViewViewModel.class)
-    ViewModel provideImageViewViewModel2(CloudItemRepository cloudItemRepository,
-                                  ImageDownloadingStarter imageDownloadingStarter,
-                                  DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                                  SoundCheckerStarter soundCheckerStarter,
-                                 VideoDownloadingStarter videoDownloadingStarter
-    ) {
-        return new ItemViewViewModel(cloudItemRepository,
-                imageDownloadingStarter,
-                downloadLinkLoadingStarter,
-                soundCheckerStarter,
-                videoDownloadingStarter);
+    ViewModel provideImageViewViewModel2(CloudItemRepository cloudItemRepository) {
+        return new ItemViewViewModel(cloudItemRepository);
     }
 
     // RecorderViewModel

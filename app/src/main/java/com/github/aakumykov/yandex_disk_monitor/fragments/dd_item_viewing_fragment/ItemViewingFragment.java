@@ -41,13 +41,17 @@ public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
 {
     public static final String ITEM_ID = "ITEM_ID";
+
     private FragmentImageView2Binding mBinding;
     private ItemViewViewModel mItemViewViewModel;
+
     private DualPageExoPlayer mDualPageExoPlayer;
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
+
     private String mStartingItemId;
     private boolean mIsFirstRun;
+
     private PagerListAdapter mPagerListAdapter;
     private LinearLayoutManager mLayoutManager;
 
@@ -189,13 +193,12 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-        if (cloudItem.isVideo())
-            mItemViewViewModel.startDownloadVideo(cloudItem.id);
+
     }
 
     @Override
     public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
-        mItemViewViewModel.reloadItem2(cloudItem);
+        mItemViewViewModel.reloadItem(cloudItem);
     }
 
 
