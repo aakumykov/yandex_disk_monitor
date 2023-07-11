@@ -159,9 +159,6 @@ public class ItemViewingFragment extends BasicFragment
             return;
         }
 
-//        mItemViewViewModel.setScrollOffsetItemId(itemId);
-//        mItemViewViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
-
         // TODO: обратная сортировка
         mItemViewViewModel.getAllItemsList().observe(getViewLifecycleOwner(), this::onListChanged);
     }

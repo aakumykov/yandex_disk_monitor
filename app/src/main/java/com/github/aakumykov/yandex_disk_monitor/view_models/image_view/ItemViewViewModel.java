@@ -22,7 +22,6 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloading
 
 import java.util.List;
 
-// TODO: --> ItemViewViewModel
 public class ItemViewViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
