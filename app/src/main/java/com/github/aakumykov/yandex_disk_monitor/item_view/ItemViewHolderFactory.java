@@ -19,23 +19,39 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewH
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
+
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedInject;
 
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
-    private final ItemClickCallback mItemClickCallback = null;
+    private final ItemClickCallback mItemClickCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
-    private ImageDownloadingStarter mImageDownloadingStarter;
+    private final PreviewDownloadStarter mPreviewDownloadStarter;
+    private final ImageDownloadingStarter mImageDownloadingStarter;
+    private final VideoDownloadingStarter mVideoDownloadingStarter;
+    private final SoundDownloadingStarter mSoundDownloadingStarter;
 
-    // TODO: dagger2
-    public ItemViewHolderFactory(@NonNull Context context,
-//                                 @NonNull ItemClickCallback itemClickCallback,
-                                 @NonNull DualPageExoPlayer dualPageExoPlayer,
-                                 @NonNull ImageDownloadingStarter imageDownloadingStarter) {
+    @AssistedInject
+    public ItemViewHolderFactory(Context context,
+                                 @Assisted ItemClickCallback itemClickCallback,
+                                 PreviewDownloadStarter previewDownloadStarter,
+                                 ImageDownloadingStarter imageDownloadingStarter,
+                                 VideoDownloadingStarter videoDownloadingStarter,
+                                 SoundDownloadingStarter soundDownloadingStarter,
+                                 DualPageExoPlayer dualPageExoPlayer
+    ) {
         mLayoutInflater = LayoutInflater.from(context);
-//        mItemClickCallback = itemClickCallback;
-        mDualPageExoPlayer = dualPageExoPlayer;
+        mItemClickCallback = itemClickCallback;
+        mPreviewDownloadStarter = previewDownloadStarter;
         mImageDownloadingStarter = imageDownloadingStarter;
+        mVideoDownloadingStarter = videoDownloadingStarter;
+        mSoundDownloadingStarter = soundDownloadingStarter;
+        mDualPageExoPlayer = dualPageExoPlayer;
     }
 
 

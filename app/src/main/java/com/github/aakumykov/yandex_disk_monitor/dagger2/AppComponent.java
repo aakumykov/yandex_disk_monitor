@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ExoPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.FileNameGeneratorsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
-import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ItemViewHolderFactoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
@@ -30,7 +29,6 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSourc
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.VideoViewTypeDetector;
@@ -67,8 +65,7 @@ import dagger.Component;
         InputEventsDispatcherModule.class,
         DirsModule.class,
         FileNameGeneratorsModule.class,
-                ExoPlayerModule.class,
-                ItemViewHolderFactoryModule.class
+        ExoPlayerModule.class
 })
 public interface AppComponent {
 
@@ -102,5 +99,6 @@ public interface AppComponent {
     NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
 
     DualPageExoPlayer getDualPageExoPlayer();
-    ItemViewHolderFactory getItemViewHolderFactory();
+
+    ItemViewHolderFactoryAssistedFactory getItemViewHolderFactoryAssistedFactory();
 }

@@ -21,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -109,21 +110,19 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareRecyclerView() {
 
+        final AppComponent appComponent = App.getAppComponentStatic();
+
         PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
 
         pagerRecyclerView.setPageChangeCallback(this);
 
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
-        // TODO: в Dagger это
-        /*ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
-                requireContext(),
-                this,
-                mDualPageExoPlayer);*/
+        ItemViewHolderFactory itemViewHolderFactory = appComponent
+                .getItemViewHolderFactoryAssistedFactory().create(this);
 
-        ItemViewHolderFactory itemViewHolderFactory = App.getAppComponentStatic().getItemViewHolderFactory();
-
-        ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
+        ItemViewTypeDetectorFactory viewTypeDetectorFactory = appComponent
+                .getItemViewTypeDetectorFactory();
 
         mPagerListAdapter = new PagerListAdapter(
                 diffUtilCallback(),
