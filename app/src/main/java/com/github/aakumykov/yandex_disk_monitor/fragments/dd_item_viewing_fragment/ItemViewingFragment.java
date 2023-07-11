@@ -28,14 +28,14 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.RecyclerViewPreScrollHelper;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.PreScrolledItemsList;
 import com.google.android.exoplayer2.ExoPlayer;
+
+import java.util.List;
 
 public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
@@ -43,10 +43,13 @@ public class ItemViewingFragment extends BasicFragment
     public static final String ITEM_ID = "ITEM_ID";
     private FragmentImageView2Binding mBinding;
     private ItemViewViewModel mItemViewViewModel;
-    private RecyclerViewPreScrollHelper mRecyclerViewPreScrollHelper;
     private DualPageExoPlayer mDualPageExoPlayer;
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
+    private String mStartingItemId;
+    private boolean mIsFirstRun;
+    private PagerListAdapter mPagerListAdapter;
+    private LinearLayoutManager mLayoutManager;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -57,7 +60,8 @@ public class ItemViewingFragment extends BasicFragment
 
 
     @Nullable @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
@@ -70,6 +74,8 @@ public class ItemViewingFragment extends BasicFragment
         // так как раньше подготавливаются компоненты для него.
         prepareRecyclerView();
         startWork();
+
+        mIsFirstRun = null == savedInstanceState;
 
         return mBinding.getRoot();
     }
@@ -113,15 +119,14 @@ public class ItemViewingFragment extends BasicFragment
 
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
 
-        PagerListAdapter pagerListAdapter = new PagerListAdapter(
+        mPagerListAdapter = new PagerListAdapter(
                 diffUtilCallback(),
                 itemViewHolderFactory,
                 viewTypeDetectorFactory);
 
-        mRecyclerViewPreScrollHelper = new RecyclerViewPreScrollHelper(
-                pagerRecyclerView,
-                linearLayoutManager(),
-                pagerListAdapter);
+        mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
+
+        pagerRecyclerView.setLayoutManager(mLayoutManager);
     }
 
     private void prepareCommentPlayerGUI() {
@@ -148,26 +153,40 @@ public class ItemViewingFragment extends BasicFragment
             return;
         }
 
-        final String itemId = arguments.getString(ITEM_ID, null);
-        if (null == itemId) {
+        mStartingItemId = arguments.getString(ITEM_ID, null);
+        if (null == mStartingItemId) {
             showToast(R.string.ERROR_no_item_id);
             return;
         }
 
-        mItemViewViewModel.setScrollOffsetItemId(itemId);
-        mItemViewViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
+//        mItemViewViewModel.setScrollOffsetItemId(itemId);
+//        mItemViewViewModel.getPreScrolledList().observe(getViewLifecycleOwner(), this::onPreScrolledListChanged);
+
+        // TODO: обратная сортировка
+        mItemViewViewModel.getAllItemsList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
+    @Override
+    public void onPause() {
+        super.onPause();
+        mBinding.pagerRecyclerView.setSaveEnabled(true);
+    }
 
-    private void onPreScrolledListChanged(PreScrolledItemsList preScrolledItemsList) {
-        if (preScrolledItemsList.isScrollRequired()) {
-            mRecyclerViewPreScrollHelper.displayWithPreScroll(
-                    preScrolledItemsList.getList(),
-                    preScrolledItemsList.startOffsetItemId);
+    @Override
+    public void onResume() {
+        super.onResume();
+    }
+
+    private void onListChanged(List<CloudItem> list) {
+
+        mPagerListAdapter.submitList(list);
+
+        if (mIsFirstRun) {
+            mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
+            mIsFirstRun = false;
         }
-        else {
-            mRecyclerViewPreScrollHelper.displayFromBeginning(preScrolledItemsList.getList());
-        }
+
+        mBinding.pagerRecyclerView.setAdapter(mPagerListAdapter);
     }
 
 
@@ -269,4 +288,14 @@ public class ItemViewingFragment extends BasicFragment
         return new ExoPlayer.Builder(requireContext()).build();
     }
 
+
+
+    private int positionOfItemWithId(List<CloudItem> list, @NonNull String itemId) {
+        for (int i=0; i<list.size(); i++) {
+            CloudItem cloudItem = list.get(i);
+            if (itemId.equals(cloudItem.id))
+                return i;
+        }
+        return -1;
+    }
 }

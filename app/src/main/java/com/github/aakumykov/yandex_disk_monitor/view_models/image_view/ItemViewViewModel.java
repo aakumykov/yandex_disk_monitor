@@ -7,11 +7,10 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
-import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
@@ -20,6 +19,8 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoad
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
+
+import java.util.List;
 
 // TODO: --> ItemViewViewModel
 public class ItemViewViewModel extends ViewModel {
@@ -30,14 +31,10 @@ public class ItemViewViewModel extends ViewModel {
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
 
-    private boolean mIsFirstRun = true;
-
     @Nullable private CloudItem mActiveItem;
     @Nullable private LiveData<CloudItem> mItemLiveData;
     private final Observer<CloudItem> mItemObserver;
-    @Nullable private String mScrollOffsetItemId;
 
-    private final MutableLiveData<PreScrolledItemsList> mPreScrolledListMutableLiveData = new MutableLiveData<>();
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
 
@@ -62,35 +59,11 @@ public class ItemViewViewModel extends ViewModel {
         unsubscribeFromOldItem();
     }
 
-    public void setScrollOffsetItemId(@NonNull String itemId) {
-        /* Устанавливает id элемента, к которому нужно (предварительно) прокрутить список.
-        Это делается только при первом открытии фрагмента.*/
-        if (mIsFirstRun) {
-            mIsFirstRun = false;
-            mScrollOffsetItemId = itemId;
-        }
-    }
-
     public void changeActiveItem(@NonNull CloudItem cloudItem) {
         mActiveItem = checkNotNull(cloudItem);
 
         unsubscribeFromOldItem();
         subscribeToNewItem();
-    }
-
-    public LiveData<PreScrolledItemsList> getPreScrolledList() {
-        return Transformations.switchMap(
-                mCloudItemRepository.getAllItems(SortingMode.BY_FILE_CREATION_TIME_FROM_OLD_TO_NEW),
-                list -> {
-                    mPreScrolledListMutableLiveData.setValue(new PreScrolledItemsList(list, mScrollOffsetItemId));
-                    /* Первый раз нужно отдать PreScrolledItemsList с установленным значением элемента,
-                    * к которому нужно прокрутить список. В последующем, это значение уже не нужно и
-                    * мешает: прокрутка сбрасывается к изначально запрошенному при обновлении списка,
-                    * а это не нужно, ведь пользователь может прокрутить его в другое место. */
-                    mScrollOffsetItemId = null;
-                    return mPreScrolledListMutableLiveData;
-                }
-        );
     }
 
     public void reloadItem() {
@@ -166,5 +139,9 @@ public class ItemViewViewModel extends ViewModel {
 
     public void startDownloadVideo(String itemId) {
         mVideoDownloadingStarter.loadVideoFile(itemId);
+    }
+
+    public LiveData<List<CloudItem>> getAllItemsList() {
+        return mCloudItemRepository.getAllItems(ListSortingConfig.DEFAULT_SORTING_MODE);
     }
 }
