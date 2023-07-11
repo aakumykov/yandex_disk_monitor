@@ -1,12 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
-import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
@@ -25,16 +22,19 @@ import java.util.List;
 public class ItemViewViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
+
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
 
-    @Nullable private CloudItem mActiveItem;
-    @Nullable private LiveData<CloudItem> mItemLiveData;
-    private final Observer<CloudItem> mItemObserver;
+//    @Nullable private CloudItem mActiveItem;
+//    @Nullable private LiveData<CloudItem> mItemLiveData;
+//    private final Observer<CloudItem> mItemObserver;
 
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
+
+    @Nullable private CloudItem mCurrentItem;
 
 
     public ItemViewViewModel(CloudItemRepository cloudItemRepository,
@@ -49,43 +49,47 @@ public class ItemViewViewModel extends ViewModel {
         mSoundCheckerStarter = soundCheckerStarter;
         mVideoDownloadingStarter = videoDownloadingStarter;
 
-        mItemObserver = this::onItemChanged;
+//        mItemObserver = this::onItemChanged;
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
-        unsubscribeFromOldItem();
+//        unsubscribeFromOldItem();
     }
 
-    public void changeActiveItem(@NonNull CloudItem cloudItem) {
+    /*public void changeActiveItem(@NonNull CloudItem cloudItem) {
         mActiveItem = checkNotNull(cloudItem);
 
         unsubscribeFromOldItem();
         subscribeToNewItem();
-    }
+    }*/
 
-    public void reloadItem() {
+    /*public void reloadItem() {
         checkNotNull(mActiveItem);
         mCloudItemRepository.resetItemState(mActiveItem);
+    }*/
+
+    public void reloadItem2(@NonNull CloudItem cloudItem) {
+        mCloudItemRepository.resetItemState(cloudItem);
     }
 
 
-    private void unsubscribeFromOldItem() {
+    /*private void unsubscribeFromOldItem() {
         if (null != mItemLiveData)
             mItemLiveData.removeObserver(mItemObserver);
-    }
+    }*/
 
-    private void subscribeToNewItem() {
+    /*private void subscribeToNewItem() {
         checkNotNull(mActiveItem);
         mItemLiveData = mCloudItemRepository.getItem(mActiveItem.id);
         mItemLiveData.observeForever(mItemObserver);
-    }
+    }*/
 
 
     private void onItemChanged(CloudItem cloudItem) {
 
-        mActiveItem = cloudItem;
+//        mActiveItem = cloudItem;
 
         if (!cloudItem.hasDownloadLink()) {
             getDownloadLinkFor(cloudItem);
@@ -131,9 +135,13 @@ public class ItemViewViewModel extends ViewModel {
             mSoundFileStateMutableLiveData.setValue(soundFileState);
     }
 
+    public void setCurrentItem(@NonNull CloudItem cloudItem) {
+        mCurrentItem = cloudItem;
+    }
+
     @Nullable
     public CloudItem getCurrentItem() {
-        return mActiveItem;
+        return mCurrentItem;
     }
 
     public void startDownloadVideo(String itemId) {

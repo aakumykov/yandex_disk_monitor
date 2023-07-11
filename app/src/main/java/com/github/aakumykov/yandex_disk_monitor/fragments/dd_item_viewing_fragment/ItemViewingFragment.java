@@ -195,7 +195,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
-        mItemViewViewModel.reloadItem();
+        mItemViewViewModel.reloadItem2(cloudItem);
     }
 
 
@@ -217,7 +217,7 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
-        mItemViewViewModel.changeActiveItem(newPage.cloudItem);
+        mItemViewViewModel.setCurrentItem(newPage.cloudItem);
         newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
     }
 
