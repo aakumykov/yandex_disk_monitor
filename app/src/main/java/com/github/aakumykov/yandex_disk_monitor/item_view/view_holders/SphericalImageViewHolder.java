@@ -69,6 +69,11 @@ public class SphericalImageViewHolder extends ItemViewHolder {
 
     }
 
+    @Override
+    public void release() {
+
+    }
+
     private void displayPreview(String imageFilePath) {
 
         showView(mPreviewView);

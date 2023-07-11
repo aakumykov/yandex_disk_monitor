@@ -11,9 +11,6 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ite
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 public class PagerListAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
 
     private final ItemViewHolderFactory mItemViewHolderFactory;
@@ -53,19 +50,22 @@ public class PagerListAdapter extends ListAdapter<CloudItem, ItemViewHolder> {
         });*/
     }
 
-    public int findItemPosition(String cloudItemId) {
 
-        final List<CloudItem> currentList = getCurrentList();
+    @Override
+    public void onViewRecycled(@NonNull ItemViewHolder holder) {
+        super.onViewRecycled(holder);
+        holder.release();
+    }
 
-        final List<CloudItem> filteredList = currentList.stream()
-                .filter(item -> item.id.equals(cloudItemId))
-                .collect(Collectors.toList());
 
-        if (filteredList.size() == 1)
-            return currentList.indexOf(filteredList.get(0));
-        else if (filteredList.size() > 1)
-            throw new IllegalStateException("В списке найдено больше 1 элемента ("+filteredList.size()+") с id = "+cloudItemId);
-        else
-            return -1;
+    @Override
+    public void onViewAttachedToWindow(@NonNull ItemViewHolder holder) {
+        super.onViewAttachedToWindow(holder);
+    }
+
+
+    @Override
+    public void onViewDetachedFromWindow(@NonNull ItemViewHolder holder) {
+        super.onViewDetachedFromWindow(holder);
     }
 }

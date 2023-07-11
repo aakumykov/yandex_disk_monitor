@@ -83,6 +83,11 @@ public class ImageViewHolder extends ItemViewHolder {
         showView(mErrorView);
     }
 
+    @Override
+    public void release() {
+
+    }
+
     public void hideError() {
         mErrorView.setText("");
         hideView(mErrorView);

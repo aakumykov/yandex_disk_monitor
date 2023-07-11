@@ -18,19 +18,24 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageView
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 
 public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
-    private final ItemClickCallback mItemClickCallback;
+    private final ItemClickCallback mItemClickCallback = null;
     private final DualPageExoPlayer mDualPageExoPlayer;
+    private ImageDownloadingStarter mImageDownloadingStarter;
 
+    // TODO: dagger2
     public ItemViewHolderFactory(@NonNull Context context,
-                                 @NonNull ItemClickCallback itemClickCallback,
-                                 @NonNull DualPageExoPlayer dualPageExoPlayer) {
+//                                 @NonNull ItemClickCallback itemClickCallback,
+                                 @NonNull DualPageExoPlayer dualPageExoPlayer,
+                                 @NonNull ImageDownloadingStarter imageDownloadingStarter) {
         mLayoutInflater = LayoutInflater.from(context);
-        mItemClickCallback = itemClickCallback;
+//        mItemClickCallback = itemClickCallback;
         mDualPageExoPlayer = dualPageExoPlayer;
+        mImageDownloadingStarter = imageDownloadingStarter;
     }
 
 
@@ -56,7 +61,8 @@ public class ItemViewHolderFactory {
     }
 
     private ItemViewHolder busyViewHolder(ViewGroup parent) {
-        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mItemClickCallback);
+        return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mItemClickCallback,
+                mImageDownloadingStarter);
     }
 
     private ItemViewHolder imageViewHolder(ViewGroup parent) {

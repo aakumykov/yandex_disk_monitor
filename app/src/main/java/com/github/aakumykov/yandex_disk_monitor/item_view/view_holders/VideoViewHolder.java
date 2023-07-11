@@ -74,6 +74,11 @@ public class VideoViewHolder extends ItemViewHolder {
         mDualPageExoPlayer.stopSecondaryPlayer();
     }
 
+    @Override
+    public void release() {
+
+    }
+
 
     // Методы, дёргаемые из DialPageExoPlayer-а
     public void switchFromVideoToPreview() {

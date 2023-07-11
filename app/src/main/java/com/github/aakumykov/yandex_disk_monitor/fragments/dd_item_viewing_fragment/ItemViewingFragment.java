@@ -116,10 +116,12 @@ public class ItemViewingFragment extends BasicFragment
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
         // TODO: в Dagger это
-        ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
+        /*ItemViewHolderFactory itemViewHolderFactory = new ItemViewHolderFactory(
                 requireContext(),
                 this,
-                mDualPageExoPlayer);
+                mDualPageExoPlayer);*/
+
+        ItemViewHolderFactory itemViewHolderFactory = App.getAppComponentStatic().getItemViewHolderFactory();
 
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = App.getAppComponentStatic().getItemViewTypeDetectorFactory();
 
@@ -140,7 +142,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareDualPageExoPlayer() {
-        mDualPageExoPlayer = new DualPageExoPlayer(exoPlayer());
+        mDualPageExoPlayer = App.getAppComponentStatic().getDualPageExoPlayer();
     }
 
 

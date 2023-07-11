@@ -16,6 +16,7 @@ import java.util.List;
 public class ItemViewViewModel extends ViewModel {
 
     private final CloudItemRepository mCloudItemRepository;
+    // TODO: вынести во ViewHolder и это
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
     @Nullable private CloudItem mCurrentItem;

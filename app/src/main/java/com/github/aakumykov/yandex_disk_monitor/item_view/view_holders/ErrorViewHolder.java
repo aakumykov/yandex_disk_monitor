@@ -41,4 +41,9 @@ public class ErrorViewHolder extends ItemViewHolder {
     public void releaseFromViewing(@NonNull CloudItem cloudItem) {
 
     }
+
+    @Override
+    public void release() {
+
+    }
 }

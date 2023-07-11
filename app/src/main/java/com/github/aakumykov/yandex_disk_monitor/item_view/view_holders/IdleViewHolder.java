@@ -27,4 +27,9 @@ public class IdleViewHolder extends ItemViewHolder {
     public void releaseFromViewing(@NonNull CloudItem cloudItem) {
 
     }
+
+    @Override
+    public void release() {
+
+    }
 }

@@ -64,4 +64,7 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
         else
             Log.w(TAG, "errorMessageView not found");
     }
+
+
+    public abstract void release();
 }
