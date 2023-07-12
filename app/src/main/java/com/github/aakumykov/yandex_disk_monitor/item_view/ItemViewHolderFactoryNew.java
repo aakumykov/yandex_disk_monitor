@@ -141,7 +141,7 @@ public class ItemViewHolderFactoryNew {
 
     // Изображение
     private BasicViewHolder imageBusyVH(ViewGroup parent) {
-        return new ImageBusyViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new ImageBusyViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback);
     }
 
     private BasicViewHolder imageSuccessVH(ViewGroup parent) {
