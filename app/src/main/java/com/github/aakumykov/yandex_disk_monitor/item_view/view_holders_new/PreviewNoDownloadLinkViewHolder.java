@@ -1,0 +1,43 @@
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
+
+import android.view.View;
+import android.widget.ImageView;
+
+import androidx.annotation.NonNull;
+
+import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
+import com.squareup.picasso.Callback;
+import com.squareup.picasso.Picasso;
+
+public class PreviewNoDownloadLinkViewHolder extends BasicViewHolder {
+
+    private final ImageView mPreviewView;
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+
+    public PreviewNoDownloadLinkViewHolder(@NonNull View itemView,
+                                           DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+        super(itemView);
+        mPreviewView = findView(R.id.previewView);
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+    }
+
+    @Override
+    public void fill(@NonNull CloudItem cloudItem) {
+
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+
+        Picasso.get().load(cloudItem.getPreviewFilePath()).into(mPreviewView, new Callback() {
+            @Override
+            public void onSuccess() {
+
+            }
+
+            @Override
+            public void onError(Exception e) {
+                // TODO: как сообщать об ошибке?
+            }
+        });
+    }
+}

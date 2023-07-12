@@ -1,0 +1,4 @@
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video;
+
+public class VideoBusyViewHolder {
+}

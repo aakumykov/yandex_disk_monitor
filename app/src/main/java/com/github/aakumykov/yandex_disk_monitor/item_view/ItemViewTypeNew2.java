@@ -1,0 +1,20 @@
+package com.github.aakumykov.yandex_disk_monitor.item_view;
+
+public enum ItemViewTypeNew2 {
+    NOTHING,
+
+    NO_PREVIEW,
+    NO_DOWNLOAD_LINK,
+
+    IMAGE_SUCCESS,
+    IMAGE_BUSY,
+    IMAGE_ERROR,
+
+    VIDEO_SUCCESS,
+    VIDEO_BUSY,
+    VIDEO_ERROR,
+
+    PANO_SUCCESS,
+    PANO_BUSY,
+    PANO_ERROR
+}

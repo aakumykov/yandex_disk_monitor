@@ -1,0 +1,29 @@
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
+
+import android.view.View;
+
+import androidx.annotation.NonNull;
+
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+
+public class NothingViewHolder extends BasicViewHolder {
+
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+    private final PreviewDownloadStarter mPreviewDownloadStarter;
+
+    public NothingViewHolder(@NonNull View itemView,
+                             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                             PreviewDownloadStarter previewDownloadStarter) {
+        super(itemView);
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+        mPreviewDownloadStarter = previewDownloadStarter;
+    }
+
+    @Override
+    public void fill(@NonNull CloudItem cloudItem) {
+        mPreviewDownloadStarter.loadPreviewFor(cloudItem);
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+    }
+}
