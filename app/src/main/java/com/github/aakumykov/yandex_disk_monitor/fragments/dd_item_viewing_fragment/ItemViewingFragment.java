@@ -26,10 +26,12 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Bi
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerListAdapter;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -124,9 +126,16 @@ public class ItemViewingFragment extends BasicFragment
         ItemViewTypeDetectorFactory viewTypeDetectorFactory = appComponent
                 .getItemViewTypeDetectorFactory();
 
+        ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
+
+        ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
+                .getItemViewHolderFactoryNewAssistedFactory().create(this);
+
         mPagerListAdapter = new PagerListAdapter(
                 diffUtilCallback(),
+                itemViewTypeDetector,
                 itemViewHolderFactory,
+                itemViewHolderFactoryNew,
                 viewTypeDetectorFactory);
 
         mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);

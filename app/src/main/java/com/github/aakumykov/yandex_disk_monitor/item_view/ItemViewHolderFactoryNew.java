@@ -15,9 +15,9 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BusyViewH
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
@@ -55,63 +55,33 @@ public class ItemViewHolderFactoryNew {
     }
 
 
-    public ItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
+    public BasicViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
 
-        if (ItemViewTypeNew.BUSY.ordinal() == viewType)
-            return busyViewHolder(parent);
-
-        if (ItemViewTypeNew.IMAGE.ordinal() == viewType)
-            return idleViewHolder(parent);
-
-        if (ItemViewTypeNew.VIDEO.ordinal() == viewType)
-            return videoViewHolder(parent);
-
-        if (ItemViewTypeNew.SPHERIC_IMAGE.ordinal() == viewType)
-            return sphericImageViewHolder(parent);
-
-        if (ItemViewTypeNew.ERROR.ordinal() == viewType)
-            return errorViewHolder(parent);
-
-        throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);
-
-        /*switch (viewType) {
-            case ItemViewType.BUSY:
-                return busyViewHolder(parent);
-            case ItemViewType.IMAGE:
-                return imageViewHolder(parent);
-            case ItemViewType.SPHERIC_IMAGE:
-                return sphericImageViewHolder(parent);
-            case ItemViewType.VIDEO:
-                return videoViewHolder(parent);
-            case ItemViewType.ERROR:
-                return errorViewHolder(parent);
-            default:
-                throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);
-        }*/
     }
 
-    private ItemViewHolder idleViewHolder(ViewGroup parent) {
+
+    private BasicViewHolder idleViewHolder(ViewGroup parent) {
         return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
     }
 
-    private ItemViewHolder busyViewHolder(ViewGroup parent) {
+    private BasicViewHolder busyViewHolder(ViewGroup parent) {
         return new BusyViewHolder(inflateLayout(R.layout.item_view_busy, parent), mItemClickCallback,
                 mImageDownloadingStarter);
     }
 
-    private ItemViewHolder imageViewHolder(ViewGroup parent) {
+    private BasicViewHolder imageViewHolder(ViewGroup parent) {
         return new ImageViewHolder(inflateLayout(R.layout.item_view_image, parent), mItemClickCallback);
     }
 
-    private ItemViewHolder sphericImageViewHolder(ViewGroup parent) {
+    private BasicViewHolder sphericImageViewHolder(ViewGroup parent) {
         return new SphericalImageViewHolder(inflateLayout(R.layout.item_view_sheric_image, parent), mItemClickCallback);
     }
 
-    private ItemViewHolder videoViewHolder(ViewGroup parent) {
+    private BasicViewHolder videoViewHolder(ViewGroup parent) {
         return new VideoViewHolder(inflateLayout(R.layout.item_view_video, parent), mItemClickCallback, mDualPageExoPlayer);
     }
 
-    private ItemViewHolder errorViewHolder(ViewGroup parent) {
+    private BasicViewHolder errorViewHolder(ViewGroup parent) {
         return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent), mItemClickCallback);
     }
 

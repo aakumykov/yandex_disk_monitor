@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view;
 
 public enum ItemViewTypeNew2 {
+
     NOTHING,
 
     NO_PREVIEW,
@@ -16,5 +17,7 @@ public enum ItemViewTypeNew2 {
 
     PANO_SUCCESS,
     PANO_BUSY,
-    PANO_ERROR
+    PANO_ERROR,
+
+    UNKNOWN
 }

@@ -101,4 +101,5 @@ public interface AppComponent {
     DualPageExoPlayer getDualPageExoPlayer();
 
     ItemViewHolderFactoryAssistedFactory getItemViewHolderFactoryAssistedFactory();
+    ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();
 }

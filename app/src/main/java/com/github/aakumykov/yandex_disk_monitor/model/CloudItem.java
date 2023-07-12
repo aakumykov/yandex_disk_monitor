@@ -417,6 +417,10 @@ public class CloudItem {
         return ItemType.IMAGE.equals(itemType);
     }
 
+    public boolean isPanorama() {
+        return ItemType.SPHERIC_IMAGE.equals(itemType);
+    }
+
 
     @Nullable
     public String getUpdateCheckId() {
