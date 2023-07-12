@@ -56,7 +56,25 @@ public class ItemViewHolderFactory {
 
 
     public ItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
-        switch (viewType) {
+
+        if (ItemViewTypeNew.BUSY.ordinal() == viewType)
+            return busyViewHolder(parent);
+
+        if (ItemViewTypeNew.IMAGE.ordinal() == viewType)
+            return idleViewHolder(parent);
+
+        if (ItemViewTypeNew.VIDEO.ordinal() == viewType)
+            return videoViewHolder(parent);
+
+        if (ItemViewTypeNew.SPHERIC_IMAGE.ordinal() == viewType)
+            return sphericImageViewHolder(parent);
+
+        if (ItemViewTypeNew.ERROR.ordinal() == viewType)
+            return errorViewHolder(parent);
+
+        throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);
+
+        /*switch (viewType) {
             case ItemViewType.BUSY:
                 return busyViewHolder(parent);
             case ItemViewType.IMAGE:
@@ -69,7 +87,7 @@ public class ItemViewHolderFactory {
                 return errorViewHolder(parent);
             default:
                 throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);
-        }
+        }*/
     }
 
     private ItemViewHolder idleViewHolder(ViewGroup parent) {

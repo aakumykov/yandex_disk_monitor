@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewTypeNew;
 
 import javax.inject.Inject;
 
@@ -12,6 +12,6 @@ public class SphericImageViewTypeDetector extends ImageViewTypeDetector {
 
     @Override
     protected int getDefaultViewType() {
-        return ItemViewType.SPHERIC_IMAGE;
+        return ItemViewTypeNew.SPHERIC_IMAGE.ordinal();
     }
 }

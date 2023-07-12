@@ -2,16 +2,16 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.it
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewTypeNew;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class ItemViewTypeDetector {
 
     public int getItemViewType(@NonNull CloudItem cloudItem) {
         if (isBusy(cloudItem))
-            return ItemViewType.BUSY;
+            return ItemViewTypeNew.BUSY.ordinal();
         else if (isError(cloudItem))
-            return ItemViewType.ERROR;
+            return ItemViewTypeNew.ERROR.ordinal();
         else
             return getDefaultViewType();
     }
