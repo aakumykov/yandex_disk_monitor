@@ -16,6 +16,6 @@ public class VideoBusyViewHolder extends BasicViewHolder {
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
-
+        super.fill(cloudItem);
     }
 }

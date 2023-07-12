@@ -3,7 +3,6 @@ package com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player;
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -21,12 +20,12 @@ import com.google.android.exoplayer2.Player;
  * При уничтожении родительских Activity, фрагмента необходимо вызывать метод release()
  * для предотвращения утечки памяти через ExoPlayer.
  */
-public abstract class AbstractDualPageExoPlayer implements Player.Listener {
+public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Player.Listener {
 
     private static final String TAG = AbstractDualPageExoPlayer.class.getSimpleName();
     private final ExoPlayer mExoPlayer;
-    @Nullable private ItemViewHolder mPrimaryPageViewHolder;
-    @Nullable private ItemViewHolder mSecondaryPageViewHolder;
+    @Nullable private ViewHolderType mPrimaryPageViewHolder;
+    @Nullable private ViewHolderType mSecondaryPageViewHolder;
     private CloudItem mCurrentCloudItem;
 
 
@@ -36,7 +35,7 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
     }
 
 
-    public void addPage(PagerRecyclerView.Page page) {
+    public void addPage(PagerRecyclerView.Page<ViewHolderType> page) {
         setCloudItem(page.cloudItem);
         setViewHolder(page.itemViewHolder);
     }
@@ -51,7 +50,7 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
         }
     }
 
-    private boolean isVideoViewHolder(ItemViewHolder itemViewHolder) {
+    private boolean isVideoViewHolder(ViewHolderType itemViewHolder) {
         return itemViewHolder instanceof VideoViewHolder;
     }
 
@@ -81,7 +80,7 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
         mCurrentCloudItem = cloudItem;
     }
 
-    private void setViewHolder(ItemViewHolder videoViewHolder) {
+    private void setViewHolder(ViewHolderType videoViewHolder) {
         releaseSecondaryPlayerView();
         mSecondaryPageViewHolder = mPrimaryPageViewHolder;
         mPrimaryPageViewHolder = videoViewHolder;

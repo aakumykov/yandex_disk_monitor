@@ -16,6 +16,6 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
-
+        super.fill(cloudItem);
     }
 }

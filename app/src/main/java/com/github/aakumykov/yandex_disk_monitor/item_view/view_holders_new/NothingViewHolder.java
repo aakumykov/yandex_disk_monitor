@@ -25,6 +25,7 @@ public class NothingViewHolder extends BasicViewHolder {
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
+        super.fill(cloudItem);
         mPreviewDownloadStarter.loadPreviewFor(cloudItem);
         mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
     }

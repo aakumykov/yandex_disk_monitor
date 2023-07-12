@@ -23,6 +23,8 @@ public class ImageSuccessViewHolder extends BasicViewHolder {
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
+        super.fill(cloudItem);
+
         Picasso.get().load(cloudItem.getPreviewFilePath()).into(mImageView, new Callback() {
             @Override
             public void onSuccess() {

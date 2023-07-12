@@ -18,15 +18,15 @@ public class PagerListAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
     private final ItemViewHolderFactory mItemViewHolderFactory;
     @Deprecated private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
     private final ItemViewHolderFactoryNew mItemViewHolderFactoryNew;
-    private ItemViewTypeDetectorNew mItemViewTypeDetector;
+    private final ItemViewTypeDetectorNew mItemViewTypeDetectorNew;
 
     public PagerListAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
-                            ItemViewTypeDetectorNew itemViewTypeDetector,
+                            ItemViewTypeDetectorNew itemViewTypeDetectorNew,
                             ItemViewHolderFactory itemViewHolderFactory,
                             ItemViewHolderFactoryNew itemViewHolderFactoryNew,
                             ItemViewTypeDetectorFactory itemViewTypeDetectorFactory) {
         super(diffCallback);
-        mItemViewTypeDetector = itemViewTypeDetector;
+        mItemViewTypeDetectorNew = itemViewTypeDetectorNew;
         mItemViewHolderFactory = itemViewHolderFactory;
         mItemViewHolderFactoryNew = itemViewHolderFactoryNew;
         mItemViewTypeDetectorFactory = itemViewTypeDetectorFactory;
@@ -34,7 +34,7 @@ public class PagerListAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
     @Override
     public int getItemViewType(int position) {
-        return mItemViewTypeDetector.getItemViewType(getItem(position));
+        return mItemViewTypeDetectorNew.getItemViewType(getItem(position));
     }
 
     @NonNull @Override

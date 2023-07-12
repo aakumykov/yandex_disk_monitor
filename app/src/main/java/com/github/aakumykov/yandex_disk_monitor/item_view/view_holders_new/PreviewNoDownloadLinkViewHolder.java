@@ -27,6 +27,7 @@ public class PreviewNoDownloadLinkViewHolder extends BasicViewHolder {
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
+        super.fill(cloudItem);
 
         mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 

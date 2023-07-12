@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.argument_utils.ArgumentUtils;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 /**
@@ -82,10 +82,10 @@ public class PagerRecyclerView extends RecyclerView implements
             return;
 
         if (null == mCurrentPage) {
-            mCurrentPage = new Page(getViewHolderFromView(view), getCloudItemFromView(view));
+            mCurrentPage = new Page<BasicViewHolder>(getViewHolderFromView(view), getCloudItemFromView(view));
             reportFirstPageAttached();
         } else {
-            mNewPage = new Page(getViewHolderFromView(view), getCloudItemFromView(view));
+            mNewPage = new Page<BasicViewHolder>(getViewHolderFromView(view), getCloudItemFromView(view));
             reportPageAttached();
         }
     }
@@ -148,35 +148,39 @@ public class PagerRecyclerView extends RecyclerView implements
 
 
     private boolean isCurrentViewDetached(View view) {
-        return (null != mCurrentPage && mCurrentPage.itemViewHolder.itemView.equals(view));
+        return (null != mCurrentPage && mCurrentPage.itemViewHolderIs(view));
     }
 
     private CloudItem getCloudItemFromView(View view) {
         return (CloudItem) view.getTag(R.id.key_view_holder_payload);
     }
 
-    private ItemViewHolder getViewHolderFromView(View view) {
-        return (ItemViewHolder) view.getTag(R.id.key_view_holder);
+    private <T> T getViewHolderFromView(View view) {
+        return (T) view.getTag(R.id.key_view_holder);
     }
 
 
     public interface PageChangeCallback {
-        default void onFirstPageAttached(@NonNull Page page) {}
-        default void onPageChanged(@NonNull Page oldPage, @NonNull Page newPage) {}
-        default void onPageAttached(@NonNull Page page) {}
-        default void onPageDetached(@NonNull Page page) {}
+        default void onFirstPageAttached(@NonNull Page<BasicViewHolder> page) {}
+        default void onPageChanged(@NonNull Page<BasicViewHolder> oldPage, @NonNull Page<BasicViewHolder> newPage) {}
+        default void onPageAttached(@NonNull Page<BasicViewHolder> page) {}
+        default void onPageDetached(@NonNull Page<BasicViewHolder> page) {}
     }
 
 
-    public static class Page {
+    public static class Page<T> {
 
-        @NonNull public final ItemViewHolder itemViewHolder;
+        @NonNull public final T itemViewHolder;
         @NonNull public final CloudItem cloudItem;
 
-        public Page(@NonNull ItemViewHolder itemViewHolder, @NonNull CloudItem cloudItem) throws NullPointerException {
+        public Page(@NonNull T itemViewHolder, @NonNull CloudItem cloudItem) throws NullPointerException {
             this.itemViewHolder = ArgumentUtils.checkNotNull(itemViewHolder);
             this.cloudItem = ArgumentUtils.checkNotNull(cloudItem);
 
+        }
+
+        public boolean itemViewHolderIs(@NonNull View view) {
+            return itemViewHolder.equals(view);
         }
     }
 }

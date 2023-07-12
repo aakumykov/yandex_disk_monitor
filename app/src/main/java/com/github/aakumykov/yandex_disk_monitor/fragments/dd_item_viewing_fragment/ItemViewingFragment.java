@@ -32,6 +32,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -213,29 +214,30 @@ public class ItemViewingFragment extends BasicFragment
 
 
     @Override
-    public void onFirstPageAttached(@NonNull PagerRecyclerView.Page page) {
+    public void onFirstPageAttached(@NonNull PagerRecyclerView.Page<BasicViewHolder> page) {
         processNewPage(page);
     }
 
     @Override
-    public void onPageChanged(@NonNull PagerRecyclerView.Page oldPage, @NonNull PagerRecyclerView.Page newPage) {
+    public void onPageChanged(@NonNull PagerRecyclerView.Page<BasicViewHolder> oldPage,
+                              @NonNull PagerRecyclerView.Page<BasicViewHolder> newPage) {
         processOldPage(oldPage);
         processNewPage(newPage);
     }
 
     @Override
-    public void onPageDetached(@NonNull PagerRecyclerView.Page page) {
+    public void onPageDetached(@NonNull PagerRecyclerView.Page<BasicViewHolder> page) {
         stopCommentPlayer();
     }
 
 
-    private void processNewPage(@NonNull PagerRecyclerView.Page newPage) {
+    private void processNewPage(@NonNull PagerRecyclerView.Page<BasicViewHolder> newPage) {
         mItemViewViewModel.setCurrentItem(newPage.cloudItem);
-        newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
+//        newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
     }
 
-    private void processOldPage(@NonNull PagerRecyclerView.Page oldPage) {
-        oldPage.itemViewHolder.releaseFromViewing(oldPage.cloudItem);
+    private void processOldPage(@NonNull PagerRecyclerView.Page<BasicViewHolder> oldPage) {
+//        oldPage.itemViewHolder.releaseFromViewing(oldPage.cloudItem);
     }
 
 
