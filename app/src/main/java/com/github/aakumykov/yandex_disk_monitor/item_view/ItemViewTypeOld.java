@@ -1,6 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view;
 
-public enum ItemViewTypeNew {
+public enum ItemViewTypeOld {
     BUSY,
     IMAGE,
     SPHERIC_IMAGE,

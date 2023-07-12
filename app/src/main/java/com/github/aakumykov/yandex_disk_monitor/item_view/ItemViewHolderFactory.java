@@ -57,33 +57,33 @@ public class ItemViewHolderFactory {
 
     public ItemViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
 
-        if (ItemViewTypeNew.BUSY.ordinal() == viewType)
+        if (ItemViewTypeOld.BUSY.ordinal() == viewType)
             return busyViewHolder(parent);
 
-        if (ItemViewTypeNew.IMAGE.ordinal() == viewType)
+        if (ItemViewTypeOld.IMAGE.ordinal() == viewType)
             return idleViewHolder(parent);
 
-        if (ItemViewTypeNew.VIDEO.ordinal() == viewType)
+        if (ItemViewTypeOld.VIDEO.ordinal() == viewType)
             return videoViewHolder(parent);
 
-        if (ItemViewTypeNew.SPHERIC_IMAGE.ordinal() == viewType)
+        if (ItemViewTypeOld.SPHERIC_IMAGE.ordinal() == viewType)
             return sphericImageViewHolder(parent);
 
-        if (ItemViewTypeNew.ERROR.ordinal() == viewType)
+        if (ItemViewTypeOld.ERROR.ordinal() == viewType)
             return errorViewHolder(parent);
 
         throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);
 
         /*switch (viewType) {
-            case ItemViewType.BUSY:
+            case ItemViewTypeOldOld.BUSY:
                 return busyViewHolder(parent);
-            case ItemViewType.IMAGE:
+            case ItemViewTypeOldOld.IMAGE:
                 return imageViewHolder(parent);
-            case ItemViewType.SPHERIC_IMAGE:
+            case ItemViewTypeOldOld.SPHERIC_IMAGE:
                 return sphericImageViewHolder(parent);
-            case ItemViewType.VIDEO:
+            case ItemViewTypeOldOld.VIDEO:
                 return videoViewHolder(parent);
-            case ItemViewType.ERROR:
+            case ItemViewTypeOldOld.ERROR:
                 return errorViewHolder(parent);
             default:
                 throw new IllegalArgumentException("Неподдерживаемое значение viewType: "+viewType);

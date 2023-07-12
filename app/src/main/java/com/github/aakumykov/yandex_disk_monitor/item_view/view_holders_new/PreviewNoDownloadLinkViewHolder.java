@@ -6,6 +6,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.squareup.picasso.Callback;
@@ -17,8 +18,9 @@ public class PreviewNoDownloadLinkViewHolder extends BasicViewHolder {
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
     public PreviewNoDownloadLinkViewHolder(@NonNull View itemView,
+                                           @NonNull ItemClickCallback itemClickCallback,
                                            DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
-        super(itemView);
+        super(itemView, itemClickCallback);
         mPreviewView = findView(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
     }

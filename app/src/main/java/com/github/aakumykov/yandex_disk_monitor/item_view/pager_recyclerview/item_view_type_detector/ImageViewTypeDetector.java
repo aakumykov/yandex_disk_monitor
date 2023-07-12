@@ -3,7 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.it
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewTypeNew;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewTypeOld;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
@@ -18,7 +18,7 @@ public class ImageViewTypeDetector extends ItemViewTypeDetector {
 
     @Override
     protected int getDefaultViewType() {
-        return ItemViewTypeNew.IMAGE.ordinal();
+        return ItemViewTypeOld.IMAGE.ordinal();
     }
 
     @Override

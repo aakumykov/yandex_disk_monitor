@@ -1,9 +1,22 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view;
 
-public final class ItemViewType {
-    public static final int BUSY = 20;
-    public static final int IMAGE = 30;
-    public static final int SPHERIC_IMAGE = 31;
-    public static final int VIDEO = 35;
-    public static final int ERROR = 40;
+public enum ItemViewType {
+
+    UNKNOWN,
+
+    NOTHING,
+    NO_PREVIEW,
+    NO_DOWNLOAD_LINK,
+
+    IMAGE_SUCCESS,
+    IMAGE_BUSY,
+    IMAGE_ERROR,
+
+    VIDEO_SUCCESS,
+    VIDEO_BUSY,
+    VIDEO_ERROR,
+
+    PANO_SUCCESS,
+    PANO_BUSY,
+    PANO_ERROR,
 }

@@ -1,4 +1,21 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama;
 
-public class PanoramaErrorViewHolder {
+import android.view.View;
+
+import androidx.annotation.NonNull;
+
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+
+public class PanoramaErrorViewHolder extends BasicViewHolder {
+
+    public PanoramaErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
+        super(itemView, itemClickCallback);
+    }
+
+    @Override
+    public void fill(@NonNull CloudItem cloudItem) {
+
+    }
 }

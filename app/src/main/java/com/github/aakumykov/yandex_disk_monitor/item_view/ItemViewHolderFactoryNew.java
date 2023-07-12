@@ -11,13 +11,21 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BusyViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.IdleViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ImageViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.SphericalImageViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.DownloadLinkNoPreviewViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.NothingViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewNoDownloadLinkViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.UnknownViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageBusyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageSuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaBusyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaSuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoBusyViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
@@ -31,6 +39,7 @@ public class ItemViewHolderFactoryNew {
     private final LayoutInflater mLayoutInflater;
     private final ItemClickCallback mItemClickCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
+    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
@@ -39,6 +48,7 @@ public class ItemViewHolderFactoryNew {
     @AssistedInject
     public ItemViewHolderFactoryNew(Context context,
                                     @Assisted ItemClickCallback itemClickCallback,
+                                    DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     ImageDownloadingStarter imageDownloadingStarter,
                                     VideoDownloadingStarter videoDownloadingStarter,
@@ -47,20 +57,130 @@ public class ItemViewHolderFactoryNew {
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;
+
+        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mPreviewDownloadStarter = previewDownloadStarter;
         mImageDownloadingStarter = imageDownloadingStarter;
         mVideoDownloadingStarter = videoDownloadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
+
         mDualPageExoPlayer = dualPageExoPlayer;
     }
 
 
     public BasicViewHolder createViewHolder(int viewType, @NonNull ViewGroup parent) {
 
+        // Неизвестный
+        if (ItemViewType.UNKNOWN.ordinal() == viewType)
+            return unknownViewHolder(parent);
+
+        // Нет/есть базовые компоненты
+        if (ItemViewType.NOTHING.ordinal() == viewType)
+            return nothingViewHolder(parent);
+
+        if (ItemViewType.NO_PREVIEW.ordinal() == viewType)
+            return downloadLinkNoPreviewVH(parent);
+
+        if (ItemViewType.NO_DOWNLOAD_LINK.ordinal() == viewType)
+            return previewNoDownloadLinkVH(parent);
+
+        // Изображение
+        if (ItemViewType.IMAGE_BUSY.ordinal() == viewType)
+            return imageBusyVH(parent);
+
+        if (ItemViewType.IMAGE_SUCCESS.ordinal() == viewType)
+            return imageSuccessVH(parent);
+
+        if (ItemViewType.IMAGE_ERROR.ordinal() == viewType)
+            return imageErrorVH(parent);
+
+        // Видео
+        if (ItemViewType.VIDEO_BUSY.ordinal() == viewType)
+            return videoBusyVH(parent);
+
+        if (ItemViewType.VIDEO_SUCCESS.ordinal() == viewType)
+            return videoSuccessVH(parent);
+
+        if (ItemViewType.VIDEO_ERROR.ordinal() == viewType)
+            return videoErrorVH(parent);
+
+        // Панорама
+        if (ItemViewType.PANO_BUSY.ordinal() == viewType)
+            return panoBusyVH(parent);
+
+        if (ItemViewType.PANO_SUCCESS.ordinal() == viewType)
+            return panoSuccessVH(parent);
+
+        if (ItemViewType.PANO_ERROR.ordinal() == viewType)
+            return panoErrorVH(parent);
+
+        throw new IllegalArgumentException("Неизвестный тип элемента: "+viewType);
     }
 
 
-    private BasicViewHolder idleViewHolder(ViewGroup parent) {
+    // "Неполные"
+    private BasicViewHolder unknownViewHolder(ViewGroup parent) {
+        return new UnknownViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder nothingViewHolder(ViewGroup parent) {
+        return new NothingViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
+                mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
+    }
+
+    private BasicViewHolder downloadLinkNoPreviewVH(ViewGroup parent) {
+        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
+                mPreviewDownloadStarter);
+    }
+
+    private BasicViewHolder previewNoDownloadLinkVH(ViewGroup parent) {
+        return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
+                mDownloadLinkLoadingStarter);
+    }
+
+
+    // Изображение
+    private BasicViewHolder imageBusyVH(ViewGroup parent) {
+        return new ImageBusyViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder imageSuccessVH(ViewGroup parent) {
+        return new ImageSuccessViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder imageErrorVH(ViewGroup parent) {
+        return new ImageErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    // Видео
+    private BasicViewHolder videoBusyVH(ViewGroup parent) {
+        return new VideoBusyViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder videoSuccessVH(ViewGroup parent) {
+        return new VideoSuccessViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder videoErrorVH(ViewGroup parent) {
+        return new VideoErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+
+    // Панорама
+    private BasicViewHolder panoBusyVH(ViewGroup parent) {
+        return new PanoramaBusyViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder panoSuccessVH(ViewGroup parent) {
+        return new PanoramaSuccessViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+    private BasicViewHolder panoErrorVH(ViewGroup parent) {
+        return new PanoramaErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+    }
+
+
+    /*private BasicViewHolder idleViewHolder(ViewGroup parent) {
         return new IdleViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
     }
 
@@ -83,7 +203,7 @@ public class ItemViewHolderFactoryNew {
 
     private BasicViewHolder errorViewHolder(ViewGroup parent) {
         return new ErrorViewHolder(inflateLayout(R.layout.item_view_error, parent), mItemClickCallback);
-    }
+    }*/
 
 
     private View inflateLayout(@LayoutRes int layoutRes, ViewGroup parent) {

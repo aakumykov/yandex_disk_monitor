@@ -119,17 +119,17 @@ public abstract class AbstractDualPageExoPlayer implements Player.Listener {
 
     /*private void showVideoReadyToPlay() {
         if (isVideoViewHolder(mPrimaryPageViewHolder))
-            ((VideoViewHolder) mPrimaryPageViewHolder).showVideoReadyToPlay();
+            ((VideoSuccessViewHolder) mPrimaryPageViewHolder).showVideoReadyToPlay();
     }
 
     private void showVideoWaiting() {
         if (isVideoViewHolder(mPrimaryPageViewHolder))
-            ((VideoViewHolder) mPrimaryPageViewHolder).showWaiting();
+            ((VideoSuccessViewHolder) mPrimaryPageViewHolder).showWaiting();
     }
 
     private void showVideoPreview() {
         if (isVideoViewHolder(mPrimaryPageViewHolder))
-            ((VideoViewHolder) mPrimaryPageViewHolder).showPreview();
+            ((VideoSuccessViewHolder) mPrimaryPageViewHolder).showPreview();
     }*/
 }
 

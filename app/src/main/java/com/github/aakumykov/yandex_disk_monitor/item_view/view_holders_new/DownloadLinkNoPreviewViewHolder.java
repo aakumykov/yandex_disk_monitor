@@ -4,6 +4,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
@@ -12,8 +13,9 @@ public class DownloadLinkNoPreviewViewHolder extends BasicViewHolder {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
 
     public DownloadLinkNoPreviewViewHolder(@NonNull View itemView,
+                                           @NonNull ItemClickCallback itemClickCallback,
                                            PreviewDownloadStarter previewDownloadStarter) {
-        super(itemView);
+        super(itemView, itemClickCallback);
         mPreviewDownloadStarter = previewDownloadStarter;
     }
 

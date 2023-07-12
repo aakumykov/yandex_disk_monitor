@@ -4,7 +4,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewTypeNew2;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class ItemViewTypeDetectorNew {
@@ -17,13 +17,13 @@ public class ItemViewTypeDetectorNew {
         final boolean hasPreview = cloudItem.hasPreview();
 
         if (!hasDownloadLink && !hasPreview)
-            return ItemViewTypeNew2.NOTHING.ordinal();
+            return ItemViewType.NOTHING.ordinal();
 
         if (hasPreview && !hasDownloadLink)
-            return ItemViewTypeNew2.NO_DOWNLOAD_LINK.ordinal();
+            return ItemViewType.NO_DOWNLOAD_LINK.ordinal();
 
         if (!hasPreview)
-            return ItemViewTypeNew2.NO_PREVIEW.ordinal();
+            return ItemViewType.NO_PREVIEW.ordinal();
 
         if (cloudItem.isImage())
             return imageViewType(cloudItem);
@@ -40,11 +40,11 @@ public class ItemViewTypeDetectorNew {
         switch (cloudItem.getImageState()) {
             case IDLE:
             case BUSY:
-                return ItemViewTypeNew2.IMAGE_BUSY.ordinal();
+                return ItemViewType.IMAGE_BUSY.ordinal();
             case SUCCESS:
-                return ItemViewTypeNew2.IMAGE_SUCCESS.ordinal();
+                return ItemViewType.IMAGE_SUCCESS.ordinal();
             case ERROR:
-                return ItemViewTypeNew2.IMAGE_ERROR.ordinal();
+                return ItemViewType.IMAGE_ERROR.ordinal();
             default:
                 return unknownViewType(cloudItem);
         }
@@ -54,11 +54,11 @@ public class ItemViewTypeDetectorNew {
         switch (cloudItem.getVideoFileState()) {
             case IDLE:
             case BUSY:
-                return ItemViewTypeNew2.VIDEO_BUSY.ordinal();
+                return ItemViewType.VIDEO_BUSY.ordinal();
             case SUCCESS:
-                return ItemViewTypeNew2.VIDEO_SUCCESS.ordinal();
+                return ItemViewType.VIDEO_SUCCESS.ordinal();
             case ERROR:
-                return ItemViewTypeNew2.VIDEO_ERROR.ordinal();
+                return ItemViewType.VIDEO_ERROR.ordinal();
             default:
                 return unknownViewType(cloudItem);
         }
@@ -68,11 +68,11 @@ public class ItemViewTypeDetectorNew {
         switch (cloudItem.getImageState()) {
             case IDLE:
             case BUSY:
-                return ItemViewTypeNew2.PANO_BUSY.ordinal();
+                return ItemViewType.PANO_BUSY.ordinal();
             case SUCCESS:
-                return ItemViewTypeNew2.PANO_SUCCESS.ordinal();
+                return ItemViewType.PANO_SUCCESS.ordinal();
             case ERROR:
-                return ItemViewTypeNew2.PANO_ERROR.ordinal();
+                return ItemViewType.PANO_ERROR.ordinal();
             default:
                 return unknownViewType(cloudItem);
         }
@@ -81,6 +81,6 @@ public class ItemViewTypeDetectorNew {
 
     private int unknownViewType(CloudItem cloudItem) {
         Log.e(TAG, "getItemViewType(), !!! UNKNOWN "+cloudItem.itemType.name()+" ITEM TYPE !!! : "+cloudItem);
-        return ItemViewTypeNew2.UNKNOWN.ordinal();
+        return ItemViewType.UNKNOWN.ordinal();
     }
 }

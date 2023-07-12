@@ -4,6 +4,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
@@ -14,9 +15,10 @@ public class NothingViewHolder extends BasicViewHolder {
     private final PreviewDownloadStarter mPreviewDownloadStarter;
 
     public NothingViewHolder(@NonNull View itemView,
+                             @NonNull ItemClickCallback itemClickCallback,
                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                              PreviewDownloadStarter previewDownloadStarter) {
-        super(itemView);
+        super(itemView, itemClickCallback);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mPreviewDownloadStarter = previewDownloadStarter;
     }
