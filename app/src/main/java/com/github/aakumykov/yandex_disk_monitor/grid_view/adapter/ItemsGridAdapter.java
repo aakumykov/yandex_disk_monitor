@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.items_grid.adapter;
+package com.github.aakumykov.yandex_disk_monitor.grid_view.adapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.items_grid.view_holders.GridItemViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.grid_view.view_holders.GridItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
 

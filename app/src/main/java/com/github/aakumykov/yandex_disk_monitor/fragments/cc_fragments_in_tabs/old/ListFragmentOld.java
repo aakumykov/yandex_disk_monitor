@@ -25,12 +25,12 @@ import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentListBinding;
+import com.github.aakumykov.yandex_disk_monitor.grid_view.adapter.GridAdapterOld;
+import com.github.aakumykov.yandex_disk_monitor.grid_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ScrollStoppableLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TextMessage;
-import com.github.aakumykov.yandex_disk_monitor.items_grid.adapter.GridAdapterOld;
-import com.github.aakumykov.yandex_disk_monitor.items_grid.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomTouchListener;
 import com.github.aakumykov.yandex_disk_monitor.other.ScreenPreferences;

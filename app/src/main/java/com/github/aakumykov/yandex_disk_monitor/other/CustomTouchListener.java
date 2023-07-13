@@ -8,7 +8,7 @@ import android.view.ViewConfiguration;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.items_grid.ItemTouchCallback;
+import com.github.aakumykov.yandex_disk_monitor.grid_view.ItemTouchCallback;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;

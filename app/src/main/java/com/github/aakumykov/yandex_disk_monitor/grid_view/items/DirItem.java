@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.items_grid.items;
+package com.github.aakumykov.yandex_disk_monitor.grid_view.items;
 
 public class DirItem extends ListItem {
 
