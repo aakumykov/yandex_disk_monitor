@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.IdRes;
@@ -14,12 +15,16 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     private final View mItemView;
+    private final TextView mFileNameView;
     protected final ItemClickCallback mItemClickCallback;
 
     public BasicViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView);
         mItemView = itemView;
         mItemClickCallback = itemClickCallback;
+
+        // TODO: переименовать в fileNameView
+        mFileNameView = itemView.findViewById(R.id.nameView);
     }
 
     protected <T extends View> T findView(@IdRes int viewId) {
@@ -28,8 +33,14 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fill(@NonNull CloudItem cloudItem) {
+        displayFileName(cloudItem);
         storeViewHolderInViewTag();
         storeCloudItemInViewTag(cloudItem);
+    }
+
+    private void displayFileName(CloudItem cloudItem) {
+        if (null != mFileNameView)
+            mFileNameView.setText(cloudItem.fileName);
     }
 
 
