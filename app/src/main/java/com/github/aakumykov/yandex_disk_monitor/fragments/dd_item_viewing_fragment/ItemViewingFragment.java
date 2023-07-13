@@ -130,7 +130,7 @@ public class ItemViewingFragment extends BasicFragment
         ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
 
         ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
-                .getItemViewHolderFactoryNewAssistedFactory().create(this);
+                .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(), this);
 
         mPagerListAdapter = new PagerListAdapter(
                 diffUtilCallback(),

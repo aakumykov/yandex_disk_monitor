@@ -46,7 +46,7 @@ public class ItemViewHolderFactoryNew {
     private final SoundDownloadingStarter mSoundDownloadingStarter;
 
     @AssistedInject
-    public ItemViewHolderFactoryNew(Context context,
+    public ItemViewHolderFactoryNew(@Assisted Context context,
                                     @Assisted ItemClickCallback itemClickCallback,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     PreviewDownloadStarter previewDownloadStarter,
