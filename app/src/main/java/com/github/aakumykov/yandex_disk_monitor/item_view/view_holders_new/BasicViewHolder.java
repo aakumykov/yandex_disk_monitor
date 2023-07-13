@@ -5,7 +5,6 @@ import android.view.View;
 import androidx.annotation.CallSuper;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -23,7 +22,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         mItemClickCallback = itemClickCallback;
     }
 
-    @Nullable
     protected <T extends View> T findView(@IdRes int viewId) {
         return mItemView.findViewById(viewId);
     }
