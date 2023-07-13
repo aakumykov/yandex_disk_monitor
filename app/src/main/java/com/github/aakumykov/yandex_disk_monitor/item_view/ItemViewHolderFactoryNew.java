@@ -151,7 +151,7 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder imageErrorVH(ViewGroup parent) {
-        return new ImageErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new ImageErrorViewHolder(inflateLayout(R.layout.view_holder_image_error, parent), mItemClickCallback);
     }
 
     // Видео
