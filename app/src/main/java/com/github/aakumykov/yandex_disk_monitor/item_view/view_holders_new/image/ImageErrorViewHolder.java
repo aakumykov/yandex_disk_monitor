@@ -15,9 +15,9 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
     public ImageErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
 
-        /*mErrorMessageView = findView(R.id.errorMessageView);
+//        mErrorMessageView = findView(R.id.errorMessageView);
 
-        final Button retryButton = findView(R.id.retryButton);
+        /*final Button retryButton = findView(R.id.retryButton);
         if (null != retryButton)
             retryButton.setOnClickListener(v -> reloadImage());*/
     }
