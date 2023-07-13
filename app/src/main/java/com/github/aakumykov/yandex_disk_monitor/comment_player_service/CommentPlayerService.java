@@ -27,6 +27,8 @@ public class CommentPlayerService extends Service {
     private static final String TAG = CommentPlayerService.class.getSimpleName();
     private CommentPlayer mCommentPlayer;
 
+    private @Nullable CommentPlayerServiceBinder mServiceBinder;
+
     private LiveData<PlayerState> mPlayerState;
     private Observer<? super PlayerState> mPlayerStateObserver;
 
@@ -77,6 +79,8 @@ public class CommentPlayerService extends Service {
     public void onDestroy() {
         super.onDestroy();
         mPlayerState.removeObserver(mPlayerStateObserver);
+        if (null != mServiceBinder)
+            mServiceBinder.release();
     }
 
     @Override
@@ -118,7 +122,9 @@ public class CommentPlayerService extends Service {
 
     @Nullable @Override
     public IBinder onBind(Intent intent) {
-        return new CommentPlayerServiceBinder(this);
+        if (null == mServiceBinder)
+            mServiceBinder = new CommentPlayerServiceBinder(this);
+        return mServiceBinder;
     }
 
 
