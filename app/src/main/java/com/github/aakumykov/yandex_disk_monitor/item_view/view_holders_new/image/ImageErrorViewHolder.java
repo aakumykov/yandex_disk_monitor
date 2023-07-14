@@ -21,8 +21,8 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
                                 CloudItemRepository cloudItemRepository) {
         super(itemView, itemClickCallback);
         mCloudItemRepository = cloudItemRepository;
-        mImageErrorDetailsView = findView(R.id.imageErrorDetails);
-        final Button retryButton = findView(R.id.retryButton);
+        mImageErrorDetailsView = itemView.findViewById(R.id.imageErrorDetails);
+        final Button retryButton = itemView.findViewById(R.id.retryButton);
         retryButton.setOnClickListener(v -> reloadImage());
     }
 

@@ -19,7 +19,7 @@ public class PreviewAndBusyViewHolder extends BasicViewHolder {
 
     public PreviewAndBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
-        mPreviewView = findView(R.id.previewView);
+        mPreviewView = itemView.findViewById(R.id.previewView);
     }
 
     @Override

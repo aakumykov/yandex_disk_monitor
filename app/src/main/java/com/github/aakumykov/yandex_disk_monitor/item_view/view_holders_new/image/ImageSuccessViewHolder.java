@@ -22,7 +22,7 @@ public class ImageSuccessViewHolder extends BasicViewHolder {
 
     public ImageSuccessViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
-        mImageView = findView(R.id.imageView);
+        mImageView = itemView.findViewById(R.id.imageView);
     }
 
     @Override
