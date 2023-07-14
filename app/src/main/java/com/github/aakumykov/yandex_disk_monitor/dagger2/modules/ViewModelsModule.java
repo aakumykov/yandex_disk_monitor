@@ -165,7 +165,7 @@ public class ViewModelsModule {
                 yandexDiskClient,
                 newItemsCloudFetcherFactory,
                 previewDownloadStarter,
-                downloadLinkLoadingStarter,
+//                downloadLinkLoadingStarter,
                 soundDownloaderProvider);
     }
 

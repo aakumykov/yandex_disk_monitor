@@ -15,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.LimitsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.SortingMode;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.model.DownloadLinkInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
@@ -24,7 +23,6 @@ import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.BusyListS
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ErrorListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.IdleListState;
 import com.github.aakumykov.yandex_disk_monitor.states.list.list_state.ListState;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.github.aakumykov.yandex_disk_monitor.yandex_disk_client.YandexDiskClient;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -51,14 +49,14 @@ public class ItemsGridViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     private final YandexDiskCloudClient<CloudItem, SortingMode> mYandexDiskClient;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
-    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
+//    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 //    private final SoundCheckerStarter mSoundCheckerStarter;
     private final NewItemsCloudFetcher mNewItemsFetcher;
     private final Provider<SoundDownloader> mSoundDownloaderProvider;
 
-    private LiveData<List<SoundFileInfo>> mSoundNeedingListLiveData;
+//    private LiveData<List<SoundFileInfo>> mSoundNeedingListLiveData;
     private LiveData<List<PreviewInfo>> mPreviewNeedingListLiveData;
-    private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
+//    private LiveData<List<DownloadLinkInfo>> mDownloadLinkNeedingListLiveData;
 
     private final SingleLiveEvent<ListState> mListStateSingleLiveEvent = new SingleLiveEvent<>();
 
@@ -73,7 +71,7 @@ public class ItemsGridViewModel extends ViewModel {
                               YandexDiskClient yandexDiskClient,
                               NewItemsCloudFetcherFactory newItemsCloudFetcherFactory,
                               PreviewDownloadStarter previewDownloadStarter,
-                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+//                              DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                               Provider<SoundDownloader> soundDownloaderProvider
     ) {
         mAppPreferences = appPreferences;
@@ -81,7 +79,7 @@ public class ItemsGridViewModel extends ViewModel {
         mYandexDiskClient = yandexDiskClient;
         mNewItemsFetcher = newItemsCloudFetcherFactory.create(UUID.randomUUID().toString());
         mPreviewDownloadStarter = previewDownloadStarter;
-        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+//        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;
 
         subscribeToListChanges();
@@ -242,11 +240,11 @@ public class ItemsGridViewModel extends ViewModel {
     
     
     private void subscribeToListChanges() {
-        mSoundNeedingListLiveData = mCloudItemRepository.getSoundInfoNeedingItem();
-        mSoundNeedingListLiveData.observeForever(this::onSoundNeedingListChanged);
+//        mSoundNeedingListLiveData = mCloudItemRepository.getSoundInfoNeedingItem();
+//        mSoundNeedingListLiveData.observeForever(this::onSoundNeedingListChanged);
 
-        mDownloadLinkNeedingListLiveData = mCloudItemRepository.getDownloadLinkNeedingItems();
-        mDownloadLinkNeedingListLiveData.observeForever(this::onDownloadLinkNeedingListChanged);
+//        mDownloadLinkNeedingListLiveData = mCloudItemRepository.getDownloadLinkNeedingItems();
+//        mDownloadLinkNeedingListLiveData.observeForever(this::onDownloadLinkNeedingListChanged);
 
         mPreviewNeedingListLiveData = mCloudItemRepository.getPreviewNeedingItems();
         mPreviewNeedingListLiveData.observeForever(this::onPreviewNeedingListChanged);
@@ -254,8 +252,8 @@ public class ItemsGridViewModel extends ViewModel {
 
     private void unsubscribeFromListChanges() {
         mPreviewNeedingListLiveData.removeObserver(this::onPreviewNeedingListChanged);
-        mDownloadLinkNeedingListLiveData.removeObserver(this::onDownloadLinkNeedingListChanged);
-        mSoundNeedingListLiveData.removeObserver(this::onSoundNeedingListChanged);
+//        mDownloadLinkNeedingListLiveData.removeObserver(this::onDownloadLinkNeedingListChanged);
+//        mSoundNeedingListLiveData.removeObserver(this::onSoundNeedingListChanged);
     }
 
 
@@ -264,10 +262,10 @@ public class ItemsGridViewModel extends ViewModel {
             mPreviewDownloadStarter.loadPreviewFor(previewInfo);
     }
 
-    private void onDownloadLinkNeedingListChanged(List<DownloadLinkInfo> list) {
+    /*private void onDownloadLinkNeedingListChanged(List<DownloadLinkInfo> list) {
         for (DownloadLinkInfo downloadLinkInfo : list)
             mDownloadLinkLoadingStarter.getDownloadLinkFor(downloadLinkInfo);
-    }
+    }*/
 
     private void onSoundNeedingListChanged(List<SoundFileInfo> soundFileInfoList) {
         for (SoundFileInfo soundFileInfo : soundFileInfoList) {
