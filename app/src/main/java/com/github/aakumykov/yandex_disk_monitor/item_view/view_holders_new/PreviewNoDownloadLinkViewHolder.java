@@ -21,7 +21,7 @@ public class PreviewNoDownloadLinkViewHolder extends BasicViewHolder {
                                            @NonNull ItemClickCallback itemClickCallback,
                                            DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
         super(itemView, itemClickCallback);
-        mPreviewView = findView(R.id.previewView);
+        mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
     }
 
