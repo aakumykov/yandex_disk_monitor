@@ -10,16 +10,18 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
 public class ImageErrorViewHolder extends ErrorViewHolder {
 
     private final TextView mImageErrorDetailsView;
+    private final CloudItemRepository mCloudItemRepository;
 
-    public ImageErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
+    public ImageErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
+                                CloudItemRepository cloudItemRepository) {
         super(itemView, itemClickCallback);
-
+        mCloudItemRepository = cloudItemRepository;
         mImageErrorDetailsView = findView(R.id.imageErrorDetails);
-
         final Button retryButton = findView(R.id.retryButton);
         retryButton.setOnClickListener(v -> reloadImage());
     }
@@ -31,6 +33,8 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
     }
 
     private void reloadImage() {
-
+        final CloudItem cloudItem = getCurrentItem();
+        if (null != cloudItem)
+            mCloudItemRepository.resetItemState(cloudItem);
     }
 }

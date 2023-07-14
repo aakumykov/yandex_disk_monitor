@@ -6,6 +6,7 @@ import android.widget.TextView;
 import androidx.annotation.CallSuper;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -17,6 +18,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
     private final View mItemView;
     private final TextView mFileNameView;
     protected final ItemClickCallback mItemClickCallback;
+    @Nullable private CloudItem mCurrentItem;
 
     public BasicViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView);
@@ -33,6 +35,8 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fill(@NonNull CloudItem cloudItem) {
+        mCurrentItem = cloudItem;
+
         displayFileName(cloudItem);
         storeViewHolderInViewTag();
         storeCloudItemInViewTag(cloudItem);
@@ -50,5 +54,10 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     private void storeCloudItemInViewTag(CloudItem cloudItem) {
         mItemView.setTag(R.id.key_view_holder_payload, cloudItem);
+    }
+
+    @Nullable
+    protected CloudItem getCurrentItem() {
+        return mCurrentItem;
     }
 }

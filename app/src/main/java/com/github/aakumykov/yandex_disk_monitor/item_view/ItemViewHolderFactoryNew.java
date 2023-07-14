@@ -25,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panor
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
@@ -44,6 +45,7 @@ public class ItemViewHolderFactoryNew {
     private final ImageDownloadingStarter mImageDownloadingStarter;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
+    private final CloudItemRepository mCloudItemRepository;
 
     @AssistedInject
     public ItemViewHolderFactoryNew(@Assisted Context context,
@@ -53,6 +55,7 @@ public class ItemViewHolderFactoryNew {
                                     ImageDownloadingStarter imageDownloadingStarter,
                                     VideoDownloadingStarter videoDownloadingStarter,
                                     SoundDownloadingStarter soundDownloadingStarter,
+                                    CloudItemRepository cloudItemRepository,
                                     DualPageExoPlayer dualPageExoPlayer
     ) {
         mLayoutInflater = LayoutInflater.from(context);
@@ -63,6 +66,9 @@ public class ItemViewHolderFactoryNew {
         mImageDownloadingStarter = imageDownloadingStarter;
         mVideoDownloadingStarter = videoDownloadingStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
+
+        // TODO: заменить на ограниченной функциональности класс
+        mCloudItemRepository = cloudItemRepository;
 
         mDualPageExoPlayer = dualPageExoPlayer;
     }
@@ -118,21 +124,24 @@ public class ItemViewHolderFactoryNew {
     }
 
 
-    // "Неполные"
+    // Неизвестный тип элемента (аномальная ситуация)
     private BasicViewHolder unknownViewHolder(ViewGroup parent) {
         return new UnknownViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
     }
 
+    // Нет эскиза и ссылки на скачивание
     private BasicViewHolder nothingViewHolder(ViewGroup parent) {
         return new NothingViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
     }
 
+    // Есть ссылка, нет эскиза
     private BasicViewHolder downloadLinkNoPreviewVH(ViewGroup parent) {
         return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
                 mPreviewDownloadStarter);
     }
 
+    // Есть эскиз, нет ссылки
     private BasicViewHolder previewNoDownloadLinkVH(ViewGroup parent) {
         return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter);
@@ -151,7 +160,8 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder imageErrorVH(ViewGroup parent) {
-        return new ImageErrorViewHolder(inflateLayout(R.layout.view_holder_image_error, parent), mItemClickCallback);
+        return new ImageErrorViewHolder(inflateLayout(R.layout.view_holder_image_error, parent), mItemClickCallback,
+                mCloudItemRepository);
     }
 
     // Видео

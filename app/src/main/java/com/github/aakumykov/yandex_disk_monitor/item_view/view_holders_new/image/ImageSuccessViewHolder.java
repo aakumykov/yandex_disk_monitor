@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 
@@ -12,8 +13,11 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
+import java.io.File;
+
 public class ImageSuccessViewHolder extends BasicViewHolder {
 
+    private static final String TAG = ImageSuccessViewHolder.class.getSimpleName();
     private final ImageView mImageView;
 
     public ImageSuccessViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
@@ -25,15 +29,20 @@ public class ImageSuccessViewHolder extends BasicViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-        Picasso.get().load(cloudItem.getPreviewFilePath()).into(mImageView, new Callback() {
+        final File imageFile = new File(cloudItem.getImageFilePath());
+
+        Picasso.get().load(imageFile)
+                .placeholder(R.drawable.ic_image_placeholder)
+                .into(mImageView, new Callback() {
             @Override
             public void onSuccess() {
-
+                Log.d(TAG, "onSuccess() called");
             }
 
             @Override
             public void onError(Exception e) {
                 // TODO: как сообщать об ошибке?
+                Log.e(TAG, "onError: e", e);
             }
         });
     }

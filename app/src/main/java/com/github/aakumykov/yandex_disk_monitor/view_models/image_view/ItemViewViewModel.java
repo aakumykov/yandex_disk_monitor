@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.view_models.image_view;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
@@ -15,6 +17,7 @@ import java.util.List;
 
 public class ItemViewViewModel extends ViewModel {
 
+    private static final String TAG = ItemViewViewModel.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     // TODO: вынести во ViewHolder и это
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
@@ -45,5 +48,13 @@ public class ItemViewViewModel extends ViewModel {
 
     public LiveData<List<CloudItem>> getAllItemsList() {
         return mCloudItemRepository.getAllItems(ListSortingConfig.DEFAULT_SORTING_MODE);
+    }
+
+    @Deprecated
+    public void reloadCurrentItem() {
+        if (null != mCurrentItem)
+            mCloudItemRepository.resetItemState(mCurrentItem);
+        else
+            Log.e(TAG, "reloadCurrentItem: current item is null");
     }
 }

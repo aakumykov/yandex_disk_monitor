@@ -25,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -34,6 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ite
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
@@ -42,7 +44,8 @@ import com.google.android.exoplayer2.ExoPlayer;
 import java.util.List;
 
 public class ItemViewingFragment extends BasicFragment
-        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection
+        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection,
+        HasCustomActions
 {
     public static final String ITEM_ID = "ITEM_ID";
 
@@ -309,5 +312,20 @@ public class ItemViewingFragment extends BasicFragment
                 return i;
         }
         return -1;
+    }
+
+    @Override
+    public CustomMenuAction[] getCustomActions() {
+        return new CustomMenuAction[] {
+                new CustomMenuAction(
+                        R.id.reloadImage,
+                        R.drawable.ic_refresh,
+                        R.string.MENU_ITEM_refresh,
+                        true,
+                        () -> {
+                            mItemViewViewModel.reloadCurrentItem();
+                        }
+                )
+        };
     }
 }
