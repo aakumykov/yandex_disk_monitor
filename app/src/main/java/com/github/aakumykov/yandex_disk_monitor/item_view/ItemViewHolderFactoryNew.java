@@ -18,6 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.Previ
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.UnknownViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageIdleViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.image.ImageSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaErrorViewHolder;
@@ -91,6 +92,9 @@ public class ItemViewHolderFactoryNew {
             return previewNoDownloadLinkVH(parent);
 
         // Изображение
+        if (ItemViewType.IMAGE_IDLE.ordinal() == viewType)
+            return imageIdleVH(parent);
+
         if (ItemViewType.IMAGE_BUSY.ordinal() == viewType)
             return imageBusyVH(parent);
 
@@ -149,10 +153,13 @@ public class ItemViewHolderFactoryNew {
 
 
     // Изображение
-    private BasicViewHolder imageBusyVH(ViewGroup parent) {
-        return new ImageBusyViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent),
-                mItemClickCallback,
+    private BasicViewHolder imageIdleVH(ViewGroup parent) {
+        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mImageDownloadingStarter);
+    }
+
+    private BasicViewHolder imageBusyVH(ViewGroup parent) {
+        return new ImageBusyViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback);
     }
 
     private BasicViewHolder imageSuccessVH(ViewGroup parent) {

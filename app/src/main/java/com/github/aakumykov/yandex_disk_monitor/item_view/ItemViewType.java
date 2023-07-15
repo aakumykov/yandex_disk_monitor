@@ -8,6 +8,7 @@ public enum ItemViewType {
     NO_PREVIEW,
     NO_DOWNLOAD_LINK,
 
+    IMAGE_IDLE,
     IMAGE_SUCCESS,
     IMAGE_BUSY,
     IMAGE_ERROR,

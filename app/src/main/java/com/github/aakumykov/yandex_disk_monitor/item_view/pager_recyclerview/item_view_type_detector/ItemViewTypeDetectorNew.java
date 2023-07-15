@@ -39,6 +39,7 @@ public class ItemViewTypeDetectorNew {
     private int imageViewType(CloudItem cloudItem) {
         switch (cloudItem.getImageState()) {
             case IDLE:
+                return ItemViewType.IMAGE_IDLE.ordinal();
             case BUSY:
                 return ItemViewType.IMAGE_BUSY.ordinal();
             case SUCCESS:
