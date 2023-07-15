@@ -147,19 +147,19 @@ public class ItemViewHolderFactoryNew {
 
     // Есть эскиз, нет ссылки
     private BasicViewHolder previewNoDownloadLinkVH(ViewGroup parent) {
-        return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback,
+        return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.view_holder_busy_and_preview, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter);
     }
 
 
     // Изображение
     private BasicViewHolder imageIdleVH(ViewGroup parent) {
-        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
+        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_idle, parent), mItemClickCallback,
                 mImageDownloadingStarter);
     }
 
     private BasicViewHolder imageBusyVH(ViewGroup parent) {
-        return new ImageBusyViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback);
+        return new ImageBusyViewHolder(inflateLayout(R.layout.view_holder_busy_and_preview, parent), mItemClickCallback);
     }
 
     private BasicViewHolder imageSuccessVH(ViewGroup parent) {
