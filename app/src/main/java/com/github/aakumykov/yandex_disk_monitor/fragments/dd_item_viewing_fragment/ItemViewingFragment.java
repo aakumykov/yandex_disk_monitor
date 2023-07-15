@@ -25,7 +25,6 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPl
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
@@ -285,12 +284,12 @@ public class ItemViewingFragment extends BasicFragment
 
             @Override
             public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
-
+                return areItemsTheSame(oldItem, newItem);
 //                Log.d(TAG, "areContentsTheSame(): " + oldItem.name + ", " + newItem.name);
 
                 // TODO: проработать метод
 
-                final OpState oldImageOpState = oldItem.getImageState();
+                /*final OpState oldImageOpState = oldItem.getImageState();
                 final OpState newImageOpState = newItem.getImageState();
 
                 final OpState oldLinkOpState = oldItem.getDownloadLinkState();
@@ -303,7 +302,7 @@ public class ItemViewingFragment extends BasicFragment
                     if (oldPreviewState.equals(newPreviewState))
                         return oldImageOpState.equals(newImageOpState);
 
-                return false;
+                return false;*/
             }
         };
     }
