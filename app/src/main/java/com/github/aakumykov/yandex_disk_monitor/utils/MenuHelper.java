@@ -5,36 +5,32 @@ import android.graphics.drawable.Drawable;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
-import androidx.core.content.res.ResourcesCompat;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 
 public class MenuHelper {
 
-    /**
-     *  @param context
-     * @param menu
-     * @param customActions
-     */
     public static void generateMenu(Context context,
                                     Menu menu,
                                     CustomMenuAction[] customActions,
                                     boolean isSubmenu
     ) {
-        for (CustomMenuAction customMenuAction : customActions) {
+        for (CustomMenuAction action : customActions) {
 
-            if (null != customMenuAction.childActions){
-                Menu subMenu = addItemToMenu(context, menu, customMenuAction, false);
-                generateMenu(context, subMenu, customMenuAction.childActions, true);
+            if (null == action)
+                continue;
+
+            if (null != action.childActions){
+                Menu subMenu = addItemToMenu(context, menu, action, false);
+                generateMenu(context, subMenu, action.childActions, true);
             }
             else
-                addItemToMenu(context, menu, customMenuAction, isSubmenu);
+                addItemToMenu(context, menu, action, isSubmenu);
         }
     }
 
@@ -67,8 +63,12 @@ public class MenuHelper {
 
         if (itemInSubmenu)
             menuItem.setIcon(makeGreyIcon(context, customMenuAction.iconRes));
-        else
-            menuItem.setIcon(makeWhiteIcon(context, customMenuAction.iconRes));
+        else {
+            if (customMenuAction.keepOrigColors)
+                menuItem.setIcon(customMenuAction.iconRes);
+            else
+                menuItem.setIcon(makeWhiteIcon(context, customMenuAction.iconRes));
+        }
 
         menuItem.setShowAsAction(customMenuAction.alwaysVisible ?
                 MenuItem.SHOW_AS_ACTION_ALWAYS :
@@ -79,18 +79,11 @@ public class MenuHelper {
     }
 
     private static Drawable makeGreyIcon(Context context, @DrawableRes int iconRes) {
-        return colorizeIcon(context, iconRes, context.getResources().getColor(R.color.submenu_icon_color));
+        return DrawableHelper.colorizeIcon(context, iconRes, context.getResources().getColor(R.color.submenu_icon_color));
     }
 
     private static Drawable makeWhiteIcon(Context context, @DrawableRes int iconRes) {
-        return colorizeIcon(context, iconRes, context.getResources().getColor(R.color.menu_icon_color));
-    }
-
-    private static Drawable colorizeIcon(Context context, @DrawableRes int iconRes, @ColorInt int color) {
-        Drawable icon = ResourcesCompat.getDrawable(context.getResources(), iconRes, context.getTheme());
-        if (null != icon)
-            icon.setTint(color);
-        return icon;
+        return DrawableHelper.colorizeIcon(context, iconRes, context.getResources().getColor(R.color.menu_icon_color));
     }
 
     public static void updateItem(Menu menu,
