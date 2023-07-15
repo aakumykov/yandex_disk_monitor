@@ -136,7 +136,6 @@ public class ItemViewingFragment extends BasicFragment
                 .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(), this);
 
         mPagerListAdapter = new PagerListAdapter(
-                diffUtilCallback(),
                 itemViewTypeDetector,
                 itemViewHolderFactory,
                 itemViewHolderFactoryNew,
@@ -194,7 +193,7 @@ public class ItemViewingFragment extends BasicFragment
 
     private void onListChanged(List<CloudItem> list) {
 
-        mPagerListAdapter.submitList(list);
+        mPagerListAdapter.setList(list);
 
         if (mIsFirstRun) {
             mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
