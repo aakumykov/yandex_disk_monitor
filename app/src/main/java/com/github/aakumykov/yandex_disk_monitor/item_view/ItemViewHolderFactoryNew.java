@@ -25,6 +25,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panor
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.panorama.PanoramaSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoIdleViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -105,6 +106,9 @@ public class ItemViewHolderFactoryNew {
             return imageErrorVH(parent);
 
         // Видео
+        if (ItemViewType.VIDEO_IDLE.ordinal() == viewType)
+            return videoIdleVH(parent);
+
         if (ItemViewType.VIDEO_BUSY.ordinal() == viewType)
             return videoBusyVH(parent);
 
@@ -135,13 +139,13 @@ public class ItemViewHolderFactoryNew {
 
     // Нет эскиза и ссылки на скачивание
     private BasicViewHolder nothingViewHolder(ViewGroup parent) {
-        return new NothingViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
+        return new NothingViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
     }
 
     // Есть ссылка, нет эскиза
     private BasicViewHolder downloadLinkNoPreviewVH(ViewGroup parent) {
-        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
+        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
                 mPreviewDownloadStarter);
     }
 
@@ -154,7 +158,7 @@ public class ItemViewHolderFactoryNew {
 
     // Изображение
     private BasicViewHolder imageIdleVH(ViewGroup parent) {
-        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
+        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
                 mImageDownloadingStarter);
     }
 
@@ -167,21 +171,26 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder imageErrorVH(ViewGroup parent) {
-        return new ImageErrorViewHolder(inflateLayout(R.layout.view_holder_image_error, parent), mItemClickCallback,
+        return new ImageErrorViewHolder(inflateLayout(R.layout.view_holder_error, parent), mItemClickCallback,
                 mCloudItemRepository);
     }
 
     // Видео
+    private BasicViewHolder videoIdleVH(ViewGroup parent) {
+        return new VideoIdleViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback);
+    }
+
     private BasicViewHolder videoBusyVH(ViewGroup parent) {
-        return new VideoBusyViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new VideoBusyViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback,
+                mVideoDownloadingStarter);
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {
-        return new VideoSuccessViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback);
     }
 
     private BasicViewHolder videoErrorVH(ViewGroup parent) {
-        return new VideoErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new VideoErrorViewHolder(inflateLayout(R.layout.view_holder_error, parent), mItemClickCallback);
     }
 
 

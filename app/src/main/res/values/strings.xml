@@ -136,9 +136,12 @@
     <string name="MENU_ITEM_check_for_updates">Проверить обновления</string>
     <string name="ERROR_no_new_items_id">Отсутствует id новых элементов</string>
     <string name="description_cloud_item_video_state">Состояние видео файла</string>
-    <string name="image_loading_error">Ошибка загрузки изображения</string>
     <string name="MENU_ITEM_probe_brake_link">Сломать ссылку на скачивание</string>
     <string name="MENU_ITEM_probe_brake_preview">Сломать эскиз</string>
     <string name="MENU_ITEM_probe_brake_image">Сломать картинку</string>
+    <string name="item_view_error_label_template">Ошибка загрузки %1$s</string>
+    <string name="item_view_error_label_image">изображения</string>
+    <string name="item_view_error_label_video">видео</string>
+    <string name="item_view_error_label_panorama">панорамы</string>
 
 </resources>

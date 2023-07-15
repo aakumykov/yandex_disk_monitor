@@ -20,7 +20,7 @@
         android:layout_height="96dp"
         android:src="@drawable/ic_image_view_image_error"
         android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toTopOf="@id/imageErrorLabel"
+        app:layout_constraintBottom_toTopOf="@id/errorLabel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/fileNameInclude"
@@ -28,27 +28,27 @@
         tools:ignore="ContentDescription" />
 
     <TextView
-        android:id="@+id/imageErrorLabel"
+        android:id="@+id/errorLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/image_loading_error"
+        tools:text="Ошибка загрузки изображения/видео/панорамы"
         android:textAlignment="center"
         android:textColor="@color/error"
         android:textSize="18sp"
-        app:layout_constraintBottom_toTopOf="@id/imageErrorDetails"
+        app:layout_constraintBottom_toTopOf="@id/errorDetails"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/imageErrorIcon" />
 
     <TextView
-        android:id="@+id/imageErrorDetails"
+        android:id="@+id/errorDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAlignment="center"
         app:layout_constraintBottom_toTopOf="@id/retryButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imageErrorLabel"
+        app:layout_constraintTop_toBottomOf="@id/errorLabel"
         tools:text="Сообщение об ошибке" />
 
     <com.google.android.material.button.MaterialButton
@@ -62,7 +62,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imageErrorDetails" />
+        app:layout_constraintTop_toBottomOf="@id/errorDetails" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -5,17 +5,16 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.ErrorViewHolder;
 
-public class VideoErrorViewHolder extends BasicViewHolder {
+public class VideoErrorViewHolder extends ErrorViewHolder {
 
     public VideoErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    protected String errorDetails() {
+        return currentItem().getVideoFileError();
     }
 }

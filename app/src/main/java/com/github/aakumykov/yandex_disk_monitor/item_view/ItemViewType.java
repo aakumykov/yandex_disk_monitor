@@ -13,6 +13,7 @@ public enum ItemViewType {
     IMAGE_BUSY,
     IMAGE_ERROR,
 
+    VIDEO_IDLE,
     VIDEO_SUCCESS,
     VIDEO_BUSY,
     VIDEO_ERROR,

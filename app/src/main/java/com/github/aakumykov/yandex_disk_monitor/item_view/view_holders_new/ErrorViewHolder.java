@@ -1,14 +1,64 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
+import com.github.aakumykov.yandex_disk_monitor.ItemType;
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 public abstract class ErrorViewHolder extends BasicViewHolder {
 
+    private final TextView mErrorLabel;
+    private final TextView mErrorDetails;
+
     public ErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
+        mErrorLabel = itemView.findViewById(R.id.errorLabel);
+        mErrorDetails = itemView.findViewById(R.id.errorDetails);
+    }
+
+    @Override
+    public void fill(@NonNull CloudItem cloudItem) {
+        super.fill(cloudItem);
+        mErrorLabel.setText(errorLabel(cloudItem));
+        mErrorDetails.setText(errorDetails());
+    }
+
+    private String errorLabel(CloudItem cloudItem) {
+        return getString(
+                R.string.item_view_error_label_template,
+                itemTypeToTextRes(cloudItem)
+        );
+    }
+
+    protected abstract String errorDetails();
+
+    private String itemTypeToTextRes(CloudItem cloudItem) {
+        int strRes = -1;
+        final ItemType itemType = cloudItem.itemType;
+        switch (itemType) {
+            case IMAGE:
+                strRes = R.string.item_view_error_label_image;
+                break;
+            case VIDEO:
+                strRes = R.string.item_view_error_label_video;
+                break;
+            case SPHERIC_IMAGE:
+                strRes = R.string.item_view_error_label_panorama;
+                break;
+            default:
+                throw EnumUtils.unknownValueException("Неизвестное значение CloudItem.itemType: "+itemType);
+        }
+        return getString(strRes);
+    }
+
+    private String getString(@StringRes int strRes, String... formatArguments) {
+        return itemView.getResources().getString(strRes, formatArguments);
     }
 }

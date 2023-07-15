@@ -5,17 +5,23 @@ import android.view.View;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewAndBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
-public class VideoBusyViewHolder extends BasicViewHolder {
+public class VideoBusyViewHolder extends PreviewAndBusyViewHolder {
 
-    public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
+    private final VideoDownloadingStarter mVideoDownloadingStarter;
+
+    public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
+                               VideoDownloadingStarter videoDownloadingStarter) {
         super(itemView, itemClickCallback);
+        mVideoDownloadingStarter = videoDownloadingStarter;
     }
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
+//        mVideoDownloadingStarter.loadVideoFile(cloudItem.id);
     }
 }
