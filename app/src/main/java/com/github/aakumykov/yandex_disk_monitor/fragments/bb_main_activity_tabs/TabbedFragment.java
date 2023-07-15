@@ -143,6 +143,7 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
                         R.drawable.ic_airplane,
                         R.string.MENU_ITEM_check_for_updates,
                         true,
+                        true,
                         () -> { checkForUpdatesWithWorker(); }
                 ),
                 new CustomMenuAction(
