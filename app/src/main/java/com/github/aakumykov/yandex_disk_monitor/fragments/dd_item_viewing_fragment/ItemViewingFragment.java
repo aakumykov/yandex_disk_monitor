@@ -280,17 +280,23 @@ public class ItemViewingFragment extends BasicFragment
 
             @Override
             public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
+
+                // TODO: проработать метод
+
                 final OpState oldImageOpState = oldItem.getImageState();
                 final OpState newImageOpState = newItem.getImageState();
 
                 final OpState oldLinkOpState = oldItem.getDownloadLinkState();
                 final OpState newLinkOpState = newItem.getDownloadLinkState();
 
-                if (oldLinkOpState.equals(newLinkOpState)) {
-                    return oldImageOpState.equals(newImageOpState);
-                } else {
-                    return false;
-                }
+                final OpState oldPreviewState = oldItem.getPreviewState();
+                final OpState newPreviewState = newItem.getPreviewState();
+
+                if (oldLinkOpState.equals(newLinkOpState))
+                    if (oldPreviewState.equals(newPreviewState))
+                        return oldImageOpState.equals(newImageOpState);
+
+                return false;
             }
         };
     }
