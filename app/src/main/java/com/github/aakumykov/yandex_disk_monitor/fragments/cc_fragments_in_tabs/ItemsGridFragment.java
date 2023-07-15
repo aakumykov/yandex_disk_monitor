@@ -125,11 +125,15 @@ public abstract class ItemsGridFragment extends BasicFragment
 
     private void prepareViewModels() {
         mItemsGridViewModel = DaggerViewModelsHelper.get(this, ItemsGridViewModel.class);
+
+        // FIXME: анонимный класс Наблюдателя
         getItemsListLiveData().observe(getViewLifecycleOwner(), this::onListChanged);
         mItemsGridViewModel.getListState().observe(getViewLifecycleOwner(), this::onListStateChanged);
 
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
         mGlobalActionsViewModel.getGlobalActions().observe(getViewLifecycleOwner(), this::onGlobalActionRequested);
+
+        getViewLifecycleOwner().getLifecycle().addObserver(mItemsGridViewModel);
     }
 
     protected abstract LiveData<List<CloudItem>> getItemsListLiveData();

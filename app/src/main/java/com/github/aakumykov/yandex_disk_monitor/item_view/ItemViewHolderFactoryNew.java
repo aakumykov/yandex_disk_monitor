@@ -130,18 +130,18 @@ public class ItemViewHolderFactoryNew {
 
     // Неизвестный тип элемента (аномальная ситуация)
     private BasicViewHolder unknownViewHolder(ViewGroup parent) {
-        return new UnknownViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new UnknownViewHolder(inflateLayout(R.layout.view_holder_unknown, parent), mItemClickCallback);
     }
 
     // Нет эскиза и ссылки на скачивание
     private BasicViewHolder nothingViewHolder(ViewGroup parent) {
-        return new NothingViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
+        return new NothingViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
     }
 
     // Есть ссылка, нет эскиза
     private BasicViewHolder downloadLinkNoPreviewVH(ViewGroup parent) {
-        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback,
+        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mPreviewDownloadStarter);
     }
 

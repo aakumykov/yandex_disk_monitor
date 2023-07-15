@@ -21,5 +21,8 @@
     <item name="key_view_holder" type="id" />
     <item name="actionCheckForUpdates" type="id" />
     <item name="reloadImage" type="id" />
+    <item name="actionBrakeDownloadLink" type="id" />
+    <item name="actionBrakePreview" type="id" />
+    <item name="actionBrakeImage" type="id" />
 
 </resources>

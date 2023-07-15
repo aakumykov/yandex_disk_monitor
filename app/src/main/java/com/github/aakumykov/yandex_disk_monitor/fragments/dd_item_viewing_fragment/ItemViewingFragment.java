@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
+import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
@@ -46,7 +47,10 @@ import java.util.List;
 public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection,
         HasCustomActions
+
 {
+    private static final String TAG = ItemViewingFragment.class.getSimpleName();
+
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentImageView2Binding mBinding;
@@ -184,6 +188,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onPause() {
         super.onPause();
+        // FIXME: зачем?
         mBinding.pagerRecyclerView.setSaveEnabled(true);
     }
 
@@ -281,6 +286,8 @@ public class ItemViewingFragment extends BasicFragment
             @Override
             public boolean areContentsTheSame(@NonNull CloudItem oldItem, @NonNull CloudItem newItem) {
 
+//                Log.d(TAG, "areContentsTheSame(): " + oldItem.name + ", " + newItem.name);
+
                 // TODO: проработать метод
 
                 final OpState oldImageOpState = oldItem.getImageState();
@@ -322,16 +329,46 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public CustomMenuAction[] getCustomActions() {
-        return new CustomMenuAction[] {
-                new CustomMenuAction(
+
+        final CustomMenuAction[] actions = new CustomMenuAction[4];
+
+        actions[0] = new CustomMenuAction(
                         R.id.reloadImage,
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> {
-                            mItemViewViewModel.reloadCurrentItem();
-                        }
-                )
-        };
+                        () -> mItemViewViewModel.reloadCurrentItem()
+                );
+
+        if (BuildConfig.DEBUG) {
+            actions[1] = new CustomMenuAction(
+                    R.id.actionBrakeDownloadLink,
+                    R.drawable.ic_probe_action_broken_link,
+                    R.string.MENU_ITEM_probe_brake_link,
+                    true,
+                    false,
+                    () -> mItemViewViewModel.probeBrakeDownloadLink()
+            );
+
+            actions[2] = new CustomMenuAction(
+                    R.id.actionBrakePreview,
+                    R.drawable.ic_probe_action_broken_preview,
+                    R.string.MENU_ITEM_probe_brake_preview,
+                    true,
+                    false,
+                    () -> mItemViewViewModel.probeBrakePreview()
+            );
+
+            actions[3] = new CustomMenuAction(
+                    R.id.actionBrakeImage,
+                    R.drawable.ic_probe_action_broken_image,
+                    R.string.MENU_ITEM_probe_brake_image,
+                    true,
+                    false,
+                    () -> mItemViewViewModel.probeBrakeImage()
+            );
+        }
+
+        return actions;
     }
 }

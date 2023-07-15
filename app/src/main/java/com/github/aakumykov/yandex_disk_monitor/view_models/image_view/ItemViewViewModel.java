@@ -57,4 +57,16 @@ public class ItemViewViewModel extends ViewModel {
         else
             Log.e(TAG, "reloadCurrentItem: current item is null");
     }
+
+    public void probeBrakeDownloadLink() {
+        mCloudItemRepository.probeBreakDownloadLink(mCurrentItem);
+    }
+
+    public void probeBrakePreview() {
+        mCloudItemRepository.probeBreakPreview(mCurrentItem);
+    }
+
+    public void probeBrakeImage() {
+        mCloudItemRepository.probeBreakImage(mCurrentItem);
+    }
 }

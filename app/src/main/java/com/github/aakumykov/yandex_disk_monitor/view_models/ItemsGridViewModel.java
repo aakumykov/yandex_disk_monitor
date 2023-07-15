@@ -4,7 +4,10 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_client.YandexDiskCloudClient;
@@ -41,7 +44,7 @@ import io.reactivex.functions.Consumer;
 import io.reactivex.observers.DisposableSingleObserver;
 import io.reactivex.schedulers.Schedulers;
 
-public class ItemsGridViewModel extends ViewModel {
+public class ItemsGridViewModel extends ViewModel implements DefaultLifecycleObserver {
 
     private static final String TAG = ItemsGridViewModel.class.getSimpleName();
 
@@ -64,6 +67,7 @@ public class ItemsGridViewModel extends ViewModel {
     
     private boolean mIsRefreshingNow = false;
     private boolean mIsLoadingNow = false;
+    private Observer<? super List<PreviewInfo>> mPreviewNeedingListObserver;
 
 
     public ItemsGridViewModel(AppPreferences appPreferences,
@@ -82,13 +86,27 @@ public class ItemsGridViewModel extends ViewModel {
 //        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mSoundDownloaderProvider = soundDownloaderProvider;
 
+        mPreviewNeedingListObserver = new Observer<List<PreviewInfo>>() {
+            @Override
+            public void onChanged(List<PreviewInfo> list) {
+                onPreviewNeedingListChanged(list);
+            }
+        };
+    }
+
+    @Override
+    public void onStart(@NonNull LifecycleOwner owner) {
         subscribeToListChanges();
     }
-    
+
+    @Override
+    public void onStop(@NonNull LifecycleOwner owner) {
+        unsubscribeFromListChanges();
+    }
+
     @Override
     protected void onCleared() {
         super.onCleared();
-        unsubscribeFromListChanges();
         mCompositeDisposable.dispose();
     }
     
@@ -247,11 +265,11 @@ public class ItemsGridViewModel extends ViewModel {
 //        mDownloadLinkNeedingListLiveData.observeForever(this::onDownloadLinkNeedingListChanged);
 
         mPreviewNeedingListLiveData = mCloudItemRepository.getPreviewNeedingItems();
-        mPreviewNeedingListLiveData.observeForever(this::onPreviewNeedingListChanged);
+        mPreviewNeedingListLiveData.observeForever(mPreviewNeedingListObserver);
     }
 
     private void unsubscribeFromListChanges() {
-        mPreviewNeedingListLiveData.removeObserver(this::onPreviewNeedingListChanged);
+        mPreviewNeedingListLiveData.removeObserver(mPreviewNeedingListObserver);
 //        mDownloadLinkNeedingListLiveData.removeObserver(this::onDownloadLinkNeedingListChanged);
 //        mSoundNeedingListLiveData.removeObserver(this::onSoundNeedingListChanged);
     }

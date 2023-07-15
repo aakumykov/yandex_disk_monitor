@@ -21,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.ImageInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemProbeBrakesDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemResettingDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -37,6 +38,7 @@ public class CloudItemRepository {
     @Nullable private static CloudItemRepository sOurInstance;
     private final CloudItemsDAO mItemsDAO;
     private final CloudItemResettingDAO mItemResettingDAO;
+    private final CloudItemProbeBrakesDAO mCloudItemProbeBrakesDAO;
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
         if (null == sOurInstance) {
@@ -46,16 +48,21 @@ public class CloudItemRepository {
             if (null == appDatabase)
                 debugLog("AppDatabase == null");
             else
-                sOurInstance = new CloudItemRepository(appDatabase.getCloudItemsDAO(),
-                        appDatabase.getCloudItemResettingDAO());
+                sOurInstance = new CloudItemRepository(
+                        appDatabase.getCloudItemsDAO(),
+                        appDatabase.getCloudItemResettingDAO(),
+                        appDatabase.getCloudItemProbeBrakesDAO());
         }
 
         return sOurInstance;
     }
 
-    private CloudItemRepository(CloudItemsDAO cloudItemsDAO, CloudItemResettingDAO cloudItemResettingDAO) {
+    private CloudItemRepository(CloudItemsDAO cloudItemsDAO,
+                                CloudItemResettingDAO cloudItemResettingDAO,
+                                CloudItemProbeBrakesDAO cloudItemProbeBrakesDAO) {
         mItemsDAO = cloudItemsDAO;
         mItemResettingDAO = cloudItemResettingDAO;
+        mCloudItemProbeBrakesDAO = cloudItemProbeBrakesDAO;
     }
 
 
@@ -375,4 +382,17 @@ public class CloudItemRepository {
         return mItemsDAO.getItemById(itemId);
     }
 
+
+    // Мметоды для испытаний
+    public void probeBreakImage(CloudItem cloudItem) {
+        mCloudItemProbeBrakesDAO.probeBreakImage(cloudItem.id);
+    }
+
+    public void probeBreakPreview(CloudItem cloudItem) {
+        mCloudItemProbeBrakesDAO.probeBreakPreview(cloudItem.id);
+    }
+
+    public void probeBreakDownloadLink(CloudItem cloudItem) {
+        mCloudItemProbeBrakesDAO.probeBreakDownloadLink(cloudItem.id);
+    }
 }

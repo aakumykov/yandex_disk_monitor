@@ -240,10 +240,6 @@ public class CloudItem {
                 '}';
     }
 
-    public boolean hasPreview() {
-        return null != mPreviewFilePath;
-    }
-
     public void setPreviewFilePath(@Nullable String path) {
         mPreviewFilePath = path;
     }
@@ -277,10 +273,6 @@ public class CloudItem {
 
     public void setPreviewErrorCount(int previewErrorCount) {
         mPreviewErrorCount = previewErrorCount;
-    }
-
-    public boolean hasDownloadLink() {
-        return null != mDownloadLink;
     }
 
     @NonNull
@@ -365,10 +357,32 @@ public class CloudItem {
     }
 
 
-    // Для корректной работы метода нужно стирать поле imageFilePath при ошибке его загрузки.
-    public boolean hasImage() {
-        return null != mImageFilePath;
+    // Has-методы
+
+    /**
+     * Возвращает true только в случае, если Preview State == SUCCESS и
+     * preview file path != null. То есть, если в момент проверки идёт загрузка эскиза,
+     * результат будет "не имеет". Поэтому при использовании этого метода
+     * нужно учитывать статус "занят". То же относится к другим has-методам.
+     */
+    public boolean hasPreview() {
+        return OpState.isSuccess(mPreviewState) && null != mPreviewFilePath;
     }
+
+    /**
+     * Смотрите описание метода {@link #hasPreview()}
+     */
+    public boolean hasDownloadLink() {
+        return OpState.isSuccess(mDownloadLinkState) && null != mDownloadLink;
+    }
+
+    /**
+     * Смотрите описание метода {@link #hasPreview()}
+     */
+    public boolean hasImage() {
+        return OpState.isSuccess(mImageState) && null != mImageFilePath;
+    }
+
 
     @NonNull
     public OpState getImageState() {
