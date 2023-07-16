@@ -29,7 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerListAdapter;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
@@ -48,8 +48,6 @@ public class ItemViewingFragment extends BasicFragment
         HasCustomActions
 
 {
-    private static final String TAG = ItemViewingFragment.class.getSimpleName();
-
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentImageView2Binding mBinding;
@@ -59,10 +57,9 @@ public class ItemViewingFragment extends BasicFragment
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
 
-    private String mStartingItemId;
-    private boolean mIsFirstRun;
+    @Nullable private String mStartingItemId;
 
-    private PagerListAdapter mPagerListAdapter;
+    private PagerAdapter mPagerAdapter;
     private LinearLayoutManager mLayoutManager;
 
 
@@ -88,8 +85,6 @@ public class ItemViewingFragment extends BasicFragment
         // так как раньше подготавливаются компоненты для него.
         prepareRecyclerView();
         startWork();
-
-        mIsFirstRun = null == savedInstanceState;
 
         return mBinding.getRoot();
     }
@@ -138,15 +133,17 @@ public class ItemViewingFragment extends BasicFragment
         ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
                 .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(), this);
 
-        mPagerListAdapter = new PagerListAdapter(
+        mPagerAdapter = new PagerAdapter(
                 diffUtilCallback(),
                 itemViewTypeDetector,
                 itemViewHolderFactory,
                 itemViewHolderFactoryNew,
                 viewTypeDetectorFactory);
 
-        mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
+        mPagerAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
+        pagerRecyclerView.setAdapter(mPagerAdapter);
 
+        mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
         pagerRecyclerView.setLayoutManager(mLayoutManager);
     }
 
@@ -198,14 +195,15 @@ public class ItemViewingFragment extends BasicFragment
 
     private void onListChanged(List<CloudItem> list) {
 
-        mPagerListAdapter.submitList(list);
+        mPagerAdapter.submitList(list);
 
-        if (mIsFirstRun) {
+        if (null != mStartingItemId) {
             mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
-            mIsFirstRun = false;
+            showToast("Прокрутка к "+mStartingItemId);
+            mStartingItemId = null;
         }
 
-        mBinding.pagerRecyclerView.setAdapter(mPagerListAdapter);
+//        mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
     }
 
 

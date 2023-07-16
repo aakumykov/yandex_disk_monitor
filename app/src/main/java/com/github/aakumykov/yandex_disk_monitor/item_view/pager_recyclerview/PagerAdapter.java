@@ -13,18 +13,18 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ite
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-public class PagerListAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
+public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
     private final ItemViewHolderFactory mItemViewHolderFactory;
     @Deprecated private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
     private final ItemViewHolderFactoryNew mItemViewHolderFactoryNew;
     private final ItemViewTypeDetectorNew mItemViewTypeDetectorNew;
 
-    public PagerListAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
-                            ItemViewTypeDetectorNew itemViewTypeDetectorNew,
-                            ItemViewHolderFactory itemViewHolderFactory,
-                            ItemViewHolderFactoryNew itemViewHolderFactoryNew,
-                            ItemViewTypeDetectorFactory itemViewTypeDetectorFactory) {
+    public PagerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
+                        ItemViewTypeDetectorNew itemViewTypeDetectorNew,
+                        ItemViewHolderFactory itemViewHolderFactory,
+                        ItemViewHolderFactoryNew itemViewHolderFactoryNew,
+                        ItemViewTypeDetectorFactory itemViewTypeDetectorFactory) {
         super(diffCallback);
         mItemViewTypeDetectorNew = itemViewTypeDetectorNew;
         mItemViewHolderFactory = itemViewHolderFactory;

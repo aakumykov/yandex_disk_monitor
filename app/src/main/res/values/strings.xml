@@ -143,5 +143,6 @@
     <string name="item_view_error_label_image">изображения</string>
     <string name="item_view_error_label_video">видео</string>
     <string name="item_view_error_label_panorama">панорамы</string>
+    <string name="description_video_downloading_animation_icon">Анимация скачивания видео</string>
 
 </resources>
