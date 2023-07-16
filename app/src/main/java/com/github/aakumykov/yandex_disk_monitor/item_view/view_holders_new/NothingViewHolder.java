@@ -4,6 +4,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
@@ -28,5 +29,10 @@ public class NothingViewHolder extends ProgressViewHolder {
         super.fill(cloudItem);
 //        mPreviewDownloadStarter.loadPreviewFor(cloudItem);
 //        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+    }
+
+    @Override
+    protected String progressMessage() {
+        return getString(R.string.progress_message_preparing);
     }
 }

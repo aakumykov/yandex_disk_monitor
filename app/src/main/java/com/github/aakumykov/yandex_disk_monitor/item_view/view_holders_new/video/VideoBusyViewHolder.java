@@ -4,6 +4,7 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewAndBusyViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -23,5 +24,10 @@ public class VideoBusyViewHolder extends PreviewAndBusyViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 //        mVideoDownloadingStarter.loadVideoFile(cloudItem.id);
+    }
+
+    @Override
+    protected String progressMessage() {
+        return getString(R.string.progress_message_downloading_video);
     }
 }

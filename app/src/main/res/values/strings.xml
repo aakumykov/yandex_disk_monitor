@@ -148,5 +148,9 @@
     <string name="unknown_item_type_icon" translatable="false">¯\\_(ツ)_/¯</string>
     <string name="description_panorama_preview">Эскиз панорамы</string>
     <string name="description_panorama_starting_button">Кнопка запуска панорамы</string>
+    <string name="progress_message_downloading_video">Загрузка видео</string>
+    <string name="progress_message_getting_image">Получение изображения</string>
+    <string name="progress_message_preparing">Подготовка</string>
+    <string name="progress_message_getting_download_link">Получение ссылки на скачивание</string>
 
 </resources>

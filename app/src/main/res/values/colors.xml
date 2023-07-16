@@ -44,4 +44,7 @@
     <color name="video_watermark">#8FFFFFFF</color>
     <color name="video_action_icon_white">#80FFFFFF</color>
     <color name="video_action_icon_black">#80000000</color>
+
+    <color name="progress_message_bg">#80FFFFFF</color>
+    <color name="transparent_white_bg">#80FFFFFF</color>
 </resources>

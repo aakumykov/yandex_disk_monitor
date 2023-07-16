@@ -43,4 +43,9 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
             }
         });
     }
+
+    @Override
+    protected String progressMessage() {
+        return getString(R.string.progress_message_getting_download_link);
+    }
 }

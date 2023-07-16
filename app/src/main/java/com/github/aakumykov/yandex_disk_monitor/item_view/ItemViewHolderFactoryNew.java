@@ -139,13 +139,13 @@ public class ItemViewHolderFactoryNew {
 
     // Нет эскиза и ссылки на скачивание
     private BasicViewHolder nothingViewHolder(ViewGroup parent) {
-        return new NothingViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
+        return new NothingViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
     }
 
     // Есть ссылка, нет эскиза
     private BasicViewHolder downloadLinkNoPreviewVH(ViewGroup parent) {
-        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
+        return new DownloadLinkNoPreviewViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mPreviewDownloadStarter);
     }
 
@@ -158,7 +158,7 @@ public class ItemViewHolderFactoryNew {
 
     // Изображение
     private BasicViewHolder imageIdleVH(ViewGroup parent) {
-        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback,
+        return new ImageIdleViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
                 mImageDownloadingStarter);
     }
 
@@ -177,7 +177,7 @@ public class ItemViewHolderFactoryNew {
 
     // Видео
     private BasicViewHolder videoIdleVH(ViewGroup parent) {
-        return new VideoIdleViewHolder(inflateLayout(R.layout.view_holder_idle_or_busy, parent), mItemClickCallback);
+        return new VideoIdleViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback);
     }
 
     private BasicViewHolder videoBusyVH(ViewGroup parent) {
