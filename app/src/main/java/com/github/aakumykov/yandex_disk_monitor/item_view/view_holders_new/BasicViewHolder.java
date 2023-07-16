@@ -22,9 +22,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
         mItemView = itemView;
         mItemClickCallback = itemClickCallback;
-
-        // TODO: переименовать в fileNameView
-        mFileNameView = itemView.findViewById(R.id.nameView);
+        mFileNameView = itemView.findViewById(R.id.fileNameView);
     }
 
 

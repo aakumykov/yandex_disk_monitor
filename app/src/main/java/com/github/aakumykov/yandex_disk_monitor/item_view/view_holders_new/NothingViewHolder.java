@@ -9,7 +9,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
-public class NothingViewHolder extends BasicViewHolder {
+public class NothingViewHolder extends ProgressViewHolder {
 
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
@@ -26,7 +26,7 @@ public class NothingViewHolder extends BasicViewHolder {
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
-        mPreviewDownloadStarter.loadPreviewFor(cloudItem);
-        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+//        mPreviewDownloadStarter.loadPreviewFor(cloudItem);
+//        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
     }
 }

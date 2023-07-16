@@ -24,7 +24,7 @@ public abstract class ItemViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
         mItemView = itemView;
         mItemClickCallback = itemClickCallback;
-        mNameView = itemView.findViewById(R.id.nameView);
+        mNameView = itemView.findViewById(R.id.fileNameView);
     }
 
     @CallSuper

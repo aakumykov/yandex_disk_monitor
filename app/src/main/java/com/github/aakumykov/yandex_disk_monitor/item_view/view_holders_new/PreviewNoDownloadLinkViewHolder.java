@@ -12,7 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoad
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
-public class PreviewNoDownloadLinkViewHolder extends BasicViewHolder {
+public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
 
     private final ImageView mPreviewView;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;

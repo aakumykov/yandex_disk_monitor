@@ -12,7 +12,7 @@ import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class PreviewAndBusyViewHolder extends BasicViewHolder {
+public class PreviewAndBusyViewHolder extends ProgressViewHolder {
 
     private static final String TAG = PreviewAndBusyViewHolder.class.getSimpleName();
     private final ImageView mPreviewView;

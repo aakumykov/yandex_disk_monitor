@@ -144,5 +144,9 @@
     <string name="item_view_error_label_video">видео</string>
     <string name="item_view_error_label_panorama">панорамы</string>
     <string name="description_video_downloading_animation_icon">Анимация скачивания видео</string>
+    <string name="unknown_item_type_message">Неизвестный тип элемента</string>
+    <string name="unknown_item_type_icon" translatable="false">¯\\_(ツ)_/¯</string>
+    <string name="description_panorama_preview">Эскиз панорамы</string>
+    <string name="description_panorama_starting_button">Кнопка запуска панорамы</string>
 
 </resources>
