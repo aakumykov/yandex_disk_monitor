@@ -43,18 +43,6 @@ public class CustomMenuAction {
                 null);
     }
 
-    /*public CustomMenuAction(int itemId, int iconRes, int titleRes, boolean alwaysVisible,
-                            @NonNull Runnable clickRunnable,
-                            @Nullable Runnable longClickRunnable) {
-            this(itemId,
-                iconRes,
-                titleRes,
-                alwaysVisible,
-                clickRunnable,
-                longClickRunnable,
-                null);
-    }*/
-
     @Deprecated
     public CustomMenuAction(int itemId, int iconRes, int titleRes, boolean alwaysVisible,
                             @NonNull Runnable clickRunnable,

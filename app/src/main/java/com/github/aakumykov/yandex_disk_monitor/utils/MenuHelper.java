@@ -35,6 +35,28 @@ public class MenuHelper {
     }
 
 
+    public static void updateMenuItem(Menu menu,
+                                      @IdRes int itemId,
+                                      @DrawableRes int iconRes,
+                                      @StringRes int titleRes,
+                                      @NonNull Runnable onClickRunnable
+    ) {
+        if (null == menu)
+            return;
+
+        final MenuItem menuItem = menu.findItem(itemId);
+        if (null == menuItem)
+            return;
+
+        menuItem.setTitle(titleRes);
+        menuItem.setIcon(iconRes);
+        menuItem.setOnMenuItemClickListener(item -> {
+            onClickRunnable.run();
+            return true;
+        });
+    }
+
+
     private static Menu addItemToMenu(Context context,
                                       final Menu menu,
                                       CustomMenuAction customMenuAction,
@@ -78,6 +100,7 @@ public class MenuHelper {
         return returnedMenu;
     }
 
+
     private static Drawable makeGreyIcon(Context context, @DrawableRes int iconRes) {
         return DrawableHelper.colorizeIcon(context, iconRes, context.getResources().getColor(R.color.submenu_icon_color));
     }
@@ -86,24 +109,4 @@ public class MenuHelper {
         return DrawableHelper.colorizeIcon(context, iconRes, context.getResources().getColor(R.color.menu_icon_color));
     }
 
-    public static void updateItem(Menu menu,
-                                  @IdRes int itemId,
-                                  @DrawableRes int iconRes,
-                                  @StringRes int titleRes,
-                                  @NonNull Runnable onClickRunnable
-    ) {
-        if (null == menu)
-            return;
-
-        final MenuItem menuItem = menu.findItem(itemId);
-        if (null == menuItem)
-            return;
-
-        menuItem.setTitle(titleRes);
-        menuItem.setIcon(iconRes);
-        menuItem.setOnMenuItemClickListener(item -> {
-            onClickRunnable.run();
-            return true;
-        });
-    }
 }

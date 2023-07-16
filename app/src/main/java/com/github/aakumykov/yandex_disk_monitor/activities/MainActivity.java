@@ -480,13 +480,13 @@ public class MainActivity extends BasicActivity {
         final Menu menu = mBinding.toolbar.getMenu();
 
         if (mAppPreferences.hasYandexAuthToken())
-            MenuHelper.updateItem(menu,
+            MenuHelper.updateMenuItem(menu,
                     R.id.actionAuthorization,
                     R.drawable.ic_logout,
                     R.string.MENU_ITEM_logout,
                     this::logout);
         else
-            MenuHelper.updateItem(menu,
+            MenuHelper.updateMenuItem(menu,
                     R.id.actionAuthorization,
                     R.drawable.ic_login,
                     R.string.MENU_ITEM_login,

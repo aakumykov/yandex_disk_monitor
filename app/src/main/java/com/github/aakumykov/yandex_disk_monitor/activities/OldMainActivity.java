@@ -270,13 +270,13 @@ public class OldMainActivity
         final Menu menu = mViewBinding.toolbar.getMenu();
 
         if (mAppPreferences.hasYandexAuthToken())
-            MenuHelper.updateItem(menu,
+            MenuHelper.updateMenuItem(menu,
                     R.id.actionAuthorization,
                     R.drawable.ic_logout,
                     R.string.MENU_ITEM_logout,
                     () -> showToast(R.string.not_implemented_yet));
         else
-            MenuHelper.updateItem(menu,
+            MenuHelper.updateMenuItem(menu,
                     R.id.actionAuthorization,
                     R.drawable.ic_login,
                     R.string.MENU_ITEM_login,
