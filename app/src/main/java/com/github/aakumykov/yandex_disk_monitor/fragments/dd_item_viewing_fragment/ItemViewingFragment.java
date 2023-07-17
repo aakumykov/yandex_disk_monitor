@@ -217,7 +217,7 @@ public class ItemViewingFragment extends BasicFragment
 
         if (null != mStartingItemId) {
             mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
-            showToast("Прокрутка к "+mStartingItemId);
+//            showToast("Прокрутка к "+mStartingItemId);
             mStartingItemId = null;
         }
 
