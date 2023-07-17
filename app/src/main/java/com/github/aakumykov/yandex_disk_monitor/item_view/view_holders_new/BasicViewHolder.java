@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
@@ -24,11 +26,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
         mItemClickCallback = itemClickCallback;
         mFileNameView = itemView.findViewById(R.id.fileNameView);
-
-        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
-        Log.d(TAG, "fileNameView: "+fileNameView);
-        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
 
@@ -63,5 +60,15 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     protected String getString(@StringRes int strRes) {
         return itemView.getResources().getString(strRes);
+    }
+
+    protected void showImageLoadingError(final String tag, Exception e) {
+        final String errorMsg = ExceptionUtils.getErrorMessage(e);
+        showToast(R.string.error_loading_preview);
+        Log.e(tag, "showImageLoadingError: "+errorMsg);
+    }
+
+    protected void showToast(@StringRes int strRes) {
+        Toast.makeText(itemView.getContext(), strRes, Toast.LENGTH_SHORT).show();
     }
 }
