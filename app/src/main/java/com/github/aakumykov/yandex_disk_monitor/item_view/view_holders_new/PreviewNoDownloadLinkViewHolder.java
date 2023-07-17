@@ -27,7 +27,7 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
 
-        final TextView fileNameView = itemView.findViewById(R.id.qwerty);
+        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
         final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
         Log.d(TAG, "fileNameView: "+fileNameView);
         Log.d(TAG, "progressMessageView: "+progressMessageView);
