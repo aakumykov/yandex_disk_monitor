@@ -1,7 +1,9 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
@@ -14,6 +16,7 @@ import com.squareup.picasso.Picasso;
 
 public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
 
+    private static final String TAG = PreviewNoDownloadLinkViewHolder.class.getSimpleName();
     private final ImageView mPreviewView;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
 
@@ -23,13 +26,18 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+
+        final TextView fileNameView = itemView.findViewById(R.id.qwerty);
+        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
+        Log.d(TAG, "fileNameView: "+fileNameView);
+        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+//        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 
         Picasso.get().load(cloudItem.getPreviewFilePath()).into(mPreviewView, new Callback() {
             @Override

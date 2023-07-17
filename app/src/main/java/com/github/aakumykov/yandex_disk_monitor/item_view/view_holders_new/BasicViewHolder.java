@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -22,6 +23,9 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
         mItemClickCallback = itemClickCallback;
         mFileNameView = itemView.findViewById(R.id.fileNameView);
+
+        TextView fileNameView = itemView.findViewById(R.id.fileNameView);
+        Log.d("TAG", "VideoBusyViewHolder: ");
     }
 
 

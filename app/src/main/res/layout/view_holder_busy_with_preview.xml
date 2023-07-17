@@ -28,12 +28,21 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <include
-        android:id="@+id/fileNameInclude"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         layout="@layout/file_name_view" />
+
+    <TextView
+        android:id="@+id/fileNameView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        style="@style/item_view_file_name"
+        tools:text="Имя файла" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
