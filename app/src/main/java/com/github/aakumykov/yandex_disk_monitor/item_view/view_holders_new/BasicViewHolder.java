@@ -15,6 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
+    private static final String TAG = BasicViewHolder.class.getSimpleName();
     private final TextView mFileNameView;
     protected final ItemClickCallback mItemClickCallback;
     private CloudItem mCurrentItem;
@@ -24,8 +25,10 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         mItemClickCallback = itemClickCallback;
         mFileNameView = itemView.findViewById(R.id.fileNameView);
 
-        TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        Log.d("TAG", "VideoBusyViewHolder: ");
+        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
+        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
+        Log.d(TAG, "fileNameView: "+fileNameView);
+        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
 
