@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -18,11 +17,6 @@ public abstract class ProgressViewHolder extends BasicViewHolder {
     public ProgressViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
         mProgressMessageView = itemView.findViewById(R.id.progressMessage);
-
-        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
-        Log.d(TAG, "fileNameView: "+fileNameView);
-        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
     @Override

@@ -1,8 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video;
 
-import android.util.Log;
 import android.view.View;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
@@ -20,8 +18,6 @@ public class VideoBusyViewHolder extends PreviewAndBusyViewHolder {
                                VideoDownloadingStarter videoDownloadingStarter) {
         super(itemView, itemClickCallback);
         mVideoDownloadingStarter = videoDownloadingStarter;
-        TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        Log.d("TAG", "VideoBusyViewHolder: ");
     }
 
     @Override
