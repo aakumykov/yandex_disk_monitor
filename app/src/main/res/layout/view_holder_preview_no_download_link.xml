@@ -18,15 +18,13 @@
         tools:ignore="ImageContrastCheck"
         tools:srcCompat="@tools:sample/backgrounds/scenic" />
 
-    <TextView
-        android:id="@+id/qwerty"
+    <include
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        style="@style/item_view_file_name"
-        tools:text="Имя файла" />
+        layout="@layout/qwerty_view" />
 
     <ProgressBar
         android:id="@+id/progressIcon"
