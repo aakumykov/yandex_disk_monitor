@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,10 +15,13 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+import com.squareup.picasso.Callback;
+import com.squareup.picasso.Picasso;
+
+import java.io.File;
 
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
-    private static final String TAG = BasicViewHolder.class.getSimpleName();
     private final TextView mFileNameView;
     protected final ItemClickCallback mItemClickCallback;
     private CloudItem mCurrentItem;
@@ -70,5 +74,21 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     protected void showToast(@StringRes int strRes) {
         Toast.makeText(itemView.getContext(), strRes, Toast.LENGTH_SHORT).show();
+    }
+
+    protected void loadImageInto(final ImageView targetImageView, final File imageFile, final String loggingTag) {
+
+        Picasso.get().load(imageFile)
+                .into(targetImageView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        showImageLoadingError(loggingTag, e);
+                    }
+                });
     }
 }

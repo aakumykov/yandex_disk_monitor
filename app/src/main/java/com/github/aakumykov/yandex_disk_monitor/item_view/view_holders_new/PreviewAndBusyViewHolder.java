@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
@@ -25,7 +24,6 @@ public abstract class PreviewAndBusyViewHolder extends ProgressViewHolder {
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
-        // TODO: проверять и отображать ошибку
-        Picasso.get().load(new File(cloudItem.getPreviewFilePath())).into(mPreviewView);
+        loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
     }
 }

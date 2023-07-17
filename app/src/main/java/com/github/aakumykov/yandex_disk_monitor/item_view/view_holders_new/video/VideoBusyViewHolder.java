@@ -12,6 +12,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloading
 
 public class VideoBusyViewHolder extends PreviewAndBusyViewHolder {
 
+    private static final String TAG = VideoBusyViewHolder.class.getSimpleName();
     private final VideoDownloadingStarter mVideoDownloadingStarter;
 
     public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
