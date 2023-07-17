@@ -276,8 +276,8 @@ public class ItemsGridViewModel extends ViewModel implements DefaultLifecycleObs
 
 
     private void onPreviewNeedingListChanged(List<PreviewInfo> list) {
-        for (PreviewInfo previewInfo : list)
-            mPreviewDownloadStarter.loadPreviewFor(previewInfo);
+//        for (PreviewInfo previewInfo : list)
+//            mPreviewDownloadStarter.loadPreviewFor(previewInfo);
     }
 
     /*private void onDownloadLinkNeedingListChanged(List<DownloadLinkInfo> list) {
