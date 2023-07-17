@@ -39,6 +39,7 @@ public abstract class ErrorViewHolder extends BasicViewHolder {
 
     protected abstract String errorDetails();
 
+    // FIXME: переделать в абстрактный метод, возвращающий имя элемента
     private String itemTypeToTextRes(CloudItem cloudItem) {
         int strRes = -1;
         final ItemType itemType = cloudItem.itemType;

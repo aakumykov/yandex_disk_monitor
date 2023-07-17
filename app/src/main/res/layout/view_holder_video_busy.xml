@@ -22,14 +22,14 @@
         android:id="@+id/downloadingAnimationIcon"
         android:layout_width="66dp"
         android:layout_height="66dp"
+        android:background="@drawable/shape_transparent_black_and_white_border_bg"
+        android:contentDescription="@string/description_video_downloading_animation_icon"
         android:padding="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@android:drawable/stat_sys_download"
-        android:background="@drawable/shape_transparent_black_and_white_border_bg"
-        android:contentDescription="@string/description_video_downloading_animation_icon" />
+        app:srcCompat="@drawable/ic_state_video_waiting" />
 
     <include
         android:layout_width="0dp"

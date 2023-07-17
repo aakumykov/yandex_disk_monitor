@@ -24,7 +24,7 @@ public class VideoBusyViewHolder extends PreviewAndBusyViewHolder {
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
-//        mVideoDownloadingStarter.loadVideoFile(cloudItem.id);
+        mVideoDownloadingStarter.loadVideoFile(cloudItem.id);
     }
 
     @Override
