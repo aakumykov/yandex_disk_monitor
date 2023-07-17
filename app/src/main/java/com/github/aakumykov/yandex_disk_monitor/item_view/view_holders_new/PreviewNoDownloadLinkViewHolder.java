@@ -33,9 +33,9 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-        final File previewFile = new File(cloudItem.getPreviewFilePath());
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 
-        Picasso.get().load(previewFile)
+        Picasso.get().load(new File(cloudItem.getPreviewFilePath()))
                 .placeholder(R.drawable.ic_image_placeholder)
                 .into(mPreviewView, new Callback() {
                     @Override
