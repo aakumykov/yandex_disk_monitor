@@ -139,6 +139,17 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
     public CustomMenuAction[] getCustomActions() {
         return new CustomMenuAction[] {
                 new CustomMenuAction(
+                        R.id.actionClearDb,
+                        R.drawable.ic_delete,
+                        R.string.MENU_ITEM_clear_db,
+                        true,
+                        false,
+                        () -> {
+                            App.getAppComponentStatic().getCloudItemRepository()
+                                    .deleteAllItems();
+                        }
+                ),
+                new CustomMenuAction(
                         R.id.actionCheckForUpdates,
                         R.drawable.ic_airplane,
                         R.string.MENU_ITEM_check_for_updates,

@@ -24,5 +24,6 @@
     <item name="actionBrakeDownloadLink" type="id" />
     <item name="actionBrakePreview" type="id" />
     <item name="actionBrakeImage" type="id" />
+    <item name="actionClearDb" type="id" />
 
 </resources>
