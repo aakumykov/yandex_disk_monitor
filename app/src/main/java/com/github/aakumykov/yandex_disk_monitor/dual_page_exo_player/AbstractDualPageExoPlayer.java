@@ -17,8 +17,8 @@ import com.google.android.exoplayer2.Player;
  * не заменит её. После того, как заменит, воспроизведение в "старой" странице
  * должно быть остановлено, а ExoPlayer откреплён от PlayerView.
  *
- * При уничтожении родительских Activity, фрагмента необходимо вызывать метод release()
- * для предотвращения утечки памяти через ExoPlayer.
+ * При уничтожении Activity или фрагмента, являющихся родительскими для AbstractDualPageExoPlayer,
+ * необходимо вызывать метод release() для предотвращения утечки памяти через ExoPlayer.
  */
 public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Player.Listener {
 
@@ -50,10 +50,6 @@ public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Playe
         }
     }
 
-    private boolean isVideoViewHolder(ViewHolderType itemViewHolder) {
-        return itemViewHolder instanceof VideoViewHolder;
-    }
-
     public void stopSecondaryPlayer() {
         mExoPlayer.stop();
 
@@ -71,6 +67,10 @@ public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Playe
 
     protected abstract MediaItem videoItem2mediaItem(CloudItem cloudItem);
 
+
+    private boolean isVideoViewHolder(ViewHolderType itemViewHolder) {
+        return itemViewHolder instanceof VideoViewHolder;
+    }
 
     private void prepareExoPlayer() {
         mExoPlayer.addListener(this);
@@ -90,7 +90,6 @@ public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Playe
         if (isVideoViewHolder(mSecondaryPageViewHolder))
             ((VideoViewHolder) mSecondaryPageViewHolder).getPlayerView().setPlayer(null);
     }
-
 
 
     @Override
