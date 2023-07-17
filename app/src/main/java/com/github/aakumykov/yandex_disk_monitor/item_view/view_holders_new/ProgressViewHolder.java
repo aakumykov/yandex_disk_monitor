@@ -12,13 +12,17 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public abstract class ProgressViewHolder extends BasicViewHolder {
 
+    private static final String TAG = ProgressViewHolder.class.getSimpleName();
     private final TextView mProgressMessageView;
 
     public ProgressViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
         mProgressMessageView = itemView.findViewById(R.id.progressMessage);
-        TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        Log.d("TAG", "ProgressViewHolder: ");
+
+        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
+        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
+        Log.d(TAG, "fileNameView: "+fileNameView);
+        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
     @Override
