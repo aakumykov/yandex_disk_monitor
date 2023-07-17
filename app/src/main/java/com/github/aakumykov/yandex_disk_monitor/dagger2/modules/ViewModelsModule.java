@@ -16,7 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.RecorderInteractionViewModel;
@@ -91,10 +91,10 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ImageViewViewModelOld.class)
-    ViewModel provideImageViewViewModel(CloudItemRepository cloudItemRepository,
-                                  ImageDownloadingStarter imageDownloadingStarter,
-                                  DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                                  SoundCheckerStarter soundCheckerStarter
+    ViewModel provideImageViewViewModelOld(CloudItemRepository cloudItemRepository,
+                                           ImageDownloadingStarter imageDownloadingStarter,
+                                           DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                           SoundCheckerStarter soundCheckerStarter
     ) {
         return new ImageViewViewModelOld(cloudItemRepository,
                 imageDownloadingStarter,
@@ -102,12 +102,12 @@ public class ViewModelsModule {
                 soundCheckerStarter);
     }
 
-    // ItemViewViewModel
+    // ItemViewingViewModel
     @Provides
     @IntoMap
-    @ViewModelKey(ItemViewViewModel.class)
-    ViewModel provideImageViewViewModel2(CloudItemRepository cloudItemRepository) {
-        return new ItemViewViewModel(cloudItemRepository);
+    @ViewModelKey(ItemViewingViewModel.class)
+    ViewModel provideItemViewingViewModel(CloudItemRepository cloudItemRepository) {
+        return new ItemViewingViewModel(cloudItemRepository);
     }
 
     // RecorderViewModel

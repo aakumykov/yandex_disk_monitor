@@ -38,7 +38,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
 import java.util.List;
@@ -51,7 +51,7 @@ public class ItemViewingFragment extends BasicFragment
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentImageView2Binding mBinding;
-    private ItemViewViewModel mItemViewViewModel;
+    private ItemViewingViewModel mItemViewingViewModel;
 
     private DualPageExoPlayer mDualPageExoPlayer;
     @Nullable CommentPlayer mCommentPlayer;
@@ -159,8 +159,8 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void prepareViewModel() {
-        mItemViewViewModel = DaggerViewModelsHelper.get(this, ItemViewViewModel.class);
-        mItemViewViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+        mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
+        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
     }
 
     private void startWork() {
@@ -178,7 +178,7 @@ public class ItemViewingFragment extends BasicFragment
         }
 
         // TODO: обратная сортировка
-        mItemViewViewModel.getAllItemsList().observe(getViewLifecycleOwner(), this::onListChanged);
+        mItemViewingViewModel.getAllItemsList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
     @Override
@@ -214,7 +214,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
-        mItemViewViewModel.reloadItem(cloudItem);
+        mItemViewingViewModel.reloadItem(cloudItem);
     }
 
 
@@ -237,7 +237,7 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void processNewPage(@NonNull PagerRecyclerView.Page<BasicViewHolder> newPage) {
-        mItemViewViewModel.setCurrentItem(newPage.cloudItem);
+        mItemViewingViewModel.setCurrentItem(newPage.cloudItem);
 //        newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
     }
 
@@ -263,7 +263,7 @@ public class ItemViewingFragment extends BasicFragment
 
     private void playPauseCommentPlayer() {
         if (null != mCommentPlayer)
-            mCommentPlayer.playOrPause(mItemViewViewModel.getCurrentItem());
+            mCommentPlayer.playOrPause(mItemViewingViewModel.getCurrentItem());
     }
 
     private void stopCommentPlayer() {
@@ -334,7 +334,7 @@ public class ItemViewingFragment extends BasicFragment
                         R.drawable.ic_refresh,
                         R.string.MENU_ITEM_refresh,
                         true,
-                        () -> mItemViewViewModel.reloadCurrentItem()
+                        () -> mItemViewingViewModel.reloadCurrentItem()
                 );
 
         if (BuildConfig.DEBUG) {
@@ -344,7 +344,7 @@ public class ItemViewingFragment extends BasicFragment
                     R.string.MENU_ITEM_probe_brake_link,
                     true,
                     false,
-                    () -> mItemViewViewModel.probeBrakeDownloadLink()
+                    () -> mItemViewingViewModel.probeBrakeDownloadLink()
             );
 
             actions[2] = new CustomMenuAction(
@@ -353,7 +353,7 @@ public class ItemViewingFragment extends BasicFragment
                     R.string.MENU_ITEM_probe_brake_preview,
                     true,
                     false,
-                    () -> mItemViewViewModel.probeBrakePreview()
+                    () -> mItemViewingViewModel.probeBrakePreview()
             );
 
             actions[3] = new CustomMenuAction(
@@ -362,7 +362,7 @@ public class ItemViewingFragment extends BasicFragment
                     R.string.MENU_ITEM_probe_brake_image,
                     true,
                     false,
-                    () -> mItemViewViewModel.probeBrakeImage()
+                    () -> mItemViewingViewModel.probeBrakeImage()
             );
         }
 

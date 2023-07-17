@@ -15,9 +15,9 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 
 import java.util.List;
 
-public class ItemViewViewModel extends ViewModel {
+public class ItemViewingViewModel extends ViewModel {
 
-    private static final String TAG = ItemViewViewModel.class.getSimpleName();
+    private static final String TAG = ItemViewingViewModel.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     // TODO: вынести во ViewHolder и это
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
@@ -25,7 +25,7 @@ public class ItemViewViewModel extends ViewModel {
     @Nullable private CloudItem mCurrentItem;
 
 
-    public ItemViewViewModel(CloudItemRepository cloudItemRepository) {
+    public ItemViewingViewModel(CloudItemRepository cloudItemRepository) {
         mCloudItemRepository = cloudItemRepository;
     }
 
