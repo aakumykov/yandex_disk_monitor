@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ImageContrastCheck"
-        tools:srcCompat="@tools:sample/backgrounds/scenic" />
+        tools:srcCompat="@drawable/ic_image_placeholder" />
 
     <ImageView
         android:id="@+id/downloadingAnimationIcon"
@@ -32,7 +32,6 @@
         android:contentDescription="@string/description_video_downloading_animation_icon" />
 
     <include
-        android:id="@+id/fileNameInclude"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"

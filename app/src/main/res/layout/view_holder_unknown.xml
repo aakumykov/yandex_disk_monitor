@@ -34,7 +34,6 @@
         app:layout_constraintTop_toBottomOf="@+id/iconView" />
 
     <include
-        android:id="@+id/fileNameInclude"
         layout="@layout/file_name_view"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
