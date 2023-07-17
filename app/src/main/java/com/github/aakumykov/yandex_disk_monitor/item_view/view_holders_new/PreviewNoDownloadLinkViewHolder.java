@@ -1,9 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
@@ -22,34 +20,31 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
 
     public PreviewNoDownloadLinkViewHolder(@NonNull View itemView,
                                            @NonNull ItemClickCallback itemClickCallback,
-                                           DownloadLinkLoadingStarter downloadLinkLoadingStarter) {
+                                           DownloadLinkLoadingStarter downloadLinkLoadingStarter
+                                           ) {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
-
-        final TextView fileNameView = itemView.findViewById(R.id.fileNameView);
-        final TextView progressMessageView = itemView.findViewById(R.id.progressMessage);
-        Log.d(TAG, "fileNameView: "+fileNameView);
-        Log.d(TAG, "progressMessageView: "+progressMessageView);
     }
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-//        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
 
-        Picasso.get().load(cloudItem.getPreviewFilePath()).into(mPreviewView, new Callback() {
-            @Override
-            public void onSuccess() {
+        Picasso.get().load(cloudItem.getPreviewFilePath())
+                .placeholder(R.drawable.ic_image_placeholder)
+                .into(mPreviewView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+                    }
 
-            }
-
-            @Override
-            public void onError(Exception e) {
-                // TODO: как сообщать об ошибке?
-            }
-        });
+                    @Override
+                    public void onError(Exception e) {
+                        showImageLoadingError(TAG, e);
+                    }
+                });
     }
 
     @Override
