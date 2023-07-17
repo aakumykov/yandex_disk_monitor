@@ -10,6 +10,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
@@ -62,6 +64,9 @@ public class ItemViewingFragment extends BasicFragment
     private PagerAdapter mPagerAdapter;
     private LinearLayoutManager mLayoutManager;
 
+    private LiveData<List<CloudItem>> mAllItemsLiveData;
+    private Observer<List<CloudItem>> mAllItemsObserver;
+
 
     public static ItemViewingFragment create(String itemId) {
         ItemViewingFragment fragment = new ItemViewingFragment();
@@ -94,6 +99,8 @@ public class ItemViewingFragment extends BasicFragment
         super.onStart();
         requireContext().startService(CommentPlayerService.intent(requireContext()));
         requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
+
+        mAllItemsLiveData.observe(getViewLifecycleOwner(), mAllItemsObserver);
     }
 
     @Override
@@ -102,6 +109,8 @@ public class ItemViewingFragment extends BasicFragment
         releaseCommentPlayer();
         requireContext().stopService(CommentPlayerService.intent(requireContext()));
         requireContext().unbindService(this);
+
+        mAllItemsLiveData.removeObserver(mAllItemsObserver);
     }
 
     @Override
@@ -159,8 +168,19 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void prepareViewModel() {
+
         mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
-        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+
+//        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+
+        // TODO: обратная сортировка
+        mAllItemsLiveData = mItemViewingViewModel.getAllItemsList();
+        mAllItemsObserver = new Observer<List<CloudItem>>() {
+            @Override
+            public void onChanged(List<CloudItem> list) {
+                onListChanged(list);
+            }
+        };
     }
 
     private void startWork() {
@@ -172,13 +192,8 @@ public class ItemViewingFragment extends BasicFragment
         }
 
         mStartingItemId = arguments.getString(ITEM_ID, null);
-        if (null == mStartingItemId) {
+        if (null == mStartingItemId)
             showToast(R.string.ERROR_no_item_id);
-            return;
-        }
-
-        // TODO: обратная сортировка
-        mItemViewingViewModel.getAllItemsList().observe(getViewLifecycleOwner(), this::onListChanged);
     }
 
     @Override
