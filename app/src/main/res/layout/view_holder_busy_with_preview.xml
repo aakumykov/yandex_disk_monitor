@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ImageContrastCheck"
-        tools:srcCompat="@tools:sample/backgrounds/scenic" />
+        tools:srcCompat="@drawable/ic_image_placeholder" />
 
     <include
         layout="@layout/progress_and_message"
@@ -34,15 +34,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         layout="@layout/file_name_view" />
-
-    <TextView
-        android:id="@+id/fileNameView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        style="@style/item_view_file_name"
-        tools:text="Имя файла" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

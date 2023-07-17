@@ -151,7 +151,7 @@ public class ItemViewHolderFactoryNew {
 
     // Есть эскиз, нет ссылки
     private BasicViewHolder previewNoDownloadLinkVH(ViewGroup parent) {
-        return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.view_holder_preview_no_download_link, parent), mItemClickCallback,
+        return new PreviewNoDownloadLinkViewHolder(inflateLayout(R.layout.view_holder_busy_with_preview, parent), mItemClickCallback,
                 mDownloadLinkLoadingStarter);
     }
 
