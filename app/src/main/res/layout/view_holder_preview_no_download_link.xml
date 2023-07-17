@@ -24,7 +24,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        layout="@layout/qwerty_view" />
+        layout="@layout/file_name_view" />
 
     <ProgressBar
         android:id="@+id/progressIcon"
