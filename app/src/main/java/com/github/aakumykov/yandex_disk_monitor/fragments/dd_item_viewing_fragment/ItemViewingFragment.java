@@ -126,7 +126,9 @@ public class ItemViewingFragment extends BasicFragment
 
         final AppComponent appComponent = App.getAppComponentStatic();
 
-        PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
+        final PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
+
+        pagerRecyclerView.setItemAnimator(null);
 
         pagerRecyclerView.setPageChangeCallback(this);
 
