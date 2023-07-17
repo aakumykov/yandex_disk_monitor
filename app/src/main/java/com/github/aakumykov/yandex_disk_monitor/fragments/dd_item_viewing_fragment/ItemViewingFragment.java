@@ -308,10 +308,16 @@ public class ItemViewingFragment extends BasicFragment
                 final OpState oldPreviewState = oldItem.getPreviewState();
                 final OpState newPreviewState = newItem.getPreviewState();
 
+                final OpState oldVideoOpState = oldItem.getVideoFileState();
+                final OpState newVideoOpState = newItem.getVideoFileState();
+
                 if (!oldLinkOpState.equals(newLinkOpState))
                     return false;
 
                 if (!oldPreviewState.equals(newPreviewState))
+                    return false;
+
+                if (!oldVideoOpState.equals(newVideoOpState))
                     return false;
 
                 return oldImageOpState.equals(newImageOpState);
