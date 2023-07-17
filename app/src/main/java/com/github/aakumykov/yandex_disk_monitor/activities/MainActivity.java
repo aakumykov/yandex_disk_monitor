@@ -42,7 +42,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.fragments.aa_first_run.FirstRunFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
@@ -353,10 +352,10 @@ public class MainActivity extends BasicActivity {
         if (null != savedInstanceState)
             return;
 
-        if (!App.preferences().getPreparationIsDone()) {
+        /*if (!App.preferences().getPreparationIsDone()) {
             setFragment(FirstRunFragment.create());
             return;
-        }
+        }*/
 
         if (null != newItemsId)
             setFragment(TabbedFragment.create(newItemsId));
