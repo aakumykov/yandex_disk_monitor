@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -27,9 +28,9 @@ public class PagerRecyclerView extends RecyclerView implements
 
     private static final String TAG = PagerRecyclerView.class.getSimpleName();
     @Nullable PageChangeCallback mPageChangeCallback;
-    @Nullable private Page mCurrentPage;
-    @Nullable private Page mNewPage;
-    @Nullable private Page mOldPage;
+    @Nullable private Page<BasicViewHolder> mCurrentPage;
+    @Nullable private Page<BasicViewHolder> mNewPage;
+    @Nullable private Page<BasicViewHolder> mOldPage;
 
 
     public PagerRecyclerView(@NonNull Context context) {
@@ -65,7 +66,7 @@ public class PagerRecyclerView extends RecyclerView implements
 
     @Override
     public void onViewAttachedToWindow(View v) {
-        reportPageChanged();
+//        reportPageChanged();
     }
 
     @Override
@@ -78,14 +79,15 @@ public class PagerRecyclerView extends RecyclerView implements
     @Override
     public void onChildViewAttachedToWindow(@NonNull View view) {
 
+        // Исправление ошибки отображения этого класса в редакторе разметки.
         if (view.isInEditMode())
             return;
 
         if (null == mCurrentPage) {
-            mCurrentPage = new Page<BasicViewHolder>(getViewHolderFromView(view), getCloudItemFromView(view));
+            mCurrentPage = new Page<>(getViewHolderFromView(view), getCloudItemFromView(view));
             reportFirstPageAttached();
         } else {
-            mNewPage = new Page<BasicViewHolder>(getViewHolderFromView(view), getCloudItemFromView(view));
+            mNewPage = new Page<>(getViewHolderFromView(view), getCloudItemFromView(view));
             reportPageAttached();
         }
     }
@@ -107,41 +109,53 @@ public class PagerRecyclerView extends RecyclerView implements
 
 
     private void reportFirstPageAttached() {
+
         if (null == mPageChangeCallback)
             return;
 
         if (null == mCurrentPage)
             return;
 
+        Log.d(TAG, "reportFirstPageAttached(), "+mCurrentPage);
+
         mPageChangeCallback.onFirstPageAttached(mCurrentPage);
     }
 
     private void reportPageAttached() {
+
         if (null == mPageChangeCallback)
             return;
 
         if (null == mNewPage)
             return;
 
+        Log.d(TAG, "reportPageAttached(), "+mNewPage);
+
         mPageChangeCallback.onPageAttached(mNewPage);
     }
 
     private void reportPageDetached() {
+
         if (null == mPageChangeCallback)
             return;
 
         if (null == mOldPage)
             return;
 
+        Log.d(TAG, "reportPageDetached(), "+mOldPage);
+
         mPageChangeCallback.onPageDetached(mOldPage);
     }
 
     private void reportPageChanged() {
+
         if (null == mPageChangeCallback)
             return;
 
         if (null == mOldPage || null == mCurrentPage)
             return;
+
+        Log.d(TAG, "reportPageChanged(), "+mOldPage+" --> "+mNewPage);
 
         mPageChangeCallback.onPageChanged(mOldPage, mCurrentPage);
     }
@@ -181,6 +195,11 @@ public class PagerRecyclerView extends RecyclerView implements
 
         public boolean itemViewHolderIs(@NonNull View view) {
             return itemViewHolder.equals(view);
+        }
+
+        @NonNull @Override
+        public String toString() {
+            return Page.class.getSimpleName() + " { " + cloudItem.name + " }";
         }
     }
 }

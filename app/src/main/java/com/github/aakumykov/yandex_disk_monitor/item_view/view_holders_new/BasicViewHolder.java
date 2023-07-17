@@ -22,6 +22,7 @@ import java.io.File;
 
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
+    private static final String TAG = BasicViewHolder.class.getSimpleName();
     private final TextView mFileNameView;
     protected final ItemClickCallback mItemClickCallback;
     private CloudItem mCurrentItem;
@@ -90,5 +91,13 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
                         showImageLoadingError(loggingTag, e);
                     }
                 });
+    }
+
+    public void prepareForViewing(CloudItem cloudItem) {
+        Log.d(TAG, "prepareForViewing() called with: cloudItem = [" + cloudItem + "]");
+    }
+
+    public void releaseFromViewing(CloudItem cloudItem) {
+        Log.d(TAG, "releaseFromViewing() called with: cloudItem = [" + cloudItem + "]");
     }
 }
