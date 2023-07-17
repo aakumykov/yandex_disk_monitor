@@ -12,6 +12,8 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoad
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
+import java.io.File;
+
 public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
 
     private static final String TAG = PreviewNoDownloadLinkViewHolder.class.getSimpleName();
@@ -31,9 +33,9 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+        final File previewFile = new File(cloudItem.getPreviewFilePath());
 
-        Picasso.get().load(cloudItem.getPreviewFilePath())
+        Picasso.get().load(previewFile)
                 .placeholder(R.drawable.ic_image_placeholder)
                 .into(mPreviewView, new Callback() {
                     @Override
