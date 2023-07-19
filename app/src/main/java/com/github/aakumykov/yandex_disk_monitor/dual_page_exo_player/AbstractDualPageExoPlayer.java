@@ -2,7 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player;
 
 import androidx.annotation.Nullable;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.VideoViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -35,9 +35,9 @@ public abstract class AbstractDualPageExoPlayer<ViewHolderType> implements Playe
     }
 
 
-    public void addPage(PagerRecyclerView.Page<ViewHolderType> page) {
-        setCloudItem(page.cloudItem);
-        setViewHolder(page.itemViewHolder);
+    public void addPage(PagerRecyclerView.Page<CloudItem, ViewHolderType> page) {
+        setCloudItem(page.listItem);
+        setViewHolder(page.viewHolder);
     }
 
     public void playCurrentItem() {

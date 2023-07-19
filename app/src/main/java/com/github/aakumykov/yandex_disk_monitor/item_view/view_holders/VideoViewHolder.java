@@ -13,7 +13,6 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -65,13 +64,14 @@ public class VideoViewHolder extends ItemViewHolder {
 
     @Override
     public void prepareForViewing(@NonNull CloudItem cloudItem) {
-        final PagerRecyclerView.Page page = new PagerRecyclerView.Page(this, cloudItem);
-        mDualPageExoPlayer.addPage(page);
+//        final PagerRecyclerView.Page page = new PagerRecyclerView.Page(this, cloudItem);
+//        mDualPageExoPlayer.addPage(page);
+        Log.d(TAG, "prepareForViewing: ");
     }
 
     @Override
     public void releaseFromViewing(@NonNull CloudItem cloudItem) {
-        mDualPageExoPlayer.stopSecondaryPlayer();
+//        mDualPageExoPlayer.stopSecondaryPlayer();
     }
 
     @Override

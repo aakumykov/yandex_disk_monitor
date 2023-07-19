@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -33,10 +34,10 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerAdapter;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -47,7 +48,9 @@ import com.google.android.exoplayer2.ExoPlayer;
 import java.util.List;
 
 public class ItemViewingFragment extends BasicFragment
-        implements ItemClickCallback, PagerRecyclerView.PageChangeCallback, ServiceConnection,
+        implements ItemClickCallback,
+        PagerRecyclerView.PageChangeCallback<CloudItem,BasicViewHolder>,
+        ServiceConnection,
         HasCustomActions
 
 {
@@ -126,7 +129,7 @@ public class ItemViewingFragment extends BasicFragment
 
         final AppComponent appComponent = App.getAppComponentStatic();
 
-        final PagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
+        final PagerRecyclerView<CloudItem,BasicViewHolder> pagerRecyclerView = mBinding.pagerRecyclerView;
 
         pagerRecyclerView.setItemAnimator(null);
 
@@ -234,35 +237,6 @@ public class ItemViewingFragment extends BasicFragment
     public void onItemErrorClicked(View itemView, CloudItem cloudItem) {
         mItemViewingViewModel.reloadItem(cloudItem);
     }
-
-
-    @Override
-    public void onFirstPageAttached(@NonNull PagerRecyclerView.Page<BasicViewHolder> page) {
-        processNewPage(page);
-    }
-
-    @Override
-    public void onPageChanged(@NonNull PagerRecyclerView.Page<BasicViewHolder> oldPage,
-                              @NonNull PagerRecyclerView.Page<BasicViewHolder> newPage) {
-        processOldPage(oldPage);
-        processNewPage(newPage);
-    }
-
-    @Override
-    public void onPageDetached(@NonNull PagerRecyclerView.Page<BasicViewHolder> page) {
-        stopCommentPlayer();
-    }
-
-
-    private void processNewPage(@NonNull PagerRecyclerView.Page<BasicViewHolder> newPage) {
-        mItemViewingViewModel.setCurrentItem(newPage.cloudItem);
-//        newPage.itemViewHolder.prepareForViewing(newPage.cloudItem);
-    }
-
-    private void processOldPage(@NonNull PagerRecyclerView.Page<BasicViewHolder> oldPage) {
-//        oldPage.itemViewHolder.releaseFromViewing(oldPage.cloudItem);
-    }
-
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
@@ -389,5 +363,19 @@ public class ItemViewingFragment extends BasicFragment
         }
 
         return actions;
+    }
+
+
+
+    @Override
+    public void onNewPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage) {
+        if (newPage.viewHolder instanceof VideoSuccessViewHolder)
+            mDualPageExoPlayer.addPage(newPage);
+    }
+
+    @Override
+    public void onOldPageDetached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage) {
+        mDualPageExoPlayer.stopSecondaryPlayer();
+        stopCommentPlayer();
     }
 }
