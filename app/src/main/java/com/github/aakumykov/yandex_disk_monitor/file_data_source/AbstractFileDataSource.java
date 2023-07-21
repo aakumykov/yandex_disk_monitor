@@ -7,6 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.DirHelper;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 public abstract class AbstractFileDataSource implements FileDataSource {
@@ -30,12 +31,12 @@ public abstract class AbstractFileDataSource implements FileDataSource {
     }
 
     @Override
-    public File getFile(@NonNull CloudItem targetCloudItem) throws IOException {
+    public File getFile(@NonNull CloudItem targetCloudItem) throws FileNotFoundException {
         final File file = fileFor(targetCloudItem);
         if (file.exists())
             return file;
         else
-            throw new IOException("Файл не найден: "+ fullFilePathForLog(file));
+            throw new FileNotFoundException("Файл не найден: "+ fullFilePathForLog(file));
     }
 
     @Override

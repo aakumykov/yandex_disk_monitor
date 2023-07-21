@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.DownloadLinkNoPreviewViewHolder;
@@ -42,6 +43,7 @@ public class ItemViewHolderFactoryNew {
     private final LayoutInflater mLayoutInflater;
     private final ItemClickCallback mItemClickCallback;
     private final DualPageExoPlayer mDualPageExoPlayer;
+    private DualPageExoPlayerNew mDualPageExoPlayerNew;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -58,7 +60,8 @@ public class ItemViewHolderFactoryNew {
                                     VideoDownloadingStarter videoDownloadingStarter,
                                     SoundDownloadingStarter soundDownloadingStarter,
                                     CloudItemRepository cloudItemRepository,
-                                    DualPageExoPlayer dualPageExoPlayer
+                                    DualPageExoPlayer dualPageExoPlayer,
+                                    DualPageExoPlayerNew dualPageExoPlayerNew
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;
@@ -73,6 +76,7 @@ public class ItemViewHolderFactoryNew {
         mCloudItemRepository = cloudItemRepository;
 
         mDualPageExoPlayer = dualPageExoPlayer;
+        mDualPageExoPlayerNew = dualPageExoPlayerNew;
     }
 
 
@@ -186,8 +190,7 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {
-        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback,
-                mDualPageExoPlayer);
+        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback);
     }
 
     private BasicViewHolder videoErrorVH(ViewGroup parent) {

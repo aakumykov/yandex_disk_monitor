@@ -27,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSourc
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
@@ -99,6 +100,7 @@ public interface AppComponent {
     NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
 
     DualPageExoPlayer getDualPageExoPlayer();
+    DualPageExoPlayerNew getDualPageExoPlayerNew();
 
     ItemViewHolderFactoryAssistedFactory getItemViewHolderFactoryAssistedFactory();
     ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();

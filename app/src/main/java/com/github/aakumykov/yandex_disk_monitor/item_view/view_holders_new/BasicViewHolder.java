@@ -8,6 +8,7 @@ import android.widget.Toast;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -67,6 +68,10 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         return itemView.getResources().getString(strRes);
     }
 
+    protected String getString(@StringRes int strRes, Object... formatArguments) {
+        return itemView.getResources().getString(strRes, formatArguments);
+    }
+
     protected void showImageLoadingError(final String tag, Exception e) {
         final String errorMsg = ExceptionUtils.getErrorMessage(e);
         showToast(R.string.error_loading_preview);
@@ -74,7 +79,11 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
     }
 
     protected void showToast(@StringRes int strRes) {
-        Toast.makeText(itemView.getContext(), strRes, Toast.LENGTH_SHORT).show();
+        showToast(getString(strRes));
+    }
+
+    protected void showToast(String text) {
+        Toast.makeText(itemView.getContext(), text, Toast.LENGTH_SHORT).show();
     }
 
     protected void loadImageInto(final ImageView targetImageView, final File imageFile, final String loggingTag) {
@@ -93,11 +102,13 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
                 });
     }
 
-    public void prepareForViewing(CloudItem cloudItem) {
-        Log.d(TAG, "prepareForViewing() called with: cloudItem = [" + cloudItem + "]");
+    protected void hideView(@Nullable View view) {
+        if (null != view)
+            view.setVisibility(View.GONE);
     }
 
-    public void releaseFromViewing(CloudItem cloudItem) {
-        Log.d(TAG, "releaseFromViewing() called with: cloudItem = [" + cloudItem + "]");
+    protected void showView(@Nullable View view) {
+        if (null != view)
+            view.setVisibility(View.VISIBLE);
     }
 }

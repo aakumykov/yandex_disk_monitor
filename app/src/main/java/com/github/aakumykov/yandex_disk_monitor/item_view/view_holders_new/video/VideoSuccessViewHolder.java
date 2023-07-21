@@ -1,26 +1,56 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video;
 
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.google.android.exoplayer2.ui.StyledPlayerView;
+import com.squareup.picasso.Picasso;
 
-public class VideoSuccessViewHolder extends BasicViewHolder {
+import java.io.File;
 
-    private final DualPageExoPlayer mDualPageExoPlayer;
+public class VideoSuccessViewHolder extends BasicViewHolder implements ExoPlayerViewHolder {
 
-    public VideoSuccessViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
-                                  DualPageExoPlayer dualPageExoPlayer) {
+    private final ImageView mPreviewView;
+    private final StyledPlayerView mPlayerView;
+
+    public VideoSuccessViewHolder(@NonNull View itemView,
+                                  @NonNull ItemClickCallback itemClickCallback
+    ) {
         super(itemView, itemClickCallback);
-        mDualPageExoPlayer = dualPageExoPlayer;
+        mPlayerView = itemView.findViewById(R.id.playerView);
+        mPreviewView = itemView.findViewById(R.id.previewView);
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public StyledPlayerView getPlayerView() {
+        return mPlayerView;
     }
+
+    @Override
+    public void hideVideoShowPreview(@NonNull CloudItem cloudItem) {
+        hideView(mPlayerView);
+        showView(mPreviewView);
+
+        Picasso.get().load(new File(cloudItem.getPreviewFilePath()))
+                .into(mPreviewView);
+    }
+
+    @Override
+    public void showVideoHidePreview() {
+        hideView(mPreviewView);
+        showView(mPlayerView);
+    }
+
+    @Override
+    public void showError(String errorMsg) {
+        showToast(getString(R.string.error_with_details, errorMsg));
+    }
+
+
 }

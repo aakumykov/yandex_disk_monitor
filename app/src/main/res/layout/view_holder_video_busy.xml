@@ -5,6 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!--TODO: сделать превьюху единой для всех VH ?-->
+
     <ImageView
         android:id="@+id/previewView"
         android:layout_width="0dp"
