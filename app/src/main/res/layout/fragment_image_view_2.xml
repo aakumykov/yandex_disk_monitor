@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <com.github.aakumykov.pager_recyclerview.PagerRecyclerView
+    <com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.MyPagerRecyclerView
         android:id="@+id/pagerRecyclerView"
         android:layout_width="0dp"
         android:layout_height="0dp"

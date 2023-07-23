@@ -28,6 +28,12 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements ExoPlayer
     }
 
     @Override
+    public void fill(@NonNull CloudItem cloudItem) {
+        super.fill(cloudItem);
+        hideVideoShowPreview(cloudItem);
+    }
+
+    @Override
     public StyledPlayerView getPlayerView() {
         return mPlayerView;
     }
@@ -43,8 +49,8 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements ExoPlayer
 
     @Override
     public void showVideoHidePreview() {
-        hideView(mPreviewView);
-        showView(mPlayerView);
+//        hideView(mPreviewView);
+//        showView(mPlayerView);
     }
 
     @Override

@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,6 +48,7 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewi
 import com.google.android.exoplayer2.ExoPlayer;
 
 import java.util.List;
+import java.util.function.BiFunction;
 
 public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback,
@@ -55,6 +57,7 @@ public class ItemViewingFragment extends BasicFragment
         HasCustomActions
 
 {
+    private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentImageView2Binding mBinding;
@@ -133,6 +136,13 @@ public class ItemViewingFragment extends BasicFragment
         final AppComponent appComponent = App.getAppComponentStatic();
 
         final PagerRecyclerView<CloudItem,BasicViewHolder> pagerRecyclerView = mBinding.pagerRecyclerView;
+
+        pagerRecyclerView.setItemsComparator(new BiFunction<CloudItem, CloudItem, Boolean>() {
+            @Override
+            public Boolean apply(CloudItem cloudItem, CloudItem cloudItem2) {
+                return !cloudItem.id.equals(cloudItem2.id);
+            }
+        });
 
         pagerRecyclerView.setItemAnimator(null);
 
@@ -372,18 +382,23 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-        if (page.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.initVideoInViewHolder(page.listItem, (ExoPlayerViewHolder) page.viewHolder);
+
+        Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
+
+//        if (page.viewHolder instanceof ExoPlayerViewHolder)
+//            mDualPageExoPlayerNew.initVideoInViewHolder(page.listItem, (ExoPlayerViewHolder) page.viewHolder);
     }
 
     @Override
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage) {
 
-        if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
+        Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
 
-        if (newPage.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);
+//        if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
+//            mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
+//
+//        if (newPage.viewHolder instanceof ExoPlayerViewHolder)
+//            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);
     }
 }

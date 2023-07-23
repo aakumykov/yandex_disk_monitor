@@ -36,7 +36,7 @@ public class DualPageExoPlayerNew implements Player.Listener {
 
         // FIXME: как реагировать на ошибку?
 
-        try {
+        /*try {
             MediaItem mediaItem = mVideoMediaItemHelper.cloudItemToMediaItem(cloudItem);
 
             mExoPlayer.setMediaItem(mediaItem);
@@ -48,7 +48,7 @@ public class DualPageExoPlayerNew implements Player.Listener {
         } catch (FileNotFoundException e) {
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
             exoPlayerViewHolder.showError(ExceptionUtils.getErrorMessage(e));
-        }
+        }*/
     }
 
     public void releaseVideoFromViewHolder(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
