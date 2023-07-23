@@ -6,8 +6,8 @@
   <path
       android:pathData="M4.194,2V22L19.806,11.899Z"
       android:strokeLineJoin="miter"
-      android:strokeWidth="1"
-      android:strokeColor="#000"
+      android:strokeWidth="2"
+      android:strokeColor="@color/state_icon_error"
       android:fillColor="#fff"
       android:strokeLineCap="butt"/>
   <path
@@ -15,13 +15,13 @@
       android:strokeLineJoin="miter"
       android:strokeWidth="2.77227"
       android:fillColor="#00000000"
-      android:strokeColor="#000"
+      android:strokeColor="@color/state_icon_error"
       android:strokeLineCap="butt"/>
   <path
       android:pathData="m13.938,14.028 l9.104,9.104"
       android:strokeLineJoin="miter"
       android:strokeWidth="2.77227"
       android:fillColor="#00000000"
-      android:strokeColor="#000"
+      android:strokeColor="@color/state_icon_error"
       android:strokeLineCap="butt"/>
 </vector>
