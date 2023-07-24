@@ -48,7 +48,6 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewi
 import com.google.android.exoplayer2.ExoPlayer;
 
 import java.util.List;
-import java.util.function.BiFunction;
 
 public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback,
@@ -135,14 +134,7 @@ public class ItemViewingFragment extends BasicFragment
 
         final AppComponent appComponent = App.getAppComponentStatic();
 
-        final PagerRecyclerView<CloudItem,BasicViewHolder> pagerRecyclerView = mBinding.pagerRecyclerView;
-
-        pagerRecyclerView.setItemsComparator(new BiFunction<CloudItem, CloudItem, Boolean>() {
-            @Override
-            public Boolean apply(CloudItem cloudItem, CloudItem cloudItem2) {
-                return !cloudItem.id.equals(cloudItem2.id);
-            }
-        });
+        final MyPagerRecyclerView pagerRecyclerView = mBinding.pagerRecyclerView;
 
         pagerRecyclerView.setItemAnimator(null);
 
@@ -385,8 +377,8 @@ public class ItemViewingFragment extends BasicFragment
 
         Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
 
-//        if (page.viewHolder instanceof ExoPlayerViewHolder)
-//            mDualPageExoPlayerNew.initVideoInViewHolder(page.listItem, (ExoPlayerViewHolder) page.viewHolder);
+        if (page.viewHolder instanceof ExoPlayerViewHolder)
+            mDualPageExoPlayerNew.initVideoInViewHolder(page.listItem, (ExoPlayerViewHolder) page.viewHolder);
     }
 
     @Override
@@ -395,10 +387,10 @@ public class ItemViewingFragment extends BasicFragment
 
         Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
 
-//        if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
-//            mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
-//
-//        if (newPage.viewHolder instanceof ExoPlayerViewHolder)
-//            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);
+        if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
+            mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
+
+        if (newPage.viewHolder instanceof ExoPlayerViewHolder)
+            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);
     }
 }
