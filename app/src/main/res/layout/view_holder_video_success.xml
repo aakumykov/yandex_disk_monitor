@@ -36,4 +36,15 @@
         app:layout_constraintTop_toTopOf="parent"
         layout="@layout/file_name_view" />
 
+    <ImageView
+        android:id="@+id/videoPlayIcon"
+        android:layout_width="@dimen/video_preview_play_icon_size"
+        android:layout_height="@dimen/video_preview_play_icon_size"
+        app:srcCompat="@drawable/ic_video_play"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:contentDescription="@string/description_video_preview_play_icon"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

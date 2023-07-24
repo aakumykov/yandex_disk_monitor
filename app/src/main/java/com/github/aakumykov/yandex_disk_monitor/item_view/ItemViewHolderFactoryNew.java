@@ -190,7 +190,8 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {
-        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback);
+        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback,
+                mDualPageExoPlayerNew);
     }
 
     private BasicViewHolder videoErrorVH(ViewGroup parent) {

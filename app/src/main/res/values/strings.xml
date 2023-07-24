@@ -154,5 +154,6 @@
     <string name="progress_message_getting_download_link">Получение ссылки на скачивание</string>
     <string name="error_loading_preview">Ошибка показа эскиза</string>
     <string name="error_with_details">Ошибка:\n%1$s</string>
+    <string name="description_video_preview_play_icon">Кнопка запуска воспроизведения видео</string>
 
 </resources>

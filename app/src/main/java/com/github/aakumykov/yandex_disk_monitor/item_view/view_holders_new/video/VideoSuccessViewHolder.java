@@ -6,6 +6,7 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -18,13 +19,22 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements ExoPlayer
 
     private final ImageView mPreviewView;
     private final StyledPlayerView mPlayerView;
+    private final DualPageExoPlayerNew mDualPageExoPlayerNew;
 
     public VideoSuccessViewHolder(@NonNull View itemView,
-                                  @NonNull ItemClickCallback itemClickCallback
+                                  @NonNull ItemClickCallback itemClickCallback,
+                                  DualPageExoPlayerNew dualPageExoPlayerNew
     ) {
         super(itemView, itemClickCallback);
+
+        mDualPageExoPlayerNew = dualPageExoPlayerNew;
+
         mPlayerView = itemView.findViewById(R.id.playerView);
         mPreviewView = itemView.findViewById(R.id.previewView);
+
+//        itemView.findViewById(R.id.videoPlayIcon).setOnClickListener(v -> {
+//            playCurrentItem();
+//        });
     }
 
     @Override
