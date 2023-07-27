@@ -28,10 +28,9 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayer
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -39,7 +38,6 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.ExoPlayerViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -62,11 +60,10 @@ public class ItemViewingFragment extends BasicFragment
     private FragmentImageView2Binding mBinding;
     private ItemViewingViewModel mItemViewingViewModel;
 
-    private DualPageExoPlayer mDualPageExoPlayer;
-    private DualPageExoPlayerNew mDualPageExoPlayerNew;
-
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
+
+    private ItemVideoPlayer mItemVideoPlayer;
 
     @Nullable private String mStartingItemId;
 
@@ -91,7 +88,7 @@ public class ItemViewingFragment extends BasicFragment
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
         prepareCommentPlayerGUI();
-        prepareDualPageExoPlayer();
+        prepareItemVideoPlayer();
 
         prepareViewModel();
 
@@ -125,7 +122,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mDualPageExoPlayer.release();
+        mItemVideoPlayer.release(); // FIXME: но он же Singleton
         mBinding = null;
     }
 
@@ -173,9 +170,8 @@ public class ItemViewingFragment extends BasicFragment
         mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
     }
 
-    private void prepareDualPageExoPlayer() {
-        mDualPageExoPlayer = App.getAppComponentStatic().getDualPageExoPlayer();
-        mDualPageExoPlayerNew = App.getAppComponentStatic().getDualPageExoPlayerNew();
+    private void prepareItemVideoPlayer() {
+        mItemVideoPlayer = App.getAppComponentStatic().getItemVideoPlayer();
     }
 
 
@@ -374,11 +370,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-
         Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
-
-        if (page.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.initVideoInViewHolder(page.listItem, (ExoPlayerViewHolder) page.viewHolder);
     }
 
     @Override
@@ -387,10 +379,10 @@ public class ItemViewingFragment extends BasicFragment
 
         Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
 
-        if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
+        /*if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
             mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
 
         if (newPage.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);
+            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);*/
     }
 }

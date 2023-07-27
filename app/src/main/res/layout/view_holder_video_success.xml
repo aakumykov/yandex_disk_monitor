@@ -38,13 +38,39 @@
 
     <ImageView
         android:id="@+id/videoPlayIcon"
-        android:layout_width="@dimen/video_preview_play_icon_size"
-        android:layout_height="@dimen/video_preview_play_icon_size"
+        android:layout_width="@dimen/video_central_icon_size"
+        android:layout_height="@dimen/video_central_icon_size"
         app:srcCompat="@drawable/ic_video_play"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:contentDescription="@string/description_video_preview_play_icon"/>
+
+    <ProgressBar
+        android:id="@+id/videoWaitingThrobber"
+        android:layout_width="@dimen/video_central_icon_size"
+        android:layout_height="@dimen/video_central_icon_size"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/videoErrorView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:maxHeight="200dp"
+        android:textColor="@color/error"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Сообщение об ошибке"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

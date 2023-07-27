@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
@@ -23,6 +24,9 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.inject.Inject;
+
+@AppScope
 public class ItemVideoPlayer implements Player.Listener {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
@@ -33,7 +37,7 @@ public class ItemVideoPlayer implements Player.Listener {
     private final MutableLiveData<ItemPlayerState> mItemPlayerStateLiveData =
             new MutableLiveData<>(ItemPlayerState.IDLE);
 
-
+    @Inject
     public ItemVideoPlayer(VideoLocalDataSource videoLocalDataSource, ExoPlayer exoPlayer) {
         mVideoLocalDataSource = videoLocalDataSource;
         mExoPlayer = exoPlayer;
@@ -50,6 +54,7 @@ public class ItemVideoPlayer implements Player.Listener {
             File videoFile = mVideoLocalDataSource.getFile(cloudItem);
             mExoPlayer.setPlayWhenReady(true);
             mExoPlayer.setMediaItem(createMediaItem(cloudItem, videoFile));
+            mExoPlayer.prepare();
         }
         catch (FileNotFoundException e) {
             sendErrorState(cloudItem, e);

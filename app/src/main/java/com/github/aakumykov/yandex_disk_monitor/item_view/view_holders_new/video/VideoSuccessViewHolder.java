@@ -1,72 +1,182 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
+import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemPlayerState;
+import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
+import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
 import java.io.File;
 
-public class VideoSuccessViewHolder extends BasicViewHolder implements ExoPlayerViewHolder {
+public class VideoSuccessViewHolder extends BasicViewHolder {
+
+    private static final String TAG = VideoSuccessViewHolder.class.getSimpleName();
 
     private final ImageView mPreviewView;
+    private final View mPlayIcon;
     private final StyledPlayerView mPlayerView;
-    private final DualPageExoPlayerNew mDualPageExoPlayerNew;
+    private final ProgressBar mWaitingThrobber;
+    private final TextView mErrorView;
+
+    private final ItemVideoPlayer mItemVideoPlayer;
+    private Observer<? super ItemPlayerState> mPlayerStateObserver;
+    private CloudItem mCurrentItem;
+
 
     public VideoSuccessViewHolder(@NonNull View itemView,
                                   @NonNull ItemClickCallback itemClickCallback,
-                                  DualPageExoPlayerNew dualPageExoPlayerNew
+                                  ItemVideoPlayer itemVideoPlayer
     ) {
         super(itemView, itemClickCallback);
 
-        mDualPageExoPlayerNew = dualPageExoPlayerNew;
+        mItemVideoPlayer = itemVideoPlayer;
 
         mPlayerView = itemView.findViewById(R.id.playerView);
         mPreviewView = itemView.findViewById(R.id.previewView);
+        mPlayIcon = itemView.findViewById(R.id.videoPlayIcon);
+        mWaitingThrobber = itemView.findViewById(R.id.videoWaitingThrobber);
+        mErrorView = itemView.findViewById(R.id.videoErrorView);
 
-//        itemView.findViewById(R.id.videoPlayIcon).setOnClickListener(v -> {
-//            playCurrentItem();
-//        });
+        mPlayerStateObserver = (Observer<ItemPlayerState>) this::onPlayerStateChanged;
+
+        itemView.findViewById(R.id.videoPlayIcon).setOnClickListener(v -> {
+            mItemVideoPlayer.play(mCurrentItem);
+        });
     }
+
 
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
-        hideVideoShowPreview(cloudItem);
+        mCurrentItem = cloudItem;
+        mItemVideoPlayer.getPlayerStateLiveData().observeForever(mPlayerStateObserver);
     }
 
     @Override
-    public StyledPlayerView getPlayerView() {
-        return mPlayerView;
+    public void release() {
+        super.release();
+        mCurrentItem = null;
+        mItemVideoPlayer.unbindPlayerFromView(mPlayerView);
+        mItemVideoPlayer.getPlayerStateLiveData().removeObserver(mPlayerStateObserver);
     }
 
-    @Override
-    public void hideVideoShowPreview(@NonNull CloudItem cloudItem) {
-        hideView(mPlayerView);
+    private void onPlayerStateChanged(final ItemPlayerState itemPlayerState) {
+        switch (itemPlayerState) {
+            case IDLE:
+            case STOPPED:
+                hideError();
+                hideVideo();
+                hideWaiting();
+                showPreview();
+                break;
+
+            case BUSY:
+                hideError();
+                hideVideo();
+                showPreview();
+                showWaiting();
+                break;
+
+            case PLAYING:
+                hideError();
+                mItemVideoPlayer.bindPlayerToView(mPlayerView);
+                hideWaiting();
+                hidePreview();
+                showVideo();
+                break;
+
+            case ERROR:
+                hideWaiting();
+                hideVideo();
+                showError(mItemVideoPlayer.getError());
+                showPreview(true);
+                break;
+
+            default:
+                EnumUtils.throwUnknownValue(itemPlayerState);
+        }
+    }
+
+
+    private void showWaiting() {
+        hideView(mPlayIcon);
+        showView(mWaitingThrobber);
+    }
+    private void hideWaiting() {
+        showView(mPlayIcon);
+        hideView(mWaitingThrobber);
+    }
+
+
+    private void showPreview() {
+        showPreview(false);
+    }
+    private void showPreview(boolean suppressSelfError) {
+
+        // FIXME: выполняет два действия?
         showView(mPreviewView);
+        showView(mPlayIcon);
 
-        Picasso.get().load(new File(cloudItem.getPreviewFilePath()))
-                .into(mPreviewView);
+        final String previewFilePath = mCurrentItem.getPreviewFilePath();
+
+        if (null == previewFilePath) {
+            if (!suppressSelfError)
+                showError(getString(R.string.ERROR_no_preview_file_path));
+            return;
+        }
+
+        Picasso.get().load(new File(previewFilePath))
+                .into(mPreviewView, new Callback() {
+                    @Override
+                    public void onSuccess() {
+
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        if (!suppressSelfError)
+                            showError(e);
+                        Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+                    }
+                });
+    }
+    private void hidePreview() {
+        hideView(mPlayerView);
+        hideView(mPlayIcon);
     }
 
-    @Override
-    public void showVideoHidePreview() {
-//        hideView(mPreviewView);
-//        showView(mPlayerView);
+
+    private void showVideo() {
+        showView(mPlayerView);
+    }
+    private void hideVideo() {
+        hideView(mPlayerView);
     }
 
-    @Override
-    public void showError(String errorMsg) {
-        showToast(getString(R.string.error_with_details, errorMsg));
+    public void showError(final Exception e) {
+        showError(ExceptionUtils.getErrorMessage(e));
     }
-
-
+    private void showError(String errorMsg) {
+        mErrorView.setText(errorMsg);
+        showView(mErrorView);
+    }
+    private void hideError() {
+        mErrorView.setText("");
+        hideView(mErrorView);
+    }
 }
