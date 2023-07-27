@@ -7,6 +7,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -34,6 +36,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     private final TextView mErrorView;
 
     private final ItemVideoPlayer mItemVideoPlayer;
+    @Nullable private LiveData<ItemPlayerState> mPlayerStateLiveData;
     private Observer<? super ItemPlayerState> mPlayerStateObserver;
     private CloudItem mCurrentItem;
 
@@ -63,7 +66,14 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     @Override
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
+
         mCurrentItem = cloudItem;
+
+        /* Если VideoSuccessViewHolder запускается не является изначальным, а появляется
+        * в череде сменяющих друг друга ViewHolder-ов семейства, метод prepare() не вызывется,
+        * и подписку нужно организовывать "вручную". */
+        if (null == mPlayerStateLiveData)
+            subscribeToPlayerState();
     }
 
     public void prepare() {
@@ -211,10 +221,14 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
 
 
     private void subscribeToPlayerState() {
-        mItemVideoPlayer.getPlayerStateLiveData().observeForever(mPlayerStateObserver);
+        mPlayerStateLiveData = mItemVideoPlayer.getPlayerStateLiveData();
+        mPlayerStateLiveData.observeForever(mPlayerStateObserver);
     }
 
     private void unsubscribeFromPlayerState() {
-        mItemVideoPlayer.getPlayerStateLiveData().removeObserver(mPlayerStateObserver);
+        if (null != mPlayerStateLiveData) {
+            mPlayerStateLiveData.removeObserver(mPlayerStateObserver);
+            mPlayerStateLiveData = null;
+        }
     }
 }
