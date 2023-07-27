@@ -29,4 +29,5 @@ public class ImageIdleViewHolder extends BasicViewHolder {
 
         mImageDownloadingStarter.loadImageFor(cloudItem);
     }
+
 }

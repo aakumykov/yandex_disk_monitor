@@ -44,8 +44,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         storeCloudItemInViewTag(cloudItem);
     }
 
-    public void release() {}
-
 
     private void displayFileName(CloudItem cloudItem) {
         if (null != mFileNameView)

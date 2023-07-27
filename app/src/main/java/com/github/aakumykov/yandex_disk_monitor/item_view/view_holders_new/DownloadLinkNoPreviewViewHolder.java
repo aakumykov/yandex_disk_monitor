@@ -24,4 +24,5 @@ public class DownloadLinkNoPreviewViewHolder extends BasicViewHolder {
         super.fill(cloudItem);
         mPreviewDownloadStarter.loadPreviewFor(cloudItem);
     }
+
 }

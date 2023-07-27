@@ -64,15 +64,15 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
         mCurrentItem = cloudItem;
-        mItemVideoPlayer.getPlayerStateLiveData().observeForever(mPlayerStateObserver);
+        subscribeToPlayerState();
     }
 
-    @Override
     public void release() {
-        super.release();
-        mCurrentItem = null;
-        mItemVideoPlayer.unbindPlayerFromView(mPlayerView);
-        mItemVideoPlayer.getPlayerStateLiveData().removeObserver(mPlayerStateObserver);
+        // Нельзя стирать поле mCurrentItem, так как ViewHolder продолжает жить,
+        // и его значение нужно для отображения Preview.
+        mItemVideoPlayer.stop();
+        unsubscribeFromPlayerState();
+        detachPlayerFromView();
     }
 
     private void onPlayerStateChanged(final ItemPlayerState itemPlayerState) {
@@ -80,8 +80,10 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
             case IDLE:
             case STOPPED:
                 hideError();
-                hideVideo();
                 hideWaiting();
+                hideVideo();
+                detachPlayerFromView();
+
                 showPreview();
                 break;
 
@@ -94,15 +96,18 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
 
             case PLAYING:
                 hideError();
-                mItemVideoPlayer.bindPlayerToView(mPlayerView);
                 hideWaiting();
                 hidePreview();
+
+                attachPlayerToView();
                 showVideo();
                 break;
 
             case ERROR:
                 hideWaiting();
                 hideVideo();
+                detachPlayerFromView();
+
                 showError(mItemVideoPlayer.getError());
                 showPreview(true);
                 break;
@@ -178,5 +183,22 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     private void hideError() {
         mErrorView.setText("");
         hideView(mErrorView);
+    }
+
+
+    private void attachPlayerToView() {
+        mItemVideoPlayer.bindPlayerToView(mPlayerView);
+    }
+
+    private void detachPlayerFromView() {
+        mItemVideoPlayer.unbindPlayerFromView(mPlayerView);
+    }
+
+    private void subscribeToPlayerState() {
+        mItemVideoPlayer.getPlayerStateLiveData().observeForever(mPlayerStateObserver);
+    }
+
+    private void unsubscribeFromPlayerState() {
+        mItemVideoPlayer.getPlayerStateLiveData().removeObserver(mPlayerStateObserver);
     }
 }

@@ -61,6 +61,10 @@ public class ItemVideoPlayer implements Player.Listener {
         }
     }
 
+    public void stop() {
+        mExoPlayer.stop();
+    }
+
     public LiveData<ItemPlayerState> getPlayerStateLiveData() {
         return mItemPlayerStateLiveData;
     }

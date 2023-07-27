@@ -38,6 +38,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -379,10 +380,7 @@ public class ItemViewingFragment extends BasicFragment
 
         Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
 
-        /*if (oldPage.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.releaseVideoFromViewHolder(oldPage);
-
-        if (newPage.viewHolder instanceof ExoPlayerViewHolder)
-            mDualPageExoPlayerNew.initVideoInViewHolder(newPage.listItem, (ExoPlayerViewHolder) newPage.viewHolder);*/
+        if (oldPage.viewHolder instanceof VideoSuccessViewHolder)
+            ((VideoSuccessViewHolder) oldPage.viewHolder).release();
     }
 }

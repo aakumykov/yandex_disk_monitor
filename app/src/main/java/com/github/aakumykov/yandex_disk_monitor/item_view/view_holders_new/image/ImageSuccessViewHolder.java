@@ -29,7 +29,7 @@ public class ImageSuccessViewHolder extends BasicViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
 
-        Log.d(TAG, "fill(), cloudItem: " + cloudItem);
+//        Log.d(TAG, "fill(), cloudItem: " + cloudItem);
 
         final File imageFile = new File(cloudItem.getImageFilePath());
 

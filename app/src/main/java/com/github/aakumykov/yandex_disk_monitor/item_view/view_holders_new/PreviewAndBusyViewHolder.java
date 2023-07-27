@@ -26,4 +26,5 @@ public abstract class PreviewAndBusyViewHolder extends ProgressViewHolder {
         super.fill(cloudItem);
         loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
     }
+
 }
