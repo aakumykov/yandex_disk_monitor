@@ -64,6 +64,9 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     public void fill(@NonNull CloudItem cloudItem) {
         super.fill(cloudItem);
         mCurrentItem = cloudItem;
+    }
+
+    public void prepare() {
         subscribeToPlayerState();
     }
 
@@ -82,34 +85,42 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
                 hideError();
                 hideWaiting();
                 hideVideo();
+
                 detachPlayerFromView();
 
                 showPreview();
+                showPlayIcon();
                 break;
 
             case BUSY:
                 hideError();
                 hideVideo();
-                showPreview();
+                hidePlayIcon();
+
                 showWaiting();
+                showPreview();
                 break;
 
             case PLAYING:
-                hideError();
                 hideWaiting();
+                hidePlayIcon();
                 hidePreview();
+                hideError();
 
                 attachPlayerToView();
+
                 showVideo();
                 break;
 
             case ERROR:
                 hideWaiting();
                 hideVideo();
+
                 detachPlayerFromView();
 
                 showError(mItemVideoPlayer.getError());
                 showPreview(true);
+                showPlayIcon();
                 break;
 
             default:
@@ -119,12 +130,18 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
 
 
     private void showWaiting() {
-        hideView(mPlayIcon);
         showView(mWaitingThrobber);
     }
     private void hideWaiting() {
-        showView(mPlayIcon);
         hideView(mWaitingThrobber);
+    }
+
+
+    private void showPlayIcon() {
+        showView(mPlayIcon);
+    }
+    private void hidePlayIcon() {
+        hideView(mPlayIcon);
     }
 
 
@@ -135,7 +152,6 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
 
         // FIXME: выполняет два действия?
         showView(mPreviewView);
-        showView(mPlayIcon);
 
         final String previewFilePath = mCurrentItem.getPreviewFilePath();
 
@@ -149,7 +165,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
                 .into(mPreviewView, new Callback() {
                     @Override
                     public void onSuccess() {
-
+                        Log.d(TAG, "onSuccess() called");
                     }
 
                     @Override
@@ -161,8 +177,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
                 });
     }
     private void hidePreview() {
-        hideView(mPlayerView);
-        hideView(mPlayIcon);
+        hideView(mPreviewView);
     }
 
 
@@ -193,6 +208,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder {
     private void detachPlayerFromView() {
         mItemVideoPlayer.unbindPlayerFromView(mPlayerView);
     }
+
 
     private void subscribeToPlayerState() {
         mItemVideoPlayer.getPlayerStateLiveData().observeForever(mPlayerStateObserver);

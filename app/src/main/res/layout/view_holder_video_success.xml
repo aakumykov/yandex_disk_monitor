@@ -5,6 +5,17 @@
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <com.google.android.exoplayer2.ui.StyledPlayerView
+        android:id="@+id/playerView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
     <ImageView
         android:id="@+id/previewView"
         android:layout_width="0dp"
@@ -12,40 +23,27 @@
         android:adjustViewBounds="true"
         android:contentDescription="@string/description_photo_preview"
         android:scaleType="fitCenter"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="ImageContrastCheck"
-        tools:srcCompat="@drawable/ic_image_placeholder" />
-
-    <com.google.android.exoplayer2.ui.StyledPlayerView
-        android:id="@+id/playerView"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <include
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        layout="@layout/file_name_view" />
+        tools:srcCompat="@drawable/ic_image_placeholder"
+        tools:visibility="visible" />
 
     <ImageView
         android:id="@+id/videoPlayIcon"
         android:layout_width="@dimen/video_central_icon_size"
         android:layout_height="@dimen/video_central_icon_size"
-        app:srcCompat="@drawable/ic_video_play"
+        android:contentDescription="@string/description_video_preview_play_icon"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:contentDescription="@string/description_video_preview_play_icon"/>
+        app:srcCompat="@drawable/ic_video_play"
+        tools:visibility="visible" />
 
     <ProgressBar
         android:id="@+id/videoWaitingThrobber"
@@ -72,5 +70,13 @@
         tools:text="Сообщение об ошибке"
         android:visibility="gone"
         tools:visibility="visible" />
+
+    <include
+        layout="@layout/file_name_view"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

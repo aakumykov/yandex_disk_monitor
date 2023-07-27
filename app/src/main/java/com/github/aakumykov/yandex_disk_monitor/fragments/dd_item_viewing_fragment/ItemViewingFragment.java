@@ -371,7 +371,11 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
+
         Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
+
+        if (page.viewHolder instanceof VideoSuccessViewHolder)
+            ((VideoSuccessViewHolder) page.viewHolder).prepare();
     }
 
     @Override
@@ -382,5 +386,8 @@ public class ItemViewingFragment extends BasicFragment
 
         if (oldPage.viewHolder instanceof VideoSuccessViewHolder)
             ((VideoSuccessViewHolder) oldPage.viewHolder).release();
+
+        if (newPage.viewHolder instanceof VideoSuccessViewHolder)
+            ((VideoSuccessViewHolder) newPage.viewHolder).prepare();
     }
 }
