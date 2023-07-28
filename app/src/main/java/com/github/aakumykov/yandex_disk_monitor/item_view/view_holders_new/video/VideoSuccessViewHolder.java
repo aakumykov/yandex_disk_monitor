@@ -65,7 +65,9 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
+
         subscribeToPlayerState();
+
         /* Если VideoSuccessViewHolder запускается не является изначальным, а появляется
         * в череде сменяющих друг друга ViewHolder-ов семейства, метод prepare() не вызывется,
         * и подписку нужно организовывать "вручную". */
@@ -91,10 +93,6 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
         detachVideoPlayer();
     }
 
-    /*public void stopAndRelease() {
-
-    }*/
-
 
     private void startPlayer() {
         mItemVideoPlayer.play(getCurrentItem());
@@ -105,6 +103,11 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
 
 
     private void onPlayerStateChanged(@NonNull final ItemPlayerState itemPlayerState) {
+
+        final CloudItem playedItem = mItemVideoPlayer.getCurrentItem();
+        if (null != playedItem && !playedItem.id.equals(getCurrentItem().id))
+            return;
+
         switch (itemPlayerState) {
             case IDLE:
             case STOPPED:

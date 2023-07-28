@@ -25,6 +25,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
+@AppScope
 public class ItemVideoPlayer implements Player.Listener {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
@@ -37,6 +38,7 @@ public class ItemVideoPlayer implements Player.Listener {
             new MutableLiveData<>(ItemPlayerState.IDLE);
 
 
+    @Inject
     public ItemVideoPlayer(VideoLocalDataSource videoLocalDataSource,
                            ExoPlayer exoPlayer) {
         mVideoLocalDataSource = videoLocalDataSource;
@@ -77,6 +79,11 @@ public class ItemVideoPlayer implements Player.Listener {
         return sb.toString();
     }
 
+
+    @Nullable
+    public CloudItem getCurrentItem() {
+        return mCurrentItem;
+    }
 
     /*public void setPlayerView(@NonNull PlayerViewHolder playerViewHolder) {
         mCurrentPlayerViewHolder = playerViewHolder;
