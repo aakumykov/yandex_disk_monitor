@@ -25,7 +25,6 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-@AppScope
 public class ItemVideoPlayer implements Player.Listener {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
@@ -37,10 +36,9 @@ public class ItemVideoPlayer implements Player.Listener {
     private final MutableLiveData<ItemPlayerState> mItemPlayerStateLiveData =
             new MutableLiveData<>(ItemPlayerState.IDLE);
 
-    @Nullable private PlayerViewHolder mCurrentPlayerViewHolder;
 
-    @Inject
-    public ItemVideoPlayer(VideoLocalDataSource videoLocalDataSource, ExoPlayer exoPlayer) {
+    public ItemVideoPlayer(VideoLocalDataSource videoLocalDataSource,
+                           ExoPlayer exoPlayer) {
         mVideoLocalDataSource = videoLocalDataSource;
         mExoPlayer = exoPlayer;
         mExoPlayer.addListener(this);
@@ -170,5 +168,9 @@ public class ItemVideoPlayer implements Player.Listener {
     // FIXME: сомнительный метод...
     public ExoPlayer getExoPlayer() {
         return mExoPlayer;
+    }
+
+    public void unbindViews() {
+
     }
 }

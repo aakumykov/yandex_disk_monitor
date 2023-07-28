@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
@@ -22,12 +23,23 @@ public class ItemViewingViewModel extends ViewModel {
     // TODO: вынести во ViewHolder и это
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
 
+    private final ItemVideoPlayer mItemVideoPlayer;
+
     @Nullable private CloudItem mCurrentItem;
 
 
-    public ItemViewingViewModel(CloudItemRepository cloudItemRepository) {
+    public ItemViewingViewModel(CloudItemRepository cloudItemRepository,
+                                ItemVideoPlayer itemVideoPlayer) {
         mCloudItemRepository = cloudItemRepository;
+        mItemVideoPlayer = itemVideoPlayer;
     }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        mItemVideoPlayer.stopAndRelease();
+    }
+
 
     public void reloadItem(@NonNull CloudItem cloudItem) {
         mCloudItemRepository.resetItemState(cloudItem);

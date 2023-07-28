@@ -7,6 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
+import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.ListingRepository;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemRecorderDAO;
@@ -106,8 +107,9 @@ public class ViewModelsModule {
     @Provides
     @IntoMap
     @ViewModelKey(ItemViewingViewModel.class)
-    ViewModel provideItemViewingViewModel(CloudItemRepository cloudItemRepository) {
-        return new ItemViewingViewModel(cloudItemRepository);
+    ViewModel provideItemViewingViewModel(CloudItemRepository cloudItemRepository,
+                                          ItemVideoPlayer itemVideoPlayer) {
+        return new ItemViewingViewModel(cloudItemRepository, itemVideoPlayer);
     }
 
     // RecorderViewModel

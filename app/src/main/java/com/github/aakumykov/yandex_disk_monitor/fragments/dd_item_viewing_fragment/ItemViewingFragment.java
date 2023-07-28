@@ -124,11 +124,17 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mItemVideoPlayer.stopAndRelease();
-        releasePagerPages();
+
+//        mItemVideoPlayer.stopAndRelease();
+//        releasePagerPages();
+
         mBinding = null;
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+    }
 
     private void prepareRecyclerView() {
 
@@ -152,6 +158,15 @@ public class ItemViewingFragment extends BasicFragment
 
         ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
                 .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(), this);
+
+
+        // FIXME: временное решение, перед созданием @ItemViewingScope
+        ItemVideoPlayer itemVideoPlayer = new ItemVideoPlayer(
+                App.getAppComponentStatic().getVideoLocalDataSource(),
+                new ExoPlayer.Builder(requireContext()).build()
+        );
+
+        itemViewHolderFactoryNew.setItemVideoPlayer(itemVideoPlayer);
 
         mPagerAdapter = new PagerAdapter(
                 diffUtilCallback(),
@@ -315,13 +330,13 @@ public class ItemViewingFragment extends BasicFragment
     }
 
 
-    private void releasePagerPages() {
+    /*private void releasePagerPages() {
         if (null != mOldPage)
             mOldPage.viewHolder.release();
 
         if (null != mNewPage)
             mNewPage.viewHolder.release();
-    }
+    }*/
 
 
     private int positionOfItemWithId(List<CloudItem> list, @NonNull String itemId) {

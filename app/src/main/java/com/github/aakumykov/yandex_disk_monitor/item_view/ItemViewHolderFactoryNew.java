@@ -41,7 +41,7 @@ public class ItemViewHolderFactoryNew {
 
     private final LayoutInflater mLayoutInflater;
     private final ItemClickCallback mItemClickCallback;
-    private final ItemVideoPlayer mItemVideoPlayer;
+    private ItemVideoPlayer mItemVideoPlayer;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -57,8 +57,8 @@ public class ItemViewHolderFactoryNew {
                                     ImageDownloadingStarter imageDownloadingStarter,
                                     VideoDownloadingStarter videoDownloadingStarter,
                                     SoundDownloadingStarter soundDownloadingStarter,
-                                    CloudItemRepository cloudItemRepository,
-                                    ItemVideoPlayer itemVideoPlayer
+                                    CloudItemRepository cloudItemRepository/*,
+                                    ItemVideoPlayer itemVideoPlayer*/
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;
@@ -72,6 +72,10 @@ public class ItemViewHolderFactoryNew {
         // TODO: заменить на ограниченной функциональности класс
         mCloudItemRepository = cloudItemRepository;
 
+//        mItemVideoPlayer = itemVideoPlayer;
+    }
+
+    public void setItemVideoPlayer(ItemVideoPlayer itemVideoPlayer) {
         mItemVideoPlayer = itemVideoPlayer;
     }
 

@@ -86,9 +86,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
         /*Нельзя стирать здесь поле mCurrentItem, так как ViewHolder не уничтожается,
         а переходит в резерв, и его значение нужно для отображения Preview в
         "боковых" неактивных страницах.*/
-
 //        stopPlaying();
-
         unsubscribeFromPlayerState();
         detachVideoPlayer();
     }
