@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -30,12 +31,14 @@ public class ItemVideoPlayer implements Player.Listener {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
     private final VideoLocalDataSource mVideoLocalDataSource;
-    private final ExoPlayer mExoPlayer;
+    private ExoPlayer mExoPlayer;
     @Nullable private CloudItem mCurrentItem;
     private final List<PlaybackException> mErrorList = new ArrayList<>();
 
     private final MutableLiveData<ItemPlayerState> mItemPlayerStateLiveData =
             new MutableLiveData<>(ItemPlayerState.IDLE);
+
+    @Nullable private VideoSuccessViewHolder mCurrentViewHolder;
 
 
     @Inject
@@ -98,9 +101,9 @@ public class ItemVideoPlayer implements Player.Listener {
 
     public void stopAndRelease() {
         stop();
-//        unsetPlayerView();
-        mExoPlayer.release();
-        sendState(ItemPlayerState.RELEASING);
+        unsetPlayerView();
+//        mExoPlayer.release();
+//        mExoPlayer = null;
     }
 
 
@@ -179,5 +182,17 @@ public class ItemVideoPlayer implements Player.Listener {
 
     public void unbindViews() {
 
+    }
+
+    public void setPlayerView(VideoSuccessViewHolder videoSuccessViewHolder) {
+        mCurrentViewHolder = videoSuccessViewHolder;
+        mCurrentViewHolder.getPlayerView().setPlayer(mExoPlayer);
+    }
+    public void unsetPlayerView() {
+        if (null != mCurrentViewHolder) {
+            mCurrentViewHolder.release();
+            mCurrentViewHolder.getPlayerView().setPlayer(null);
+            mCurrentViewHolder = null;
+        }
     }
 }

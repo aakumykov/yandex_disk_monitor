@@ -157,16 +157,8 @@ public class ItemViewingFragment extends BasicFragment
         ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
 
         ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
-                .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(), this);
-
-
-        // FIXME: временное решение, перед созданием @ItemViewingScope
-        ItemVideoPlayer itemVideoPlayer = new ItemVideoPlayer(
-                App.getAppComponentStatic().getVideoLocalDataSource(),
-                new ExoPlayer.Builder(requireContext()).build()
-        );
-
-        itemViewHolderFactoryNew.setItemVideoPlayer(itemVideoPlayer);
+                .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(),
+                        this, this);
 
         mPagerAdapter = new PagerAdapter(
                 diffUtilCallback(),

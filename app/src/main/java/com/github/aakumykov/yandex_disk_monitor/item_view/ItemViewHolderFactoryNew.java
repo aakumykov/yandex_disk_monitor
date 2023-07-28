@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
@@ -40,8 +41,9 @@ import dagger.assisted.AssistedInject;
 public class ItemViewHolderFactoryNew {
 
     private final LayoutInflater mLayoutInflater;
+    private final LifecycleOwner mLifecycleOwner;
     private final ItemClickCallback mItemClickCallback;
-    private ItemVideoPlayer mItemVideoPlayer;
+    private final ItemVideoPlayer mItemVideoPlayer;
     private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
     private final ImageDownloadingStarter mImageDownloadingStarter;
@@ -51,14 +53,15 @@ public class ItemViewHolderFactoryNew {
 
     @AssistedInject
     public ItemViewHolderFactoryNew(@Assisted Context context,
+                                    @Assisted LifecycleOwner lifecycleOwner,
                                     @Assisted ItemClickCallback itemClickCallback,
                                     DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                                     PreviewDownloadStarter previewDownloadStarter,
                                     ImageDownloadingStarter imageDownloadingStarter,
                                     VideoDownloadingStarter videoDownloadingStarter,
                                     SoundDownloadingStarter soundDownloadingStarter,
-                                    CloudItemRepository cloudItemRepository/*,
-                                    ItemVideoPlayer itemVideoPlayer*/
+                                    CloudItemRepository cloudItemRepository,
+                                    ItemVideoPlayer itemVideoPlayer
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;
@@ -72,11 +75,8 @@ public class ItemViewHolderFactoryNew {
         // TODO: заменить на ограниченной функциональности класс
         mCloudItemRepository = cloudItemRepository;
 
-//        mItemVideoPlayer = itemVideoPlayer;
-    }
-
-    public void setItemVideoPlayer(ItemVideoPlayer itemVideoPlayer) {
         mItemVideoPlayer = itemVideoPlayer;
+        mLifecycleOwner = lifecycleOwner;
     }
 
 
@@ -190,7 +190,10 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {
-        return new VideoSuccessViewHolder(inflateLayout(R.layout.view_holder_video_success, parent), mItemClickCallback,
+        return new VideoSuccessViewHolder(
+                inflateLayout(R.layout.view_holder_video_success, parent),
+                mLifecycleOwner,
+                mItemClickCallback,
                 mItemVideoPlayer);
     }
 

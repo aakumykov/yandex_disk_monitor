@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
@@ -41,14 +42,18 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
 
     @Nullable private LiveData<ItemPlayerState> mPlayerStateLiveData;
 
+    LifecycleOwner mParentViewLifecycleOwner;
+
 
     public VideoSuccessViewHolder(@NonNull View itemView,
+                                  LifecycleOwner parentViewLifecycleOwner,
                                   @NonNull ItemClickCallback itemClickCallback,
                                   ItemVideoPlayer itemVideoPlayer
     ) {
         super(itemView, itemClickCallback);
 
         mItemVideoPlayer = itemVideoPlayer;
+        mParentViewLifecycleOwner = parentViewLifecycleOwner;
 
         mPlayerView = itemView.findViewById(R.id.playerView);
         mPreviewView = itemView.findViewById(R.id.previewView);
@@ -89,8 +94,8 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
         а переходит в резерв, и его значение нужно для отображения Preview в
         "боковых" неактивных страницах.*/
 //        stopPlaying();
-        unsubscribeFromPlayerState();
-        detachVideoPlayer();
+//        detachVideoPlayer();
+//        detachPlayerView();
     }
 
 
@@ -104,8 +109,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
 
     private void onPlayerStateChanged(@NonNull final ItemPlayerState itemPlayerState) {
 
-        final CloudItem playedItem = mItemVideoPlayer.getCurrentItem();
-        if (null != playedItem && !playedItem.id.equals(getCurrentItem().id))
+        if (playedItemIsOther())
             return;
 
         switch (itemPlayerState) {
@@ -115,7 +119,8 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hideWaiting();
                 hideVideo();
 
-                detachVideoPlayer();
+//                detachVideoPlayer();
+                detachPlayerView();
 
                 loadAndShowPreview();
                 showPlayIcon();
@@ -136,7 +141,8 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hidePreview();
                 hideError();
 
-                attachVideoPlayer();
+//                attachVideoPlayer();
+                attachPlayerView();
 
                 showVideo();
                 break;
@@ -145,20 +151,22 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hideWaiting();
                 hideVideo();
 
-                detachVideoPlayer();
+//                detachVideoPlayer();
+                detachPlayerView();
 
                 showAndLogError(mItemVideoPlayer.getError());
                 loadAndShowPreview();
                 showPlayIcon();
                 break;
 
-            case RELEASING:
-                release();
-                break;
-
             default:
                 EnumUtils.throwUnknownValue(itemPlayerState);
         }
+    }
+
+    private boolean playedItemIsOther() {
+        final CloudItem playedItem = mItemVideoPlayer.getCurrentItem();
+        return null != playedItem && !playedItem.id.equals(getCurrentItem().id);
     }
 
 
@@ -245,17 +253,18 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     }
 
 
-    private void subscribeToPlayerState() {
-        mPlayerStateLiveData = mItemVideoPlayer.getPlayerStateLiveData();
-        mPlayerStateLiveData.observeForever(mPlayerStateObserver);
+    private void attachPlayerView() {
+        mItemVideoPlayer.setPlayerView(this);
     }
-    private void unsubscribeFromPlayerState() {
-        if (null != mPlayerStateLiveData) {
-            mPlayerStateLiveData.removeObserver(mPlayerStateObserver);
-            mPlayerStateLiveData = null;
-        }
+    private void detachPlayerView() {
+        mItemVideoPlayer.unsetPlayerView();
     }
 
+
+    private void subscribeToPlayerState() {
+        mPlayerStateLiveData = mItemVideoPlayer.getPlayerStateLiveData();
+        mPlayerStateLiveData.observe(mParentViewLifecycleOwner, mPlayerStateObserver);
+    }
 
     @Override
     public StyledPlayerView getPlayerView() {
