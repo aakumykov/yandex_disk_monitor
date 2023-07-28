@@ -20,11 +20,21 @@ public abstract class ProgressViewHolder extends BasicViewHolder {
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
 
         if (null != mProgressMessageView)
             mProgressMessageView.setText(progressMessage());
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 
     protected abstract String progressMessage();

@@ -13,4 +13,14 @@ public class VideoIdleViewHolder extends BasicViewHolder {
         super(itemView, itemClickCallback);
     }
 
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
+    }
+
 }

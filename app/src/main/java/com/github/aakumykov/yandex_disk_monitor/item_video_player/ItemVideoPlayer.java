@@ -17,7 +17,6 @@ import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.MediaMetadata;
 import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.ui.StyledPlayerView;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -34,8 +33,11 @@ public class ItemVideoPlayer implements Player.Listener {
     private final ExoPlayer mExoPlayer;
     @Nullable private CloudItem mCurrentItem;
     private final List<PlaybackException> mErrorList = new ArrayList<>();
+
     private final MutableLiveData<ItemPlayerState> mItemPlayerStateLiveData =
             new MutableLiveData<>(ItemPlayerState.IDLE);
+
+    @Nullable private PlayerViewHolder mCurrentPlayerViewHolder;
 
     @Inject
     public ItemVideoPlayer(VideoLocalDataSource videoLocalDataSource, ExoPlayer exoPlayer) {
@@ -69,14 +71,6 @@ public class ItemVideoPlayer implements Player.Listener {
         return mItemPlayerStateLiveData;
     }
 
-    public void bindPlayerToView(StyledPlayerView styledPlayerView) {
-        styledPlayerView.setPlayer(mExoPlayer);
-    }
-
-    public void unbindPlayerFromView(StyledPlayerView styledPlayerView) {
-        styledPlayerView.setPlayer(null);
-    }
-
     public String getError() {
         StringBuilder sb = new StringBuilder();
         for (PlaybackException error : mErrorList) {
@@ -85,9 +79,25 @@ public class ItemVideoPlayer implements Player.Listener {
         return sb.toString();
     }
 
-    public void release() {
-        mExoPlayer.release();
+
+    /*public void setPlayerView(@NonNull PlayerViewHolder playerViewHolder) {
+        mCurrentPlayerViewHolder = playerViewHolder;
+        playerViewHolder.getPlayerView().setPlayer(mExoPlayer);
     }
+
+    public void unsetPlayerView() {
+        if (null != mCurrentPlayerViewHolder)
+            mCurrentPlayerViewHolder = null;
+    }*/
+
+
+    public void stopAndRelease() {
+        stop();
+//        unsetPlayerView();
+        mExoPlayer.release();
+        sendState(ItemPlayerState.RELEASING);
+    }
+
 
 
     // Методы отправки статуса
@@ -155,5 +165,10 @@ public class ItemVideoPlayer implements Player.Listener {
         mErrorList.add(error);
         Log.e(TAG, ExceptionUtils.getErrorMessage(error), error);
         sendErrorState(mCurrentItem, error);
+    }
+
+    // FIXME: сомнительный метод...
+    public ExoPlayer getExoPlayer() {
+        return mExoPlayer;
     }
 }

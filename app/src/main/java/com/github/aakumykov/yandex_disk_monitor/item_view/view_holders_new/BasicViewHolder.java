@@ -36,12 +36,10 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
 
     @CallSuper
-    public void fill(@NonNull CloudItem cloudItem) {
-        mCurrentItem = cloudItem;
-
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        setCurrentItem(cloudItem);
         displayFileName(cloudItem);
-        storeViewHolderInViewTag();
-        storeCloudItemInViewTag(cloudItem);
+        storeViewHolderAndItemInViewTags(cloudItem);
     }
 
 
@@ -51,15 +49,21 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
     }
 
 
-    private void storeViewHolderInViewTag() {
+    /**
+     * Объекты из тегов используются внешней библиотекой pager_recyclerview.
+     */
+    private void storeViewHolderAndItemInViewTags(CloudItem cloudItem) {
         itemView.setTag(R.id.key_view_holder, this);
-    }
-
-    private void storeCloudItemInViewTag(CloudItem cloudItem) {
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);
     }
 
-    protected CloudItem currentItem() {
+
+    protected void setCurrentItem(CloudItem cloudItem) {
+        mCurrentItem = cloudItem;
+        Log.d(TAG, "setCurrentItem: ");
+    }
+
+    protected CloudItem getCurrentItem() {
         return mCurrentItem;
     }
 
@@ -111,4 +115,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         if (null != view)
             view.setVisibility(View.VISIBLE);
     }
+
+    public abstract void prepare();
+    public abstract void release();
 }

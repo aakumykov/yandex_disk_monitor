@@ -24,10 +24,20 @@ public abstract class ErrorViewHolder extends BasicViewHolder {
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
         mErrorLabel.setText(errorLabel(cloudItem));
         mErrorDetails.setText(errorDetails());
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 
     private String errorLabel(CloudItem cloudItem) {

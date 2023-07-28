@@ -27,12 +27,22 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
 
     @Override
     protected String errorDetails() {
-        return currentItem().getImageError();
+        return getCurrentItem().getImageError();
     }
 
     private void reloadImage() {
-        final CloudItem cloudItem = currentItem();
+        final CloudItem cloudItem = getCurrentItem();
         if (null != cloudItem)
             mCloudItemRepository.resetItemState(cloudItem);
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 }

@@ -4,7 +4,6 @@ import android.content.ComponentName;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,7 +37,6 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -73,6 +71,9 @@ public class ItemViewingFragment extends BasicFragment
 
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
+
+    @Nullable private PagerRecyclerView.Page<CloudItem, BasicViewHolder> mOldPage;
+    @Nullable private PagerRecyclerView.Page<CloudItem, BasicViewHolder> mNewPage;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -123,7 +124,8 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mItemVideoPlayer.release(); // FIXME: но он же Singleton
+        mItemVideoPlayer.stopAndRelease();
+        releasePagerPages();
         mBinding = null;
     }
 
@@ -313,6 +315,14 @@ public class ItemViewingFragment extends BasicFragment
     }
 
 
+    private void releasePagerPages() {
+        if (null != mOldPage)
+            mOldPage.viewHolder.release();
+
+        if (null != mNewPage)
+            mNewPage.viewHolder.release();
+    }
+
 
     private int positionOfItemWithId(List<CloudItem> list, @NonNull String itemId) {
         for (int i=0; i<list.size(); i++) {
@@ -371,23 +381,21 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-
-        Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
-
-        if (page.viewHolder instanceof VideoSuccessViewHolder)
-            ((VideoSuccessViewHolder) page.viewHolder).prepare();
+//        Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
+        page.viewHolder.prepare();
+        mNewPage = page;
     }
 
     @Override
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage) {
 
-        Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
+//        Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
 
-        if (oldPage.viewHolder instanceof VideoSuccessViewHolder)
-            ((VideoSuccessViewHolder) oldPage.viewHolder).release();
+        mOldPage = oldPage;
+        mNewPage = newPage;
 
-        if (newPage.viewHolder instanceof VideoSuccessViewHolder)
-            ((VideoSuccessViewHolder) newPage.viewHolder).prepare();
+        oldPage.viewHolder.release(); // FIXME: придумать бы менее жёсткое название...
+        newPage.viewHolder.prepare();
     }
 }

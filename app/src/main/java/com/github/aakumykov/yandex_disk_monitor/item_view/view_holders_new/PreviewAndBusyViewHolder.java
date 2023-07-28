@@ -22,9 +22,19 @@ public abstract class PreviewAndBusyViewHolder extends ProgressViewHolder {
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
         loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 
 }

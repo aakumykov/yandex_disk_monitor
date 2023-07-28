@@ -22,12 +22,22 @@ public class ImageIdleViewHolder extends BasicViewHolder {
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
 
         Log.d(TAG, "fill(), cloudItem: " + cloudItem);
 
         mImageDownloadingStarter.loadImageFor(cloudItem);
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 
 }

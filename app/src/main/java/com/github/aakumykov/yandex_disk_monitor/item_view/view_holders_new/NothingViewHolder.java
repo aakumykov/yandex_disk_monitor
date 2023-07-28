@@ -25,10 +25,20 @@ public class NothingViewHolder extends ProgressViewHolder {
     }
 
     @Override
-    public void fill(@NonNull CloudItem cloudItem) {
-        super.fill(cloudItem);
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
         mPreviewDownloadStarter.loadPreviewFor(cloudItem);
         mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
+    }
+
+    @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
     }
 
     @Override

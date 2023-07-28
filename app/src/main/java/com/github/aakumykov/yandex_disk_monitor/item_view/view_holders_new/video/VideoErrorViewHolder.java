@@ -14,7 +14,17 @@ public class VideoErrorViewHolder extends ErrorViewHolder {
     }
 
     @Override
+    public void prepare() {
+
+    }
+
+    @Override
+    public void release() {
+
+    }
+
+    @Override
     protected String errorDetails() {
-        return currentItem().getVideoFileError();
+        return getCurrentItem().getVideoFileError();
     }
 }
