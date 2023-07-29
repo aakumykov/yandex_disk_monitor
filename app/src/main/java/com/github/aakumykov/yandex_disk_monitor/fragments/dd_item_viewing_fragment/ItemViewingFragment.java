@@ -65,6 +65,7 @@ public class ItemViewingFragment extends BasicFragment
     private ItemVideoPlayer mItemVideoPlayer;
 
     @Nullable private String mStartingItemId;
+    private boolean mIsFirstRun = true;
 
     private PagerAdapter mPagerAdapter;
     private LinearLayoutManager mLayoutManager;
@@ -83,6 +84,8 @@ public class ItemViewingFragment extends BasicFragment
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
+
+        mIsFirstRun = (null == savedInstanceState);
 
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
@@ -160,8 +163,10 @@ public class ItemViewingFragment extends BasicFragment
                 itemViewHolderFactoryNew,
                 viewTypeDetectorFactory);
 
-        mPagerAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
-        pagerRecyclerView.setAdapter(mPagerAdapter);
+        /* Не работает. Для сохранения положения прокрутки устанавливаю адаптер в RecyclerView
+        после отправки туда списка.*/
+//        mPagerAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
+//        pagerRecyclerView.setAdapter(mPagerAdapter);
 
         mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
         pagerRecyclerView.setLayoutManager(mLayoutManager);
@@ -224,13 +229,11 @@ public class ItemViewingFragment extends BasicFragment
 
         mPagerAdapter.submitList(list);
 
-        if (null != mStartingItemId) {
+        if (null != mStartingItemId && mIsFirstRun) {
             mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
-//            showToast("Прокрутка к "+mStartingItemId);
-            mStartingItemId = null;
         }
 
-//        mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
+        mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
     }
 
 
