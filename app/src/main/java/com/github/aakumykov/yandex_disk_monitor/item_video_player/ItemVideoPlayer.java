@@ -173,10 +173,6 @@ public class ItemVideoPlayer implements Player.Listener {
         sendErrorState(mCurrentItem, error);
     }
 
-    // FIXME: сомнительный метод...
-    public ExoPlayer getExoPlayer() {
-        return mExoPlayer;
-    }
 
     public void setPlayerView(VideoSuccessViewHolder videoSuccessViewHolder) {
         mCurrentViewHolder = videoSuccessViewHolder;
