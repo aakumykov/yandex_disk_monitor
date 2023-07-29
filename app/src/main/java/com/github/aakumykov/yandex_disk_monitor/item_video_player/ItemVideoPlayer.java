@@ -103,14 +103,7 @@ public class ItemVideoPlayer implements Player.Listener {
         stop();
         unsetPlayerView();
         mCurrentItem = null;
-//        mExoPlayer.release();
-//        mExoPlayer = null;
     }
-
-    public void releasePlayerView() {
-
-    }
-
 
 
     // Методы отправки статуса

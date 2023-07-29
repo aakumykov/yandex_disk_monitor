@@ -114,7 +114,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hideWaiting();
                 hidePlayerView();
 
-                detachPlayerView();
+                unbindPlayerView();
                 displayPreview();
 
                 showPlayIcon();
@@ -136,7 +136,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hidePreview();
                 hideError();
 
-                attachPlayerView();
+                bindPlayerView();
 
                 showPlayerView();
                 break;
@@ -147,7 +147,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hideWaiting();
                 hidePlayerView();
 
-                detachPlayerView();
+                unbindPlayerView();
                 displayPreview();
 
                 showPlayIcon();
@@ -248,18 +248,10 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     }
 
 
-    private void attachVideoPlayer() {
-        mPlayerView.setPlayer(mItemVideoPlayer.getExoPlayer());
-    }
-    private void detachVideoPlayer() {
-        mPlayerView.setPlayer(null);
-    }
-
-
-    private void attachPlayerView() {
+    private void bindPlayerView() {
         mItemVideoPlayer.setPlayerView(this);
     }
-    private void detachPlayerView() {
+    private void unbindPlayerView() {
         mItemVideoPlayer.unsetPlayerView();
     }
 
