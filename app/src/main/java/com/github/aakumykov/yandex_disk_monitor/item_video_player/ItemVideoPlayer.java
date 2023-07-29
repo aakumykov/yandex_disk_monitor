@@ -10,7 +10,6 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video.VideoSuccessViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -38,7 +37,7 @@ public class ItemVideoPlayer implements Player.Listener {
     private final MutableLiveData<ItemPlayerState> mItemPlayerStateLiveData =
             new MutableLiveData<>(ItemPlayerState.IDLE);
 
-    @Nullable private VideoSuccessViewHolder mCurrentViewHolder;
+    @Nullable private PlayerViewHolder mPlayerViewHolder;
 
 
     @Inject
@@ -174,15 +173,15 @@ public class ItemVideoPlayer implements Player.Listener {
     }
 
 
-    public void setPlayerView(VideoSuccessViewHolder videoSuccessViewHolder) {
-        mCurrentViewHolder = videoSuccessViewHolder;
-        mCurrentViewHolder.getPlayerView().setPlayer(mExoPlayer);
+    public void setPlayerView(PlayerViewHolder playerViewHolder) {
+        mPlayerViewHolder = playerViewHolder;
+        mPlayerViewHolder.getPlayerView().setPlayer(mExoPlayer);
     }
     public void unsetPlayerView() {
-        if (null != mCurrentViewHolder) {
+        if (null != mPlayerViewHolder) {
 //            mCurrentViewHolder.release();
-            mCurrentViewHolder.getPlayerView().setPlayer(null);
-            mCurrentViewHolder = null;
+            mPlayerViewHolder.getPlayerView().setPlayer(null);
+            mPlayerViewHolder = null;
         }
     }
 }
