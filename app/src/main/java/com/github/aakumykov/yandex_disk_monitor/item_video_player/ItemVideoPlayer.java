@@ -31,7 +31,7 @@ public class ItemVideoPlayer implements Player.Listener {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
     private final VideoLocalDataSource mVideoLocalDataSource;
-    private ExoPlayer mExoPlayer;
+    private final ExoPlayer mExoPlayer;
     @Nullable private CloudItem mCurrentItem;
     private final List<PlaybackException> mErrorList = new ArrayList<>();
 
@@ -102,6 +102,7 @@ public class ItemVideoPlayer implements Player.Listener {
     public void stopAndRelease() {
         stop();
         unsetPlayerView();
+        mCurrentItem = null;
 //        mExoPlayer.release();
 //        mExoPlayer = null;
     }
@@ -190,7 +191,7 @@ public class ItemVideoPlayer implements Player.Listener {
     }
     public void unsetPlayerView() {
         if (null != mCurrentViewHolder) {
-            mCurrentViewHolder.release();
+//            mCurrentViewHolder.release();
             mCurrentViewHolder.getPlayerView().setPlayer(null);
             mCurrentViewHolder = null;
         }

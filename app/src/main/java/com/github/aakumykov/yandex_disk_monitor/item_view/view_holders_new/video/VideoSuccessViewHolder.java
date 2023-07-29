@@ -96,43 +96,38 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
 //        stopPlaying();
 //        detachVideoPlayer();
 //        detachPlayerView();
-    }
-
-
-    private void startPlayer() {
-        mItemVideoPlayer.play(getCurrentItem());
-    }
-    private void stopPlaying() {
-        mItemVideoPlayer.stop();
+        stopPlaying();
     }
 
 
     private void onPlayerStateChanged(@NonNull final ItemPlayerState itemPlayerState) {
 
-        if (playedItemIsOther())
+        if (playedItemIsOther()) {
+            displayPreview();
             return;
+        }
 
         switch (itemPlayerState) {
             case IDLE:
             case STOPPED:
                 hideError();
                 hideWaiting();
-                hideVideo();
+                hidePlayerView();
 
-//                detachVideoPlayer();
                 detachPlayerView();
+                displayPreview();
 
-                loadAndShowPreview();
                 showPlayIcon();
                 break;
 
             case BUSY:
                 hideError();
-                hideVideo();
+                hidePlayerView();
                 hidePlayIcon();
 
                 showWaiting();
-                loadAndShowPreview();
+
+                displayPreview();
                 break;
 
             case PLAYING:
@@ -141,21 +136,20 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
                 hidePreview();
                 hideError();
 
-//                attachVideoPlayer();
                 attachPlayerView();
 
-                showVideo();
+                showPlayerView();
                 break;
 
             case ERROR:
-                hideWaiting();
-                hideVideo();
-
-//                detachVideoPlayer();
-                detachPlayerView();
-
                 showAndLogError(mItemVideoPlayer.getError());
-                loadAndShowPreview();
+
+                hideWaiting();
+                hidePlayerView();
+
+                detachPlayerView();
+                displayPreview();
+
                 showPlayIcon();
                 break;
 
@@ -167,6 +161,15 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     private boolean playedItemIsOther() {
         final CloudItem playedItem = mItemVideoPlayer.getCurrentItem();
         return null != playedItem && !playedItem.id.equals(getCurrentItem().id);
+    }
+
+
+
+    private void startPlayer() {
+        mItemVideoPlayer.play(getCurrentItem());
+    }
+    private void stopPlaying() {
+        mItemVideoPlayer.stop();
     }
 
 
@@ -186,7 +189,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     }
 
 
-    private void loadAndShowPreview() {
+    private void displayPreview() {
 
         final String previewFilePath = getCurrentItem().getPreviewFilePath();
 
@@ -218,10 +221,10 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
     }
 
 
-    private void showVideo() {
+    private void showPlayerView() {
         showView(mPlayerView);
     }
-    private void hideVideo() {
+    private void hidePlayerView() {
         hideView(mPlayerView);
     }
 
