@@ -386,7 +386,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
 //        Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
-        page.viewHolder.prepare();
+        page.viewHolder.prepareAsPage();
         mNewPage = page;
     }
 
@@ -399,7 +399,7 @@ public class ItemViewingFragment extends BasicFragment
         mOldPage = oldPage;
         mNewPage = newPage;
 
-        oldPage.viewHolder.release(); // FIXME: придумать бы менее жёсткое название...
-        newPage.viewHolder.prepare();
+        oldPage.viewHolder.releaseAsPage(); // FIXME: придумать бы менее жёсткое название...
+        newPage.viewHolder.prepareAsPage();
     }
 }

@@ -52,7 +52,7 @@ public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
     @Override
     public void onViewRecycled(@NonNull BasicViewHolder holder) {
         super.onViewRecycled(holder);
-        holder.release();
+        holder.releaseAsPage();
     }
 
 

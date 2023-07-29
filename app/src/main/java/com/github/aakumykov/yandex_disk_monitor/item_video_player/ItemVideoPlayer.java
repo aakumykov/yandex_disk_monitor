@@ -87,16 +87,6 @@ public class ItemVideoPlayer implements Player.Listener {
         return mCurrentItem;
     }
 
-    /*public void setPlayerView(@NonNull PlayerViewHolder playerViewHolder) {
-        mCurrentPlayerViewHolder = playerViewHolder;
-        playerViewHolder.getPlayerView().setPlayer(mExoPlayer);
-    }
-
-    public void unsetPlayerView() {
-        if (null != mCurrentPlayerViewHolder)
-            mCurrentPlayerViewHolder = null;
-    }*/
-
 
     public void stopAndRelease() {
         stop();
@@ -166,22 +156,24 @@ public class ItemVideoPlayer implements Player.Listener {
         processErrorAndSendErrorState(error);
     }
 
+
+    public void setPlayerView(PlayerViewHolder playerViewHolder) {
+        mPlayerViewHolder = playerViewHolder;
+        mPlayerViewHolder.getPlayerView().setPlayer(mExoPlayer);
+    }
+
+    public void unsetPlayerView() {
+        if (null != mPlayerViewHolder) {
+            mPlayerViewHolder.getPlayerView().setPlayer(null);
+            mPlayerViewHolder = null;
+        }
+    }
+
+
     private void processErrorAndSendErrorState(PlaybackException error) {
         mErrorList.add(error);
         Log.e(TAG, ExceptionUtils.getErrorMessage(error), error);
         sendErrorState(mCurrentItem, error);
     }
 
-
-    public void setPlayerView(PlayerViewHolder playerViewHolder) {
-        mPlayerViewHolder = playerViewHolder;
-        mPlayerViewHolder.getPlayerView().setPlayer(mExoPlayer);
-    }
-    public void unsetPlayerView() {
-        if (null != mPlayerViewHolder) {
-//            mCurrentViewHolder.release();
-            mPlayerViewHolder.getPlayerView().setPlayer(null);
-            mPlayerViewHolder = null;
-        }
-    }
 }

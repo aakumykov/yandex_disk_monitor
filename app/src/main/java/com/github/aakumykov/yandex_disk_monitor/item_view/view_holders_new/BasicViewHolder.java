@@ -116,6 +116,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
             view.setVisibility(View.VISIBLE);
     }
 
-    public abstract void prepare();
-    public abstract void release();
+    public abstract void prepareAsPage();
+    public abstract void releaseAsPage();
 }

@@ -28,12 +28,12 @@ public abstract class ProgressViewHolder extends BasicViewHolder {
     }
 
     @Override
-    public void prepare() {
+    public void prepareAsPage() {
 
     }
 
     @Override
-    public void release() {
+    public void releaseAsPage() {
 
     }
 
