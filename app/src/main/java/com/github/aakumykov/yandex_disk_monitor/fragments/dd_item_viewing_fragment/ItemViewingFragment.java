@@ -125,8 +125,7 @@ public class ItemViewingFragment extends BasicFragment
     public void onDestroyView() {
         super.onDestroyView();
 
-//        mItemVideoPlayer.stopAndRelease();
-//        releasePagerPages();
+        mItemVideoPlayer.releasePlayerView();
 
         mBinding = null;
     }

@@ -107,6 +107,10 @@ public class ItemVideoPlayer implements Player.Listener {
 //        mExoPlayer = null;
     }
 
+    public void releasePlayerView() {
+
+    }
+
 
 
     // Методы отправки статуса
@@ -179,10 +183,6 @@ public class ItemVideoPlayer implements Player.Listener {
     // FIXME: сомнительный метод...
     public ExoPlayer getExoPlayer() {
         return mExoPlayer;
-    }
-
-    public void unbindViews() {
-
     }
 
     public void setPlayerView(VideoSuccessViewHolder videoSuccessViewHolder) {
