@@ -124,7 +124,6 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mItemVideoPlayer.unsetPlayerView();
         mBinding = null;
     }
 
@@ -179,6 +178,7 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareItemVideoPlayer() {
         mItemVideoPlayer = App.getAppComponentStatic().getItemVideoPlayer();
+        getLifecycle().addObserver(mItemVideoPlayer);
     }
 
 

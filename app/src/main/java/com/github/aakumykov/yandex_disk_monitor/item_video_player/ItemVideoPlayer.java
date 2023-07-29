@@ -5,6 +5,8 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -26,7 +28,7 @@ import java.util.List;
 import javax.inject.Inject;
 
 @AppScope
-public class ItemVideoPlayer implements Player.Listener {
+public class ItemVideoPlayer implements Player.Listener, DefaultLifecycleObserver {
 
     private static final String TAG = ItemVideoPlayer.class.getSimpleName();
     private final VideoLocalDataSource mVideoLocalDataSource;
@@ -176,4 +178,10 @@ public class ItemVideoPlayer implements Player.Listener {
         sendErrorState(mCurrentItem, error);
     }
 
+
+    // DefaultLifecycleObserver
+    @Override
+    public void onStop(@NonNull LifecycleOwner owner) {
+        unsetPlayerView();
+    }
 }
