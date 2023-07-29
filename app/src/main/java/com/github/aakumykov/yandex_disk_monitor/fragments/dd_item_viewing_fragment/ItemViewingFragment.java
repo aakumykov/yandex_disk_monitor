@@ -72,9 +72,6 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    @Nullable private PagerRecyclerView.Page<CloudItem, BasicViewHolder> mOldPage;
-    @Nullable private PagerRecyclerView.Page<CloudItem, BasicViewHolder> mNewPage;
-
 
     public static ItemViewingFragment create(String itemId) {
         ItemViewingFragment fragment = new ItemViewingFragment();
@@ -385,20 +382,12 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-//        Log.d(TAG, "onFirstPageAttached: "+page.listItem.name);
         page.viewHolder.prepareAsPage();
-        mNewPage = page;
     }
 
     @Override
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage) {
-
-//        Log.d(TAG, "onPageChanged: "+oldPage.listItem.name+" -> "+newPage.listItem.name);
-
-        mOldPage = oldPage;
-        mNewPage = newPage;
-
         oldPage.viewHolder.releaseAsPage(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareAsPage();
     }
