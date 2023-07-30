@@ -162,8 +162,8 @@ public class ItemViewingFragment extends BasicFragment
 
         /* Не работает. Для сохранения положения прокрутки устанавливаю адаптер в RecyclerView
         после отправки туда списка.*/
-//        mPagerAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
-//        pagerRecyclerView.setAdapter(mPagerAdapter);
+        mPagerAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
+        pagerRecyclerView.setAdapter(mPagerAdapter);
 
         mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
         pagerRecyclerView.setLayoutManager(mLayoutManager);
@@ -235,7 +235,7 @@ public class ItemViewingFragment extends BasicFragment
             mStartingItemId = null;
         }
 
-        mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
+//        mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
     }
 
 
