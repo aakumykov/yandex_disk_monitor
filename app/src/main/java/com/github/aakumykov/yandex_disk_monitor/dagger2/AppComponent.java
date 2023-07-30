@@ -16,6 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ExoPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.FileNameGeneratorsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RoomModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
@@ -54,6 +55,7 @@ import dagger.Component;
         AppModule.class,
         CloudAdaptersModule.class,
         WorkerStartersModule.class,
+        RoomModule.class,
         RepositoryModule.class,
         ViewModelsModule.class,
         WorkManagerModule.class,

@@ -41,6 +41,7 @@ public class CloudItemRepository {
     private final CloudItemProbeBrakesDAO mCloudItemProbeBrakesDAO;
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
+
         if (null == sOurInstance) {
             debugLog("sOurInstance == null");
 

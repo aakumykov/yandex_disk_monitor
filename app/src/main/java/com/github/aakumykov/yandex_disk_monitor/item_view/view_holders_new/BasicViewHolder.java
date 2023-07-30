@@ -106,6 +106,29 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
                 });
     }
 
+    protected void loadImageToView(@NonNull ImageView targetImageView,
+                                   @Nullable String imageFilePath,
+                                   @NonNull ImageLoadingErrorCallback errorCallback) {
+
+        if (null == imageFilePath) {
+            errorCallback.onImageLoadingError("Image path is null");
+            return;
+        }
+
+        Picasso.get().load(new File(imageFilePath)).into(targetImageView, new Callback() {
+            @Override
+            public void onSuccess() {
+
+            }
+
+            @Override
+            public void onError(Exception e) {
+                errorCallback.onImageLoadingError(ExceptionUtils.getErrorMessage(e));
+            }
+        });
+    }
+
+
     protected void hideView(@Nullable View view) {
         if (null != view)
             view.setVisibility(View.GONE);
@@ -118,4 +141,8 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     public abstract void prepareAsPage();
     public abstract void releaseAsPage();
+
+    public interface ImageLoadingErrorCallback {
+        void onImageLoadingError(String errorMsg);
+    }
 }

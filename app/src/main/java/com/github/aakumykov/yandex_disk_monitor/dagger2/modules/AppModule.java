@@ -11,7 +11,6 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
-import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 
 import dagger.Module;
 import dagger.Provides;
@@ -57,12 +56,5 @@ public class AppModule {
     @Provides
     Resources provideResources(Context context) {
         return context.getResources();
-    }
-
-    // AppDatabase (Room)
-    @AppScope
-    @Provides
-    AppDatabase provideAppComponent(App app) {
-        return app.getAppDatabaseNotStatically();
     }
 }

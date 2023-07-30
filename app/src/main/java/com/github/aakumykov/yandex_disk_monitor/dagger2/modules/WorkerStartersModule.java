@@ -2,6 +2,7 @@ package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import androidx.work.WorkManager;
 
+import com.github.aakumykov.yandex_disk_monitor.repository.CloudItemDatabaseErrorWriter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.ImageDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
@@ -17,8 +18,9 @@ import dagger.Provides;
 public class WorkerStartersModule {
 
     @Provides
-    PreviewDownloadStarter providePreviewDownloadStarter(WorkManager workManager) {
-        return new PreviewDownloadStarter(workManager);
+    PreviewDownloadStarter providePreviewDownloadStarter(WorkManager workManager,
+                                                         CloudItemDatabaseErrorWriter cloudItemDatabaseErrorWriter) {
+        return new PreviewDownloadStarter(workManager, cloudItemDatabaseErrorWriter);
     }
 
     @Provides

@@ -9,6 +9,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemType;
+import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
@@ -366,7 +367,9 @@ public class CloudItem {
      * нужно учитывать статус "занят". То же относится к другим has-методам.
      */
     public boolean hasPreview() {
-        return OpState.isSuccess(mPreviewState) && null != mPreviewFilePath;
+        final boolean previewIsSuccess = (OpState.isSuccess(mPreviewState) && null != mPreviewFilePath);
+        final boolean previewErrorOverflow = (OpState.isError(mPreviewState) && mPreviewErrorCount >= ErrorCountConfig.PREVIEW_ERROR_LIMIT);
+        return previewIsSuccess || previewErrorOverflow;
     }
 
     /**

@@ -38,4 +38,8 @@ public abstract class ProgressViewHolder extends BasicViewHolder {
     }
 
     protected abstract String progressMessage();
+
+    protected void hideProgressBar() {
+
+    }
 }

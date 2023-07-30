@@ -14,15 +14,19 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.model.PreviewInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.WorkerHelper;
+import com.github.aakumykov.yandex_disk_monitor.repository.CloudItemDatabaseErrorWriter;
 import com.github.aakumykov.yandex_disk_monitor.workers.PreviewDownloadingWorker;
 
 public class PreviewDownloadStarter extends WorkerStarter {
 
-    public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
+    public static final String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
     private static final String TAG = PreviewDownloadStarter.class.getSimpleName();
+    private final CloudItemDatabaseErrorWriter mCloudItemDatabaseErrorWriter;
 
-    public PreviewDownloadStarter(WorkManager workManager) {
+    public PreviewDownloadStarter(WorkManager workManager,
+                                  CloudItemDatabaseErrorWriter cloudItemDatabaseErrorWriter) {
         super(workManager);
+        mCloudItemDatabaseErrorWriter = cloudItemDatabaseErrorWriter;
     }
 
 
@@ -54,8 +58,13 @@ public class PreviewDownloadStarter extends WorkerStarter {
         if (OpState.isBusy(previewState))
             return;
 
+        // TODO: а если передавать в Worker null или "" и оттуда
+        // писать ошибку (чтобы из единого места)?
+
         if (null == previewURL) {
-            Log.e(TAG, "previewURL is null for item: (id="+itemId+", name: "+itemName+")");
+            final String errorMsg = "previewURL is null for item: [id="+itemId+", name: "+itemName+"]";
+            Log.e(TAG, errorMsg);
+            mCloudItemDatabaseErrorWriter.setPreviewError(itemId, errorMsg);
             return;
         }
 

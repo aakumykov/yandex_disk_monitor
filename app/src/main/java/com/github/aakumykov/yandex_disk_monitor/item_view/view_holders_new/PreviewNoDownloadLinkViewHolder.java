@@ -10,8 +10,6 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Ite
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 
-import java.io.File;
-
 public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
 
     private static final String TAG = PreviewNoDownloadLinkViewHolder.class.getSimpleName();
@@ -31,7 +29,14 @@ public class PreviewNoDownloadLinkViewHolder extends ProgressViewHolder {
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
         mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
-        loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
+
+//        loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
+        loadImageToView(mPreviewView, cloudItem.getPreviewFilePath(), new BasicViewHolder.ImageLoadingErrorCallback() {
+            public void onImageLoadingError(String errorMsg) {
+                mPreviewView.setImageResource(R.drawable.ic_image_error);
+                hideProgressBar();
+            }
+        });
     }
 
     @Override

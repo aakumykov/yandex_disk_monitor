@@ -29,4 +29,6 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract CloudItemResettingDAO getCloudItemResettingDAO();
 
     public abstract CloudItemProbeBrakesDAO getCloudItemProbeBrakesDAO();
+
+    public abstract CloudItemErrorSettingDAO getCloudItemErrorWritingDAO();
 }
