@@ -65,7 +65,6 @@ public class ItemViewingFragment extends BasicFragment
     private ItemVideoPlayer mItemVideoPlayer;
 
     @Nullable private String mStartingItemId;
-    private boolean mIsFirstRun = true;
 
     private PagerAdapter mPagerAdapter;
     private LinearLayoutManager mLayoutManager;
@@ -85,8 +84,6 @@ public class ItemViewingFragment extends BasicFragment
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-        mIsFirstRun = (null == savedInstanceState);
-
         mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
 
         prepareCommentPlayerGUI();
@@ -97,7 +94,7 @@ public class ItemViewingFragment extends BasicFragment
         // prepareRecyclerView() вызывать непосредственно перед методом startWork(),
         // так как раньше подготавливаются компоненты для него.
         prepareRecyclerView();
-        startWork();
+        startWork(savedInstanceState);
 
         return mBinding.getRoot();
     }
@@ -200,17 +197,21 @@ public class ItemViewingFragment extends BasicFragment
         };
     }
 
-    private void startWork() {
+    private void startWork(@Nullable Bundle savedInstanceState) {
 
-        Bundle arguments = getArguments();
-        if (null == arguments) {
-            showToast(R.string.ERROR_no_arguments);
-            return;
+        if (null == savedInstanceState) {
+
+            // FIXME: зачем это?
+            Bundle arguments = getArguments();
+            if (null == arguments) {
+                showToast(R.string.ERROR_no_arguments);
+                return;
+            }
+
+            mStartingItemId = arguments.getString(ITEM_ID, null);
+            if (null == mStartingItemId)
+                showToast(R.string.ERROR_no_item_id);
         }
-
-        mStartingItemId = arguments.getString(ITEM_ID, null);
-        if (null == mStartingItemId)
-            showToast(R.string.ERROR_no_item_id);
     }
 
     @Override
@@ -229,8 +230,9 @@ public class ItemViewingFragment extends BasicFragment
 
         mPagerAdapter.submitList(list);
 
-        if (null != mStartingItemId && mIsFirstRun) {
+        if (null != mStartingItemId) {
             mLayoutManager.scrollToPosition(positionOfItemWithId(list, mStartingItemId));
+            mStartingItemId = null;
         }
 
         mBinding.pagerRecyclerView.setAdapter(mPagerAdapter);
