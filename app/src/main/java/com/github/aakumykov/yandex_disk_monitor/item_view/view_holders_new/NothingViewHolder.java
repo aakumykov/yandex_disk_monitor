@@ -7,20 +7,16 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
-import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
 public class NothingViewHolder extends ProgressViewHolder {
 
-    private final DownloadLinkLoadingStarter mDownloadLinkLoadingStarter;
     private final PreviewDownloadStarter mPreviewDownloadStarter;
 
     public NothingViewHolder(@NonNull View itemView,
                              @NonNull ItemClickCallback itemClickCallback,
-                             DownloadLinkLoadingStarter downloadLinkLoadingStarter,
                              PreviewDownloadStarter previewDownloadStarter) {
         super(itemView, itemClickCallback);
-        mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
         mPreviewDownloadStarter = previewDownloadStarter;
     }
 
@@ -28,7 +24,6 @@ public class NothingViewHolder extends ProgressViewHolder {
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
         mPreviewDownloadStarter.loadPreviewFor(cloudItem);
-        mDownloadLinkLoadingStarter.getDownloadLinkFor(cloudItem);
     }
 
     @Override
@@ -43,6 +38,6 @@ public class NothingViewHolder extends ProgressViewHolder {
 
     @Override
     protected String progressMessage() {
-        return getString(R.string.progress_message_preparing);
+        return getString(R.string.progress_message_loading_preview);
     }
 }

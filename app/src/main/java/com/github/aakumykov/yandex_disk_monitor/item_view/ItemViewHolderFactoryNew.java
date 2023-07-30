@@ -144,7 +144,7 @@ public class ItemViewHolderFactoryNew {
     // Нет эскиза и ссылки на скачивание
     private BasicViewHolder nothingViewHolder(ViewGroup parent) {
         return new NothingViewHolder(inflateLayout(R.layout.view_holder_busy, parent), mItemClickCallback,
-                mDownloadLinkLoadingStarter, mPreviewDownloadStarter);
+                mPreviewDownloadStarter);
     }
 
     // Есть ссылка, нет эскиза
