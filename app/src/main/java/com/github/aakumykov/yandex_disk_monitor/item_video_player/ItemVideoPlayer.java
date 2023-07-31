@@ -144,11 +144,6 @@ public class ItemVideoPlayer implements Player.Listener, DefaultLifecycleObserve
     }
 
     @Override
-    public void onIsPlayingChanged(boolean isPlaying) {
-        Log.d(TAG, "onIsPlayingChanged() called with: isPlaying = [" + isPlaying + "]");
-    }
-
-    @Override
     public void onPlayerError(@NonNull PlaybackException error) {
         processErrorAndSendErrorState(error);
     }
