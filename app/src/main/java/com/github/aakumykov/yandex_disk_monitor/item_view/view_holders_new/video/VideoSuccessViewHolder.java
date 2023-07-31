@@ -83,6 +83,7 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
         if (playedItemIsOther()) {
             displayPreview();
+            showPlayIcon();
             return;
         }
 
