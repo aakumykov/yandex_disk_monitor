@@ -55,7 +55,7 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
         mPreviewView = itemView.findViewById(R.id.previewView);
         mPlayIcon = itemView.findViewById(R.id.videoPlayIcon);
         mWaitingThrobber = itemView.findViewById(R.id.videoWaitingThrobber);
-        mErrorView = itemView.findViewById(R.id.videoErrorView);
+        mErrorView = itemView.findViewById(R.id.errorMessageView);
 
         mPlayerStateObserver = (Observer<ItemPlayerState>) this::onPlayerStateChanged;
 
