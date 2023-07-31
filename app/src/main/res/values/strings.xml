@@ -156,5 +156,7 @@
     <string name="error_with_details">Ошибка:\n%1$s</string>
     <string name="description_video_preview_play_icon">Кнопка запуска воспроизведения видео</string>
     <string name="ERROR_no_preview_file_path">Отсутствует путь к эскизу</string>
+    <string name="ERROR_no_image_file_path">Отсутствует путь к изображению</string>
+    <string name="progress_message_downloading_panorama">Скачиваю панораму</string>
 
 </resources>

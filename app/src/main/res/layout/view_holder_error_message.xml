@@ -5,10 +5,11 @@
     xmlns:tools="http://schemas.android.com/tools"
 
     android:id="@+id/errorMessageView"
-    android:layout_width="0dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:maxHeight="200dp"
-    android:textColor="@color/error"
+    android:textColor="@color/view_holder_error_message_fg"
+    android:background="@color/view_holder_error_message_bg"
     android:paddingHorizontal="8dp"
     android:paddingVertical="4dp"
     app:layout_constraintBottom_toBottomOf="parent"
@@ -18,4 +19,4 @@
     tools:text="Сообщение об ошибке"
     android:visibility="gone"
     tools:visibility="visible"
-    />
+/>

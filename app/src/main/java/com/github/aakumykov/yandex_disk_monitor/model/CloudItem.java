@@ -449,4 +449,8 @@ public class CloudItem {
     public boolean isPreviewFailed() {
         return getPreviewErrorCount() >= ErrorCountConfig.PREVIEW_ERROR_LIMIT;
     }
+
+    public boolean isImageFailed() {
+        return getImageErrorCount() >= ErrorCountConfig.IMAGE_ERROR_LIMIT;
+    }
 }

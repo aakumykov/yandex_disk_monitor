@@ -19,6 +19,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = BasicViewHolder.class.getSimpleName();
     private final TextView mFileNameView;
+    private final TextView mErrorMessageView;
     protected final ItemClickCallback mItemClickCallback;
     private CloudItem mCurrentItem;
 
@@ -26,8 +27,13 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         super(itemView);
         mItemClickCallback = itemClickCallback;
         mFileNameView = itemView.findViewById(R.id.fileNameView);
+        mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
     }
 
+    @Nullable
+    protected TextView errorMessageView() {
+        return mErrorMessageView;
+    }
 
     @CallSuper
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {

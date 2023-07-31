@@ -64,6 +64,11 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
 
     @Override
+    public ImageView previewView() {
+        return mPreviewView;
+    }
+
+    @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
         subscribeToPlayerState();

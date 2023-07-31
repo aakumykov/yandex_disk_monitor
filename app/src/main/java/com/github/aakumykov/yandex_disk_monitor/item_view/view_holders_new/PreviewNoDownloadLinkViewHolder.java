@@ -10,7 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Ite
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.DownloadLinkLoadingStarter;
 
-public class PreviewNoDownloadLinkViewHolder extends PreviewAndBusyViewHolder {
+public class PreviewNoDownloadLinkViewHolder extends PreviewViewHolder {
 
     private static final String TAG = PreviewNoDownloadLinkViewHolder.class.getSimpleName();
     private final ImageView mPreviewView;
@@ -23,6 +23,11 @@ public class PreviewNoDownloadLinkViewHolder extends PreviewAndBusyViewHolder {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadLinkLoadingStarter = downloadLinkLoadingStarter;
+    }
+
+    @Override
+    public ImageView previewView() {
+        return mPreviewView;
     }
 
     @Override
@@ -39,10 +44,5 @@ public class PreviewNoDownloadLinkViewHolder extends PreviewAndBusyViewHolder {
     @Override
     public void releaseAsPage() {
 
-    }
-
-    @Override
-    protected String progressMessage() {
-        return getString(R.string.progress_message_getting_download_link);
     }
 }
