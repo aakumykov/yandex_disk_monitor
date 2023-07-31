@@ -4,8 +4,6 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
-import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
@@ -15,23 +13,8 @@ public class ItemViewTypeDetectorNew {
 
     public int getItemViewType(@NonNull CloudItem cloudItem) {
 
-        final boolean previewError = OpState.isError(cloudItem.getPreviewState()) && cloudItem.getPreviewErrorCount() >= ErrorCountConfig.PREVIEW_ERROR_LIMIT;
-        final boolean downloadLinkError = OpState.isError(cloudItem.getDownloadLinkState()) && cloudItem.getDownloadLinkErrorCount() >= ErrorCountConfig.DOWNLOAD_LINK_ERROR_LIMIT;
-
-
-        if (previewError && downloadLinkError)
-            return ItemViewType.PREVIEW_AND_DOWNLOAD_LINK_ERROR.ordinal();
-
-        if (previewError)
-            return ItemViewType.PREVIEW_ERROR.ordinal();
-
-        if (downloadLinkError)
-            return ItemViewType.DOWNLOAD_LINK_ERROR.ordinal();
-
-
         final boolean hasDownloadLink = cloudItem.hasDownloadLink();
         final boolean hasPreview = cloudItem.hasPreview();
-
 
         if (!hasDownloadLink && !hasPreview)
             return ItemViewType.NOTHING.ordinal();
