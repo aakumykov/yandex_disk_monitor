@@ -224,10 +224,22 @@ public class MainActivity extends BasicActivity {
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+
+        if (KeyEvent.KEYCODE_DPAD_LEFT == keyCode) {
+            mNavigationViewModel.navigateTo(NavigationDirection.LEFT);
+            return true;
+        }
+
+        if (KeyEvent.KEYCODE_DPAD_RIGHT == keyCode) {
+            mNavigationViewModel.navigateTo(NavigationDirection.RIGHT);
+            return true;
+        }
+
         if (KeyEvent.KEYCODE_DEL == keyCode) {
             mFragmentManager.popBackStack();
             return true;
         }
+
         return super.onKeyUp(keyCode, event);
     }
 
@@ -426,6 +438,10 @@ public class MainActivity extends BasicActivity {
                 break;
             case APP_SETTINGS:
                 loadFragment(SettingsFragment.create());
+                break;
+            case RIGHT:
+            case LEFT:
+                // Используются листалкой.
                 break;
             default:
                 EnumUtils.throwUnknownValue(navigationDirection);

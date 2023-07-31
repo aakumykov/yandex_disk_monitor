@@ -42,6 +42,8 @@ import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
+import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
 import java.util.List;
@@ -58,6 +60,7 @@ public class ItemViewingFragment extends BasicFragment
 
     private FragmentImageView2Binding mBinding;
     private ItemViewingViewModel mItemViewingViewModel;
+    private NavigationViewModel mNavigationViewModel;
 
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
@@ -195,6 +198,25 @@ public class ItemViewingFragment extends BasicFragment
                 onListChanged(list);
             }
         };
+
+        mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
+        mNavigationViewModel.getNavigationEvents().observe(getViewLifecycleOwner(), new Observer<NavigationDirection>() {
+            @Override
+            public void onChanged(NavigationDirection navigationDirection) {
+                switch (navigationDirection) {
+                    case LEFT:
+                        int currentPosition = mLayoutManager.findFirstCompletelyVisibleItemPosition();
+                        mLayoutManager.scrollToPosition(currentPosition+1);
+                        break;
+                    case RIGHT:
+                        int pos = mLayoutManager.findFirstCompletelyVisibleItemPosition();
+                        mLayoutManager.scrollToPosition(pos-1);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
     }
 
     private void startWork(@Nullable Bundle savedInstanceState) {
