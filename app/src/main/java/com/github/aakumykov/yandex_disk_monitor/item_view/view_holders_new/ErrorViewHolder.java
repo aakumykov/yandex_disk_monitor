@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
 
 import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,18 +11,26 @@ import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 public abstract class ErrorViewHolder extends BasicViewHolder {
 
     private final TextView mErrorLabel;
     private final TextView mErrorDetails;
+    protected final CloudItemRepository mCloudItemRepository;
 
-    public ErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
+    public ErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
+                           @NonNull CloudItemRepository cloudItemRepository) {
         super(itemView, itemClickCallback);
+        mCloudItemRepository = cloudItemRepository;
+
         mErrorLabel = itemView.findViewById(R.id.errorLabel);
         mErrorDetails = itemView.findViewById(R.id.errorDetails);
+        ((Button)itemView.findViewById(R.id.retryButton)).setOnClickListener(v -> retryAction());
     }
+
+    protected abstract void retryAction();
 
     @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {

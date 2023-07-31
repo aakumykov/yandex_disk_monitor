@@ -198,7 +198,8 @@ public class ItemViewHolderFactoryNew {
     }
 
     private BasicViewHolder videoErrorVH(ViewGroup parent) {
-        return new VideoErrorViewHolder(inflateLayout(R.layout.view_holder_error, parent), mItemClickCallback);
+        return new VideoErrorViewHolder(inflateLayout(R.layout.view_holder_error, parent), mItemClickCallback,
+                mCloudItemRepository);
     }
 
 

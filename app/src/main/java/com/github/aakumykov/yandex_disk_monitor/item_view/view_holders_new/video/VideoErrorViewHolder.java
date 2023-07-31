@@ -6,11 +6,18 @@ import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.ErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 
 public class VideoErrorViewHolder extends ErrorViewHolder {
 
-    public VideoErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
-        super(itemView, itemClickCallback);
+    public VideoErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
+                                CloudItemRepository cloudItemRepository) {
+        super(itemView, itemClickCallback, cloudItemRepository);
+    }
+
+    @Override
+    protected void retryAction() {
+        mCloudItemRepository.resetItemState(getCurrentItem());
     }
 
     @Override
