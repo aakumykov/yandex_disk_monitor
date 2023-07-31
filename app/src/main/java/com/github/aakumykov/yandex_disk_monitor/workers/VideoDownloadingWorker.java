@@ -62,13 +62,13 @@ public class VideoDownloadingWorker extends BasicWorker {
             return failLogAndResult(itemId, "There is no CloudItem with id: '"+itemId+"'");
 
         try {
-            // Собственно скачивание
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
 
-
             final File downloadedFile = OkHttpFileDownloader.downloadFile(downloadLink);
+
             mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
             mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
+
             return Result.success();
         }
         catch (IOException | BadResponseException | EmptyBodyException e) {
