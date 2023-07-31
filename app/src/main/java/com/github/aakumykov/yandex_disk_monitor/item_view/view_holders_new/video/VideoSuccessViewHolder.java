@@ -4,10 +4,8 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
@@ -31,14 +29,10 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
     private final View mPlayIcon;
     private final StyledPlayerView mPlayerView;
     private final ProgressBar mWaitingThrobber;
-    private final TextView mErrorView;
 
     private final ItemVideoPlayer mItemVideoPlayer;
     private final Observer<? super ItemPlayerState> mPlayerStateObserver;
-
-    @Nullable private LiveData<ItemPlayerState> mPlayerStateLiveData;
-
-    LifecycleOwner mParentViewLifecycleOwner;
+    private final LifecycleOwner mParentViewLifecycleOwner;
 
 
     public VideoSuccessViewHolder(@NonNull View itemView,
@@ -55,7 +49,6 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
         mPreviewView = itemView.findViewById(R.id.previewView);
         mPlayIcon = itemView.findViewById(R.id.videoPlayIcon);
         mWaitingThrobber = itemView.findViewById(R.id.videoWaitingThrobber);
-        mErrorView = itemView.findViewById(R.id.errorMessageView);
 
         mPlayerStateObserver = (Observer<ItemPlayerState>) this::onPlayerStateChanged;
 
@@ -95,47 +88,41 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
         switch (itemPlayerState) {
             case IDLE:
-            case STOPPED:
-                hideError();
+//                hideError();
                 hideWaiting();
-                hidePlayerView();
 
-                unbindPlayerViewFromPlayer();
-                displayPreview();
+                showPreviewInsteadOfPlayer();
+                showPlayIcon();
+                break;
 
+            case STOPPED:
+                hideWaiting();
+
+                showPreviewInsteadOfPlayer();
                 showPlayIcon();
                 break;
 
             case BUSY:
                 hideError();
-                hidePlayerView();
                 hidePlayIcon();
 
                 showWaiting();
-
-                displayPreview();
+                showPreviewInsteadOfPlayer();
                 break;
 
             case PLAYING:
                 hideWaiting();
                 hidePlayIcon();
-                hidePreview();
                 hideError();
 
-                bindPlayerViewToPlayer();
-
-                showPlayerView();
+                showPlayerInsteadOfPreview();
                 break;
 
             case ERROR:
-                showAndLogError(mItemVideoPlayer.getError());
-
                 hideWaiting();
-                hidePlayerView();
 
-                unbindPlayerViewFromPlayer();
-                displayPreview();
-
+                showAndLogError(mItemVideoPlayer.getError());
+                showPreviewInsteadOfPlayer();
                 showPlayIcon();
                 break;
 
@@ -156,6 +143,20 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
     }
     private void stopPlaying() {
         mItemVideoPlayer.stop();
+    }
+
+
+
+    private void showPlayerInsteadOfPreview() {
+        hidePreview();
+        bindPlayerViewToPlayer();
+        showPlayerView();
+    }
+
+    private void showPreviewInsteadOfPlayer() {
+        hidePlayerView();
+        unbindPlayerViewFromPlayer();
+        displayPreview();
     }
 
 
@@ -199,14 +200,12 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
         showAndLogErrorReal(errorMsg, true);
     }
     private void showAndLogErrorReal(String errorMsg, boolean logError) {
-        mErrorView.setText(errorMsg);
-        showView(mErrorView);
+        showErrorMessage(errorMsg);
         if (logError)
             Log.e(TAG, errorMsg);
     }
     private void hideError() {
-        mErrorView.setText("");
-        hideView(mErrorView);
+        hideErrorMessage();
     }
 
 
@@ -219,8 +218,8 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
 
     private void subscribeToPlayerState() {
-        mPlayerStateLiveData = mItemVideoPlayer.getPlayerStateLiveData();
-        mPlayerStateLiveData.observe(mParentViewLifecycleOwner, mPlayerStateObserver);
+        LiveData<ItemPlayerState> playerStateLiveData = mItemVideoPlayer.getPlayerStateLiveData();
+        playerStateLiveData.observe(mParentViewLifecycleOwner, mPlayerStateObserver);
     }
 
     @Override

@@ -15,7 +15,7 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
 
     private static final String TAG = VideoBusyViewHolder.class.getSimpleName();
     private final VideoDownloadingStarter mVideoDownloadingStarter;
-    private final ImageView mPreviewView;
+    private final ImageView mPreviewView; // TODO: перенести в родителя
 
     public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
                                VideoDownloadingStarter videoDownloadingStarter) {

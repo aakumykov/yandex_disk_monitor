@@ -35,6 +35,17 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         return mErrorMessageView;
     }
 
+
+    protected void showErrorMessage(String errorMsg) {
+        mErrorMessageView.setText(errorMsg);
+        showView(mErrorMessageView);
+    }
+    protected void hideErrorMessage() {
+        mErrorMessageView.setText("");
+        hideView(mErrorMessageView);
+    }
+
+
     @CallSuper
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         setCurrentItem(cloudItem);

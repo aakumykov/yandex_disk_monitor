@@ -1,11 +1,10 @@
 package com.github.aakumykov.yandex_disk_monitor.workers;
 
-import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
-
 import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.okhttp_file_downloader.OkHttpFileDownloader;
@@ -44,28 +43,29 @@ public class VideoDownloadingWorker extends BasicWorker {
     public Result doWork() {
 
         final String itemId = getItemId();
-        checkNotNull(itemId);
+        if (null == itemId)
+            return failLogAndResult(null, "Item id is null");
 
 
         final String resourceKey = mAppPreferences.getResourceKey();
         if (null == resourceKey)
-            return failLogAndResult("resourceKey is null");
+            return failLogAndResult(itemId, "resourceKey is null");
 
 
         final String downloadLink = mCloudItemRepository.getDownloadLink(itemId);
         if (null == downloadLink)
-            return failLogAndResult("Download link is null for item with id: '"+itemId+"'");
+            return failLogAndResult(itemId, "Download link is null for item with id: '"+itemId+"'");
 
 
         final CloudItem cloudItem = mCloudItemRepository.getItemById(itemId);
         if (null == cloudItem)
-            return failLogAndResult("There is no CloudItem with id: '"+itemId+"'");
-
-
-        // Собственно скачивание
-        mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
+            return failLogAndResult(itemId, "There is no CloudItem with id: '"+itemId+"'");
 
         try {
+            // Собственно скачивание
+            mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
+
+
             final File downloadedFile = OkHttpFileDownloader.downloadFile(downloadLink);
             mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
             mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
@@ -73,15 +73,24 @@ public class VideoDownloadingWorker extends BasicWorker {
         }
         catch (IOException | BadResponseException | EmptyBodyException e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
-            mCloudItemRepository.markAsVideoDownloadingError(itemId, errorMsg);
-            Log.e(TAG, errorMsg, e);
-            return failLogAndResult(errorMsg);
+            return failLogAndResult(getItemId(), errorMsg, e);
         }
     }
 
     @NonNull
-    private Result failLogAndResult(String errorMsg) {
-        Log.e(TAG, "resourceKey is null");
+    private Result failLogAndResult(@Nullable String itemId, String errorMsg) {
+        return failLogAndResult(itemId, errorMsg, null);
+    }
+
+    @NonNull
+    private Result failLogAndResult(@Nullable String itemId, String errorMsg, @Nullable Exception exception) {
+
+        if (null != itemId)
+            mCloudItemRepository.markAsVideoDownloadingError(itemId, errorMsg);
+
+        if (null != exception) Log.e(TAG, errorMsg, exception);
+        else Log.e(TAG, errorMsg);
+
         return Result.failure(WorkerDataHelper.error(errorMsg));
     }
 }
