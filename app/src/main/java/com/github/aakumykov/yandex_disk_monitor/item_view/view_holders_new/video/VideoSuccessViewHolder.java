@@ -17,17 +17,13 @@ import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemPlayerStat
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.PlayerViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ui.StyledPlayerView;
-import com.squareup.picasso.Callback;
-import com.squareup.picasso.Picasso;
 
-import java.io.File;
-
-public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerViewHolder {
+public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerViewHolder {
 
     private static final String TAG = VideoSuccessViewHolder.class.getSimpleName();
 
@@ -173,31 +169,6 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
         hideView(mPlayIcon);
     }
 
-
-    private void displayPreview() {
-
-        final String previewFilePath = getCurrentItem().getPreviewFilePath();
-
-        if (null == previewFilePath) {
-            mPreviewView.setImageResource(R.drawable.ic_image_error);
-            showAndLogError(getString(R.string.ERROR_no_preview_file_path));
-            return;
-        }
-
-        Picasso.get().load(new File(previewFilePath))
-                .into(mPreviewView, new Callback() {
-                    @Override
-                    public void onSuccess() {
-                        showPreview();
-                        showPlayIcon();
-                    }
-
-                    @Override
-                    public void onError(Exception e) {
-                        showAndLogError(e);
-                    }
-                });
-    }
 
     private void showPreview() {
         showView(mPreviewView);
