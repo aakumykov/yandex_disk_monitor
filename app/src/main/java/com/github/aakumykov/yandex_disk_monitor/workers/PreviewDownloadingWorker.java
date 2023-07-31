@@ -46,26 +46,25 @@ public class PreviewDownloadingWorker extends Worker {
         final String itemId = inputData.getString(WorkerDataConfig.ITEM_ID);
         final String sourceURL = inputData.getString(WorkerDataConfig.SOURCE_URL);
 
-        checkNotNull(cloudItemName);
-        checkNotNull(itemId);
-        checkNotNull(sourceURL);
-
         try {
+            checkNotNull(cloudItemName);
+            checkNotNull(itemId);
+            checkNotNull(sourceURL);
+
             mCloudItemRepository.setPreviewState(cloudItemName, OpState.BUSY);
 
             final File downloadedFile = mRxFileDownloader.loadFile(sourceURL).blockingGet();
             final File savedPreviewFile = mPreviewFileRepository.putFile(downloadedFile, itemId);
 
-            mCloudItemRepository.setPreviewFilePath(cloudItemName, savedPreviewFile.getAbsolutePath());
-            mCloudItemRepository.setPreviewState(cloudItemName, OpState.SUCCESS);
+            mCloudItemRepository.markPreviewAsSuccess(cloudItemName, savedPreviewFile.getAbsolutePath());
 
             return Result.success();
 
         } catch (Exception e) {
             mCloudItemRepository.markPreviewAsError(cloudItemName, ExceptionUtils.getErrorMessage(e));
-            mCloudItemRepository.setPreviewState(cloudItemName, OpState.ERROR);
 
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+
             return Result.failure(WorkerDataHelper.error(ExceptionUtils.getErrorMessage(e)));
         }
     }

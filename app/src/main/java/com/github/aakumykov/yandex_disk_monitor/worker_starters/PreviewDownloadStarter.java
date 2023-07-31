@@ -1,7 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.worker_starters;
 
-import android.util.Log;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.work.Data;
@@ -54,10 +52,10 @@ public class PreviewDownloadStarter extends WorkerStarter {
         if (OpState.isBusy(previewState))
             return;
 
-        if (null == previewURL) {
+/*        if (null == previewURL) {
             Log.e(TAG, "previewURL is null for item: (id="+itemId+", name: "+itemName+")");
             return;
-        }
+        }*/
 
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConfig.SOURCE_URL, previewURL)

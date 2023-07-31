@@ -106,11 +106,12 @@ public abstract class CloudItemsDAO {
     public abstract void deleteAllItems();
 
 
-    @Query("UPDATE cloud_items SET preview_state = :opState WHERE name = :cloudItemName")
-    public abstract void setPreviewState(String cloudItemName, OpState opState);
-
-    @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
-    public abstract void setPreviewFilePath(String cloudItemName, String path);
+    @Transaction
+    public void markPreviewAsSuccess(String cloutItemName, String previewFilePath) {
+        setPreviewState(cloutItemName, OpState.SUCCESS);
+        clearPreviewError(cloutItemName);
+        setPreviewFilePath(cloutItemName, previewFilePath);
+    }
 
     @Transaction
     public void markPreviewAsError(String cloudItemName, String errorMessage) {
@@ -118,6 +119,12 @@ public abstract class CloudItemsDAO {
         setPreviewError(cloudItemName, errorMessage);
         setPreviewFilePath(cloudItemName, null);
     }
+
+    @Query("UPDATE cloud_items SET preview_state = :opState WHERE name = :cloudItemName")
+    public abstract void setPreviewState(String cloudItemName, OpState opState);
+
+    @Query("UPDATE cloud_items SET preview_file_path = :path WHERE name = :cloudItemName")
+    public abstract void setPreviewFilePath(String cloudItemName, String path);
 
     @Query("UPDATE cloud_items SET preview_error = :errorMessage, preview_error_count = preview_error_count + 1 WHERE name = :cloudItemName")
     protected abstract void setPreviewError(String cloudItemName, String errorMessage);

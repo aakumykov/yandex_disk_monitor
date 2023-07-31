@@ -9,6 +9,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemType;
+import com.github.aakumykov.yandex_disk_monitor.config.ErrorCountConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 
@@ -445,4 +446,7 @@ public class CloudItem {
         mUpdateCheckId = updateCheckId;
     }
 
+    public boolean isPreviewFailed() {
+        return getPreviewErrorCount() >= ErrorCountConfig.PREVIEW_ERROR_LIMIT;
+    }
 }

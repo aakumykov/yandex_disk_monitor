@@ -125,6 +125,10 @@ public class CloudItemRepository {
         mItemsDAO.setPreviewFilePath(cloudItem.name, previewFilePath);
     }
 
+    public void markPreviewAsSuccess(@NonNull String cloudItemName, @NonNull String previewFilePath) {
+        mItemsDAO.markPreviewAsSuccess(cloudItemName, previewFilePath);
+    }
+
     public void markPreviewAsError(String cloudItemName, String errorMessage) {
         mItemsDAO.markPreviewAsError(cloudItemName, errorMessage);
     }

@@ -24,7 +24,13 @@ public abstract class PreviewAndBusyViewHolder extends ProgressViewHolder {
     @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
-        loadImageInto(mPreviewView, new File(cloudItem.getPreviewFilePath()), TAG);
+
+        final String previewFilePath = cloudItem.getPreviewFilePath();
+
+        if (cloudItem.isPreviewFailed() || null == previewFilePath)
+            mPreviewView.setImageResource(R.drawable.ic_image_error);
+        else
+            loadImageInto(mPreviewView, new File(previewFilePath), TAG);
     }
 
     @Override

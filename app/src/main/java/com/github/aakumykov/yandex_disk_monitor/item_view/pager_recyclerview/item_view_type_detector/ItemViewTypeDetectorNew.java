@@ -14,7 +14,7 @@ public class ItemViewTypeDetectorNew {
     public int getItemViewType(@NonNull CloudItem cloudItem) {
 
         final boolean hasDownloadLink = cloudItem.hasDownloadLink();
-        final boolean hasPreview = cloudItem.hasPreview();
+        final boolean hasPreview = cloudItem.hasPreview() || cloudItem.isPreviewFailed();
 
         if (!hasDownloadLink && !hasPreview)
             return ItemViewType.NOTHING.ordinal();

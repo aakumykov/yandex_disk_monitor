@@ -179,6 +179,7 @@ public class VideoSuccessViewHolder extends BasicViewHolder implements PlayerVie
         final String previewFilePath = getCurrentItem().getPreviewFilePath();
 
         if (null == previewFilePath) {
+            mPreviewView.setImageResource(R.drawable.ic_image_error);
             showAndLogError(getString(R.string.ERROR_no_preview_file_path));
             return;
         }
