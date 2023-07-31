@@ -96,6 +96,16 @@ public class ItemViewHolderFactoryNew {
         if (ItemViewType.NO_DOWNLOAD_LINK.ordinal() == viewType)
             return previewNoDownloadLinkVH(parent);
 
+        // С ошибками
+        if (ItemViewType.PREVIEW_AND_DOWNLOAD_LINK_ERROR.ordinal() == viewType)
+            return previewAndDownloadLinkErrorVH(parent);
+
+        if (ItemViewType.PREVIEW_ERROR.ordinal() == viewType)
+            return previewErrorVH(parent);
+
+        if (ItemViewType.DOWNLOAD_LINK_ERROR.ordinal() == viewType)
+            return downloadLinkErrorVH(parent);
+
         // Изображение
         if (ItemViewType.IMAGE_IDLE.ordinal() == viewType)
             return imageIdleVH(parent);
