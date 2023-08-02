@@ -9,12 +9,14 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -49,6 +51,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragme
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
@@ -76,6 +79,8 @@ public class MainActivity extends BasicActivity {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
+    @Nullable private Toolbar mToolbar;
+
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
     private RecorderViewController mRecorderViewController;
@@ -296,7 +301,6 @@ public class MainActivity extends BasicActivity {
     private void prepareLayout() {
         mBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
-        setSupportActionBar(mBinding.toolbar);
     }
 
     private void prepareViewModels() {
@@ -319,6 +323,19 @@ public class MainActivity extends BasicActivity {
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
+            }
+
+            @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
+                super.onFragmentViewCreated(fm, f, v, savedInstanceState);
+
+                if (f instanceof HasToolbar) {
+                    mToolbar = ((HasToolbar) f).getToolbar();
+                }
+                else
+                    mToolbar = null;
+
+                setSupportActionBar(mToolbar);
             }
         };
 
@@ -463,7 +480,10 @@ public class MainActivity extends BasicActivity {
 
     private void generateMenu() {
 
-        final Menu menu = mBinding.toolbar.getMenu();
+        if (null == mToolbar)
+            return;
+
+        final Menu menu = mToolbar.getMenu();
         menu.clear();
 
         getMenuInflater().inflate(R.menu.app_properties, menu);
@@ -476,7 +496,10 @@ public class MainActivity extends BasicActivity {
 
     private void updateIndividualMenuItems() {
 
-        final Menu menu = mBinding.toolbar.getMenu();
+        if (null == mToolbar)
+            return;
+
+        final Menu menu = mToolbar.getMenu();
 
         if (mAppPreferences.hasYandexAuthToken())
             MenuHelper.updateMenuItem(menu,

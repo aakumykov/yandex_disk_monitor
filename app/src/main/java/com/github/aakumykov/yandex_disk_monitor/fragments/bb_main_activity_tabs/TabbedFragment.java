@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
@@ -21,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBinding;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -37,7 +39,8 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
-public class TabbedFragment extends BasicFragment implements HasCustomTitle, HasCustomActions {
+public class TabbedFragment extends BasicFragment
+        implements HasCustomTitle, HasCustomActions, HasToolbar {
 
     private static final String TAG = TabbedFragment.class.getSimpleName();
     private FragmentTabbedBinding mBinding;
@@ -134,6 +137,10 @@ public class TabbedFragment extends BasicFragment implements HasCustomTitle, Has
         return getString(R.string.app_name);
     }
 
+    @Override
+    public Toolbar getToolbar() {
+        return mBinding.toolbar;
+    }
 
     @Override
     public CustomMenuAction[] getCustomActions() {
