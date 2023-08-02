@@ -18,7 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.ItemInputEvent;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemsGridBinding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentGridViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.grid_view.adapter.ItemsGridAdapter;
 import com.github.aakumykov.yandex_disk_monitor.grid_view.layout_manager.StoppableGridLayoutManager;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -47,7 +47,7 @@ public abstract class ItemsGridFragment extends BasicFragment
     private static final String TAG = ItemsGridFragment.class.getSimpleName();
 
     // ViewBinding
-    private FragmentItemsGridBinding mBinding;
+    private FragmentGridViewBinding mBinding;
 
     // Компоненты RecyclerView
     private ItemsGridAdapter mItemsGridAdapter;
@@ -119,7 +119,7 @@ public abstract class ItemsGridFragment extends BasicFragment
 
 
     private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
-        mBinding = FragmentItemsGridBinding.inflate(inflater, container, false);
+        mBinding = FragmentGridViewBinding.inflate(inflater, container, false);
         mBinding.swipeRefreshLayout.setOnRefreshListener(() -> onSwipeRefreshRequested());
         mBinding.loadMoreButton.setOnClickListener(v -> onLoadMoreClicked());
     }
