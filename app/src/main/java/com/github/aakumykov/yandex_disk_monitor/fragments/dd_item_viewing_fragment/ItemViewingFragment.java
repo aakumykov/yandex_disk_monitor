@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
@@ -29,6 +30,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
@@ -50,7 +52,8 @@ public class ItemViewingFragment extends BasicFragment
         implements ItemClickCallback,
         PagerRecyclerView.PageChangeCallback<CloudItem,BasicViewHolder>,
         ServiceConnection,
-        HasCustomActions
+        HasCustomActions,
+        HasToolbar
 
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
@@ -337,6 +340,11 @@ public class ItemViewingFragment extends BasicFragment
                 return i;
         }
         return -1;
+    }
+
+    @Override
+    public Toolbar getToolbar() {
+        return mBinding.getRoot().findViewById(R.id.toolbar);
     }
 
     @Override
