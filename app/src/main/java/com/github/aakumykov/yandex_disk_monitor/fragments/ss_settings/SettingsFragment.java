@@ -3,9 +3,13 @@ package com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.widget.Toolbar;
 import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -15,9 +19,14 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
+import com.google.android.material.appbar.MaterialToolbar;
 
-public class SettingsFragment extends PreferenceFragmentCompat implements HasCustomTitle {
-
+public class SettingsFragment extends PreferenceFragmentCompat
+        implements
+        HasCustomTitle
+        , HasToolbar
+{
     private static final String TAG = SettingsFragment.class.getSimpleName();
     private AppPreferences mAppPreferences;
     private Context mContext;
@@ -43,6 +52,23 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
         return getString(R.string.SETTINGS_FRAGMENT_page_title);
     }
 
+    @Override
+    public Toolbar getToolbar() {
+
+        View rootView = getView();
+
+        if (rootView instanceof ViewGroup) {
+
+            View view = LayoutInflater.from(requireContext()).inflate(R.layout.toolbar, (ViewGroup) rootView, false);
+            ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            view.setLayoutParams(layoutParams);
+
+            if (view instanceof MaterialToolbar)
+                return (MaterialToolbar) view;
+        }
+
+        return null;
+    }
 
     private void addResourceKeyPreferenceItem() {
 
@@ -91,5 +117,4 @@ public class SettingsFragment extends PreferenceFragmentCompat implements HasCus
     private String string(@StringRes int strRes) {
         return requireContext().getString(strRes);
     }
-
 }
