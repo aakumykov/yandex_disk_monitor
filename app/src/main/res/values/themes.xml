@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Theme.Yandex_disk_monitor" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Theme.Yandex_disk_monitor" parent="BasicTheme">
 
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/purple_500</item>
@@ -18,9 +18,5 @@
         <!-- Customize your theme here. -->
         <!-- Цвет точек значка не помещающихся пунктов меню.-->
         <item name="android:actionOverflowButtonStyle">@style/OverFlowMenu</item>
-    </style>
-
-    <style name="OverFlowMenu">
-        <item name="android:src">@drawable/ic_overflow_menu</item>
     </style>
 </resources>
