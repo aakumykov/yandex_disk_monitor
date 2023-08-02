@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -56,15 +57,21 @@ public class SettingsFragment extends PreferenceFragmentCompat
     public Toolbar getToolbar() {
 
         View rootView = getView();
+        if (null == rootView)
+            return null;
 
-        if (rootView instanceof ViewGroup) {
+        ViewParent parentView = rootView.getParent();
+        if (null == parentView)
+            return null;
 
-            View view = LayoutInflater.from(requireContext()).inflate(R.layout.toolbar, (ViewGroup) rootView, false);
-            ViewGroup.LayoutParams layoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            view.setLayoutParams(layoutParams);
+        ViewParent daddyView = parentView.getParent();
+        if (daddyView instanceof ViewGroup) {
+            ViewGroup viewGroup = (ViewGroup) daddyView;
 
-            if (view instanceof MaterialToolbar)
-                return (MaterialToolbar) view;
+            View toolbarView = LayoutInflater.from(requireContext()).inflate(R.layout.toolbar, viewGroup, false);
+            toolbarView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            return (MaterialToolbar) toolbarView;
         }
 
         return null;
