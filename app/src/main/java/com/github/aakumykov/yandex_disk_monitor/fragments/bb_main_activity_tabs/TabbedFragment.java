@@ -139,7 +139,7 @@ public class TabbedFragment extends BasicFragment
 
     @Override
     public Toolbar getToolbar() {
-        return mBinding.toolbar;
+        return mBinding.getRoot().findViewById(R.id.toolbar);
     }
 
     @Override
