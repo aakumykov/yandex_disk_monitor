@@ -27,7 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
-import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentImageView2Binding;
+import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
@@ -59,7 +59,7 @@ public class ItemViewingFragment extends BasicFragment
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
 
-    private FragmentImageView2Binding mBinding;
+    private FragmentItemViewBinding mBinding;
     private ItemViewingViewModel mItemViewingViewModel;
 
     @Nullable CommentPlayer mCommentPlayer;
@@ -87,7 +87,7 @@ public class ItemViewingFragment extends BasicFragment
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-        mBinding = FragmentImageView2Binding.inflate(inflater, container, false);
+        mBinding = FragmentItemViewBinding.inflate(inflater, container, false);
 
         prepareCommentPlayerGUI();
         prepareItemVideoPlayer();
