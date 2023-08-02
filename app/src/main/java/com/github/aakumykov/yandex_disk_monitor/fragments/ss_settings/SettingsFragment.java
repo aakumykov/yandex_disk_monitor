@@ -11,6 +11,7 @@ import android.view.ViewParent;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.Toolbar;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.preference.EditTextPreference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -21,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.SharedAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
+import com.github.aakumykov.yandex_disk_monitor.utils.ToolbarCreationHelper;
 import com.google.android.material.appbar.MaterialToolbar;
 
 public class SettingsFragment extends PreferenceFragmentCompat
@@ -67,14 +69,19 @@ public class SettingsFragment extends PreferenceFragmentCompat
         ViewParent daddyView = parentView.getParent();
         if (daddyView instanceof ViewGroup) {
             ViewGroup viewGroup = (ViewGroup) daddyView;
-
-            View toolbarView = LayoutInflater.from(requireContext()).inflate(R.layout.toolbar, viewGroup, false);
-            toolbarView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-            return (MaterialToolbar) toolbarView;
+            // TODO: проверять daddyView на принадлежность к ConstraintLayout
+            Toolbar toolbar = ToolbarCreationHelper.createToolbarForConstraintLayout(R.layout.toolbar, (ConstraintLayout) daddyView);
+            viewGroup.addView(toolbar, 0);
+            return toolbar;
         }
 
         return null;
+    }
+
+    public static Toolbar generateToolbar(Context context, ViewGroup viewGroup) {
+        View toolbarView = LayoutInflater.from(context).inflate(R.layout.toolbar, viewGroup, false);
+        toolbarView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return (MaterialToolbar) toolbarView;
     }
 
     private void addResourceKeyPreferenceItem() {
