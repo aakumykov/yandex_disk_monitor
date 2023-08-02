@@ -329,6 +329,8 @@ public class MainActivity extends BasicActivity {
             public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
                 super.onFragmentViewCreated(fm, f, v, savedInstanceState);
 
+//                mBinding.getRoot().removeView(mBinding.getRoot().findViewById(R.id.toolbar));
+
                 if (f instanceof HasToolbar) {
                     mToolbar = ((HasToolbar) f).getToolbar();
                 }
