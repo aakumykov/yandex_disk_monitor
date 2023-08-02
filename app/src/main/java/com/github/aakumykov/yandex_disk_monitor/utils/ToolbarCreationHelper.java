@@ -4,42 +4,47 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.LayoutRes;
+import androidx.appcompat.widget.Toolbar;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 
 public class ToolbarCreationHelper {
 
-    public static androidx.appcompat.widget.Toolbar createToolbarForConstraintLayout(@LayoutRes int toolbarLayoutResource,
-                                                           ConstraintLayout parent)
+    public static Toolbar createToolbarForConstraintLayout(@LayoutRes int toolbarLayoutResource,
+                                                           ConstraintLayout parent,
+                                                           @IdRes final int idOfViewReconnectedToToolbarBottom)
     {
-        androidx.appcompat.widget.Toolbar toolbar = inflateToolbarFromLayout(toolbarLayoutResource, parent);
-        applyConstraints(toolbar, parent);
+        Toolbar toolbar = inflateToolbarFromLayout(toolbarLayoutResource, parent);
+        applyConstraints(toolbar, parent, idOfViewReconnectedToToolbarBottom);
         return toolbar;
     }
 
-    public static androidx.appcompat.widget.Toolbar createToolbar(@LayoutRes int toolbarLayoutResource,
+    public static Toolbar createToolbar(@LayoutRes int toolbarLayoutResource,
                                         ViewGroup parent) {
-        androidx.appcompat.widget.Toolbar toolbar = inflateToolbarFromLayout(toolbarLayoutResource, parent);
+        Toolbar toolbar = inflateToolbarFromLayout(toolbarLayoutResource, parent);
         toolbar.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         return toolbar;
     }
 
-    private static androidx.appcompat.widget.Toolbar inflateToolbarFromLayout(@LayoutRes int toolbarLayoutResource,
+    private static Toolbar inflateToolbarFromLayout(@LayoutRes int toolbarLayoutResource,
                                                     ViewGroup parent
     ) {
         View toolbarView = LayoutInflater.from(parent.getContext())
                 .inflate(toolbarLayoutResource, parent, false);
 
-        if (!(toolbarView instanceof androidx.appcompat.widget.Toolbar))
+        if (!(toolbarView instanceof Toolbar))
             throw new IllegalStateException("View from layout resource is not Toolbar.");
 
-        return (androidx.appcompat.widget.Toolbar) toolbarView;
+        return (Toolbar) toolbarView;
     }
 
-    private static void applyConstraints(androidx.appcompat.widget.Toolbar toolbar, ConstraintLayout parent) {
+    private static void applyConstraints(Toolbar toolbar,
+                                         ConstraintLayout parent,
+                                         @IdRes final int idOfViewReconnectedToToolbarBottom) {
 
         final int rootId = parent.getId();
         final int toolbarId = toolbar.getId();
@@ -50,6 +55,8 @@ public class ToolbarCreationHelper {
         constraintSet.connect(toolbarId, ConstraintSet.START, rootId, ConstraintSet.START);
         constraintSet.connect(toolbarId, ConstraintSet.TOP, rootId, ConstraintSet.TOP);
         constraintSet.connect(toolbarId, ConstraintSet.END, rootId, ConstraintSet.END);
+
+        constraintSet.connect(idOfViewReconnectedToToolbarBottom, ConstraintSet.TOP, toolbarId, ConstraintSet.BOTTOM);
 
         constraintSet.constrainWidth(toolbarId, ConstraintSet.MATCH_CONSTRAINT);
 

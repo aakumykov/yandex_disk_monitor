@@ -57,25 +57,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     @Override
     public Toolbar getToolbar() {
-
-        View rootView = getView();
-        if (null == rootView)
-            return null;
-
-        ViewParent parentView = rootView.getParent();
-        if (null == parentView)
-            return null;
-
-        ViewParent daddyView = parentView.getParent();
-        if (daddyView instanceof ViewGroup) {
-            ViewGroup viewGroup = (ViewGroup) daddyView;
-            // TODO: проверять daddyView на принадлежность к ConstraintLayout
-            Toolbar toolbar = ToolbarCreationHelper.createToolbarForConstraintLayout(R.layout.toolbar, (ConstraintLayout) daddyView);
-            viewGroup.addView(toolbar, 0);
-            return toolbar;
-        }
-
-        return null;
+        return createAndAttachToolbar();
     }
 
     public static Toolbar generateToolbar(Context context, ViewGroup viewGroup) {
@@ -130,5 +112,34 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     private String string(@StringRes int strRes) {
         return requireContext().getString(strRes);
+    }
+
+
+    private Toolbar createAndAttachToolbar() {
+        View rootView = getView();
+        if (null == rootView)
+            return null;
+
+        ViewParent parentView = rootView.getParent();
+        if (null == parentView)
+            return null;
+
+        ViewParent daddyView = parentView.getParent();
+        if (!(daddyView instanceof ViewGroup)) {
+            Log.w(TAG, "Second parent (daddy) of fragment rootView is not ViewGroup.");
+            return null;
+        }
+
+        if (daddyView instanceof ConstraintLayout) {
+            ConstraintLayout parent = (ConstraintLayout) daddyView;
+            Toolbar toolbar = ToolbarCreationHelper.createToolbarForConstraintLayout(
+                    R.layout.toolbar, parent, R.id.fragmentContainerView);
+            parent.addView(toolbar, 0);
+            return toolbar;
+        }
+        else {
+            Log.w(TAG, "Toolbar attaching skipped: parent view found for attaching toolbar is not ConstraintLayout.");
+            return null;
+        }
     }
 }
