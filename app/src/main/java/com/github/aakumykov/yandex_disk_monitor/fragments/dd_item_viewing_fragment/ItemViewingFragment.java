@@ -60,6 +60,7 @@ public class ItemViewingFragment extends BasicFragment
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentItemViewBinding mBinding;
+
     private ItemViewingViewModel mItemViewingViewModel;
 
     @Nullable CommentPlayer mCommentPlayer;
@@ -344,7 +345,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public Toolbar getToolbar() {
-        return mBinding.toolbar;
+        return mBinding.toolbarInclude.toolbar;
     }
 
     @Override

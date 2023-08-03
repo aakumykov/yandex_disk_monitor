@@ -79,7 +79,9 @@ public class MainActivity extends BasicActivity {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
-    @Nullable private Toolbar mToolbar;
+
+    private Toolbar mDefaultToolbar;
+    @Nullable private Toolbar mCurrentToolbar;
 
     private FragmentManager mFragmentManager;
     private ScreenOrientationLocker mScreenOrientationLocker;
@@ -124,8 +126,8 @@ public class MainActivity extends BasicActivity {
     }
 
     private void prepareToolbar() {
-        setSupportActionBar(mBinding.defaultToolbar);
-        mToolbar = mBinding.defaultToolbar;
+        setSupportActionBar(mDefaultToolbar);
+        mCurrentToolbar = mDefaultToolbar;
     }
 
     @Override
@@ -308,6 +310,7 @@ public class MainActivity extends BasicActivity {
     private void second_prepareLayout() {
         mBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
+        mDefaultToolbar = mBinding.toolbarInclude.toolbar;
     }
 
     private void prepareViewModels() {
@@ -328,15 +331,15 @@ public class MainActivity extends BasicActivity {
                 super.onFragmentViewCreated(fm, f, v, savedInstanceState);
 
                 if (f instanceof HasToolbar) {
-                    mToolbar = ((HasToolbar) f).getToolbar();
-                    mBinding.defaultToolbar.setVisibility(View.GONE);
+                    mCurrentToolbar = ((HasToolbar) f).getToolbar();
+                    mDefaultToolbar.setVisibility(View.GONE);
                 }
                 else {
-                    mToolbar = mBinding.defaultToolbar;
-                    mBinding.defaultToolbar.setVisibility(View.VISIBLE);
+                    mCurrentToolbar = mDefaultToolbar;
+                    mDefaultToolbar.setVisibility(View.VISIBLE);
                 }
 
-                setSupportActionBar(mToolbar);
+                setSupportActionBar(mCurrentToolbar);
             }
 
             @Override
@@ -491,10 +494,10 @@ public class MainActivity extends BasicActivity {
 
     private void generateMenu() {
 
-        if (null == mToolbar)
+        if (null == mCurrentToolbar)
             return;
 
-        final Menu menu = mToolbar.getMenu();
+        final Menu menu = mCurrentToolbar.getMenu();
         menu.clear();
 
         getMenuInflater().inflate(R.menu.app_properties, menu);
@@ -507,10 +510,10 @@ public class MainActivity extends BasicActivity {
 
     private void updateIndividualMenuItems() {
 
-        if (null == mToolbar)
+        if (null == mCurrentToolbar)
             return;
 
-        final Menu menu = mToolbar.getMenu();
+        final Menu menu = mCurrentToolbar.getMenu();
 
         if (mAppPreferences.hasYandexAuthToken())
             MenuHelper.updateMenuItem(menu,
