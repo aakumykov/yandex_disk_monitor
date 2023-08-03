@@ -11,7 +11,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
@@ -44,7 +43,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.ToolbarCreationHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -346,13 +344,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public Toolbar getToolbar() {
-        return createAndAttachToolbar(mBinding.getRoot());
-    }
-
-    private Toolbar createAndAttachToolbar(ConstraintLayout parent) {
-        Toolbar toolbar = ToolbarCreationHelper.createToolbarForConstraintLayout(R.layout.toolbar, parent, R.id.pagerRecyclerView);
-        parent.addView(toolbar, 0);
-        return toolbar;
+        return mBinding.toolbar;
     }
 
     @Override

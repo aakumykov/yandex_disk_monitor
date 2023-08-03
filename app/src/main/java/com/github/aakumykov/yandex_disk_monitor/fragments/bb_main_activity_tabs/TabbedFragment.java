@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
@@ -29,7 +28,6 @@ import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsView
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
-import com.github.aakumykov.yandex_disk_monitor.utils.ToolbarCreationHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
@@ -141,13 +139,7 @@ public class TabbedFragment extends BasicFragment
 
     @Override
     public Toolbar getToolbar() {
-        return createAndAttachToolbar(mBinding.getRoot());
-    }
-
-    private Toolbar createAndAttachToolbar(ConstraintLayout parent) {
-        Toolbar toolbar = ToolbarCreationHelper.createToolbarForConstraintLayout(R.layout.toolbar, parent, R.id.tabLayout);
-        parent.addView(toolbar, 0);
-        return toolbar;
+        return mBinding.toolbar;
     }
 
     @Override

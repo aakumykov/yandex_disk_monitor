@@ -104,8 +104,10 @@ public class MainActivity extends BasicActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        prepareItemEventsDispatcher();
-        prepareLayout();
+        first_prepareItemEventsDispatcher();
+        second_prepareLayout();
+
+        prepareToolbar();
         prepareViewModels();
         prepareFragments(savedInstanceState);
         prepareCommentRecorder();
@@ -119,6 +121,11 @@ public class MainActivity extends BasicActivity {
 
         // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
+    }
+
+    private void prepareToolbar() {
+        setSupportActionBar(mBinding.defaultToolbar);
+        mToolbar = mBinding.defaultToolbar;
     }
 
     @Override
@@ -298,7 +305,7 @@ public class MainActivity extends BasicActivity {
         showToast(getString(R.string.recording_error, ExceptionUtils.getErrorMessage(event.getThrowable())));
     }
 
-    private void prepareLayout() {
+    private void second_prepareLayout() {
         mBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(mBinding.getRoot());
     }
@@ -317,27 +324,29 @@ public class MainActivity extends BasicActivity {
 
         mFragmentLifecycleCallback = new FragmentManager.FragmentLifecycleCallbacks() {
             @Override
+            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
+                super.onFragmentViewCreated(fm, f, v, savedInstanceState);
+
+                if (f instanceof HasToolbar) {
+                    mToolbar = ((HasToolbar) f).getToolbar();
+                    mBinding.defaultToolbar.setVisibility(View.GONE);
+                }
+                else {
+                    mToolbar = mBinding.defaultToolbar;
+                    mBinding.defaultToolbar.setVisibility(View.VISIBLE);
+                }
+
+                setSupportActionBar(mToolbar);
+            }
+
+            @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
+                // TODO: это перенести в onFragmentCreated() ?
                 mCurrentFragment = f;
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
-            }
-
-            @Override
-            public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
-                super.onFragmentViewCreated(fm, f, v, savedInstanceState);
-
-//                mBinding.getRoot().removeView(mBinding.getRoot().findViewById(R.id.toolbar));
-
-                if (f instanceof HasToolbar) {
-                    mToolbar = ((HasToolbar) f).getToolbar();
-                }
-                else
-                    mToolbar = null;
-
-                setSupportActionBar(mToolbar);
             }
         };
 
@@ -471,7 +480,7 @@ public class MainActivity extends BasicActivity {
         );
     }
 
-    private void prepareItemEventsDispatcher() {
+    private void first_prepareItemEventsDispatcher() {
         mItemEventsDispatcher = App.getAppComponentStatic().getInputEventsDispatcher();
     }
 
