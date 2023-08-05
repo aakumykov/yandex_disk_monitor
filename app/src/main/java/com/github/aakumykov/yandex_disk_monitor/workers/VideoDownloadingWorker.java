@@ -62,11 +62,14 @@ public class VideoDownloadingWorker extends BasicWorker {
             return failLogAndResult(itemId, "There is no CloudItem with id: '"+itemId+"'");
 
         try {
+            // FIXME: скачивать в контролируемое место.
+            final File loadedFile = new File(itemId);
+
+            final OkHttpFileDownloader okHttpFileDownloader = OkHttpFileDownloader.create(loadedFile);
+
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
-
-            final File downloadedFile = OkHttpFileDownloader.downloadFile(downloadLink);
-
-            mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
+            okHttpFileDownloader.download(downloadLink);
+            mVideoLocalDataSource.putFile(loadedFile, cloudItem);
             mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
 
             return Result.success();
