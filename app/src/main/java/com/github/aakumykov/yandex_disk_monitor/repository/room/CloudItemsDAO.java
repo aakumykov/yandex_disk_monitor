@@ -107,10 +107,10 @@ public abstract class CloudItemsDAO {
 
 
     @Transaction
-    public void markPreviewAsSuccess(String cloutItemName, String previewFilePath) {
-        setPreviewState(cloutItemName, OpState.SUCCESS);
-        clearPreviewError(cloutItemName);
-        setPreviewFilePath(cloutItemName, previewFilePath);
+    public void markPreviewAsSuccess(String cloudItemName, String previewFilePath) {
+        setPreviewState(cloudItemName, OpState.SUCCESS);
+        clearPreviewError(cloudItemName);
+        setPreviewFilePath(cloudItemName, previewFilePath);
     }
 
     @Transaction
