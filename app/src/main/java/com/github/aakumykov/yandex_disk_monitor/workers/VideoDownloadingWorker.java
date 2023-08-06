@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.work.WorkerParameters;
 
-import com.github.aakumykov.okhttp_file_downloader.OkHttpFileDownloader;
+import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
 import com.github.aakumykov.okhttp_file_downloader.exceptions.BadResponseException;
 import com.github.aakumykov.okhttp_file_downloader.exceptions.EmptyBodyException;
 import com.github.aakumykov.yandex_disk_monitor.App;
@@ -28,6 +28,7 @@ public class VideoDownloadingWorker extends BasicWorker {
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final VideoLocalDataSource mVideoLocalDataSource;
+    private FileDownloader mFileDownloader;
 
     public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -64,7 +65,7 @@ public class VideoDownloadingWorker extends BasicWorker {
         try {
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
 
-            final File downloadedFile = OkHttpFileDownloader.downloadFile(downloadLink);
+            final File downloadedFile = mFileDownloader.download(downloadLink);
 
             mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
             mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
