@@ -17,7 +17,6 @@ import com.github.aakumykov.yandex_disk_monitor.workers.PreviewDownloadingWorker
 public class PreviewDownloadStarter extends WorkerStarter {
 
     public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
-    private static final String TAG = PreviewDownloadStarter.class.getSimpleName();
 
     public PreviewDownloadStarter(WorkManager workManager) {
         super(workManager);
@@ -25,7 +24,6 @@ public class PreviewDownloadStarter extends WorkerStarter {
 
 
     public void loadPreviewFor(@NonNull CloudItem cloudItem) {
-
         loadPreview(
                 cloudItem.getPreviewState(),
                 cloudItem.id,
@@ -52,11 +50,6 @@ public class PreviewDownloadStarter extends WorkerStarter {
         if (OpState.isBusy(previewState))
             return;
 
-/*        if (null == previewURL) {
-            Log.e(TAG, "previewURL is null for item: (id="+itemId+", name: "+itemName+")");
-            return;
-        }*/
-
         final Data inputData = new Data.Builder()
                 .putString(WorkerDataConfig.SOURCE_URL, previewURL)
                 .putString(WorkerDataConfig.ITEM_NAME, itemName)
@@ -70,10 +63,8 @@ public class PreviewDownloadStarter extends WorkerStarter {
                 .addTag(PREVIEW_DOWNLOADING_TAG)
                 .build();
 
-        final String uniqueWorkName = itemId;
-
         mWorkManager.enqueueUniqueWork(
-                uniqueWorkName,
+                itemId,
                 ExistingWorkPolicy.KEEP,
                 downloadPreviewFile
         );
