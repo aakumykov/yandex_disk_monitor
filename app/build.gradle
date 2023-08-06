@@ -46,7 +46,6 @@ dependencies {
     implementation project(path: ':rx_file_downloader')
     implementation project(path: ':yandex_auth_helper')
     implementation project(path: ':yandex_disk_utils')
-    implementation project(path: ':okhttp_file_downloader')
     implementation project(path: ':panorama_viewer')
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
@@ -62,7 +61,7 @@ dependencies {
     implementation 'com.github.aakumykov:exception_utils:0.4'
     implementation 'com.github.aakumykov:argument_utils:0.3'
     implementation 'com.github.aakumykov:yandex_disk_client:0.0.6'
-    implementation 'com.github.aakumykov:okhttp_file_downloader:0.0.1'
+    implementation 'com.github.aakumykov:okhttp_file_downloader:0.0.4'
     implementation 'com.github.aakumykov:pager_recyclerview:0.0.8'
 
     implementation "androidx.core:core-ktx:1.8.0"
