@@ -55,7 +55,7 @@ public class PreviewDownloadingWorker extends Worker {
             mCloudItemRepository.setPreviewState(cloudItemName, OpState.BUSY);
 
             final File downloadedFile = mFileDownloader.download(sourceURL);
-            final File savedPreviewFile = mPreviewFileRepository.putFile(downloadedFile, itemId);
+            final File savedPreviewFile = mPreviewFileRepository.putFile(downloadedFile, cloudItemName);
 
             mCloudItemRepository.markPreviewAsSuccess(cloudItemName, savedPreviewFile.getAbsolutePath());
 
