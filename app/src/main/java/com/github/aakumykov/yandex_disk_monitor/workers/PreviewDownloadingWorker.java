@@ -10,6 +10,8 @@ import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
+import com.github.aakumykov.okhttp_file_downloader.OkHttpFileDownloader;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -17,7 +19,6 @@ import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository
 import com.github.aakumykov.yandex_disk_monitor.repository.file_repository.PreviewFileRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.rx_file_downloader.RxFileDownloader;
 
 import java.io.File;
 
@@ -25,7 +26,7 @@ public class PreviewDownloadingWorker extends Worker {
 
     private static final String TAG = PreviewDownloadingWorker.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
-    private final RxFileDownloader mRxFileDownloader;
+    private final FileDownloader mFileDownloader;
     private final PreviewFileRepository mPreviewFileRepository;
 
     public PreviewDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
@@ -34,7 +35,7 @@ public class PreviewDownloadingWorker extends Worker {
         final File previewDir = new File(context.getCacheDir(), DirsConfig.PREVIEW_DIR_NAME);
 
         mCloudItemRepository = CloudItemRepository.getInstance(context);
-        mRxFileDownloader = RxFileDownloader.createDefault();
+        mFileDownloader = OkHttpFileDownloader.create();
         mPreviewFileRepository = new PreviewFileRepository(previewDir);
     }
 
@@ -53,7 +54,7 @@ public class PreviewDownloadingWorker extends Worker {
 
             mCloudItemRepository.setPreviewState(cloudItemName, OpState.BUSY);
 
-            final File downloadedFile = mRxFileDownloader.loadFile(sourceURL).blockingGet();
+            final File downloadedFile = mFileDownloader.download(sourceURL);
             final File savedPreviewFile = mPreviewFileRepository.putFile(downloadedFile, itemId);
 
             mCloudItemRepository.markPreviewAsSuccess(cloudItemName, savedPreviewFile.getAbsolutePath());
