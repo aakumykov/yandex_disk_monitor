@@ -82,6 +82,8 @@ public class TabbedFragment extends BasicFragment
             mTabsViewPagerAdapter.setNewItemsId(mNewItemsId);
         }
 
+        mBinding.loadMoreButton.setOnClickListener(v -> onLoadMoreClicked());
+
         mBinding.viewPager.setAdapter(mTabsViewPagerAdapter);
 
         if (null != mNewItemsId)
@@ -209,6 +211,11 @@ public class TabbedFragment extends BasicFragment
 
     private void onConfigureTab(TabLayout.Tab tab, int position) {
         tab.setText(mTabsViewPagerAdapter.getTabTitle(position));
+    }
+
+
+    private void onLoadMoreClicked() {
+        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.LOAD_MORE);
     }
 
 

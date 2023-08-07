@@ -55,14 +55,13 @@ public abstract class ItemsGridFragment extends BasicFragment
 
     // ViewModel
     protected ItemsGridViewModel mItemsGridViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
 
     // Делегаты View
     private DisplayFreezeController mDisplayFreezeController;
 
     // EventBus
     private final EventBus mEventBus = App.getAppComponentStatic().getEventBus();
-
-    private GlobalActionsViewModel mGlobalActionsViewModel;
 
     // Контроллеры фоновой загрузки частей "элементов списка"
 //    private PreviewLoadingController mPreviewLoadingController;
@@ -121,7 +120,6 @@ public abstract class ItemsGridFragment extends BasicFragment
     private void prepareLayout(@NonNull LayoutInflater inflater, @Nullable ViewGroup container) {
         mBinding = FragmentGridViewBinding.inflate(inflater, container, false);
         mBinding.swipeRefreshLayout.setOnRefreshListener(() -> onSwipeRefreshRequested());
-        mBinding.loadMoreButton.setOnClickListener(v -> onLoadMoreClicked());
     }
 
     private void prepareViewModels() {
@@ -202,20 +200,21 @@ public abstract class ItemsGridFragment extends BasicFragment
 
 
     private void onGlobalActionRequested(GlobalAction globalAction) {
-        if (globalAction == GlobalAction.REFRESH) {
-            mItemsGridViewModel.refreshList();
-        } else {
-            EnumUtils.throwUnknownValue(globalAction);
+        switch (globalAction) {
+            case REFRESH:
+                mItemsGridViewModel.refreshList();
+                break;
+            case LOAD_MORE:
+                mItemsGridViewModel.loadMoreItemsFromBottom();
+                break;
+            default:
+                EnumUtils.throwUnknownValue(globalAction);
         }
     }
 
 
     private void onSwipeRefreshRequested() {
         mItemsGridViewModel.refreshList();
-    }
-
-    private void onLoadMoreClicked() {
-        mItemsGridViewModel.loadMoreItemsFromBottom();
     }
 
 
