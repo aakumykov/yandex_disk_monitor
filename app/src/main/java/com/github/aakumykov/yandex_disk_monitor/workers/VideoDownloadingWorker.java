@@ -25,14 +25,17 @@ public class VideoDownloadingWorker extends BasicWorker {
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final VideoLocalDataSource mVideoLocalDataSource;
-    private FileDownloader mFileDownloader;
+    private final FileDownloader mFileDownloader;
 
     public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
+
         final AppComponent appComponent = App.getAppComponentStatic();
+
         mAppPreferences = appComponent.getAppPreferences();
         mCloudItemRepository = appComponent.getCloudItemRepository();
         mVideoLocalDataSource = appComponent.getVideoLocalDataSource();
+        mFileDownloader = appComponent.getFileDownloader();
     }
 
     // FIXME: проверить, будут ли перезапускаться задачи при исключениях и возврате ошибки
