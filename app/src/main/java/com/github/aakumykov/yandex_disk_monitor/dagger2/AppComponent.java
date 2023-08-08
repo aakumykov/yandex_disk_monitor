@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.dagger2;
 
+import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
@@ -13,6 +14,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DAOModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.DataSourcesModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.EventBusModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ExoPlayerModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.FileDownloaderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.FileNameGeneratorsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispatcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
@@ -67,7 +69,8 @@ import dagger.Component;
         InputEventsDispatcherModule.class,
         DirsModule.class,
         FileNameGeneratorsModule.class,
-        ExoPlayerModule.class
+        ExoPlayerModule.class,
+        FileDownloaderModule.class
 })
 public interface AppComponent {
 
@@ -107,4 +110,6 @@ public interface AppComponent {
     ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();
 
     ItemVideoPlayer getItemVideoPlayer();
+
+    FileDownloader getFileDownloader();
 }
