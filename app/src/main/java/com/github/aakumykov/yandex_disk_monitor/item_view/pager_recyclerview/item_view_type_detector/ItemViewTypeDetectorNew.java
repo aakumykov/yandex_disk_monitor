@@ -54,6 +54,7 @@ public class ItemViewTypeDetectorNew {
     private int videoViewType(CloudItem cloudItem) {
         switch (cloudItem.getVideoFileState()) {
             case IDLE:
+                return ItemViewType.VIDEO_IDLE.ordinal();
             case BUSY:
                 return ItemViewType.VIDEO_BUSY.ordinal();
             case SUCCESS:
