@@ -142,4 +142,6 @@ dependencies {
     implementation 'com.frybits.rx.preferences:rx2:1.0.0'
 
     implementation 'com.github.chrisbanes:PhotoView:2.3.0'
+
+    implementation 'com.github.abdularis.buttonprogress.DownloadButtonProgress'
 }
