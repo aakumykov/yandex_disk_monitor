@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewViewHolder;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
 public class VideoIdleViewHolder extends PreviewViewHolder {
@@ -21,6 +20,10 @@ public class VideoIdleViewHolder extends PreviewViewHolder {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mVideoDownloadingStarter = videoDownloadingStarter;
+
+        itemView.findViewById(R.id.downloadingProgressBar).setOnClickListener(v -> {
+            mVideoDownloadingStarter.loadVideoFile(getCurrentItem().id);
+        });
     }
 
     @Override
@@ -36,11 +39,5 @@ public class VideoIdleViewHolder extends PreviewViewHolder {
     @Override
     public void releaseAsPage() {
 
-    }
-
-    @Override
-    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
-        super.fillAfterBinding(cloudItem);
-        mVideoDownloadingStarter.loadVideoFile(cloudItem.id);
     }
 }
