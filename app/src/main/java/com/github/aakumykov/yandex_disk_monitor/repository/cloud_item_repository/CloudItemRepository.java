@@ -200,6 +200,7 @@ public class CloudItemRepository {
         mItemsDAO.setDownloadLink(cloudItem.name, url);
     }
 
+    // TODO: переименовать в mark*
     public void setDownloadLinkError(String cloudItemName, String errorMessage) {
         mItemsDAO.markDownloadLinkAsError(cloudItemName, errorMessage);
     }
