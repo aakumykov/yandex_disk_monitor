@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.workers;
+package com.github.aakumykov.yandex_disk_monitor.utils;
 
 import static androidx.work.PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS;
 
@@ -16,6 +16,8 @@ import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.UpdateCheckConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerNew;
+import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerOld;
 
 import java.util.concurrent.TimeUnit;
 
