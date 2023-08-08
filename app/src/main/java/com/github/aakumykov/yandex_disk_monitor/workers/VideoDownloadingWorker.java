@@ -8,8 +8,6 @@ import androidx.annotation.Nullable;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
-import com.github.aakumykov.okhttp_file_downloader.exceptions.BadResponseException;
-import com.github.aakumykov.okhttp_file_downloader.exceptions.EmptyBodyException;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
@@ -20,7 +18,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
-import java.io.IOException;
 
 public class VideoDownloadingWorker extends BasicWorker {
 
@@ -72,7 +69,7 @@ public class VideoDownloadingWorker extends BasicWorker {
 
             return Result.success();
         }
-        catch (IOException | BadResponseException | EmptyBodyException e) {
+        catch (Exception e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
             return failLogAndResult(getItemId(), errorMsg, e);
         }

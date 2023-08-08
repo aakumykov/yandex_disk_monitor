@@ -13,7 +13,6 @@ import androidx.work.WorkerParameters;
 import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
 import com.github.aakumykov.okhttp_file_downloader.OkHttpFileDownloader;
 import com.github.aakumykov.okhttp_file_downloader.exceptions.BadResponseException;
-import com.github.aakumykov.okhttp_file_downloader.exceptions.EmptyBodyException;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.WorkerDataConfig;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
@@ -22,7 +21,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
-import java.io.IOException;
 
 public class ImageDownloadingWorker extends Worker {
 
@@ -66,15 +64,6 @@ public class ImageDownloadingWorker extends Worker {
                     .build();
             return Result.success(outputData);
         }
-        catch (EmptyBodyException | IOException e) {
-            final String errorMsg = ExceptionUtils.getErrorMessage(e);
-
-            mCloudItemRepository.markAsImageLoadingError(itemName, errorMsg);
-
-            Log.e(TAG, errorMsg, e);
-
-            return Result.failure(WorkerDataHelper.error(errorMsg));
-        }
         catch (BadResponseException e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
             final String requestURL =  "Request URL: "+e.getRequestURL();
@@ -83,6 +72,15 @@ public class ImageDownloadingWorker extends Worker {
 
             Log.e(TAG, errorMsg, e);
             Log.e(TAG, requestURL);
+
+            return Result.failure(WorkerDataHelper.error(errorMsg));
+        }
+        catch (Exception e) {
+            final String errorMsg = ExceptionUtils.getErrorMessage(e);
+
+            mCloudItemRepository.markAsImageLoadingError(itemName, errorMsg);
+
+            Log.e(TAG, errorMsg, e);
 
             return Result.failure(WorkerDataHelper.error(errorMsg));
         }

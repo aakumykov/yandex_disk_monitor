@@ -62,7 +62,7 @@ public class DownloadLinkDownloadingWorker extends Worker {
             else
                 throw new RuntimeException("Download link is null");
         }
-        catch (RuntimeException e) {
+        catch (Exception e) {
 
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
 

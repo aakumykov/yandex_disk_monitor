@@ -7,7 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.github.aakumykov.yandex_disk_client.CloudClient;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.NewItemsNotificationHelper;
 import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
@@ -16,7 +15,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
-import java.io.IOException;
 import java.util.UUID;
 
 public class UpdatesCheckWorkerNew extends Worker {
@@ -45,7 +43,7 @@ public class UpdatesCheckWorkerNew extends Worker {
 
             return Result.success();
         }
-        catch (IOException | CloudClient.CloudClientException e) {
+        catch (Exception e) {
             final String errorMsg = ExceptionUtils.getErrorMessage(e);
             Log.e(TAG, errorMsg, e);
             return Result.failure(WorkerDataHelper.error(errorMsg));

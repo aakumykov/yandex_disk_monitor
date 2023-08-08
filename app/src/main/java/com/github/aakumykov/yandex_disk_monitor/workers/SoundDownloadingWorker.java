@@ -15,10 +15,8 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSourc
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 
 import java.io.File;
-import java.io.IOException;
 
 public class SoundDownloadingWorker extends BasicWorker {
 
@@ -60,7 +58,7 @@ public class SoundDownloadingWorker extends BasicWorker {
             mCloudItemRepository.markAsSoundDownloadingSuccess(itemId);
             return Result.success();
         }
-        catch (BadResponseException | IOException e) {
+        catch (Exception e) {
             mCloudItemRepository.markAsSoundDownloadingError(itemId, ExceptionUtils.getErrorMessage(e));
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
             return Result.failure();

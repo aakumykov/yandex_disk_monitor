@@ -16,9 +16,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
-import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 
-import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 public class SoundCheckerWorker extends Worker {
@@ -66,7 +64,7 @@ public class SoundCheckerWorker extends Worker {
         catch (InterruptedException e) {
             return Result.retry();
         }
-        catch (BadResponseException | IOException e) {
+        catch (Exception e) {
             mCloudItemRepository.markAsSoundCheckingError(itemId, ExceptionUtils.getErrorMessage(e));
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
             return Result.failure();
