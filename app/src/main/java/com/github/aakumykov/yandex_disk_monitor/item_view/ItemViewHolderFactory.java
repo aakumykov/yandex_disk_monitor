@@ -186,7 +186,8 @@ public class ItemViewHolderFactory {
     }
 
     private BasicViewHolder videoBusyVH(ViewGroup parent) {
-        return new VideoBusyViewHolder(inflateLayout(R.layout.view_holder_video_busy, parent), mItemClickCallback);
+        return new VideoBusyViewHolder(inflateLayout(R.layout.view_holder_video_busy, parent), mItemClickCallback,
+                mVideoDownloadingStarter);
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {
