@@ -32,8 +32,6 @@ import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPag
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.VideoViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcherFactory;
@@ -91,9 +89,6 @@ public interface AppComponent {
     SoundCheckerStarter getSoundCheckerStarter();
 
     CommentPlayer getCommentPlayer();
-
-    ImageViewTypeDetector getImageViewTypeDetector();
-    VideoViewTypeDetector getVideoViewTypeDetector();
 
     UpdatesFetcher getUpdatesFetcher();
 
