@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs;
+package com.github.aakumykov.yandex_disk_monitor.other;
 
 import android.util.Log;
 
