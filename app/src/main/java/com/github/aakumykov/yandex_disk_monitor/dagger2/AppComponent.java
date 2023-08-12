@@ -28,7 +28,6 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
@@ -94,8 +93,6 @@ public interface AppComponent {
 
     // TODO: перенести в подкомпонент
     NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
-
-    DualPageExoPlayerNew getDualPageExoPlayerNew();
 
     ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();
 

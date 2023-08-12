@@ -4,7 +4,6 @@ import android.content.Context;
 
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.utils.VideoMediaItemHelper;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -24,11 +23,5 @@ public class ExoPlayerModule {
     @Provides
     VideoMediaItemHelper provideVideoMediaItemHelper(VideoLocalDataSource videoLocalDataSource) {
         return new VideoMediaItemHelper(videoLocalDataSource);
-    }
-
-    @AppScope
-    @Provides
-    DualPageExoPlayerNew provideDualPageExoPlayerNew(ExoPlayer exoPlayer, VideoMediaItemHelper videoMediaItemHelper) {
-        return new DualPageExoPlayerNew(exoPlayer, videoMediaItemHelper);
     }
 }
