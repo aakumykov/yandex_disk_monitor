@@ -26,6 +26,7 @@ public class VideoDownloadingWorker extends BasicWorker {
     private final CloudItemRepository mCloudItemRepository;
     private final VideoLocalDataSource mVideoLocalDataSource;
     private final FileDownloader mFileDownloader;
+    private boolean mIsCancelled = false; // Не слишком надёжно, но пока так.
 
     public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -63,6 +64,8 @@ public class VideoDownloadingWorker extends BasicWorker {
             return failLogAndResult(itemId, "There is no CloudItem with id: '"+itemId+"'");
 
         try {
+            mIsCancelled = false;
+
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
 
             final File downloadedFile = mFileDownloader.download(downloadLink);
@@ -70,12 +73,25 @@ public class VideoDownloadingWorker extends BasicWorker {
             mVideoLocalDataSource.putFile(downloadedFile, cloudItem);
             mCloudItemRepository.markAsVideoDownloadingSuccess(itemId);
 
-            return Result.success();
+            return successResult();
         }
         catch (Exception e) {
-            final String errorMsg = ExceptionUtils.getErrorMessage(e);
-            return failLogAndResult(getItemId(), errorMsg, e);
+            if (mIsCancelled) {
+                mCloudItemRepository.markAsVideoDownloadingIdle(itemId);
+                return successResult();
+            }
+            else {
+                final String errorMsg = ExceptionUtils.getErrorMessage(e);
+                return failLogAndResult(getItemId(), errorMsg, e);
+            }
         }
+    }
+
+    @Override
+    public void onStopped() {
+        super.onStopped();
+        mFileDownloader.stopDownloading();
+        mIsCancelled = true;
     }
 
     @NonNull
@@ -93,5 +109,9 @@ public class VideoDownloadingWorker extends BasicWorker {
         else Log.e(TAG, errorMsg);
 
         return Result.failure(WorkerDataHelper.error(errorMsg));
+    }
+
+    private Result successResult() {
+        return Result.success();
     }
 }

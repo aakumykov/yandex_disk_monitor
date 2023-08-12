@@ -302,6 +302,10 @@ public class CloudItemRepository {
         mItemsDAO.markAsSoundDownloadingBusy(itemId);
     }
 
+    public void markAsVideoDownloadingIdle(@NonNull String itemId) {
+        mItemsDAO.markAsVideoDownloadingIdle(itemId);
+    }
+
     public void markAsVideoDownloadingBusy(@NonNull String itemId) {
         mItemsDAO.markAsVideoDownloadingBusy(itemId);
     }

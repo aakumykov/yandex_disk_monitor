@@ -279,6 +279,12 @@ public abstract class CloudItemsDAO {
     }
 
     @Transaction
+    public void markAsVideoDownloadingIdle(String itemId) {
+        setVideoFileState(itemId, OpState.IDLE);
+        clearVideoError(itemId);
+    }
+
+    @Transaction
     public void markAsVideoDownloadingBusy(String itemId) {
         setVideoFileState(itemId, OpState.BUSY);
         clearVideoError(itemId);
