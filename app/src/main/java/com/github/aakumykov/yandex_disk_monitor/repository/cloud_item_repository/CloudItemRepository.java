@@ -404,4 +404,13 @@ public class CloudItemRepository {
     public void probeBreakDownloadLink(CloudItem cloudItem) {
         mCloudItemProbeBrakesDAO.probeBreakDownloadLink(cloudItem.id);
     }
+
+    public void setVideoDownloadingWorkId(@NonNull String itemId, @Nullable String workId) {
+        mItemsDAO.setVideoDownloadingWorkId(itemId, workId);
+    }
+
+    @Nullable
+    public String getVideoDownloadingWorkId(@NonNull String itemId) {
+        return mItemsDAO.getVideoDownloadingWorkId(itemId);
+    }
 }

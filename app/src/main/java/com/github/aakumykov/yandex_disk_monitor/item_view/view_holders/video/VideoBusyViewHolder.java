@@ -1,16 +1,26 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.video;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.Observer;
+import androidx.work.Data;
+import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.PreviewViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
+import com.github.aakumykov.yandex_disk_monitor.workers.VideoDownloadingWorker;
 import com.github.abdularis.buttonprogress.DownloadButtonProgress;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
+
+import java.util.UUID;
 
 public class VideoBusyViewHolder extends PreviewViewHolder {
 
@@ -18,18 +28,26 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
     private final ImageView mPreviewView;
     private final DownloadButtonProgress mDownloadingProgressView;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
+    private final WorkManager mWorkManager;
+    private final CloudItemRepository mCloudItemRepository;
+    private final LifecycleOwner mLifecycleOwner;
 
     public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
                                VideoDownloadingStarter videoDownloadingStarter,
-                               WorkManager workManager) {
+                               WorkManager workManager,
+                               CloudItemRepository cloudItemRepository,
+                               LifecycleOwner lifecycleOwner
+    ) {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadingProgressView = itemView.findViewById(R.id.downloadingProgressView);
         mVideoDownloadingStarter = videoDownloadingStarter;
 
-        mDownloadingProgressView.setOnClickListener(v -> stopDownloadingVideo());
+        mWorkManager = workManager;
+        mCloudItemRepository = cloudItemRepository;
+        mLifecycleOwner = lifecycleOwner;
 
-        workManager.getWorkInfoByIdLiveData()
+        mDownloadingProgressView.setOnClickListener(v -> stopDownloadingVideo());
     }
 
     @Override
@@ -37,9 +55,23 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
         return mPreviewView;
     }
 
+    // FIXME: метод вызывается только при листании! Не при первом открытии элемента! Нужно отразить это в названии.
     @Override
     public void prepareAsPage() {
-
+        try {
+            UUID workId = UUID.fromString(mCloudItemRepository.getVideoDownloadingWorkId(getCurrentItem().id));
+            mWorkManager.getWorkInfoByIdLiveData(workId).observe(mLifecycleOwner, new Observer<WorkInfo>() {
+                @Override
+                public void onChanged(WorkInfo workInfo) {
+                    Data data = workInfo.getProgress();
+                    final float progressPercent = data.getFloat(VideoDownloadingWorker.PROGRESS, 0f);
+                    mDownloadingProgressView.setCurrentProgress((int) (progressPercent * 100f));
+                }
+            });
+        }
+        catch (IllegalArgumentException e) {
+            Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
+        }
     }
 
     @Override

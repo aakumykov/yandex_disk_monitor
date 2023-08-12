@@ -392,4 +392,11 @@ public abstract class CloudItemsDAO {
     @Query("SELECT download_link FROM cloud_items WHERE id = :itemId")
     public abstract String getDownloadLink(String itemId);
 
+
+
+    @Query("UPDATE cloud_items SET video_downloading_work_id = :workId WHERE id = :itemId")
+    public abstract void setVideoDownloadingWorkId(String itemId, String workId);
+
+    @Query("SELECT video_downloading_work_id FROM cloud_items WHERE id = :itemId")
+    public abstract String getVideoDownloadingWorkId(String itemId);
 }

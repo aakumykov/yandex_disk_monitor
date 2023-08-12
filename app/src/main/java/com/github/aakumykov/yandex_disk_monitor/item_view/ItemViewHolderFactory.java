@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleOwner;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
@@ -50,6 +51,7 @@ public class ItemViewHolderFactory {
     private final VideoDownloadingStarter mVideoDownloadingStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
     private final CloudItemRepository mCloudItemRepository;
+    private final WorkManager mWorkManager;
 
     @AssistedInject
     public ItemViewHolderFactory(@Assisted Context context,
@@ -61,7 +63,8 @@ public class ItemViewHolderFactory {
                                  VideoDownloadingStarter videoDownloadingStarter,
                                  SoundDownloadingStarter soundDownloadingStarter,
                                  CloudItemRepository cloudItemRepository,
-                                 ItemVideoPlayer itemVideoPlayer
+                                 ItemVideoPlayer itemVideoPlayer,
+                                 WorkManager workManager
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;
@@ -77,6 +80,7 @@ public class ItemViewHolderFactory {
 
         mItemVideoPlayer = itemVideoPlayer;
         mLifecycleOwner = lifecycleOwner;
+        mWorkManager = workManager;
     }
 
 
@@ -187,7 +191,7 @@ public class ItemViewHolderFactory {
 
     private BasicViewHolder videoBusyVH(ViewGroup parent) {
         return new VideoBusyViewHolder(inflateLayout(R.layout.view_holder_video_busy, parent), mItemClickCallback,
-                mVideoDownloadingStarter);
+                mVideoDownloadingStarter, mWorkManager, mCloudItemRepository, mLifecycleOwner);
     }
 
     private BasicViewHolder videoSuccessVH(ViewGroup parent) {

@@ -130,6 +130,10 @@ public class CloudItem {
     @ColumnInfo(name = "video_file_error")
     private String mVideoFileError;
 
+    @Nullable
+    @ColumnInfo(name = "video_downloading_work_id")
+    private String mVideoDownloadingWorkId;
+
 
     // Свойства, устанавливаемые отдельно (не все)
     @Nullable
@@ -137,6 +141,7 @@ public class CloudItem {
     private String mUpdateCheckId;
 
 
+    /* В конструкторе фигурирут не все поля из БД, а те, что получаются из класса Resource (Yandex Disk API). */
     public CloudItem(@NonNull ItemType itemType,
                      @NonNull String name,
                      @NonNull String id,
@@ -355,6 +360,15 @@ public class CloudItem {
 
     public void setVideoFileError(@Nullable String videoFileError) {
         mVideoFileError = videoFileError;
+    }
+
+    @Nullable
+    public String getVideoDownloadingWorkId() {
+        return mVideoDownloadingWorkId;
+    }
+
+    public void setVideoDownloadingWorkId(@Nullable String videoDownloadingWorkId) {
+        mVideoDownloadingWorkId = videoDownloadingWorkId;
     }
 
 
