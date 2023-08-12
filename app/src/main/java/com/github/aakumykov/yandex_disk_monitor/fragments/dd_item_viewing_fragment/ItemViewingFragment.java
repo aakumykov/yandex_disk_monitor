@@ -32,11 +32,9 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerAdapter;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -145,12 +143,6 @@ public class ItemViewingFragment extends BasicFragment
 
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
-        ItemViewHolderFactory itemViewHolderFactory = appComponent
-                .getItemViewHolderFactoryAssistedFactory().create(this);
-
-        ItemViewTypeDetectorFactory viewTypeDetectorFactory = appComponent
-                .getItemViewTypeDetectorFactory();
-
         ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
 
         ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
@@ -160,9 +152,7 @@ public class ItemViewingFragment extends BasicFragment
         mPagerAdapter = new PagerAdapter(
                 diffUtilCallback(),
                 itemViewTypeDetector,
-                itemViewHolderFactory,
-                itemViewHolderFactoryNew,
-                viewTypeDetectorFactory);
+                itemViewHolderFactoryNew);
 
         /* Не работает. Для сохранения положения прокрутки устанавливаю адаптер в RecyclerView
         после отправки туда списка.*/

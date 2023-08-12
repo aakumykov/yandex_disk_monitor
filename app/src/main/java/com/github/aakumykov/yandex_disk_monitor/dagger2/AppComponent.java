@@ -28,13 +28,11 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.YandexDiskModule
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
-import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player.DualPageExoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.dual_page_exo_player_new.DualPageExoPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ImageViewTypeDetector;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.VideoViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
@@ -96,17 +94,14 @@ public interface AppComponent {
 
     ImageViewTypeDetector getImageViewTypeDetector();
     VideoViewTypeDetector getVideoViewTypeDetector();
-    ItemViewTypeDetectorFactory getItemViewTypeDetectorFactory();
 
     UpdatesFetcher getUpdatesFetcher();
 
     // TODO: перенести в подкомпонент
     NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
 
-    DualPageExoPlayer getDualPageExoPlayer();
     DualPageExoPlayerNew getDualPageExoPlayerNew();
 
-    ItemViewHolderFactoryAssistedFactory getItemViewHolderFactoryAssistedFactory();
     ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();
 
     ItemVideoPlayer getItemVideoPlayer();

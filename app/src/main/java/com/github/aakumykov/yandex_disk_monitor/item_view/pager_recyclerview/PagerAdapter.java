@@ -6,30 +6,22 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
-    private final ItemViewHolderFactory mItemViewHolderFactory;
-    @Deprecated private final ItemViewTypeDetectorFactory mItemViewTypeDetectorFactory;
     private final ItemViewHolderFactoryNew mItemViewHolderFactoryNew;
     private final ItemViewTypeDetectorNew mItemViewTypeDetectorNew;
 
     public PagerAdapter(@NonNull DiffUtil.ItemCallback<CloudItem> diffCallback,
                         ItemViewTypeDetectorNew itemViewTypeDetectorNew,
-                        ItemViewHolderFactory itemViewHolderFactory,
-                        ItemViewHolderFactoryNew itemViewHolderFactoryNew,
-                        ItemViewTypeDetectorFactory itemViewTypeDetectorFactory) {
+                        ItemViewHolderFactoryNew itemViewHolderFactoryNew) {
         super(diffCallback);
         mItemViewTypeDetectorNew = itemViewTypeDetectorNew;
-        mItemViewHolderFactory = itemViewHolderFactory;
         mItemViewHolderFactoryNew = itemViewHolderFactoryNew;
-        mItemViewTypeDetectorFactory = itemViewTypeDetectorFactory;
     }
 
     @Override
