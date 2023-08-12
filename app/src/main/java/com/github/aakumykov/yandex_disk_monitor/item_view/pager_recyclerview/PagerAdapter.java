@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
