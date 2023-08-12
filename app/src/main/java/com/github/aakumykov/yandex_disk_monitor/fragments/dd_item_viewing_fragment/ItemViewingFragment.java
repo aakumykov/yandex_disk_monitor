@@ -35,7 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlaye
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerAdapter;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
+import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetector;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
@@ -143,7 +143,7 @@ public class ItemViewingFragment extends BasicFragment
 
         new PagerSnapHelper().attachToRecyclerView(pagerRecyclerView);
 
-        ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
+        ItemViewTypeDetector itemViewTypeDetector = new ItemViewTypeDetector();
 
         ItemViewHolderFactory itemViewHolderFactory = appComponent
                 .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(),

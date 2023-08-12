@@ -7,9 +7,9 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-public class ItemViewTypeDetectorNew {
+public class ItemViewTypeDetector {
 
-    private static final String TAG = ItemViewTypeDetectorNew.class.getSimpleName();
+    private static final String TAG = ItemViewTypeDetector.class.getSimpleName();
 
     public int getItemViewType(@NonNull CloudItem cloudItem) {
 
