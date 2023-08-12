@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.activities;
+package com.github.aakumykov.yandex_disk_monitor.utils;
 
 import android.content.Context;
 

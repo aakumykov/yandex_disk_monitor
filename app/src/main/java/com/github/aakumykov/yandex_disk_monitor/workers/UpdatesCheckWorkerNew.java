@@ -10,7 +10,7 @@ import androidx.work.WorkerParameters;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.NewItemsNotificationHelper;
 import com.github.aakumykov.yandex_disk_monitor.activities.MainActivity;
-import com.github.aakumykov.yandex_disk_monitor.activities.NewItemsNotificationChannelHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.NewItemsNotificationChannelHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcher;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
