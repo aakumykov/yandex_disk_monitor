@@ -38,7 +38,7 @@ import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloading
 import dagger.assisted.Assisted;
 import dagger.assisted.AssistedInject;
 
-public class ItemViewHolderFactoryNew {
+public class ItemViewHolderFactory {
 
     private final LayoutInflater mLayoutInflater;
     private final LifecycleOwner mLifecycleOwner;
@@ -52,16 +52,16 @@ public class ItemViewHolderFactoryNew {
     private final CloudItemRepository mCloudItemRepository;
 
     @AssistedInject
-    public ItemViewHolderFactoryNew(@Assisted Context context,
-                                    @Assisted LifecycleOwner lifecycleOwner,
-                                    @Assisted ItemClickCallback itemClickCallback,
-                                    DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                                    PreviewDownloadStarter previewDownloadStarter,
-                                    ImageDownloadingStarter imageDownloadingStarter,
-                                    VideoDownloadingStarter videoDownloadingStarter,
-                                    SoundDownloadingStarter soundDownloadingStarter,
-                                    CloudItemRepository cloudItemRepository,
-                                    ItemVideoPlayer itemVideoPlayer
+    public ItemViewHolderFactory(@Assisted Context context,
+                                 @Assisted LifecycleOwner lifecycleOwner,
+                                 @Assisted ItemClickCallback itemClickCallback,
+                                 DownloadLinkLoadingStarter downloadLinkLoadingStarter,
+                                 PreviewDownloadStarter previewDownloadStarter,
+                                 ImageDownloadingStarter imageDownloadingStarter,
+                                 VideoDownloadingStarter videoDownloadingStarter,
+                                 SoundDownloadingStarter soundDownloadingStarter,
+                                 CloudItemRepository cloudItemRepository,
+                                 ItemVideoPlayer itemVideoPlayer
     ) {
         mLayoutInflater = LayoutInflater.from(context);
         mItemClickCallback = itemClickCallback;

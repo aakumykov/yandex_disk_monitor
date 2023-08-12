@@ -32,7 +32,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactoryNew;
+import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.PagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.item_view_type_detector.ItemViewTypeDetectorNew;
@@ -145,14 +145,14 @@ public class ItemViewingFragment extends BasicFragment
 
         ItemViewTypeDetectorNew itemViewTypeDetector = new ItemViewTypeDetectorNew();
 
-        ItemViewHolderFactoryNew itemViewHolderFactoryNew = appComponent
+        ItemViewHolderFactory itemViewHolderFactory = appComponent
                 .getItemViewHolderFactoryNewAssistedFactory().create(requireContext(),
                         this, this);
 
         mPagerAdapter = new PagerAdapter(
                 diffUtilCallback(),
                 itemViewTypeDetector,
-                itemViewHolderFactoryNew);
+                itemViewHolderFactory);
 
         /* Не работает. Для сохранения положения прокрутки устанавливаю адаптер в RecyclerView
         после отправки туда списка.*/
