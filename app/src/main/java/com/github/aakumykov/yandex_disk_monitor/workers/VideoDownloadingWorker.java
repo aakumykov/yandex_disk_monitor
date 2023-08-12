@@ -5,9 +5,11 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.work.Data;
 import androidx.work.WorkerParameters;
 
 import com.github.aakumykov.okhttp_file_downloader.FileDownloader;
+import com.github.aakumykov.okhttp_file_downloader.ProgressCallback;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
@@ -22,11 +24,18 @@ import java.io.File;
 public class VideoDownloadingWorker extends BasicWorker {
 
     private static final String TAG = VideoDownloadingWorker.class.getSimpleName();
+    public static final String PROGRESS = "PROGRESS";
+    public static final String LOADED_BYTES = "LOADED_BYTES";
+    public static final String TOTAL_BYTES = "TOTAL_BYTES";
+
     private final AppPreferences mAppPreferences;
     private final CloudItemRepository mCloudItemRepository;
     private final VideoLocalDataSource mVideoLocalDataSource;
     private final FileDownloader mFileDownloader;
+    private final Data.Builder mProgressDataBuilder;
+
     private boolean mIsCancelled = false; // Не слишком надёжно, но пока так.
+
 
     public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -37,6 +46,8 @@ public class VideoDownloadingWorker extends BasicWorker {
         mCloudItemRepository = appComponent.getCloudItemRepository();
         mVideoLocalDataSource = appComponent.getVideoLocalDataSource();
         mFileDownloader = appComponent.getFileDownloader();
+
+        mProgressDataBuilder = new Data.Builder();
     }
 
     // FIXME: проверить, будут ли перезапускаться задачи при исключениях и возврате ошибки
@@ -67,6 +78,18 @@ public class VideoDownloadingWorker extends BasicWorker {
             mIsCancelled = false;
 
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
+
+            mFileDownloader.setProgressCallback(new ProgressCallback() {
+                @Override
+                public void onProgress(long bytes, long total, float percent) {
+                    setProgressAsync(progressData(bytes, total, percent));
+                }
+
+                @Override
+                public void onComplete() {
+
+                }
+            });
 
             final File downloadedFile = mFileDownloader.download(downloadLink);
 
@@ -113,5 +136,13 @@ public class VideoDownloadingWorker extends BasicWorker {
 
     private Result successResult() {
         return Result.success();
+    }
+
+    private Data progressData(final long loadedBytes, final long totalBytes, final float percent) {
+        return mProgressDataBuilder
+                .putFloat(PROGRESS, percent)
+                .putLong(LOADED_BYTES, loadedBytes)
+                .putLong(TOTAL_BYTES, totalBytes)
+                .build();
     }
 }

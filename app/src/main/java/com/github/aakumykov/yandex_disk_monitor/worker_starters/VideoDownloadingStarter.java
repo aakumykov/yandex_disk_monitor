@@ -30,6 +30,8 @@ public class VideoDownloadingStarter extends WorkerStarter {
                 .addTag(VIDEO_DOWNLOADING_TAG)
                 .build();
 
+        oneTimeWorkRequest.getId()
+
         mWorkManager
                 .beginUniqueWork(
                         itemId,

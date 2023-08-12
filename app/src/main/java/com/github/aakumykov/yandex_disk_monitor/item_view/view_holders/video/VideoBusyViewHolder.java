@@ -4,6 +4,7 @@ import android.view.View;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.work.WorkManager;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -19,14 +20,16 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
     private final VideoDownloadingStarter mVideoDownloadingStarter;
 
     public VideoBusyViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback,
-                               VideoDownloadingStarter videoDownloadingStarter/*,
-                               WorkManager workManager*/) {
+                               VideoDownloadingStarter videoDownloadingStarter,
+                               WorkManager workManager) {
         super(itemView, itemClickCallback);
         mPreviewView = itemView.findViewById(R.id.previewView);
         mDownloadingProgressView = itemView.findViewById(R.id.downloadingProgressView);
         mVideoDownloadingStarter = videoDownloadingStarter;
 
         mDownloadingProgressView.setOnClickListener(v -> stopDownloadingVideo());
+
+        workManager.getWorkInfoByIdLiveData()
     }
 
     @Override
