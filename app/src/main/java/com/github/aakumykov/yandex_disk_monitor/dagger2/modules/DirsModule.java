@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.dagger2.mo;
+package com.github.aakumykov.yandex_disk_monitor.dagger2.modules;
 
 import android.content.Context;
 
