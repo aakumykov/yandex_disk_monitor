@@ -47,7 +47,6 @@ import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_gener
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
-import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragmentOld;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -401,7 +400,7 @@ public class MainActivity extends BasicActivity {
 
     private void displayItem(CloudItem cloudItem) {
         Bundle arguments = new Bundle();
-        arguments.putString(ItemViewingFragmentOld.ITEM_ID, cloudItem.id);
+        arguments.putString(ItemViewingFragment.ITEM_ID, cloudItem.id);
 
         ItemViewingFragment fragment = ItemViewingFragment.create(cloudItem.id);
 

@@ -16,7 +16,6 @@ import com.github.aakumykov.yandex_disk_monitor.view_models.ItemsGridViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcherFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ImageViewViewModelOld;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.ItemInteractionViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.interaction.PageInteractionViewModel;
@@ -86,21 +85,6 @@ public class ViewModelsModule {
                 soundDownloadingStarter,
                 soundUploadingStarter
         );
-    }
-
-    // ImageViewViewModelOld
-    @Provides
-    @IntoMap
-    @ViewModelKey(ImageViewViewModelOld.class)
-    ViewModel provideImageViewViewModelOld(CloudItemRepository cloudItemRepository,
-                                           ImageDownloadingStarter imageDownloadingStarter,
-                                           DownloadLinkLoadingStarter downloadLinkLoadingStarter,
-                                           SoundCheckerStarter soundCheckerStarter
-    ) {
-        return new ImageViewViewModelOld(cloudItemRepository,
-                imageDownloadingStarter,
-                downloadLinkLoadingStarter,
-                soundCheckerStarter);
     }
 
     // ItemViewingViewModel
