@@ -1,5 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.worker_starters;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.work.Data;
@@ -16,6 +18,7 @@ import com.github.aakumykov.yandex_disk_monitor.workers.PreviewDownloadingWorker
 
 public class PreviewDownloadStarter extends WorkerStarter {
 
+    private static final String TAG = PreviewDownloadStarter.class.getSimpleName();
     public final static String PREVIEW_DOWNLOADING_TAG = "PREVIEW_DOWNLOADING";
 
     public PreviewDownloadStarter(WorkManager workManager) {
@@ -68,5 +71,10 @@ public class PreviewDownloadStarter extends WorkerStarter {
                 ExistingWorkPolicy.KEEP,
                 downloadPreviewFile
         );
+    }
+
+    public void stopLoadingPreview(@NonNull CloudItem cloudItem) {
+        Log.d(TAG, "stopLoadingPreview: "+cloudItem.name);
+        mWorkManager.cancelUniqueWork(cloudItem.id);
     }
 }

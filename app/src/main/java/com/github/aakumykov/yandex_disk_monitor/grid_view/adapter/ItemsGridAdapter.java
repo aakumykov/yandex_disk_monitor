@@ -8,10 +8,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.grid_view.view_holders.GridItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.LongClickUpDownTouchListener;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,11 +35,13 @@ public class ItemsGridAdapter extends RecyclerView.Adapter<GridItemViewHolder> {
     @NonNull @Override
     public GridItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         final View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new GridItemViewHolder(itemView);
+        PreviewDownloadStarter previewDownloadStarter = App.getAppComponentStatic().getPreviewDownloadingStarter();
+        return new GridItemViewHolder(itemView, previewDownloadStarter);
     }
 
     @Override
     public void onBindViewHolder(@NonNull GridItemViewHolder holder, int position) {
+
         final CloudItem cloudItem = mList.get(position);
         holder.fill(cloudItem);
 

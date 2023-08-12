@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.DimenRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -30,6 +32,9 @@ import java.io.File;
 public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = GridItemViewHolder.class.getSimpleName();
+
+    private final PreviewDownloadStarter mPreviewDownloadStarter;
+
     private final ImageView imageStateView;
     private final ImageView videoStateView;
     private final ImageView previewStateView;
@@ -39,8 +44,13 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
     private final TextView titleView;
     private final View videoWatermark;
 
-    public GridItemViewHolder(@NonNull View itemView) {
+    @Nullable private CloudItem mCurrentItem;
+
+
+    public GridItemViewHolder(@NonNull View itemView, PreviewDownloadStarter previewDownloadStarter) {
         super(itemView);
+
+        mPreviewDownloadStarter = previewDownloadStarter;
 
         this.imageStateView = itemView.findViewById(R.id.imageStateView);
         this.videoStateView = itemView.findViewById(R.id.videoStateView);
@@ -66,12 +76,23 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
     public void fill(CloudItem cloudItem) {
 
+        mCurrentItem = cloudItem;
+
         titleView.setText(cloudItem.name);
 
         if (cloudItem.isDir)
             displayAsDir();
         else
             displayAsFile(cloudItem);
+    }
+
+    /**
+     * Метод вызывается из onViewRecycled() адаптера, дабы остановить загрузку
+     * уже не видимых элементов.
+     */
+    public void release() {
+        breakDownloadingPreview();
+        mCurrentItem = null;
     }
 
 
@@ -83,6 +104,8 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
     }
 
     private void displayAsFile(CloudItem cloudItem) {
+        startDownloadingPreview();
+
         showState(cloudItem);
         displayPreview(cloudItem);
         toggleVideoWatermark(cloudItem);
@@ -90,9 +113,19 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
 
 
+    private void startDownloadingPreview() {
+        if (null != mCurrentItem && OpState.isIdle(mCurrentItem.getPreviewState()))
+            mPreviewDownloadStarter.loadPreviewFor(mCurrentItem);
+    }
+
+    private void breakDownloadingPreview() {
+        if (null != mCurrentItem)
+            mPreviewDownloadStarter.stopLoadingPreview(mCurrentItem);
+    }
+
+
     // Картинка предпросмотра
     private void displayPreview(CloudItem cloudItem) {
-
         switch (cloudItem.getPreviewState()) {
             case IDLE:
                 displayPreviewIDLE();

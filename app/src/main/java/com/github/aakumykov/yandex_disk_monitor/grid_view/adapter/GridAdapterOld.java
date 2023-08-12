@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.grid_view.view_holders.GridItemViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.ItemInteractionListener;
@@ -54,7 +55,7 @@ public class GridAdapterOld extends RecyclerView.Adapter<GridItemViewHolder> {
     @NonNull @Override
     public GridItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.grid_item, parent, false);
-        return new GridItemViewHolder(view);
+        return new GridItemViewHolder(view, App.getAppComponentStatic().getPreviewDownloadingStarter());
     }
 
     @Override
