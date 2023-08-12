@@ -21,7 +21,7 @@ public class VideoIdleViewHolder extends PreviewViewHolder {
         mPreviewView = itemView.findViewById(R.id.previewView);
         mVideoDownloadingStarter = videoDownloadingStarter;
 
-        itemView.findViewById(R.id.downloadingProgressBar).setOnClickListener(v -> {
+        itemView.findViewById(R.id.downloadingProgressView).setOnClickListener(v -> {
             mVideoDownloadingStarter.loadVideoFile(getCurrentItem().id);
         });
     }
