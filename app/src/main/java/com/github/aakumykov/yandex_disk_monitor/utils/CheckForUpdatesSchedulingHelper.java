@@ -17,7 +17,6 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.UpdateCheckConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerNew;
-import com.github.aakumykov.yandex_disk_monitor.workers.UpdatesCheckWorkerOld;
 
 import java.util.concurrent.TimeUnit;
 
@@ -28,7 +27,7 @@ public class CheckForUpdatesSchedulingHelper {
         final PeriodicWorkRequest periodicWorkRequest = createUpdatedCheckWorkRequest(updateCheckConfig);
 
         Operation operation = WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-                UpdatesCheckWorkerOld.TAG,
+                UpdatesCheckWorkerNew.TAG,
                 ExistingPeriodicWorkPolicy.REPLACE,
                 periodicWorkRequest
         );
@@ -38,7 +37,7 @@ public class CheckForUpdatesSchedulingHelper {
 
     public static LiveData<OpState> disableUpdatesChecking(Context context) {
         return stateToOpState(
-                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorkerOld.TAG)
+                WorkManager.getInstance(context).cancelUniqueWork(UpdatesCheckWorkerNew.TAG)
                         .getState()
         );
     }
@@ -59,7 +58,7 @@ public class CheckForUpdatesSchedulingHelper {
                 TimeUnit.MILLISECONDS
         )
                 .setConstraints(constraints)
-                .addTag(UpdatesCheckWorkerOld.TAG)
+                .addTag(UpdatesCheckWorkerNew.TAG)
                 .build();
     }
 
