@@ -11,7 +11,6 @@ import com.github.aakumykov.yandex_disk_monitor.workers.VideoDownloadingWorker;
 
 public class VideoDownloadingStarter extends WorkerStarter {
 
-    private static final String TAG = VideoDownloadingStarter.class.getSimpleName();
     private final static String VIDEO_DOWNLOADING_TAG = "VIDEO_DOWNLOADING_TAG";
 
     public VideoDownloadingStarter(WorkManager workManager) {
@@ -32,7 +31,10 @@ public class VideoDownloadingStarter extends WorkerStarter {
                 .build();
 
         mWorkManager
-                .beginUniqueWork(TAG, ExistingWorkPolicy.KEEP, oneTimeWorkRequest)
+                .beginUniqueWork(
+                        itemId,
+                        ExistingWorkPolicy.KEEP,
+                        oneTimeWorkRequest)
                 .enqueue();
     }
 
