@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.video;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.video;
 
 import android.util.Log;
 import android.view.View;
@@ -15,7 +15,7 @@ import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemPlayerStat
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.PlayerViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new.PreviewViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.PreviewViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;

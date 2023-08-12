@@ -1,15 +1,16 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders_new;
+package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.panorama;
 
 import android.view.View;
 
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-public class UnknownViewHolder extends BasicViewHolder {
+public class PanoramaErrorViewHolder extends BasicViewHolder {
 
-    public UnknownViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
+    public PanoramaErrorViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
     }
 
@@ -27,5 +28,4 @@ public class UnknownViewHolder extends BasicViewHolder {
     public void releaseAsPage() {
 
     }
-
 }
