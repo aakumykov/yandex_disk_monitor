@@ -35,4 +35,8 @@ public class VideoDownloadingStarter extends WorkerStarter {
                 .beginUniqueWork(TAG, ExistingWorkPolicy.KEEP, oneTimeWorkRequest)
                 .enqueue();
     }
+
+    public void cancelLoadingVideo(final String itemId) {
+        mWorkManager.cancelUniqueWork(itemId);
+    }
 }
