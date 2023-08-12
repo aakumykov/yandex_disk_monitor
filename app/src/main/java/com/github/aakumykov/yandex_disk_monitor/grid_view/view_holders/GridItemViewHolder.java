@@ -11,6 +11,7 @@ import androidx.annotation.DimenRes;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,7 +21,9 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.DialogHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.PreviewInfoHelper;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -62,6 +65,16 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         this.titleView = itemView.findViewById(R.id.titleView);
 
         this.videoWatermark = itemView.findViewById(R.id.watermarkVideo);
+
+        this.previewStateView.setOnClickListener(v -> onPreviewStateClicked());
+    }
+
+    private void onPreviewStateClicked() {
+        if (null != mCurrentItem && OpState.isError(mCurrentItem.getPreviewState())) {
+            DialogHelper.showText(itemView.getContext(),
+                    getString(R.string.DIALOG_TITLE_preview_error),
+                    PreviewInfoHelper.makePreviewInfo(mCurrentItem));
+        }
     }
 
 
@@ -376,5 +389,9 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
     private void hide(View view) {
         if (null != view)
             view.setVisibility(View.GONE);
+    }
+
+    private String getString(@StringRes int strRes) {
+        return itemView.getResources().getString(strRes);
     }
 }

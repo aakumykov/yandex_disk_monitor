@@ -158,5 +158,7 @@
     <string name="ERROR_no_preview_file_path">Отсутствует путь к эскизу</string>
     <string name="ERROR_no_image_file_path">Отсутствует путь к изображению</string>
     <string name="progress_message_downloading_panorama">Скачиваю панораму</string>
+    <string name="DIALOG_BUTTON_close">Закрыть</string>
+    <string name="DIALOG_TITLE_preview_error">Ошибка эскиза</string>
 
 </resources>
