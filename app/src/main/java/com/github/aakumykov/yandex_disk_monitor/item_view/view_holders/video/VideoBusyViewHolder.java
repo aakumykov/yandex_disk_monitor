@@ -83,10 +83,15 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
             mWorkManager.getWorkInfoByIdLiveData(workId).observe(mLifecycleOwner, new Observer<WorkInfo>() {
                 @Override
                 public void onChanged(WorkInfo workInfo) {
+
                     Data data = workInfo.getProgress();
+
                     final float progressPercent = data.getFloat(VideoDownloadingWorker.PROGRESS, 0f);
                     int progress = (int) (progressPercent * 100f);
-                    Log.d(TAG, "progress: "+progressPercent+", progress: "+progress);
+
+//                    Log.d(TAG, "progress: "+progressPercent+", progress: "+progress);
+
+                    mDownloadingProgressView.setDeterminate();
                     mDownloadingProgressView.setCurrentProgress(progress);
                 }
             });
