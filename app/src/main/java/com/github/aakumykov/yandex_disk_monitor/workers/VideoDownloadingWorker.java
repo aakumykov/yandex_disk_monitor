@@ -20,6 +20,8 @@ import com.github.aakumykov.yandex_disk_monitor.utils.WorkerDataHelper;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 import java.io.File;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class VideoDownloadingWorker extends BasicWorker {
 
@@ -35,6 +37,10 @@ public class VideoDownloadingWorker extends BasicWorker {
     private final Data.Builder mProgressDataBuilder;
 
     private boolean mIsCancelled = false; // Не слишком надёжно, но пока так.
+    private long mLoadedBytes = 0L;
+    private long mTotalBytes = 0L;
+    private float mProgressPercent = 0f;
+    @Nullable private Timer mTimer;
 
 
     public VideoDownloadingWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
@@ -75,6 +81,14 @@ public class VideoDownloadingWorker extends BasicWorker {
             return failLogAndResult(itemId, "There is no CloudItem with id: '"+itemId+"'");
 
         try {
+            mTimer = new Timer();
+            mTimer.scheduleAtFixedRate(new TimerTask() {
+                @Override
+                public void run() {
+                    setProgressAsync(progressData(mLoadedBytes, mTotalBytes, mProgressPercent));
+                }
+            }, 0, 1000L);
+
             mIsCancelled = false;
 
             mCloudItemRepository.markAsVideoDownloadingBusy(itemId);
@@ -82,7 +96,9 @@ public class VideoDownloadingWorker extends BasicWorker {
             mFileDownloader.setProgressCallback(new ProgressCallback() {
                 @Override
                 public void onProgress(long bytes, long total, float percent) {
-                    setProgressAsync(progressData(bytes, total, percent));
+                    mLoadedBytes = bytes;
+                    mTotalBytes = total;
+                    mProgressPercent = percent;
                 }
 
                 @Override
@@ -113,7 +129,12 @@ public class VideoDownloadingWorker extends BasicWorker {
     @Override
     public void onStopped() {
         super.onStopped();
+
+        if (null != mTimer)
+            mTimer.purge();
+
         mFileDownloader.stopDownloading();
+
         mIsCancelled = true;
     }
 
