@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -48,9 +47,9 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
-        setCurrentItem(cloudItem);
+        mCurrentItem = cloudItem;
         displayFileName(cloudItem);
-        storeViewHolderAndItemInViewTags(cloudItem);
+        storeViewHolderAndItemInItemView(cloudItem);
     }
 
 
@@ -61,18 +60,13 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
 
     /**
-     * Объекты из тегов используются внешней библиотекой pager_recyclerview.
+     * Объекты из этих тегов используются внешней библиотекой pager_recyclerview.
      */
-    private void storeViewHolderAndItemInViewTags(CloudItem cloudItem) {
+    private void storeViewHolderAndItemInItemView(CloudItem cloudItem) {
         itemView.setTag(R.id.key_view_holder, this);
         itemView.setTag(R.id.key_view_holder_payload, cloudItem);
     }
 
-
-    protected void setCurrentItem(CloudItem cloudItem) {
-        mCurrentItem = cloudItem;
-        Log.d(TAG, "setCurrentItem: ");
-    }
 
     protected CloudItem getCurrentItem() {
         return mCurrentItem;
@@ -105,6 +99,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
             view.setVisibility(View.VISIBLE);
     }
 
-    public abstract void prepareAsPage();
-    public abstract void releaseAsPage();
+    public abstract void prepareOnPageChange();
+    public abstract void releaseOnPageChange();
 }

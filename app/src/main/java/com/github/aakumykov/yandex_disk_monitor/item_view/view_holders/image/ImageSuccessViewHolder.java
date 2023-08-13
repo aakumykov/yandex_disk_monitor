@@ -30,7 +30,7 @@ public class ImageSuccessViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public ImageView previewView() {
+    public ImageView getPreviewView() {
         return mImageView;
     }
 
@@ -42,12 +42,12 @@ public class ImageSuccessViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
 
     }
 

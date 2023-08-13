@@ -52,7 +52,6 @@ public class ItemViewingFragment extends BasicFragment
         ServiceConnection,
         HasCustomActions,
         HasToolbar
-
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -386,13 +385,14 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-        page.viewHolder.prepareAsPage();
+        page.viewHolder.prepareOnPageChange();
     }
 
     @Override
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
-                              PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage) {
-        oldPage.viewHolder.releaseAsPage(); // FIXME: придумать бы менее жёсткое название...
-        newPage.viewHolder.prepareAsPage();
+                              PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage
+    ) {
+        oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
+        newPage.viewHolder.prepareOnPageChange();
     }
 }

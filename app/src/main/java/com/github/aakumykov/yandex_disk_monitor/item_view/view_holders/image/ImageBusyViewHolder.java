@@ -21,7 +21,7 @@ public class ImageBusyViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public ImageView previewView() {
+    public ImageView getPreviewView() {
         return mPreviewView;
     }
 
@@ -31,12 +31,12 @@ public class ImageBusyViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
 
     }
 

@@ -27,17 +27,17 @@ public class VideoIdleViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public ImageView previewView() {
+    public ImageView getPreviewView() {
         return mPreviewView;
     }
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
 
     }
 }

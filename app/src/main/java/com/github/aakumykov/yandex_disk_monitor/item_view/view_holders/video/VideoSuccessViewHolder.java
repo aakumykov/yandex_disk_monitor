@@ -57,7 +57,7 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
 
     @Override
-    public ImageView previewView() {
+    public ImageView getPreviewView() {
         return mPreviewView;
     }
 
@@ -69,12 +69,12 @@ public class VideoSuccessViewHolder extends PreviewViewHolder implements PlayerV
 
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
         stopPlaying();
     }
 

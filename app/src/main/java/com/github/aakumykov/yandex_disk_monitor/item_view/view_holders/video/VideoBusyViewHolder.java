@@ -14,6 +14,7 @@ import androidx.work.WorkManager;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.PreviewViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 import com.github.aakumykov.yandex_disk_monitor.workers.VideoDownloadingWorker;
@@ -51,35 +52,47 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
     }
 
     @Override
-    public ImageView previewView() {
+    public ImageView getPreviewView() {
         return mPreviewView;
     }
 
-    // FIXME: метод вызывается только при листании! Не при первом открытии элемента! Нужно отразить это в названии.
     @Override
-    public void prepareAsPage() {
+    public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+        super.fillAfterBinding(cloudItem);
+        subscribeToDownloadingProgress();
+    }
+
+    @Override
+    public void prepareOnPageChange() {
+
+    }
+
+    @Override
+    public void releaseOnPageChange() {
+        stopDownloadingVideo();
+    }
+
+    private void stopDownloadingVideo() {
+        mVideoDownloadingStarter.cancelLoadingVideo(getCurrentItem().id);
+    }
+
+    private void subscribeToDownloadingProgress() {
         try {
-            UUID workId = UUID.fromString(mCloudItemRepository.getVideoDownloadingWorkId(getCurrentItem().id));
+            final UUID workId = UUID.fromString(mCloudItemRepository.getVideoDownloadingWorkId(getCurrentItem().id));
+
             mWorkManager.getWorkInfoByIdLiveData(workId).observe(mLifecycleOwner, new Observer<WorkInfo>() {
                 @Override
                 public void onChanged(WorkInfo workInfo) {
                     Data data = workInfo.getProgress();
                     final float progressPercent = data.getFloat(VideoDownloadingWorker.PROGRESS, 0f);
-                    mDownloadingProgressView.setCurrentProgress((int) (progressPercent * 100f));
+                    int progress = (int) (progressPercent * 100f);
+                    Log.d(TAG, "progress: "+progressPercent+", progress: "+progress);
+                    mDownloadingProgressView.setCurrentProgress(progress);
                 }
             });
         }
         catch (IllegalArgumentException e) {
             Log.e(TAG, ExceptionUtils.getErrorMessage(e), e);
         }
-    }
-
-    @Override
-    public void releaseAsPage() {
-        stopDownloadingVideo();
-    }
-
-    private void stopDownloadingVideo() {
-        mVideoDownloadingStarter.cancelLoadingVideo(getCurrentItem().id);
     }
 }

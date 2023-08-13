@@ -51,4 +51,8 @@ public class VideoDownloadingStarter extends WorkerStarter {
     public void cancelLoadingVideo(final String itemId) {
         mWorkManager.cancelUniqueWork(itemId);
     }
+
+    public void stopAllWork() {
+        mWorkManager.cancelAllWorkByTag(VIDEO_DOWNLOADING_TAG);
+    }
 }

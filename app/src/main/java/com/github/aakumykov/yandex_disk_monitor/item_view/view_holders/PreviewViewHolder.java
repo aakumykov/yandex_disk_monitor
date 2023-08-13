@@ -24,7 +24,7 @@ public abstract class PreviewViewHolder extends BasicViewHolder {
         super(itemView, itemClickCallback);
     }
 
-    public abstract ImageView previewView();
+    public abstract ImageView getPreviewView();
 
     @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
@@ -46,10 +46,10 @@ public abstract class PreviewViewHolder extends BasicViewHolder {
         }
         else {
             Picasso.get().load(new File(previewFilePath))
-                    .into(previewView(), new Callback() {
+                    .into(getPreviewView(), new Callback() {
                         @Override
                         public void onSuccess() {
-                            showView(previewView());
+                            showView(getPreviewView());
                         }
 
                         @Override
@@ -62,8 +62,8 @@ public abstract class PreviewViewHolder extends BasicViewHolder {
     }
 
     private void showPreviewError(String errorMsg) {
-        previewView().setImageResource(R.drawable.ic_image_error);
-        showView(previewView());
+        getPreviewView().setImageResource(R.drawable.ic_image_error);
+        showView(getPreviewView());
         errorMessageView().setText(errorMsg);
     }
 }

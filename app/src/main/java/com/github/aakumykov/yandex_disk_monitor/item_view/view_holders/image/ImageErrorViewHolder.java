@@ -27,12 +27,12 @@ public class ImageErrorViewHolder extends ErrorViewHolder {
     }
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
 
     }
 

@@ -35,15 +35,14 @@ public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull BasicViewHolder holder, int position) {
-        final CloudItem cloudItem = getItem(position);
-        holder.fillAfterBinding(cloudItem);
+        holder.fillAfterBinding(getItem(position));
     }
 
 
     @Override
     public void onViewRecycled(@NonNull BasicViewHolder holder) {
         super.onViewRecycled(holder);
-        holder.releaseAsPage();
+        holder.releaseOnPageChange();
     }
 
 

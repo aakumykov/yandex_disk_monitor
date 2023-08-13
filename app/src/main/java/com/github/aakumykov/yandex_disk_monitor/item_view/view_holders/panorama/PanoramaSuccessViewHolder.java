@@ -20,12 +20,12 @@ public class PanoramaSuccessViewHolder extends BasicViewHolder {
     }
 
     @Override
-    public void prepareAsPage() {
+    public void prepareOnPageChange() {
 
     }
 
     @Override
-    public void releaseAsPage() {
+    public void releaseOnPageChange() {
 
     }
 }

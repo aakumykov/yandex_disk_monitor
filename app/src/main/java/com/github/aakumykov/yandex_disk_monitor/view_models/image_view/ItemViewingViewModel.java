@@ -13,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
 import java.util.List;
 
@@ -22,22 +23,25 @@ public class ItemViewingViewModel extends ViewModel {
     private final CloudItemRepository mCloudItemRepository;
     // TODO: вынести во ViewHolder и это
     private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
-
     private final ItemVideoPlayer mItemVideoPlayer;
+    private final VideoDownloadingStarter mVideoDownloadingStarter;
 
     @Nullable private CloudItem mCurrentItem;
 
 
     public ItemViewingViewModel(CloudItemRepository cloudItemRepository,
-                                ItemVideoPlayer itemVideoPlayer) {
+                                ItemVideoPlayer itemVideoPlayer,
+                                VideoDownloadingStarter videoDownloadingStarter) {
         mCloudItemRepository = cloudItemRepository;
         mItemVideoPlayer = itemVideoPlayer;
+        mVideoDownloadingStarter = videoDownloadingStarter;
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
         mItemVideoPlayer.stopAndRelease();
+        mVideoDownloadingStarter.stopAllWork();
     }
 
 
