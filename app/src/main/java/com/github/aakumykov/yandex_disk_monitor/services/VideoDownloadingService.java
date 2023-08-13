@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.App;
-import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class VideoDownloadingService extends Service implements VideoDownloader {
 
@@ -48,12 +47,12 @@ public class VideoDownloadingService extends Service implements VideoDownloader 
     }
 
     @Override
-    public void startLoadingVideo(CloudItem cloudItem) {
+    public void startLoadingVideo(@NonNull String itemId) {
 
     }
 
     @Override
-    public void stopLoadingVideo(CloudItem cloudItem) {
+    public void stopLoadingVideo() {
 
     }
 

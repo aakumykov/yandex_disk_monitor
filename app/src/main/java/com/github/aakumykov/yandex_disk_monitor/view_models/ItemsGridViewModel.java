@@ -130,14 +130,14 @@ public class ItemsGridViewModel extends ViewModel implements DefaultLifecycleObs
                 .observeOn(AndroidSchedulers.mainThread())
                 .doOnSubscribe(new Consumer<Disposable>() {
                     @Override
-                    public void accept(Disposable disposable) throws Exception {
+                    public void accept(Disposable disposable) throws VideoDownloaderException {
                         mIsRefreshingNow = true;
                         setBusyListState(R.string.checking_for_new_items);
                     }
                 })
                 .doOnTerminate(new Action() {
                     @Override
-                    public void run() throws Exception {
+                    public void run() throws VideoDownloaderException {
                         mIsRefreshingNow = false;
                         setIdleListState();
                     }
