@@ -22,6 +22,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RxJavaModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.VideoDownloaderModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkManagerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkerStartersModule;
@@ -33,7 +34,7 @@ import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataS
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
-import com.github.aakumykov.yandex_disk_monitor.services.VideoDownloadingService;
+import com.github.aakumykov.yandex_disk_monitor.services.VideoDownloader;
 import com.github.aakumykov.yandex_disk_monitor.tools.UpdatesFetcher;
 import com.github.aakumykov.yandex_disk_monitor.view_models.NewItemsCloudFetcherFactory;
 import com.github.aakumykov.yandex_disk_monitor.view_models.ViewModelsFactory;
@@ -68,7 +69,8 @@ import dagger.Component;
         FileNameGeneratorsModule.class,
         ExoPlayerModule.class,
         FileDownloaderModule.class,
-        RxJavaModule.class
+        RxJavaModule.class,
+        VideoDownloaderModule.class
 })
 public interface AppComponent {
 
@@ -103,5 +105,5 @@ public interface AppComponent {
 
     FileDownloader getFileDownloader();
 
-    void injectVideoDownloadingService(VideoDownloadingService videoDownloadingService);
+    VideoDownloader getVideoDownloader();
 }

@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.services;
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.os.IBinder;
 
@@ -10,22 +11,40 @@ import androidx.annotation.Nullable;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-import javax.inject.Inject;
-
 public class VideoDownloadingService extends Service implements VideoDownloader {
 
-    @Inject
-    private VideoDownloader mVideoDownloader;
+    VideoDownloader mVideoDownloader;
+
+    public static Intent intent(Context context) {
+        return new Intent(context, VideoDownloadingService.class);
+    }
+
+    public static VideoDownloader getFromBinder(IBinder binder) {
+        if (!(binder instanceof Binder))
+            throw new IllegalArgumentException("Binder argument is not an instance of inner static Binder class.");
+        return ((Binder) binder).getVideoDownloader();
+    }
 
     @Override
     public void onCreate() {
         super.onCreate();
-        App.getAppComponentStatic().injectVideoDownloadingService(this);
+//        App.getAppComponentStatic().injectVideoDownloadingService(this);
+        mVideoDownloader = App.getAppComponentStatic().getVideoDownloader();
     }
 
     @Nullable @Override
     public IBinder onBind(Intent intent) {
-        return new Binder();
+        return new Binder(this);
+    }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        return true;
+    }
+
+    @Override
+    public void onRebind(Intent intent) {
+        super.onRebind(intent);
     }
 
     @Override
@@ -53,9 +72,19 @@ public class VideoDownloadingService extends Service implements VideoDownloader 
 
     }
 
-    private class Binder extends android.os.Binder {
+    public static class Binder extends android.os.Binder {
+        private VideoDownloadingService mService;
+
+        public Binder(VideoDownloadingService service) {
+            mService = service;
+        }
+
         public VideoDownloader getVideoDownloader() {
-            return VideoDownloadingService.this;
+            return mService;
+        }
+
+        public void release() {
+            mService = null;
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment;
 
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
@@ -26,6 +27,7 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerServiceBinder;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
@@ -39,6 +41,8 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.services.VideoDownloader;
+import com.github.aakumykov.yandex_disk_monitor.services.VideoDownloadingService;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
@@ -64,6 +68,8 @@ public class ItemViewingFragment extends BasicFragment
     private CommentPlayerGUI mCommentPlayerGUI;
 
     private ItemVideoPlayer mItemVideoPlayer;
+
+    @Nullable private VideoDownloader mVideoDownloader;
 
     @Nullable private String mStartingItemId;
 
@@ -103,8 +109,14 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
-        requireContext().startService(CommentPlayerService.intent(requireContext()));
-        requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
+
+        final Intent commentPlayerIntent = CommentPlayerService.intent(requireContext());
+        requireContext().startService(commentPlayerIntent);
+        requireContext().bindService(commentPlayerIntent, this, 0);
+
+        final Intent videoDownloaderIntent = VideoDownloadingService.intent(requireContext());
+        requireContext().startService(videoDownloaderIntent);
+        requireContext().bindService(videoDownloaderIntent,this, 0);
 
         mAllItemsLiveData.observe(getViewLifecycleOwner(), mAllItemsObserver);
     }
@@ -112,6 +124,7 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onStop() {
         super.onStop();
+
         releaseCommentPlayer();
         requireContext().stopService(CommentPlayerService.intent(requireContext()));
         requireContext().unbindService(this);
@@ -244,7 +257,11 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+        if (binder instanceof CommentPlayerServiceBinder)
+            mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+
+        if (binder instanceof VideoDownloadingService.Binder)
+            mVideoDownloader = VideoDownloadingService.getFromBinder(binder);
     }
 
     @Override
