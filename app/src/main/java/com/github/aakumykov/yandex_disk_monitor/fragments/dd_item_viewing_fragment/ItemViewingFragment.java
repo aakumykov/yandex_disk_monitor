@@ -39,8 +39,11 @@ import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.Pag
 import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.services.VideoDownloadingService;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -60,6 +63,7 @@ public class ItemViewingFragment extends BasicFragment
     private FragmentItemViewBinding mBinding;
 
     private ItemViewingViewModel mItemViewingViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
 
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
@@ -73,6 +77,11 @@ public class ItemViewingFragment extends BasicFragment
 
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
+
+    private LiveData<GlobalAction> mGlobalActionsLiveData;
+    private Observer<GlobalAction> mGlobalActionsObserver;
+
+    private VideoDownloadingService mFileDownloadingService;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -104,20 +113,24 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
+
         requireContext().startService(CommentPlayerService.intent(requireContext()));
         requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
 
         mAllItemsLiveData.observe(getViewLifecycleOwner(), mAllItemsObserver);
+        mGlobalActionsLiveData.observe(getViewLifecycleOwner(), mGlobalActionsObserver);
     }
 
     @Override
     public void onStop() {
         super.onStop();
         releaseCommentPlayer();
+
         requireContext().stopService(CommentPlayerService.intent(requireContext()));
         requireContext().unbindService(this);
 
         mAllItemsLiveData.removeObserver(mAllItemsObserver);
+        mGlobalActionsLiveData.removeObserver(mGlobalActionsObserver);
     }
 
     @Override
@@ -178,6 +191,7 @@ public class ItemViewingFragment extends BasicFragment
     private void prepareViewModel() {
 
         mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(this, GlobalActionsViewModel.class);
 
 //        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
 
@@ -189,6 +203,20 @@ public class ItemViewingFragment extends BasicFragment
                 onListChanged(list);
             }
         };
+
+        mGlobalActionsLiveData = mGlobalActionsViewModel.getGlobalActions();
+        mGlobalActionsObserver = new Observer<GlobalAction>() {
+            @Override
+            public void onChanged(GlobalAction globalAction) {
+                onNewGlobalAction(globalAction);
+            }
+        };
+    }
+
+    private void onNewGlobalAction(GlobalAction globalAction) {
+        if (GlobalAction.STOP_FILE_DOWNLOADING_SERVICE.equals(globalAction))
+            if (null != mFileDownloadingService)
+                mFileDownloadingService.stop();
     }
 
     private void startWork(@Nullable Bundle savedInstanceState) {
