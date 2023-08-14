@@ -84,6 +84,9 @@ public class VideoBusyViewHolder extends PreviewViewHolder {
                 @Override
                 public void onChanged(WorkInfo workInfo) {
 
+                    if (null == workInfo)
+                        return;
+
                     Data data = workInfo.getProgress();
 
                     final float progressPercent = data.getFloat(VideoDownloadingWorker.PROGRESS, 0f);
