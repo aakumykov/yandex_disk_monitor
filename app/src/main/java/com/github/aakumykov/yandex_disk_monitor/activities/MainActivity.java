@@ -59,6 +59,8 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
@@ -89,6 +91,7 @@ public class MainActivity extends BasicActivity {
     private CommentRecorder2 mCommentRecorder2;
     private PageTitleViewModel mPageTitleViewModel;
     private NavigationViewModel mNavigationViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
     @Nullable private Fragment mCurrentFragment;
 
@@ -318,6 +321,13 @@ public class MainActivity extends BasicActivity {
 
         mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
         mNavigationViewModel.getNavigationEvents().observe(this, this::onNewNavigationEvent);
+
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(this, GlobalActionsViewModel.class);
+        mGlobalActionsViewModel.getGlobalActions().observe(this, this::onNewGlobalAction);
+    }
+
+    private void onNewGlobalAction(GlobalAction globalAction) {
+
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
