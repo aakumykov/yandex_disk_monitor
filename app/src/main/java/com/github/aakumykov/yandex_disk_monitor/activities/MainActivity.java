@@ -17,8 +17,10 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.Insets;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -48,16 +50,20 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.other.FullScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.other.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.utils.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
@@ -100,6 +106,9 @@ public class MainActivity extends BasicActivity {
 
     private boolean mPermissionDialogIsShown = false;
 
+    @Nullable private Observer<? super Boolean> mIsFullScreenObserver; // ленивый
+    @Nullable private FullScreenHelper mFullScreenHelper; // ленивый
+    @Nullable private ToolbarShowHideHelper mToolbarShowHideHelper; // ленивый
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -339,6 +348,17 @@ public class MainActivity extends BasicActivity {
                 }
 
                 setSupportActionBar(mCurrentToolbar);
+
+                if (f instanceof FullScreenRequester)
+                    subscribeToFullScreenRequesterFragment((FullScreenRequester) f);
+            }
+
+            @Override
+            public void onFragmentDetached(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                super.onFragmentDetached(fm, f);
+
+                if (f instanceof FullScreenRequester)
+                    unsubscribeFromFullScreenRequesterFragment((FullScreenRequester) f);
             }
 
             @Override
@@ -353,6 +373,53 @@ public class MainActivity extends BasicActivity {
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+    }
+
+    private void subscribeToFullScreenRequesterFragment(FullScreenRequester fullScreenRequester) {
+
+        if (null == mIsFullScreenObserver)
+            mIsFullScreenObserver = new Observer<Boolean>() {
+                @Override
+                public void onChanged(Boolean shouldGoesFullScreen) {
+                    if (null == mFullScreenHelper)
+                        return;
+
+                    if (shouldGoesFullScreen)
+                        mFullScreenHelper.enterFullScreen();
+                    else
+                        mFullScreenHelper.exitFullScreen();
+                }
+            };
+
+        if (null == mToolbarShowHideHelper)
+            mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
+
+        if (null == mFullScreenHelper)
+            mFullScreenHelper = new FullScreenHelper(this, new FullScreenHelper.Callback() {
+                @Override
+                public void onEnterFullScreen(Insets insets) {
+
+                    ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+
+                    if (null != mToolbarShowHideHelper)
+                        mToolbarShowHideHelper.hideToolbarWithAnimation();
+                }
+
+                @Override
+                public void onExitFullScreen(Insets insets) {
+
+                    ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+
+                    if (null != mToolbarShowHideHelper)
+                        mToolbarShowHideHelper.showToolbarWithAnimation();
+                }
+            });
+
+        fullScreenRequester.getIsFullScreenLiveData().observe(this, mIsFullScreenObserver);
+    }
+
+    private void unsubscribeFromFullScreenRequesterFragment(FullScreenRequester fullScreenRequester) {
+        fullScreenRequester.getIsFullScreenLiveData().removeObserver(mIsFullScreenObserver);
     }
 
     private void prepareCommentRecorder() {

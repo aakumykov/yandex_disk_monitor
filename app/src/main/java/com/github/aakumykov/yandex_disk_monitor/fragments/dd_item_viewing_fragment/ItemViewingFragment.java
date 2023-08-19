@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -29,6 +30,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPl
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenRequester;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
@@ -51,7 +53,8 @@ public class ItemViewingFragment extends BasicFragment
         PagerRecyclerView.PageChangeCallback<CloudItem,BasicViewHolder>,
         ServiceConnection,
         HasCustomActions,
-        HasToolbar
+        HasToolbar,
+        FullScreenRequester
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -72,6 +75,8 @@ public class ItemViewingFragment extends BasicFragment
 
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
+
+    private final MutableLiveData<Boolean> mIsFullScreenMutableLiveData = new MutableLiveData<>();
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -394,5 +399,10 @@ public class ItemViewingFragment extends BasicFragment
     ) {
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
+    }
+
+    @Override
+    public LiveData<Boolean> getIsFullScreenLiveData() {
+        return mIsFullScreenMutableLiveData;
     }
 }
