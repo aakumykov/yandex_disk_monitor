@@ -622,18 +622,23 @@ public class MainActivity extends BasicActivity
 
     @Override
     public void onToggleFullScreenRequested() {
-        showToast("onToggleFullScreenRequested() не реализовано");
-        /*if (null == mFullScreenHelper)
-            mFullScreenHelper = new FullScreenHelper(this, this);
-
-        if (null == mToolbarShowHideHelper)
-            mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
-
-        mFullScreenHelper.toggleFullscreen();*/
+        mFullScreenHelper2.toggleFullScreen();
     }
 
     @Override
     public void onFitDeviceScreenChanged(Insets insets, boolean isFitted) {
         ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+    }
+
+    @Override
+    public void onIsFullScreenChanged(boolean isFullScreen) {
+        if (isFullScreen) {
+//            mToolbarShowHideHelper.hideToolbarWithAnimation();
+            getSupportActionBar().hide();
+        }
+        else {
+//            mToolbarShowHideHelper.showToolbarWithAnimation();
+            getSupportActionBar().show();
+        }
     }
 }

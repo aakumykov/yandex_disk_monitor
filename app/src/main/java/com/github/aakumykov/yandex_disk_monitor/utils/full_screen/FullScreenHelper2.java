@@ -20,6 +20,9 @@ public class FullScreenHelper2 {
     //
     private static final String TAG = FullScreenHelper2.class.getSimpleName();
 
+    private static final int DEFAULT_SYSTEM_BARS_BEHAVIOUR =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
+
     //
     // Controller to change Window insets and hide toolbars.
     //
@@ -30,6 +33,10 @@ public class FullScreenHelper2 {
     // this state dynamically.
     //
     private boolean mIsFittedDeviceScreen = false;
+
+    private boolean mIsFullScreen = false;
+
+    private boolean mIsFirstRun = true;
 
     //
     // Window of the activity that uses this class.
@@ -43,9 +50,12 @@ public class FullScreenHelper2 {
 
 
     public FullScreenHelper2(@NonNull AppCompatActivity activity) {
+
         mWindow = activity.getWindow();
         final View decorView = mWindow.getDecorView();
+
         mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, decorView);
+        mWindowInsetsControllerCompat.setSystemBarsBehavior(DEFAULT_SYSTEM_BARS_BEHAVIOUR);
 
         decorView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @NonNull @Override
@@ -60,15 +70,32 @@ public class FullScreenHelper2 {
                 return v.onApplyWindowInsets(windowInsets);
             }
         });
+
+        decorView.setOnSystemUiVisibilityChangeListener(new View.OnSystemUiVisibilityChangeListener() {
+            @Override
+            public void onSystemUiVisibilityChange(int visibility) {
+                if (mIsFirstRun) {
+                    mIsFirstRun = false;
+                    return; }
+
+                if (null != mCallback)
+                    mCallback.onIsFullScreenChanged(mIsFullScreen);
+            }
+        });
+    }
+
+
+    public void setCallback(@NonNull FullScreenHelperCallback callback) {
+        mCallback = callback;
+    }
+
+    public void unsetCallbacks() {
+        mCallback = null;
     }
 
 
     public void fitActivityToDeviceScreen(boolean alsoHideToolbars) {
         if (insetsControllerNotReady()) return;
-        /*if (!mIsFullScreen) {
-            mWindowInsetsControllerCompat.hide(systemBarsMask());
-            mIsFullScreen = true;
-        }*/
         WindowCompat.setDecorFitsSystemWindows(mWindow, false);
         mIsFittedDeviceScreen = true;
     }
@@ -80,13 +107,29 @@ public class FullScreenHelper2 {
     }
 
 
-    public void setCallback(@NonNull FullScreenHelperCallback callback) {
-        mCallback = callback;
+    public void enterFullScreen() {
+        if (insetsControllerNotReady()) return;
+        mWindowInsetsControllerCompat.hide(systemBarsMask());
+        mIsFullScreen = true;
     }
 
-    public void unsetCallbacks() {
-        mCallback = null;
+    public void exitFullScreen() {
+        if (insetsControllerNotReady()) return;
+        mWindowInsetsControllerCompat.show(systemBarsMask());
+        mIsFullScreen = false;
     }
+
+    public void toggleFullScreen() {
+        if (mIsFullScreen)
+            exitFullScreen();
+        else
+            enterFullScreen();
+    }
+
+    public boolean isFullScreen() {
+        return mIsFullScreen;
+    }
+
 
 
     private int systemBarsMask() {
@@ -103,5 +146,6 @@ public class FullScreenHelper2 {
 
     public interface FullScreenHelperCallback {
         void onFitDeviceScreenChanged(Insets insets, boolean isFitted);
+        void onIsFullScreenChanged(boolean isFullScreen);
     }
 }
