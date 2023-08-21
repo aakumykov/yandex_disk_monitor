@@ -1,11 +1,14 @@
 package com.github.aakumykov.yandex_disk_monitor.utils.full_screen;
 
 import android.util.Log;
+import android.view.View;
 import android.view.Window;
+import android.view.WindowInsets;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -33,14 +36,34 @@ public class FullScreenHelper2 {
     //
     private final Window mWindow;
 
+    //
+    // Callbacks to be executed on fitting state changes.
+    //
+    @Nullable private FullScreenHelperCallback mCallback;
+
 
     public FullScreenHelper2(@NonNull AppCompatActivity activity) {
         mWindow = activity.getWindow();
-        mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, mWindow.getDecorView());
+        final View decorView = mWindow.getDecorView();
+        mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, decorView);
+
+        decorView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @NonNull @Override
+            public WindowInsets onApplyWindowInsets(@NonNull View v, @NonNull WindowInsets windowInsets) {
+
+                final WindowInsetsCompat windowInsetsCompat = WindowInsetsCompat.toWindowInsetsCompat(windowInsets);
+                final Insets insets = windowInsetsCompat.getInsets(systemBarsMask());
+
+                if (null != mCallback)
+                    mCallback.onFitDeviceScreenChanged(insets, mIsFittedDeviceScreen);
+
+                return v.onApplyWindowInsets(windowInsets);
+            }
+        });
     }
 
 
-    public void expandActivityToDeviceScreen(boolean alsoHideToolbars) {
+    public void fitActivityToDeviceScreen(boolean alsoHideToolbars) {
         if (insetsControllerNotReady()) return;
         /*if (!mIsFullScreen) {
             mWindowInsetsControllerCompat.hide(systemBarsMask());
@@ -50,10 +73,19 @@ public class FullScreenHelper2 {
         mIsFittedDeviceScreen = true;
     }
 
-    public void collapseActivityFromDeviceScreen(boolean alsoShowToolbars) {
+    public void unfitActivityFromDeviceScreen(boolean alsoShowToolbars) {
         if (insetsControllerNotReady()) return;
-        WindowCompat.setDecorFitsSystemWindows(mWindow, false);
-        mIsFittedDeviceScreen = true;
+        WindowCompat.setDecorFitsSystemWindows(mWindow, true);
+        mIsFittedDeviceScreen = false;
+    }
+
+
+    public void setCallback(@NonNull FullScreenHelperCallback callback) {
+        mCallback = callback;
+    }
+
+    public void unsetCallbacks() {
+        mCallback = null;
     }
 
 
@@ -69,5 +101,7 @@ public class FullScreenHelper2 {
     }
 
 
-
+    public interface FullScreenHelperCallback {
+        void onFitDeviceScreenChanged(Insets insets, boolean isFitted);
+    }
 }
