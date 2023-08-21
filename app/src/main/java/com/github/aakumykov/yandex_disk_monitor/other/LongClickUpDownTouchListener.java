@@ -5,16 +5,20 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 
+import androidx.annotation.NonNull;
+
 public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, GestureDetector.OnGestureListener {
 
     private static final String TAG = LongClickUpDownTouchListener.class.getSimpleName();
     private final GestureDetector mGestureDetector;
     private final Callbacks<T> mCallbacks;
-    private final T mPayload;
+    private final T mCallbacksPayload;
     private boolean mLongClickOccurs = false;
 
-    public LongClickUpDownTouchListener(Context context, T payload, Callbacks<T> callbacks) {
-        mPayload = payload;
+    public LongClickUpDownTouchListener(@NonNull Context context,
+                                        @NonNull T callbacksPayload,
+                                        @NonNull Callbacks<T> callbacks) {
+        mCallbacksPayload = callbacksPayload;
         mCallbacks = callbacks;
         mGestureDetector = new GestureDetector(context, this);
     }
@@ -27,32 +31,34 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
         if (MotionEvent.ACTION_UP == action) {
             if (!mLongClickOccurs) {
                 v.performClick();
-                mCallbacks.onTouchClicked(mPayload);
+                mCallbacks.onTouchClicked(mCallbacksPayload);
             }
             else
-                mCallbacks.onTouchedUp(mPayload);
+                mCallbacks.onTouchedUp(mCallbacksPayload);
         }
 
         return mGestureDetector.onTouchEvent(event);
     }
 
-    private void resetFlags() {
+
+    private void resetLongClickFlag() {
         mLongClickOccurs = false;
     }
 
 
-    // GestureDetector.OnGestureListener (начало)
+    // Методы интерфейса GestureDetector.OnGestureListener (начало)
+
     @Override
     public boolean onDown(MotionEvent e) {
-        resetFlags();
-        mCallbacks.onTouchedDown(mPayload);
+        resetLongClickFlag();
+        mCallbacks.onTouchedDown(mCallbacksPayload);
         return true;
     }
 
     @Override
     public void onLongPress(MotionEvent e) {
         mLongClickOccurs = true;
-        mCallbacks.onTouchLongClicked(mPayload);
+        mCallbacks.onTouchLongClicked(mCallbacksPayload);
     }
 
     @Override public void onShowPress(MotionEvent e) {}
@@ -60,7 +66,9 @@ public class LongClickUpDownTouchListener<T> implements View.OnTouchListener, Ge
     @Override public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {return false;}
     @Override public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {return false;}
 
-    // GestureDetector.OnGestureListener (конец)
+    // Методы интерфейса GestureDetector.OnGestureListener (конец)
+
+
     public interface Callbacks<T> {
         void onTouchedDown(T payload);
         void onTouchedUp(T payload);
