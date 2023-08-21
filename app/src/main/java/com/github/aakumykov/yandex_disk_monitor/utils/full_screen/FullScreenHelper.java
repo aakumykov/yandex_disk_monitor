@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.other;
+package com.github.aakumykov.yandex_disk_monitor.utils.full_screen;
 
 import android.util.Log;
 import android.view.View;
