@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -42,7 +41,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenRequester;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -54,7 +53,7 @@ public class ItemViewingFragment extends BasicFragment
         ServiceConnection,
         HasCustomActions,
         HasToolbar,
-        FullScreenRequester
+        FullScreenToggler
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -76,7 +75,7 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    private final MutableLiveData<Boolean> mIsFullScreenMutableLiveData = new MutableLiveData<>();
+    @Nullable private FullScreenToggleCallback mFullScreenToggleCallback;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -194,6 +193,7 @@ public class ItemViewingFragment extends BasicFragment
             }
         };
     }
+
 
     private void startWork(@Nullable Bundle savedInstanceState) {
 
@@ -401,8 +401,13 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
     }
 
+    private void requestFullScreen() {
+        if (null != mFullScreenToggleCallback)
+            mFullScreenToggleCallback.onToggleFullScreenRequested();
+    }
+
     @Override
-    public LiveData<Boolean> getIsFullScreenLiveData() {
-        return mIsFullScreenMutableLiveData;
+    public void setFullScreenToggleCallback(@Nullable FullScreenToggleCallback callback) {
+        mFullScreenToggleCallback = callback;
     }
 }

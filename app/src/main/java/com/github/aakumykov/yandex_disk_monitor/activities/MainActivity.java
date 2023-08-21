@@ -61,7 +61,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenRequester;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -80,7 +80,7 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity extends BasicActivity {
+public class MainActivity extends BasicActivity implements FullScreenToggler.FullScreenToggleCallback, FullScreenHelper.Callback {
 
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
@@ -349,16 +349,16 @@ public class MainActivity extends BasicActivity {
 
                 setSupportActionBar(mCurrentToolbar);
 
-                if (f instanceof FullScreenRequester)
-                    subscribeToFullScreenRequesterFragment((FullScreenRequester) f);
+                if (f instanceof FullScreenToggler)
+                    subscribeToFragmentFullScreenRequests((FullScreenToggler) f);
             }
 
             @Override
             public void onFragmentDetached(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentDetached(fm, f);
 
-                if (f instanceof FullScreenRequester)
-                    unsubscribeFromFullScreenRequesterFragment((FullScreenRequester) f);
+                if (f instanceof FullScreenToggler)
+                    unsubscribeToFragmentFullScreenRequests((FullScreenToggler) f);
             }
 
             @Override
@@ -375,51 +375,12 @@ public class MainActivity extends BasicActivity {
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void subscribeToFullScreenRequesterFragment(FullScreenRequester fullScreenRequester) {
-
-        if (null == mIsFullScreenObserver)
-            mIsFullScreenObserver = new Observer<Boolean>() {
-                @Override
-                public void onChanged(Boolean shouldGoesFullScreen) {
-                    if (null == mFullScreenHelper)
-                        return;
-
-                    if (shouldGoesFullScreen)
-                        mFullScreenHelper.enterFullScreen();
-                    else
-                        mFullScreenHelper.exitFullScreen();
-                }
-            };
-
-        if (null == mToolbarShowHideHelper)
-            mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
-
-        if (null == mFullScreenHelper)
-            mFullScreenHelper = new FullScreenHelper(this, new FullScreenHelper.Callback() {
-                @Override
-                public void onEnterFullScreen(Insets insets) {
-
-                    ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-
-                    if (null != mToolbarShowHideHelper)
-                        mToolbarShowHideHelper.hideToolbarWithAnimation();
-                }
-
-                @Override
-                public void onExitFullScreen(Insets insets) {
-
-                    ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-
-                    if (null != mToolbarShowHideHelper)
-                        mToolbarShowHideHelper.showToolbarWithAnimation();
-                }
-            });
-
-        fullScreenRequester.getIsFullScreenLiveData().observe(this, mIsFullScreenObserver);
+    private void subscribeToFragmentFullScreenRequests(FullScreenToggler fullScreenToggler) {
+        fullScreenToggler.setFullScreenToggleCallback(this);
     }
 
-    private void unsubscribeFromFullScreenRequesterFragment(FullScreenRequester fullScreenRequester) {
-        fullScreenRequester.getIsFullScreenLiveData().removeObserver(mIsFullScreenObserver);
+    private void unsubscribeToFragmentFullScreenRequests(FullScreenToggler fullScreenToggler) {
+        fullScreenToggler.setFullScreenToggleCallback(null);
     }
 
     private void prepareCommentRecorder() {
@@ -646,4 +607,28 @@ public class MainActivity extends BasicActivity {
     @RequiresApi(api = Build.VERSION_CODES.TIRAMISU)
     @NeedsPermission(Manifest.permission.POST_NOTIFICATIONS)
     void askForNotificationPermission() {}
+
+
+    @Override
+    public void onToggleFullScreenRequested() {
+
+        if (null == mFullScreenHelper)
+            mFullScreenHelper = new FullScreenHelper(this, this);
+
+        if (null == mToolbarShowHideHelper)
+            mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
+
+        mFullScreenHelper.toggleFullscreen();
+    }
+
+
+    @Override
+    public void onEnterFullScreen(Insets insets) {
+        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+    }
+
+    @Override
+    public void onExitFullScreen(Insets insets) {
+        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+    }
 }
