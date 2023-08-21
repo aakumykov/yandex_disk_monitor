@@ -20,7 +20,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -63,7 +62,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
@@ -106,9 +104,8 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
     private boolean mPermissionDialogIsShown = false;
 
-    @Nullable private Observer<? super Boolean> mIsFullScreenObserver; // ленивый
-    @Nullable private FullScreenHelper mFullScreenHelper; // ленивый
-    @Nullable private ToolbarShowHideHelper mToolbarShowHideHelper; // ленивый
+    private FullScreenHelper mFullScreenHelper;
+    private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -124,6 +121,9 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
+        prepareFullScreenHelpers();
+        mFullScreenHelper.enterFullScreen();
+
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
 
@@ -131,6 +131,11 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
         // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
+    }
+
+    private void prepareFullScreenHelpers() {
+        mFullScreenHelper = new FullScreenHelper(this, this);
+        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
     }
 
     private void prepareToolbar() {
@@ -624,17 +629,11 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
     @Override
     public void onEnterFullScreen(Insets insets) {
-        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-
-        if (null != mToolbarShowHideHelper)
-            mToolbarShowHideHelper.hideToolbarWithAnimation();
+//        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
     }
 
     @Override
     public void onExitFullScreen(Insets insets) {
-        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-
-        if (null != mToolbarShowHideHelper)
-            mToolbarShowHideHelper.showToolbarWithAnimation();
+//        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
     }
 }
