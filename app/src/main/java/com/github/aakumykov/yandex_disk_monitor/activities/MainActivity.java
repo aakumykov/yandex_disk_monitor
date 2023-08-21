@@ -60,6 +60,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper2;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -104,7 +105,7 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FullScreenHelper mFullScreenHelper;
+    private FullScreenHelper2 mFullScreenHelper;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -121,8 +122,7 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
-        prepareFullScreenHelpers();
-        mFullScreenHelper.enterFullScreen();
+        prepareAndEnterFullScreen();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -133,8 +133,10 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
         processInputIntent(getIntent(), savedInstanceState);
     }
 
-    private void prepareFullScreenHelpers() {
-        mFullScreenHelper = new FullScreenHelper(this, this);
+    private void prepareAndEnterFullScreen() {
+        mFullScreenHelper = new FullScreenHelper2(this);
+        mFullScreenHelper.expandActivityToDeviceScreen(false);
+
         mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
     }
 
@@ -616,14 +618,14 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
     @Override
     public void onToggleFullScreenRequested() {
-
-        if (null == mFullScreenHelper)
+        showToast("onToggleFullScreenRequested() не реализовано");
+        /*if (null == mFullScreenHelper)
             mFullScreenHelper = new FullScreenHelper(this, this);
 
         if (null == mToolbarShowHideHelper)
             mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
 
-        mFullScreenHelper.toggleFullscreen();
+        mFullScreenHelper.toggleFullscreen();*/
     }
 
 
