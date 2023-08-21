@@ -239,7 +239,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-
+        requestTogglingFullScreen();
     }
 
     @Override
@@ -401,7 +401,7 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
     }
 
-    private void requestFullScreen() {
+    private void requestTogglingFullScreen() {
         if (null != mFullScreenToggleCallback)
             mFullScreenToggleCallback.onToggleFullScreenRequested();
     }

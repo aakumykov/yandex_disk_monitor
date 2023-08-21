@@ -625,10 +625,16 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
     @Override
     public void onEnterFullScreen(Insets insets) {
         ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+
+        if (null != mToolbarShowHideHelper)
+            mToolbarShowHideHelper.hideToolbarWithAnimation();
     }
 
     @Override
     public void onExitFullScreen(Insets insets) {
         ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+
+        if (null != mToolbarShowHideHelper)
+            mToolbarShowHideHelper.showToolbarWithAnimation();
     }
 }

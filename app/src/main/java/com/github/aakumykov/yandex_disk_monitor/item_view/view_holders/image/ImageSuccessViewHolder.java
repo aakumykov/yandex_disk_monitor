@@ -25,6 +25,7 @@ public class ImageSuccessViewHolder extends PreviewViewHolder {
 
     public ImageSuccessViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
+
         mImageView = itemView.findViewById(R.id.imageView);
         mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
     }
@@ -37,7 +38,16 @@ public class ImageSuccessViewHolder extends PreviewViewHolder {
     @Override
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
         super.fillAfterBinding(cloudItem);
+
+        mImageView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mItemClickCallback.onItemClicked(itemView, cloudItem);
+            }
+        });
+
         hideImageError();
+
         displayImage();
     }
 
