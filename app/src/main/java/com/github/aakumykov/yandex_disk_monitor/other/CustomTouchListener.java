@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.other;
 
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -18,14 +17,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * в соответствующие фазы взаимодействия с View. Выявляет условия возникновения событий Click и LongClick,
  * вызывая view.performClick() и view.performLongClick() соответственно (если эти слушатели установлены).
  *
- * Условие для Click - движение ("move") после события "down" не должно превышать порог
- * (по умолчанию 5 точек, меняется через конструктор).
+ * Условие для Click - длина движения ("move") после события "down" не должна превышать порогового
+ * значения (5 точек по умолчанию, задаётся через конструктор).
  *
- * LongClick имеет те же ограничения, что и Click, и вызывается через промежуток времени,
+ * LongClick имеет те же ограничения, что и Click; вызывается через промежуток времени,
  * определённый в системе (ViewConfiguration.getLongPressTimeout()).
  *
- * Имеет параметры конструктора, которые позволяют определить, вызывать ли событие UP после Click,
- * LongClick; вызывать ли MOVE после LongClick.
+ * Имеются параметры конструктора, позволяющие определить, вызывать ли событие UP после Click и/или
+ * LongClick, вызывать ли MOVE после LongClick.
  *
  * Для предотврещения вызова LongClick при скролле списка, членами которого являются View,
  * использующие этот класс, необходимо вызывать метод {@link #onParentViewScrolling()}.
@@ -69,6 +68,14 @@ public class CustomTouchListener implements View.OnTouchListener {
         mRiseMoveEventAfterLongClick = riseMoveEventAfterLongClick;
     }
 
+    public CustomTouchListener(boolean riseUpEventAfterClick,
+                               boolean riseUpEventAfterLongClick,
+                               boolean riseMoveEventAfterLongClick,
+                               @NonNull ItemTouchCallback itemTouchCallback) {
+        this(riseUpEventAfterClick, riseUpEventAfterLongClick, riseMoveEventAfterLongClick);
+        mItemTouchCallback = itemTouchCallback;
+    }
+
 
     private static final long DEFAULT_LONG_CLICK_TIMEOUT = ViewConfiguration.getLongPressTimeout();
     private static final float DEFAULT_MOVEMENT_THRESHOLD = 5f;
@@ -89,17 +96,11 @@ public class CustomTouchListener implements View.OnTouchListener {
     private final AtomicBoolean mParentWasScrolled = new AtomicBoolean(false);
     @Nullable private ItemTouchCallback mItemTouchCallback;
 
-    // Лист регистрации Runnable, которые навешиваются на View для отсчёта времени до длинного
-    // щелчка. Удаляются из своих View при скролле [родительского для них] RecyclerView.
+    /**
+     * Лист регистрации Runnable, которые навешиваются на View для отсчёта времени до длинного
+     * щелчка. Удаляются из своих View при скролле [родительского для них] RecyclerView.
+     */
     private final ConcurrentHashMap<Runnable,View> mLongClickWaitersRegistry = new ConcurrentHashMap<>();
-
-    public CustomTouchListener(boolean riseUpEventAfterClick,
-                               boolean riseUpEventAfterLongClick,
-                               boolean riseMoveEventAfterLongClick,
-                               @NonNull ItemTouchCallback itemTouchCallback) {
-        this(riseUpEventAfterClick, riseUpEventAfterLongClick, riseMoveEventAfterLongClick);
-        mItemTouchCallback = itemTouchCallback;
-    }
 
 
     public void onTouchDown() {
@@ -122,7 +123,7 @@ public class CustomTouchListener implements View.OnTouchListener {
      * в фазе "touched down".
      */
     public void onParentViewScrolling() {
-        Log.d(TAG, "onParentViewScrolling()");
+//        Log.d(TAG, "onParentViewScrolling()");
         mParentWasScrolled.set(true);
         resetLongClickWaiters();
     }
