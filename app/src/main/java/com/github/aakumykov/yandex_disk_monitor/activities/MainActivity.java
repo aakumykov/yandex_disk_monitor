@@ -59,10 +59,10 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper2;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
@@ -79,8 +79,11 @@ import permissions.dispatcher.NeedsPermission;
 import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
-public class MainActivity extends BasicActivity implements FullScreenToggler.FullScreenToggleCallback, FullScreenHelper.Callback {
-
+public class MainActivity extends BasicActivity
+        implements
+            FullScreenToggler.FullScreenToggleCallback,
+            FullScreenHelper2.FullScreenHelperCallback
+{
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
 
@@ -105,7 +108,7 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FullScreenHelper2 mFullScreenHelper;
+    private FullScreenHelper2 mFullScreenHelper2;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -134,8 +137,9 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
     }
 
     private void prepareAndEnterFullScreen() {
-        mFullScreenHelper = new FullScreenHelper2(this);
-        mFullScreenHelper.expandActivityToDeviceScreen(false);
+        mFullScreenHelper2 = new FullScreenHelper2(this);
+        mFullScreenHelper2.setCallback(this);
+        mFullScreenHelper2.fitActivityToDeviceScreen(false);
 
         mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
     }
@@ -628,14 +632,8 @@ public class MainActivity extends BasicActivity implements FullScreenToggler.Ful
         mFullScreenHelper.toggleFullscreen();*/
     }
 
-
     @Override
-    public void onEnterFullScreen(Insets insets) {
-//        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-    }
-
-    @Override
-    public void onExitFullScreen(Insets insets) {
-//        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+    public void onFitDeviceScreenChanged(Insets insets, boolean isFitted) {
+        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
     }
 }
