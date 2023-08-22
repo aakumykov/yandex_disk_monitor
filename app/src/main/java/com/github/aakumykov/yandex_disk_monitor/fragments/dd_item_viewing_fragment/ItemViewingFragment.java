@@ -31,6 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBind
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbarColor;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -53,6 +54,7 @@ public class ItemViewingFragment extends BasicFragment
         ServiceConnection,
         HasCustomActions,
         HasToolbar,
+        HasToolbarColor,
         FullScreenToggler
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
@@ -409,5 +411,15 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void setFullScreenToggleCallback(@Nullable FullScreenToggleCallback callback) {
         mFullScreenToggleCallback = callback;
+    }
+
+    @Override
+    public int getBackgroundColor() {
+        return R.color.toolbar_item_viewing_fragment_bg;
+    }
+
+    @Override
+    public int getTitleColor() {
+        return R.color.toolbar_item_viewing_fragment_fg;
     }
 }
