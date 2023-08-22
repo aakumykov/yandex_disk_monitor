@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView
-    android:id="@+id/fileNameView"
+<TextView android:id="@+id/fileNameView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
     style="@style/item_view_file_name"
+    android:visibility="gone"
     tools:text="Имя файла"
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools" />
