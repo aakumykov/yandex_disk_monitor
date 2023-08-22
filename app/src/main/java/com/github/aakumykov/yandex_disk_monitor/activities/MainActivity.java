@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -359,6 +360,11 @@ public class MainActivity extends BasicActivity
                 }
 
                 setSupportActionBar(mCurrentToolbar);
+            }
+
+            @Override
+            public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
+                super.onFragmentAttached(fm, f, context);
 
                 if (f instanceof FullScreenToggler)
                     subscribeToFragmentFullScreenRequests((FullScreenToggler) f);
