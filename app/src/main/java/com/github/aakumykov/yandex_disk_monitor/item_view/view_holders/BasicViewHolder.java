@@ -17,16 +17,25 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = BasicViewHolder.class.getSimpleName();
+
+    private final View mRootView;
     private final TextView mFileNameView;
     private final TextView mErrorMessageView;
+
     protected final ItemClickCallback mItemClickCallback;
+
     private CloudItem mCurrentItem;
+
 
     public BasicViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView);
+
         mItemClickCallback = itemClickCallback;
+
         mFileNameView = itemView.findViewById(R.id.fileNameView);
         mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
+
+        mRootView = itemView.findViewById(R.id.rootView);
     }
 
     @Nullable
@@ -47,13 +56,19 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+
         mCurrentItem = cloudItem;
+
+        mRootView.setOnClickListener(v -> mItemClickCallback.onRootViewClicked(mCurrentItem));
+
         displayFileName(cloudItem);
+
         storeViewHolderAndItemInItemView(cloudItem);
     }
 
 
     private void displayFileName(CloudItem cloudItem) {
+        // TODO: что отображать, если нет имени файла?
         if (null != mFileNameView)
             mFileNameView.setText(cloudItem.fileName);
     }

@@ -240,6 +240,12 @@ public class ItemViewingFragment extends BasicFragment
 
 
     @Override
+    public void onRootViewClicked(CloudItem cloudItem) {
+        if (null != mFitScreenToggleCallback)
+            mFitScreenToggleCallback.onToggleFitScreenRequested();
+    }
+
+    @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
         requestTogglingFullScreen();
     }
