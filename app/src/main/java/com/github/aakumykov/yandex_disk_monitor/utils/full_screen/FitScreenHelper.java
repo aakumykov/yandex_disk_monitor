@@ -32,7 +32,7 @@ public class FitScreenHelper {
     // Flag to track fullscreen state. Needed because WindowInsetsController cannot be used to determine
     // this state dynamically.
     //
-    private boolean mIsFittedDeviceScreen = false;
+    private boolean mIsFittedSystemBars = false;
 
     private boolean mIsFullScreen = false;
 
@@ -65,7 +65,7 @@ public class FitScreenHelper {
                 final Insets insets = windowInsetsCompat.getInsets(systemBarsMask());
 
                 if (null != mCallback)
-                    mCallback.onFitDeviceScreenChanged(insets, mIsFittedDeviceScreen);
+                    mCallback.onFitDeviceScreenChanged(insets, mIsFittedSystemBars);
 
                 return v.onApplyWindowInsets(windowInsets);
             }
@@ -94,16 +94,16 @@ public class FitScreenHelper {
     }
 
 
-    public void fitActivityToDeviceScreen(boolean alsoHideToolbars) {
+    public void unfitFromSystemBars() {
         if (insetsControllerNotReady()) return;
         WindowCompat.setDecorFitsSystemWindows(mWindow, false);
-        mIsFittedDeviceScreen = true;
+        mIsFittedSystemBars = false;
     }
 
-    public void unfitActivityFromDeviceScreen(boolean alsoShowToolbars) {
+    public void fitToSystemBars() {
         if (insetsControllerNotReady()) return;
         WindowCompat.setDecorFitsSystemWindows(mWindow, true);
-        mIsFittedDeviceScreen = false;
+        mIsFittedSystemBars = true;
     }
 
 
@@ -143,6 +143,12 @@ public class FitScreenHelper {
         return false;
     }
 
+    public void toggleFitSystemBars() {
+        if (mIsFittedSystemBars)
+            unfitFromSystemBars();
+        else
+            fitToSystemBars();
+    }
 
     public interface FullScreenHelperCallback {
         void onFitDeviceScreenChanged(Insets insets, boolean isFitted);

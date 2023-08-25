@@ -1,7 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.Manifest;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -62,10 +61,11 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundUploadingStarter;
@@ -84,10 +84,10 @@ import permissions.dispatcher.RuntimePermissions;
 @RuntimePermissions
 public class MainActivity extends BasicActivity
         implements
-        FitScreenToggler.FitScreenToggleCallback,
-            FitScreenHelper.FullScreenHelperCallback
+        FitScreenHelper.FullScreenHelperCallback
 {
     private static final String TAG = MainActivity.class.getSimpleName();
+    private static final String KEY_IS_FITTED_TO_SYSTEM_BARS = "IS_FITTED_TO_SYSTEM_BARS";
     private ActivityMainBinding mBinding;
 
     private Toolbar mDefaultToolbar;
@@ -100,6 +100,7 @@ public class MainActivity extends BasicActivity
     private CommentRecorder2 mCommentRecorder2;
     private PageTitleViewModel mPageTitleViewModel;
     private NavigationViewModel mNavigationViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
     private FragmentManager.FragmentLifecycleCallbacks mFragmentLifecycleCallback;
     @Nullable private Fragment mCurrentFragment;
 
@@ -128,7 +129,7 @@ public class MainActivity extends BasicActivity
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
-        prepareAndEnterFullScreen();
+        prepareFittingSystemBars(savedInstanceState);
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -139,12 +140,21 @@ public class MainActivity extends BasicActivity
         processInputIntent(getIntent(), savedInstanceState);
     }
 
-    private void prepareAndEnterFullScreen() {
+    private void prepareFittingSystemBars(@Nullable Bundle savedInstanceState) {
         mFitScreenHelper = new FitScreenHelper(this);
+
+        // TODO: LiveData?
         mFitScreenHelper.setCallback(this);
-        mFitScreenHelper.fitActivityToDeviceScreen(false);
 
         mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
+
+        if (null != savedInstanceState) {
+            if (savedInstanceState.getBoolean(KEY_IS_FITTED_TO_SYSTEM_BARS, false)) {
+//                mFitScreenHelper.fitToSystemBars();
+            }
+            else
+                mFitScreenHelper.unfitFromSystemBars();
+        }
     }
 
     private void prepareToolbar() {
@@ -341,6 +351,9 @@ public class MainActivity extends BasicActivity
 
         mNavigationViewModel = DaggerViewModelsHelper.get(this, NavigationViewModel.class);
         mNavigationViewModel.getNavigationEvents().observe(this, this::onNewNavigationEvent);
+
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(this, GlobalActionsViewModel.class);
+        mGlobalActionsViewModel.getGlobalActions().observe(this, this::onNewGlobalAction);
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
@@ -367,22 +380,6 @@ public class MainActivity extends BasicActivity
             }
 
             @Override
-            public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
-                super.onFragmentAttached(fm, f, context);
-
-                if (f instanceof FitScreenToggler)
-                    subscribeToFragmentFullScreenRequests((FitScreenToggler) f);
-            }
-
-            @Override
-            public void onFragmentDetached(@NonNull FragmentManager fm, @NonNull Fragment f) {
-                super.onFragmentDetached(fm, f);
-
-                if (f instanceof FitScreenToggler)
-                    unsubscribeToFragmentFullScreenRequests((FitScreenToggler) f);
-            }
-
-            @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
                 // TODO: это перенести в onFragmentCreated() ?
@@ -406,14 +403,6 @@ public class MainActivity extends BasicActivity
             final int defaultBgColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, -1);
             mCurrentToolbar.setBackgroundColor(defaultBgColor);
         }
-    }
-
-    private void subscribeToFragmentFullScreenRequests(FitScreenToggler fitScreenToggler) {
-        fitScreenToggler.setFitScreenToggleCallback(this);
-    }
-
-    private void unsubscribeToFragmentFullScreenRequests(FitScreenToggler fitScreenToggler) {
-        fitScreenToggler.setFitScreenToggleCallback(null);
     }
 
     private void prepareCommentRecorder() {
@@ -521,6 +510,12 @@ public class MainActivity extends BasicActivity
             default:
                 EnumUtils.throwUnknownValue(navigationDirection);
         }
+    }
+
+
+    private void onNewGlobalAction(GlobalAction globalAction) {
+        if (GlobalAction.TOGGLE_FIT_SYSTEM_BARS.equals(globalAction))
+            mFitScreenHelper.toggleFitSystemBars();
     }
 
 
@@ -642,11 +637,7 @@ public class MainActivity extends BasicActivity
     void askForNotificationPermission() {}
 
 
-    @Override
-    public void onToggleFitScreenRequested() {
-        mFitScreenHelper.toggleFullScreen();
-    }
-
+    // FIXME: более конкретное название...
     @Override
     public void onFitDeviceScreenChanged(Insets insets, boolean isFitted) {
         ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);

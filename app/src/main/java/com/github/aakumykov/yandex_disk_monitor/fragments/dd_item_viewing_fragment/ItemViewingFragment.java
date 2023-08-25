@@ -42,7 +42,8 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenToggler;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -54,8 +55,7 @@ public class ItemViewingFragment extends BasicFragment
         ServiceConnection,
         HasCustomActions,
         HasToolbar,
-        HasTransparentToolbar,
-        FitScreenToggler
+        HasTransparentToolbar
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -63,6 +63,7 @@ public class ItemViewingFragment extends BasicFragment
     private FragmentItemViewBinding mBinding;
 
     private ItemViewingViewModel mItemViewingViewModel;
+    private GlobalActionsViewModel mGlobalActionsViewModel;
 
     @Nullable CommentPlayer mCommentPlayer;
     private CommentPlayerGUI mCommentPlayerGUI;
@@ -76,8 +77,6 @@ public class ItemViewingFragment extends BasicFragment
 
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
-
-    @Nullable private FitScreenToggleCallback mFitScreenToggleCallback;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -183,6 +182,7 @@ public class ItemViewingFragment extends BasicFragment
     private void prepareViewModel() {
 
         mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
+        mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
 
 //        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
 
@@ -241,13 +241,12 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onRootViewClicked(CloudItem cloudItem) {
-        if (null != mFitScreenToggleCallback)
-            mFitScreenToggleCallback.onToggleFitScreenRequested();
+        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.TOGGLE_FIT_SYSTEM_BARS);
     }
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-        requestTogglingFullScreen();
+
     }
 
     @Override
@@ -407,15 +406,5 @@ public class ItemViewingFragment extends BasicFragment
     ) {
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
-    }
-
-    private void requestTogglingFullScreen() {
-        if (null != mFitScreenToggleCallback)
-            mFitScreenToggleCallback.onToggleFitScreenRequested();
-    }
-
-    @Override
-    public void setFitScreenToggleCallback(@Nullable FitScreenToggleCallback callback) {
-        mFitScreenToggleCallback = callback;
     }
 }
