@@ -23,7 +23,6 @@ import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentTabbedBindin
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbarColor;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsViewPagerAdapter;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
@@ -41,7 +40,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
 public class TabbedFragment extends BasicFragment
-        implements HasCustomTitle, HasCustomActions, HasToolbar, HasToolbarColor {
+        implements HasCustomTitle, HasCustomActions, HasToolbar {
 
     private static final String TAG = TabbedFragment.class.getSimpleName();
     private FragmentTabbedBinding mBinding;
@@ -228,15 +227,5 @@ public class TabbedFragment extends BasicFragment
     private void enableTabsSwitching() {
         mBinding.viewPager.setUserInputEnabled(true);
         TabLayoutUtils.enableTabs(mBinding.tabLayout, true);
-    }
-
-    @Override
-    public int getBackgroundColor() {
-        return R.color.toolbar_tabbed_fragment_bg;
-    }
-
-    @Override
-    public int getTitleColor() {
-        return R.color.toolbar_tabbed_fragment_fg;
     }
 }

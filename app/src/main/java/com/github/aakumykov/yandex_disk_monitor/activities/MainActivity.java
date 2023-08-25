@@ -53,7 +53,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFr
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbarColor;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
@@ -363,10 +363,7 @@ public class MainActivity extends BasicActivity
 
                 setSupportActionBar(mCurrentToolbar);
 
-                if (f instanceof HasToolbarColor)
-                    applyToolbarColor((HasToolbarColor) f);
-                else
-                    restoreDefaultToolbarColor();
+                makeToolbarTransparent((f instanceof HasTransparentToolbar));
             }
 
             @Override
@@ -399,26 +396,17 @@ public class MainActivity extends BasicActivity
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void applyToolbarColor(HasToolbarColor hasToolbarColor) {
-        if (null != mCurrentToolbar) {
-            final int bgColor = getResources().getColor(hasToolbarColor.getBackgroundColor());
-            final int titleColor = getResources().getColor(hasToolbarColor.getTitleColor());
-            mCurrentToolbar.setBackgroundColor(bgColor);
-            mCurrentToolbar.setTitleTextColor(titleColor);
+    private void makeToolbarTransparent(boolean isTransparent) {
+        if (null == mCurrentToolbar)
+            return;
+
+        if (isTransparent)
+            mCurrentToolbar.setBackgroundResource(R.drawable.shape_gradient_toolbar_bg);
+        else {
+            final int defaultBgColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, -1);
+            mCurrentToolbar.setBackgroundColor(defaultBgColor);
         }
     }
-
-    private void restoreDefaultToolbarColor() {
-        if (null != mCurrentToolbar) {
-            final int bgColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, -1);
-            final int titleColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.titleTextColor, -1);
-            if (bgColor >= 0)
-                mCurrentToolbar.setBackgroundColor(bgColor);
-            if (titleColor >= 0)
-                mCurrentToolbar.setTitleTextColor(bgColor);
-        }
-    }
-
 
     private void subscribeToFragmentFullScreenRequests(FullScreenToggler fullScreenToggler) {
         fullScreenToggler.setFullScreenToggleCallback(this);

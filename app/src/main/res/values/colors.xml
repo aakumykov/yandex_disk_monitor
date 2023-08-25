@@ -50,10 +50,4 @@
     <color name="view_holder_error_message_fg">@color/error</color>
     <color name="view_holder_error_message_bg">#B3FFFFFF</color>
 
-    <color name="toolbar_item_viewing_fragment_bg">@android:color/transparent</color>
-    <color name="toolbar_item_viewing_fragment_fg">@color/black</color>
-
-    <color name="toolbar_tabbed_fragment_bg">#acf</color>
-    <color name="toolbar_tabbed_fragment_fg">@color/black</color>
-
 </resources>
