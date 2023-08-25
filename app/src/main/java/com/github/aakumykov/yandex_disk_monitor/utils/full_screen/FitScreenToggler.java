@@ -4,6 +4,9 @@ import androidx.annotation.Nullable;
 
 public interface FitScreenToggler {
 
+    // FIXME: путано!
+    // TODO: нужны коллбеки зашёл/вышел
+
     void setFitScreenToggleCallback(@Nullable FitScreenToggleCallback callback);
 
     interface FitScreenToggleCallback {
