@@ -60,7 +60,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitSystemBarsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -84,7 +84,7 @@ import permissions.dispatcher.RuntimePermissions;
 @RuntimePermissions
 public class MainActivity extends BasicActivity
         implements
-        FitScreenHelper.FullScreenHelperCallback
+        FitSystemBarsHelper.FitSystemBarsCallback
 {
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String KEY_IS_FITTED_TO_SYSTEM_BARS = "IS_FITTED_TO_SYSTEM_BARS";
@@ -112,7 +112,7 @@ public class MainActivity extends BasicActivity
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FitScreenHelper mFitScreenHelper;
+    private FitSystemBarsHelper mFitSystemBarsHelper;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -138,23 +138,27 @@ public class MainActivity extends BasicActivity
 
         // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
+
+        mBinding.fitSystemWindowsButton.setOnClickListener(v -> {
+            mFitSystemBarsHelper.toggleFitSystemBars();
+        });
     }
 
     private void prepareFittingSystemBars(@Nullable Bundle savedInstanceState) {
-        mFitScreenHelper = new FitScreenHelper(this);
+        mFitSystemBarsHelper = new FitSystemBarsHelper(this);
 
         // TODO: LiveData?
-        mFitScreenHelper.setCallback(this);
+        mFitSystemBarsHelper.setCallback(this);
 
-        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
+//        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
 
-        if (null != savedInstanceState) {
+        /*if (null != savedInstanceState) {
             if (savedInstanceState.getBoolean(KEY_IS_FITTED_TO_SYSTEM_BARS, false)) {
-//                mFitScreenHelper.fitToSystemBars();
+//                mFitSystemBarsHelper.fitToSystemBars();
             }
             else
-                mFitScreenHelper.unfitFromSystemBars();
-        }
+                mFitSystemBarsHelper.unfitFromSystemBars();
+        }*/
     }
 
     private void prepareToolbar() {
@@ -515,7 +519,7 @@ public class MainActivity extends BasicActivity
 
     private void onNewGlobalAction(GlobalAction globalAction) {
         if (GlobalAction.TOGGLE_FIT_SYSTEM_BARS.equals(globalAction))
-            mFitScreenHelper.toggleFitSystemBars();
+            mFitSystemBarsHelper.toggleFitSystemBars();
     }
 
 
@@ -639,19 +643,9 @@ public class MainActivity extends BasicActivity
 
     // FIXME: более конкретное название...
     @Override
-    public void onFitDeviceScreenChanged(Insets insets, boolean isFitted) {
-        ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-    }
-
-    @Override
-    public void onIsFullScreenChanged(boolean isFullScreen) {
-        if (isFullScreen) {
-//            mToolbarShowHideHelper.hideToolbarWithAnimation();
-//            getSupportActionBar().hide();
-        }
-        else {
-//            mToolbarShowHideHelper.showToolbarWithAnimation();
-//            getSupportActionBar().show();
-        }
+    public void onFitSystemBarsChanged(Insets insets, boolean isFitted) {
+        Log.d(TAG, "onFitSystemBarsChanged: ");
+        if (!isFitted)
+            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
     }
 }
