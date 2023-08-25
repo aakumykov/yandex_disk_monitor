@@ -13,12 +13,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-public class FullScreenHelper2 {
+public class FitScreenHelper {
 
     //
     // Log tag.
     //
-    private static final String TAG = FullScreenHelper2.class.getSimpleName();
+    private static final String TAG = FitScreenHelper.class.getSimpleName();
 
     private static final int DEFAULT_SYSTEM_BARS_BEHAVIOUR =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
@@ -49,7 +49,7 @@ public class FullScreenHelper2 {
     @Nullable private FullScreenHelperCallback mCallback;
 
 
-    public FullScreenHelper2(@NonNull AppCompatActivity activity) {
+    public FitScreenHelper(@NonNull AppCompatActivity activity) {
 
         mWindow = activity.getWindow();
         final View decorView = mWindow.getDecorView();

@@ -61,8 +61,8 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper2;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -84,8 +84,8 @@ import permissions.dispatcher.RuntimePermissions;
 @RuntimePermissions
 public class MainActivity extends BasicActivity
         implements
-            FullScreenToggler.FullScreenToggleCallback,
-            FullScreenHelper2.FullScreenHelperCallback
+        FitScreenToggler.FitScreenToggleCallback,
+            FitScreenHelper.FullScreenHelperCallback
 {
     private static final String TAG = MainActivity.class.getSimpleName();
     private ActivityMainBinding mBinding;
@@ -111,7 +111,7 @@ public class MainActivity extends BasicActivity
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FullScreenHelper2 mFullScreenHelper2;
+    private FitScreenHelper mFitScreenHelper;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -140,9 +140,9 @@ public class MainActivity extends BasicActivity
     }
 
     private void prepareAndEnterFullScreen() {
-        mFullScreenHelper2 = new FullScreenHelper2(this);
-        mFullScreenHelper2.setCallback(this);
-        mFullScreenHelper2.fitActivityToDeviceScreen(false);
+        mFitScreenHelper = new FitScreenHelper(this);
+        mFitScreenHelper.setCallback(this);
+        mFitScreenHelper.fitActivityToDeviceScreen(false);
 
         mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
     }
@@ -370,16 +370,16 @@ public class MainActivity extends BasicActivity
             public void onFragmentAttached(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull Context context) {
                 super.onFragmentAttached(fm, f, context);
 
-                if (f instanceof FullScreenToggler)
-                    subscribeToFragmentFullScreenRequests((FullScreenToggler) f);
+                if (f instanceof FitScreenToggler)
+                    subscribeToFragmentFullScreenRequests((FitScreenToggler) f);
             }
 
             @Override
             public void onFragmentDetached(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentDetached(fm, f);
 
-                if (f instanceof FullScreenToggler)
-                    unsubscribeToFragmentFullScreenRequests((FullScreenToggler) f);
+                if (f instanceof FitScreenToggler)
+                    unsubscribeToFragmentFullScreenRequests((FitScreenToggler) f);
             }
 
             @Override
@@ -408,12 +408,12 @@ public class MainActivity extends BasicActivity
         }
     }
 
-    private void subscribeToFragmentFullScreenRequests(FullScreenToggler fullScreenToggler) {
-        fullScreenToggler.setFullScreenToggleCallback(this);
+    private void subscribeToFragmentFullScreenRequests(FitScreenToggler fitScreenToggler) {
+        fitScreenToggler.setFitScreenToggleCallback(this);
     }
 
-    private void unsubscribeToFragmentFullScreenRequests(FullScreenToggler fullScreenToggler) {
-        fullScreenToggler.setFullScreenToggleCallback(null);
+    private void unsubscribeToFragmentFullScreenRequests(FitScreenToggler fitScreenToggler) {
+        fitScreenToggler.setFitScreenToggleCallback(null);
     }
 
     private void prepareCommentRecorder() {
@@ -643,8 +643,8 @@ public class MainActivity extends BasicActivity
 
 
     @Override
-    public void onToggleFullScreenRequested() {
-        mFullScreenHelper2.toggleFullScreen();
+    public void onToggleFitScreenRequested() {
+        mFitScreenHelper.toggleFullScreen();
     }
 
     @Override

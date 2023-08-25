@@ -42,7 +42,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenToggler;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitScreenToggler;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
 
@@ -55,7 +55,7 @@ public class ItemViewingFragment extends BasicFragment
         HasCustomActions,
         HasToolbar,
         HasTransparentToolbar,
-        FullScreenToggler
+        FitScreenToggler
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -77,7 +77,7 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    @Nullable private FullScreenToggleCallback mFullScreenToggleCallback;
+    @Nullable private FitScreenToggleCallback mFitScreenToggleCallback;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -404,12 +404,12 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void requestTogglingFullScreen() {
-        if (null != mFullScreenToggleCallback)
-            mFullScreenToggleCallback.onToggleFullScreenRequested();
+        if (null != mFitScreenToggleCallback)
+            mFitScreenToggleCallback.onToggleFitScreenRequested();
     }
 
     @Override
-    public void setFullScreenToggleCallback(@Nullable FullScreenToggleCallback callback) {
-        mFullScreenToggleCallback = callback;
+    public void setFitScreenToggleCallback(@Nullable FitScreenToggleCallback callback) {
+        mFitScreenToggleCallback = callback;
     }
 }
