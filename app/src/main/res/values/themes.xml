@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Base application theme. -->
     <style name="Theme.Yandex_disk_monitor" parent="BasicTheme">
 
@@ -13,10 +13,9 @@
         <item name="colorOnSecondary">@color/black</item>
 
         <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
 
         <!-- Customize your theme here. -->
-        <!-- Цвет точек значка не помещающихся пунктов меню.-->
-        <item name="android:actionOverflowButtonStyle">@style/OverFlowMenu</item>
+
     </style>
 </resources>
