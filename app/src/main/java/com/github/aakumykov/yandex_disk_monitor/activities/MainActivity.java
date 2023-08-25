@@ -656,11 +656,11 @@ public class MainActivity extends BasicActivity
     public void onIsFullScreenChanged(boolean isFullScreen) {
         if (isFullScreen) {
 //            mToolbarShowHideHelper.hideToolbarWithAnimation();
-            getSupportActionBar().hide();
+//            getSupportActionBar().hide();
         }
         else {
 //            mToolbarShowHideHelper.showToolbarWithAnimation();
-            getSupportActionBar().show();
+//            getSupportActionBar().show();
         }
     }
 }
