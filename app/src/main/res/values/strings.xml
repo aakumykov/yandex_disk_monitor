@@ -160,5 +160,7 @@
     <string name="progress_message_downloading_panorama">Скачиваю панораму</string>
     <string name="DIALOG_BUTTON_close">Закрыть</string>
     <string name="DIALOG_TITLE_preview_error">Ошибка эскиза</string>
+    <string name="DIALOG_TITLE_download_link_error">Ошибка ссылки скачивания</string>
+    <string name="DIALOG_TITLE_image_error">Ошибка изображения</string>
 
 </resources>

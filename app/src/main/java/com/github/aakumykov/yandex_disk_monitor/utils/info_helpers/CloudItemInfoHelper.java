@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.utils;
+package com.github.aakumykov.yandex_disk_monitor.utils.info_helpers;
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
@@ -9,9 +9,9 @@ public class CloudItemInfoHelper {
         return "id: " +
                 cloudItem.id +
                 "\n" +
+                "\n" +
                 "name: " +
-                cloudItem.name +
-                "\n";
+                cloudItem.name;
     }
 
         /*sb.append("cTime: ");

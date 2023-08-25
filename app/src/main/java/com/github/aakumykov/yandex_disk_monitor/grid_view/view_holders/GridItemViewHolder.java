@@ -23,7 +23,9 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DialogHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
-import com.github.aakumykov.yandex_disk_monitor.utils.PreviewInfoHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.DownloadLinkInfoHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.ImageInfoHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.PreviewInfoHelper;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
@@ -66,7 +68,16 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
         this.videoWatermark = itemView.findViewById(R.id.watermarkVideo);
 
+        this.downloadLinkStateView.setOnClickListener(v -> onDownloadLinkStateClicked());
         this.previewStateView.setOnClickListener(v -> onPreviewStateClicked());
+        this.imageStateView.setOnClickListener(v -> onImageStateClicked());
+    }
+
+    private void onDownloadLinkStateClicked() {
+        if (null != mCurrentItem && OpState.isError(mCurrentItem.getDownloadLinkState()))
+            DialogHelper.showText(itemView.getContext(),
+                    getString(R.string.DIALOG_TITLE_download_link_error),
+                    DownloadLinkInfoHelper.makeDLInfo(mCurrentItem));
     }
 
     private void onPreviewStateClicked() {
@@ -75,6 +86,13 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
                     getString(R.string.DIALOG_TITLE_preview_error),
                     PreviewInfoHelper.makePreviewInfo(mCurrentItem));
         }
+    }
+
+    private void onImageStateClicked() {
+        if (null != mCurrentItem && OpState.isError(mCurrentItem.getImageState()))
+            DialogHelper.showText(itemView.getContext(),
+                    getString(R.string.DIALOG_TITLE_image_error),
+                    ImageInfoHelper.makeImageInfo(mCurrentItem));
     }
 
 
