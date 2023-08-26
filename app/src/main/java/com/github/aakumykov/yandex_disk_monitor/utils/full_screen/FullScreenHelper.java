@@ -147,4 +147,8 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
     public LiveData<ScreenParams> getScreenParams() {
         return mScreenParamsMutableLiveData;
     }
+
+    public void toggleFullScreen() {
+
+    }
 }

@@ -43,7 +43,8 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -80,6 +81,8 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
+    private FullScreenHelper mFullScreenHelper;
+
 
     public static ItemViewingFragment create(String itemId) {
         ItemViewingFragment fragment = new ItemViewingFragment();
@@ -94,9 +97,9 @@ public class ItemViewingFragment extends BasicFragment
 
         mBinding = FragmentItemViewBinding.inflate(inflater, container, false);
 
+        prepareFullScreenHelper();
         prepareCommentPlayerGUI();
         prepareItemVideoPlayer();
-
         prepareViewModel();
 
         // prepareRecyclerView() вызывать непосредственно перед методом startWork(),
@@ -167,6 +170,27 @@ public class ItemViewingFragment extends BasicFragment
 
         mLayoutManager = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
         pagerRecyclerView.setLayoutManager(mLayoutManager);
+    }
+
+    private void prepareFullScreenHelper() {
+        mFullScreenHelper = FullScreenHelper.getInstance(requireActivity());
+        mFullScreenHelper.getScreenParams().observe(getViewLifecycleOwner(), new Observer<ScreenParams>() {
+            @Override
+            public void onChanged(ScreenParams screenParams) {
+                if (screenParams.statusBarVisible)
+                    showToolbar();
+                else
+                    hideToolbar();
+            }
+        });
+    }
+
+    private void showToolbar() {
+        mBinding.toolbarInclude.toolbar.setVisibility(View.VISIBLE);
+    }
+
+    private void hideToolbar() {
+        mBinding.toolbarInclude.toolbar.setVisibility(View.GONE);
     }
 
     private void prepareCommentPlayerGUI() {
@@ -243,12 +267,12 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onRootViewClicked(CloudItem cloudItem) {
-        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.TOGGLE_FIT_SYSTEM_BARS);
+        mFullScreenHelper.toggleFullScreen();
     }
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-
+        mFullScreenHelper.toggleFullScreen();
     }
 
     @Override
