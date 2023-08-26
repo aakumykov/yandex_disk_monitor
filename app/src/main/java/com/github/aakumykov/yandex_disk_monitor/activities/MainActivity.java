@@ -17,7 +17,6 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.graphics.Insets;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -62,6 +61,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitSystemBarsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
@@ -84,11 +84,8 @@ import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
 public class MainActivity extends BasicActivity
-        implements
-        FitSystemBarsHelper.FitSystemBarsCallback
 {
     private static final String TAG = MainActivity.class.getSimpleName();
-    private static final String KEY_IS_FITTED_TO_SYSTEM_BARS = "IS_FITTED_TO_SYSTEM_BARS";
     private ActivityMainBinding mBinding;
 
     private Toolbar mDefaultToolbar;
@@ -148,8 +145,7 @@ public class MainActivity extends BasicActivity
     private void prepareFittingSystemBars(@Nullable Bundle savedInstanceState) {
         mFitSystemBarsHelper = new FitSystemBarsHelper(this);
 
-        // TODO: LiveData?
-        mFitSystemBarsHelper.setCallback(this);
+        mFitSystemBarsHelper.getScreenParams().observe(this, this::onScreenParamsChanged);
 
 //        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
 
@@ -650,23 +646,10 @@ public class MainActivity extends BasicActivity
     void askForNotificationPermission() {}
 
 
-    // FIXME: более конкретное название...
-    public void onFullScreenStateChanged(Insets insets,
-                                         boolean fitsSystemWindow,
-                                         boolean statusBarVisible,
-                                         boolean navigationBarVisible
-    ) {
-        if (fitsSystemWindow)
+    private void onScreenParamsChanged(ScreenParams screenParams) {
+        if (screenParams.activityFitsSystemWindows)
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
         else
-            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-
-        /*if (fitsSystemWindow && statusBarVisible) {
-//            if (statusBarVisible)
-
-        }
-        else {
-            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
-        }*/
+            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, screenParams.insets);
     }
 }

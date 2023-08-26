@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
 
@@ -35,15 +37,18 @@ public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
 
 
     //
-    // Окно той Activity, которая пользуется этим классом.
+    // Окно Activity-пользователя этого класса.
     //
     private final Window mWindow;
 
 
-    @Nullable
-    private FitSystemBarsCallback mCallback;
+    private final MutableLiveData<ScreenParams> mScreenParamsMutableLiveData =
+            new MutableLiveData<>();
 
 
+    //
+    // Конструктор
+    //
     public FitSystemBarsHelper(@NonNull AppCompatActivity activity) {
         mWindow = activity.getWindow();
         final View decorView = mWindow.getDecorView();
@@ -61,23 +66,14 @@ public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
         final boolean statusBarVisible = windowInsetsCompat.isVisible(statusBarMask());
         final boolean navBarVisible = windowInsetsCompat.isVisible(navigationBarMask());
 
-        if (null != mCallback)
-            mCallback.onFullScreenStateChanged(
-                    insets,
-                    mIsFittedSystemBars,
-                    statusBarVisible,
-                    navBarVisible);
+        mScreenParamsMutableLiveData.postValue(new ScreenParams(
+                mIsFittedSystemBars,
+                insets,
+                statusBarVisible,
+                navBarVisible
+        ));
 
         return v.onApplyWindowInsets(windowInsets);
-    }
-
-
-    public void setCallback(@NonNull FitSystemBarsCallback callback) {
-        mCallback = callback;
-    }
-
-    public void unsetCallbacks() {
-        mCallback = null;
     }
 
 
@@ -128,12 +124,7 @@ public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
         return false;
     }
 
-
-
-    public interface FitSystemBarsCallback {
-        void onFullScreenStateChanged(Insets insets,
-                                      boolean fitsSystemWindow,
-                                      boolean statusBarVisible,
-                                      boolean navigationBarVisible);
+    public LiveData<ScreenParams> getScreenParams() {
+        return mScreenParamsMutableLiveData;
     }
 }
