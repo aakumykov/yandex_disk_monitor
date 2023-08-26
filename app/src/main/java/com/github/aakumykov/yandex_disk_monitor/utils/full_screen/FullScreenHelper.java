@@ -7,20 +7,25 @@ import android.view.WindowInsets;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
+public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
 
     //
     // Log tag.
     //
-    private static final String TAG = FitSystemBarsHelper.class.getSimpleName();
+    private static final String TAG = FullScreenHelper.class.getSimpleName();
+
+    //
+    // Хранилище экзампляра класса Singleton-а.
+    //
+    private static FullScreenHelper sOurInstance;
 
     //
     // Controller to change Window insets and hide toolbars.
@@ -46,11 +51,21 @@ public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
             new MutableLiveData<>();
 
 
-    //
-    // Конструктор
-    //
-    public FitSystemBarsHelper(@NonNull AppCompatActivity activity) {
-        mWindow = activity.getWindow();
+    public static FullScreenHelper getInstance(@NonNull FragmentActivity fragmentActivity) {
+        if (null == sOurInstance)
+            sOurInstance = new FullScreenHelper(fragmentActivity);
+        return sOurInstance;
+    }
+
+
+    /**
+     * Конструктор.
+     * @param fragmentActivity Пусть вас не смущает FragmentActivity: это предок
+     *                         AppCompatActivity. Нужен именно этот класс, потому
+     *                         что его возвращает метод {@link androidx.fragment.app.Fragment#requireActivity()} во фрагменте.
+     */
+    private FullScreenHelper(@NonNull FragmentActivity fragmentActivity) {
+        mWindow = fragmentActivity.getWindow();
         final View decorView = mWindow.getDecorView();
         decorView.setOnApplyWindowInsetsListener(this);
         mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, decorView);
