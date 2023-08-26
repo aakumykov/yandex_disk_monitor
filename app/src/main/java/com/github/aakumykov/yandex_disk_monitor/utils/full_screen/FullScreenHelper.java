@@ -101,6 +101,16 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
 
 
     /**
+     * Расширяет окно так, что оно "заходит" под системные панели.
+     */
+    public void unfitFromSystemBars() {
+        if (insetsControllerNotReady()) return;
+        WindowCompat.setDecorFitsSystemWindows(mWindow, false);
+        mIsFittedSystemBars = false;
+    }
+
+
+    /**
      * Вписывает окно в системные панели.
      */
     public void fitToSystemBars() {
@@ -109,14 +119,6 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
         mIsFittedSystemBars = true;
     }
 
-    /**
-     * Расширяет окно так, что оно "заходит" под системные панели.
-     */
-    public void unfitFromSystemBars() {
-        if (insetsControllerNotReady()) return;
-        WindowCompat.setDecorFitsSystemWindows(mWindow, false);
-        mIsFittedSystemBars = false;
-    }
 
 
     private int systemBarsMask() {
