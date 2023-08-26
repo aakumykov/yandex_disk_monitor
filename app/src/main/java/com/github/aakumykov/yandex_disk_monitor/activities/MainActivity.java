@@ -135,10 +135,6 @@ public class MainActivity extends BasicActivity
 
         // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
-
-        mBinding.fitSystemWindowsButton.setOnClickListener(v -> {
-            mFullScreenHelper.toggleFitSystemBars();
-        });
     }
 
     private void prepareFullScreenHelper() {
@@ -633,17 +629,9 @@ public class MainActivity extends BasicActivity
 
 
     private void onScreenParamsChanged(ScreenParams screenParams) {
-        if (screenParams.activityFitsSystemWindows) {
+        if (screenParams.activityFitsSystemWindows)
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
-
-            ViewMarginsAdjustmentHelper.adjustTopMarginTo(mBinding.fitSystemWindowsButton, 0);
-            ViewMarginsAdjustmentHelper.adjustBottomMarginTo(mBinding.fitSystemWindowsButton, 0);
-        }
-        else {
+        else
             ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, screenParams.insets);
-
-            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mBinding.fitSystemWindowsButton, screenParams.insets);
-            ViewMarginsAdjustmentHelper.adjustBottomMarginToInsets(mBinding.fitSystemWindowsButton, screenParams.insets);
-        }
     }
 }
