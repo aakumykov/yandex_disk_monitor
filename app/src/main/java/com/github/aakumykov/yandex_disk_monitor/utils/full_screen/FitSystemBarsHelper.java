@@ -13,7 +13,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-public class FitSystemBarsHelper {
+public class FitSystemBarsHelper implements View.OnApplyWindowInsetsListener {
 
     //
     // Log tag.
@@ -44,24 +44,31 @@ public class FitSystemBarsHelper {
     private FitSystemBarsCallback mCallback;
 
 
-
     public FitSystemBarsHelper(@NonNull AppCompatActivity activity) {
-
         mWindow = activity.getWindow();
         final View decorView = mWindow.getDecorView();
-
+        decorView.setOnApplyWindowInsetsListener(this);
         mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, decorView);
+    }
 
-        decorView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
-            @NonNull @Override
-            public WindowInsets onApplyWindowInsets(@NonNull View v, @NonNull WindowInsets windowInsets) {
-                final WindowInsetsCompat windowInsetsCompat = WindowInsetsCompat.toWindowInsetsCompat(windowInsets);
-                final Insets insets = windowInsetsCompat.getInsets(systemBarsMask());
-                if (null != mCallback)
-                    mCallback.onFitSystemBarsChanged(insets, mIsFittedSystemBars);
-                return v.onApplyWindowInsets(windowInsets);
-            }
-        });
+
+    @NonNull @Override
+    public WindowInsets onApplyWindowInsets(@NonNull View v, @NonNull WindowInsets windowInsets) {
+
+        final WindowInsetsCompat windowInsetsCompat = WindowInsetsCompat.toWindowInsetsCompat(windowInsets);
+
+        final Insets insets = windowInsetsCompat.getInsets(systemBarsMask());
+        final boolean statusBarVisible = windowInsetsCompat.isVisible(statusBarMask());
+        final boolean navBarVisible = windowInsetsCompat.isVisible(navigationBarMask());
+
+        if (null != mCallback)
+            mCallback.onFullScreenStateChanged(
+                    insets,
+                    mIsFittedSystemBars,
+                    statusBarVisible,
+                    navBarVisible);
+
+        return v.onApplyWindowInsets(windowInsets);
     }
 
 
@@ -105,6 +112,14 @@ public class FitSystemBarsHelper {
         return WindowInsetsCompat.Type.systemBars();
     }
 
+    private int statusBarMask() {
+        return WindowInsetsCompat.Type.statusBars();
+    }
+
+    private int navigationBarMask() {
+        return WindowInsetsCompat.Type.navigationBars();
+    }
+
 
     private boolean insetsControllerNotReady() {
         if (null == mWindowInsetsControllerCompat) {
@@ -116,6 +131,9 @@ public class FitSystemBarsHelper {
 
 
     public interface FitSystemBarsCallback {
-        void onFitSystemBarsChanged(Insets insets, boolean isFitted);
+        void onFullScreenStateChanged(Insets insets,
+                                      boolean fitsSystemWindow,
+                                      boolean statusBarVisible,
+                                      boolean navigationBarVisible);
     }
 }

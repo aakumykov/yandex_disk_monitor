@@ -642,10 +642,22 @@ public class MainActivity extends BasicActivity
 
 
     // FIXME: более конкретное название...
-    @Override
-    public void onFitSystemBarsChanged(Insets insets, boolean isFitted) {
-        Log.d(TAG, "onFitSystemBarsChanged: ");
-        if (!isFitted)
+    public void onFullScreenStateChanged(Insets insets,
+                                         boolean fitsSystemWindow,
+                                         boolean statusBarVisible,
+                                         boolean navigationBarVisible
+    ) {
+        if (fitsSystemWindow)
+            ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
+        else
             ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+
+        /*if (fitsSystemWindow && statusBarVisible) {
+//            if (statusBarVisible)
+
+        }
+        else {
+            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, insets);
+        }*/
     }
 }

@@ -7,8 +7,12 @@ import androidx.core.graphics.Insets;
 public class ViewMarginsAdjustmentHelper {
 
     public static void adjustTopMarginToInsets(ViewGroup viewGroup, Insets insets) {
+        adjustTopMarginTo(viewGroup, insets.top);
+    }
+
+    public static void adjustTopMarginTo(ViewGroup viewGroup, int insetValue) {
         ViewGroup.MarginLayoutParams mlp = marginLayoutParams(viewGroup);
-        mlp.topMargin = insets.top;
+        mlp.topMargin = insetValue;
         viewGroup.setLayoutParams(mlp);
     }
 
