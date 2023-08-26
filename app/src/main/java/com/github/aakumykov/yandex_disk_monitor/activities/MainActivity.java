@@ -52,7 +52,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
@@ -143,20 +142,8 @@ public class MainActivity extends BasicActivity
     }
 
     private void prepareFullScreenHelper() {
-
         mFullScreenHelper = FullScreenHelper.getInstance(this);
-
         mFullScreenHelper.getScreenParams().observe(this, this::onScreenParamsChanged);
-
-//        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
-
-        /*if (null != savedInstanceState) {
-            if (savedInstanceState.getBoolean(KEY_IS_FITTED_TO_SYSTEM_BARS, false)) {
-//                mFullScreenHelper.fitToSystemBars();
-            }
-            else
-                mFullScreenHelper.unfitFromSystemBars();
-        }*/
     }
 
     private void prepareToolbar() {
@@ -167,12 +154,10 @@ public class MainActivity extends BasicActivity
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        Log.d(TAG, "onNewIntent()");
         processInputIntent(intent, null);
     }
 
     private void processInputIntent(Intent intent, @Nullable Bundle savedInstanceState) {
-        Log.d(TAG, "processInputIntent()");
         final String newItemsId = intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID);
         loadInitialFragment(savedInstanceState, newItemsId);
     }
@@ -397,10 +382,10 @@ public class MainActivity extends BasicActivity
     }
 
     private void updateFittingSystemBars(Fragment f) {
-        if (f instanceof NotFitsSystemBars)
-            mFullScreenHelper.unfitFromSystemBars();
-        else
-            mFullScreenHelper.fitToSystemBars();
+//        if (f instanceof NotFitsSystemBars)
+//            mFullScreenHelper.unfitFromSystemBars();
+//        else
+//            mFullScreenHelper.fitToSystemBars();
     }
 
     private void makeToolbarTransparent(boolean isTransparent) {
