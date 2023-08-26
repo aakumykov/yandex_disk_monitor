@@ -53,6 +53,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
@@ -391,10 +392,18 @@ public class MainActivity extends BasicActivity
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
+                updateFittingSystemBars(f);
             }
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
+    }
+
+    private void updateFittingSystemBars(Fragment f) {
+        if (f instanceof NotFitsSystemBars)
+            mFitSystemBarsHelper.unfitFromSystemBars();
+        else
+            mFitSystemBarsHelper.fitToSystemBars();
     }
 
     private void makeToolbarTransparent(boolean isTransparent) {

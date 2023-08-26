@@ -32,6 +32,7 @@ import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -55,7 +56,8 @@ public class ItemViewingFragment extends BasicFragment
         ServiceConnection,
         HasCustomActions,
         HasToolbar,
-        HasTransparentToolbar
+        HasTransparentToolbar,
+        NotFitsSystemBars
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
