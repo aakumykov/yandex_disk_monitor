@@ -81,7 +81,10 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
         final boolean statusBarVisible = windowInsetsCompat.isVisible(statusBarMask());
         final boolean navBarVisible = windowInsetsCompat.isVisible(navigationBarMask());
 
-        mScreenParamsMutableLiveData.postValue(new ScreenParams(
+        /* Здесь нужно использовать setValue(), при использовании postValue()
+           панель инструментов дёргается при смене фрагмента. Вероятно, это происходит
+           из-за задержки, так как postValue() выполняется асинхронно, с задержкой.*/
+        mScreenParamsMutableLiveData.setValue(new ScreenParams(
                 mIsFittedSystemBars,
                 insets,
                 statusBarVisible,
