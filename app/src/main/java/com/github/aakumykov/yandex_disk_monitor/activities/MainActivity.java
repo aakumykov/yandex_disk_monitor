@@ -60,7 +60,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FitSystemBarsHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
@@ -110,7 +110,7 @@ public class MainActivity extends BasicActivity
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FitSystemBarsHelper mFitSystemBarsHelper;
+    private FullScreenHelper mFullScreenHelper;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -127,7 +127,7 @@ public class MainActivity extends BasicActivity
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
-        prepareFittingSystemBars(savedInstanceState);
+        prepareFullScreenHelper();
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -138,23 +138,24 @@ public class MainActivity extends BasicActivity
         processInputIntent(getIntent(), savedInstanceState);
 
         mBinding.fitSystemWindowsButton.setOnClickListener(v -> {
-            mFitSystemBarsHelper.toggleFitSystemBars();
+            mFullScreenHelper.toggleFitSystemBars();
         });
     }
 
-    private void prepareFittingSystemBars(@Nullable Bundle savedInstanceState) {
-        mFitSystemBarsHelper = new FitSystemBarsHelper(this);
+    private void prepareFullScreenHelper() {
 
-        mFitSystemBarsHelper.getScreenParams().observe(this, this::onScreenParamsChanged);
+        mFullScreenHelper = FullScreenHelper.getInstance(this);
+
+        mFullScreenHelper.getScreenParams().observe(this, this::onScreenParamsChanged);
 
 //        mToolbarShowHideHelper = new ToolbarShowHideHelper(mCurrentToolbar);
 
         /*if (null != savedInstanceState) {
             if (savedInstanceState.getBoolean(KEY_IS_FITTED_TO_SYSTEM_BARS, false)) {
-//                mFitSystemBarsHelper.fitToSystemBars();
+//                mFullScreenHelper.fitToSystemBars();
             }
             else
-                mFitSystemBarsHelper.unfitFromSystemBars();
+                mFullScreenHelper.unfitFromSystemBars();
         }*/
     }
 
@@ -397,9 +398,9 @@ public class MainActivity extends BasicActivity
 
     private void updateFittingSystemBars(Fragment f) {
         if (f instanceof NotFitsSystemBars)
-            mFitSystemBarsHelper.unfitFromSystemBars();
+            mFullScreenHelper.unfitFromSystemBars();
         else
-            mFitSystemBarsHelper.fitToSystemBars();
+            mFullScreenHelper.fitToSystemBars();
     }
 
     private void makeToolbarTransparent(boolean isTransparent) {
@@ -524,7 +525,7 @@ public class MainActivity extends BasicActivity
 
     private void onNewGlobalAction(GlobalAction globalAction) {
         if (GlobalAction.TOGGLE_FIT_SYSTEM_BARS.equals(globalAction))
-            mFitSystemBarsHelper.toggleFitSystemBars();
+            mFullScreenHelper.toggleFitSystemBars();
     }
 
 
@@ -647,9 +648,17 @@ public class MainActivity extends BasicActivity
 
 
     private void onScreenParamsChanged(ScreenParams screenParams) {
-        if (screenParams.activityFitsSystemWindows)
+        if (screenParams.activityFitsSystemWindows) {
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
-        else
+
+            ViewMarginsAdjustmentHelper.adjustTopMarginTo(mBinding.fitSystemWindowsButton, 0);
+            ViewMarginsAdjustmentHelper.adjustBottomMarginTo(mBinding.fitSystemWindowsButton, 0);
+        }
+        else {
             ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, screenParams.insets);
+
+            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mBinding.fitSystemWindowsButton, screenParams.insets);
+            ViewMarginsAdjustmentHelper.adjustBottomMarginToInsets(mBinding.fitSystemWindowsButton, screenParams.insets);
+        }
     }
 }

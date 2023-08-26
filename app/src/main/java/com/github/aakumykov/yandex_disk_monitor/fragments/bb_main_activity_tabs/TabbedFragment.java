@@ -28,6 +28,9 @@ import com.github.aakumykov.yandex_disk_monitor.tabs_view_pager_adapter.TabsView
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.TabLayoutUtils;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
@@ -50,10 +53,13 @@ public class TabbedFragment extends BasicFragment
     private NavigationViewModel mNavigationViewModel;
     private GlobalActionsViewModel mGlobalActionsViewModel;
     @Nullable private String mNewItemsId;
+    private FullScreenHelper mFullScreenHelper;
+
 
     public static Fragment create() {
         return new TabbedFragment();
     }
+
 
     public static TabbedFragment create(@NonNull String newItemsId) {
         TabbedFragment tabbedFragment = new TabbedFragment();
@@ -91,7 +97,17 @@ public class TabbedFragment extends BasicFragment
 
         mTabLayoutMediator = new TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager, this::onConfigureTab);
 
+        mFullScreenHelper = FullScreenHelper.getInstance(requireActivity());
+        mFullScreenHelper.getScreenParams().observe(getViewLifecycleOwner(), this::onScreenParamsChanged);
+
         return mBinding.getRoot();
+    }
+
+    private void onScreenParamsChanged(ScreenParams screenParams) {
+        if (screenParams.activityFitsSystemWindows)
+            ViewMarginsAdjustmentHelper.adjustBottomMarginTo(mBinding.loadMoreButton, 0);
+        else
+            ViewMarginsAdjustmentHelper.adjustBottomMarginToInsets(mBinding.loadMoreButton, screenParams.insets);
     }
 
     @Override
