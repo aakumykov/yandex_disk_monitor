@@ -19,6 +19,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -629,9 +630,30 @@ public class MainActivity extends BasicActivity
 
 
     private void onScreenParamsChanged(ScreenParams screenParams) {
+
         if (screenParams.activityFitsSystemWindows)
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
         else
             ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, screenParams.insets);
+
+        if (screenParams.statusBarVisible)
+            showToolbar();
+        else
+            hideToolbar();
     }
+
+    private void showToolbar() {
+//        mBinding.toolbarInclude.toolbar.setVisibility(View.VISIBLE);
+        ActionBar actionBar = getSupportActionBar();
+        if (null != actionBar)
+            actionBar.show();
+    }
+
+    private void hideToolbar() {
+//        mBinding.toolbarInclude.toolbar.setVisibility(View.GONE);
+        ActionBar actionBar = getSupportActionBar();
+        if (null != actionBar)
+            actionBar.hide();
+    }
+
 }

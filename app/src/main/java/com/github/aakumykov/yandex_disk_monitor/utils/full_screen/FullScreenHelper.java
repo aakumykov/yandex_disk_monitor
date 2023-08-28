@@ -51,6 +51,10 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
             new MutableLiveData<>();
 
 
+    private boolean mIsFullScreen = false;
+
+
+
     public static FullScreenHelper getInstance(@NonNull FragmentActivity fragmentActivity) {
         if (null == sOurInstance)
             sOurInstance = new FullScreenHelper(fragmentActivity);
@@ -90,6 +94,9 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
                 statusBarVisible,
                 navBarVisible
         ));
+
+        // FIXME: а как же панель навигации?
+        mIsFullScreen = !statusBarVisible;
 
         return v.onApplyWindowInsets(windowInsets);
     }
@@ -144,11 +151,26 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
         return false;
     }
 
+
     public LiveData<ScreenParams> getScreenParams() {
         return mScreenParamsMutableLiveData;
     }
 
-    public void toggleFullScreen() {
 
+    public void toggleFullScreen() {
+        if (mIsFullScreen)
+            exitFullScreen();
+        else
+            enterFullScreen();
+    }
+
+    private void enterFullScreen() {
+        if (null != mWindowInsetsControllerCompat)
+            mWindowInsetsControllerCompat.hide(systemBarsMask());
+    }
+
+    private void exitFullScreen() {
+        if (null != mWindowInsetsControllerCompat)
+            mWindowInsetsControllerCompat.show(systemBarsMask());
     }
 }

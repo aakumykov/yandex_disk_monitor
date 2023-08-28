@@ -174,23 +174,6 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareFullScreenHelper() {
         mFullScreenHelper = FullScreenHelper.getInstance(requireActivity());
-        mFullScreenHelper.getScreenParams().observe(getViewLifecycleOwner(), new Observer<ScreenParams>() {
-            @Override
-            public void onChanged(ScreenParams screenParams) {
-                if (screenParams.statusBarVisible)
-                    showToolbar();
-                else
-                    hideToolbar();
-            }
-        });
-    }
-
-    private void showToolbar() {
-        mBinding.toolbarInclude.toolbar.setVisibility(View.VISIBLE);
-    }
-
-    private void hideToolbar() {
-        mBinding.toolbarInclude.toolbar.setVisibility(View.GONE);
     }
 
     private void prepareCommentPlayerGUI() {
