@@ -29,6 +29,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPl
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
@@ -43,8 +44,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenManager;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
@@ -58,7 +58,8 @@ public class ItemViewingFragment extends BasicFragment
         HasCustomActions,
         HasToolbar,
         HasTransparentToolbar,
-        NotFitsSystemBars
+        NotFitsSystemBars,
+        FullScreenableFragment
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -81,7 +82,7 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    private FullScreenHelper mFullScreenHelper;
+    private FullScreenManager mFullScreenManager;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -173,7 +174,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareFullScreenHelper() {
-        mFullScreenHelper = FullScreenHelper.getInstance(requireActivity());
+        mFullScreenManager = FullScreenManager.getInstance(requireActivity());
     }
 
     private void prepareCommentPlayerGUI() {
@@ -250,12 +251,12 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onRootViewClicked(CloudItem cloudItem) {
-        mFullScreenHelper.toggleFullScreen();
+        mFullScreenManager.toggleFullScreen();
     }
 
     @Override
     public void onItemClicked(View itemView, CloudItem cloudItem) {
-        mFullScreenHelper.toggleFullScreen();
+        mFullScreenManager.toggleFullScreen();
     }
 
     @Override

@@ -19,7 +19,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Observer;
 
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
@@ -49,6 +48,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
@@ -60,7 +60,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenHelper;
+import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenManager;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
@@ -86,6 +86,7 @@ import permissions.dispatcher.RuntimePermissions;
 public class MainActivity extends BasicActivity
 {
     private static final String TAG = MainActivity.class.getSimpleName();
+    private static final String KEY_IS_FULL_SCREEN = "IS_FULL_SCREEN";
     private ActivityMainBinding mBinding;
 
     private Toolbar mDefaultToolbar;
@@ -110,7 +111,7 @@ public class MainActivity extends BasicActivity
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FullScreenHelper mFullScreenHelper;
+    private FullScreenManager mFullScreenManager;
     private ToolbarShowHideHelper mToolbarShowHideHelper;
 
     @Override
@@ -119,6 +120,8 @@ public class MainActivity extends BasicActivity
 
         first_prepareItemEventsDispatcher();
         second_prepareLayout();
+
+        restoreFullScreenState(savedInstanceState);
 
         prepareToolbar();
         prepareViewModels();
@@ -138,9 +141,20 @@ public class MainActivity extends BasicActivity
         processInputIntent(getIntent(), savedInstanceState);
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_IS_FULL_SCREEN, mFullScreenManager.isFullScreen());
+    }
+
+    private void restoreFullScreenState(Bundle savedInstanceState) {
+        if (savedInstanceState.getBoolean(KEY_IS_FULL_SCREEN, false))
+            mFullScreenManager.enterFullScreen();
+    }
+
     private void prepareFullScreenHelper() {
-        mFullScreenHelper = FullScreenHelper.getInstance(this);
-        mFullScreenHelper.getScreenParams().observe(this, this::onScreenParamsChanged);
+        mFullScreenManager = FullScreenManager.getInstance(this);
+        mFullScreenManager.getScreenParams().observe(this, this::onScreenParamsChanged);
     }
 
     private void prepareToolbar() {
@@ -366,24 +380,24 @@ public class MainActivity extends BasicActivity
             @Override
             public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                 super.onFragmentResumed(fm, f);
-                // TODO: это перенести в onFragmentCreated() ?
+
                 mCurrentFragment = f;
+
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
-                updateFittingSystemBars(f);
+                updateFullScreenState();
             }
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void updateFittingSystemBars(Fragment f) {
-//        if (f instanceof NotFitsSystemBars)
-//            mFullScreenHelper.unfitFromSystemBars();
-//        else
-//            mFullScreenHelper.fitToSystemBars();
+    private void updateFullScreenState() {
+        if (!(mCurrentFragment instanceof FullScreenableFragment))
+            mFullScreenManager.exitFullScreen();
     }
+
 
     private void makeToolbarTransparent(boolean isTransparent) {
         if (null == mCurrentToolbar)
@@ -507,7 +521,7 @@ public class MainActivity extends BasicActivity
 
     private void onNewGlobalAction(GlobalAction globalAction) {
         if (GlobalAction.TOGGLE_FIT_SYSTEM_BARS.equals(globalAction))
-            mFullScreenHelper.toggleFitSystemBars();
+            mFullScreenManager.toggleFitSystemBars();
     }
 
 

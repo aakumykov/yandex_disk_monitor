@@ -15,17 +15,17 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
+public class FullScreenManager implements View.OnApplyWindowInsetsListener {
 
     //
     // Log tag.
     //
-    private static final String TAG = FullScreenHelper.class.getSimpleName();
+    private static final String TAG = FullScreenManager.class.getSimpleName();
 
     //
     // Хранилище экзампляра класса Singleton-а.
     //
-    private static FullScreenHelper sOurInstance;
+    private static FullScreenManager sOurInstance;
 
     //
     // Controller to change Window insets and hide toolbars.
@@ -55,9 +55,9 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
 
 
 
-    public static FullScreenHelper getInstance(@NonNull FragmentActivity fragmentActivity) {
+    public static FullScreenManager getInstance(@NonNull FragmentActivity fragmentActivity) {
         if (null == sOurInstance)
-            sOurInstance = new FullScreenHelper(fragmentActivity);
+            sOurInstance = new FullScreenManager(fragmentActivity);
         return sOurInstance;
     }
 
@@ -68,7 +68,7 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
      *                         AppCompatActivity. Нужен именно этот класс, потому
      *                         что его возвращает метод {@link androidx.fragment.app.Fragment#requireActivity()} во фрагменте.
      */
-    private FullScreenHelper(@NonNull FragmentActivity fragmentActivity) {
+    private FullScreenManager(@NonNull FragmentActivity fragmentActivity) {
         mWindow = fragmentActivity.getWindow();
         final View decorView = mWindow.getDecorView();
         decorView.setOnApplyWindowInsetsListener(this);
@@ -164,13 +164,17 @@ public class FullScreenHelper implements View.OnApplyWindowInsetsListener {
             enterFullScreen();
     }
 
-    private void enterFullScreen() {
+    public void enterFullScreen() {
         if (null != mWindowInsetsControllerCompat)
             mWindowInsetsControllerCompat.hide(systemBarsMask());
     }
 
-    private void exitFullScreen() {
+    public void exitFullScreen() {
         if (null != mWindowInsetsControllerCompat)
             mWindowInsetsControllerCompat.show(systemBarsMask());
+    }
+
+    public boolean isFullScreen() {
+        return mIsFullScreen;
     }
 }
