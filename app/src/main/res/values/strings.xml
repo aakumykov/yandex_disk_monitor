@@ -162,5 +162,6 @@
     <string name="DIALOG_TITLE_preview_error">Ошибка эскиза</string>
     <string name="DIALOG_TITLE_download_link_error">Ошибка ссылки скачивания</string>
     <string name="DIALOG_TITLE_image_error">Ошибка изображения</string>
+    <string name="description_photo">Фотография</string>
 
 </resources>

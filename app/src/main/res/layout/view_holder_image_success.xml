@@ -7,18 +7,32 @@
     android:background="@color/teal_200"
     android:id="@+id/rootView">
 
-    <com.github.aakumykov.yandex_disk_monitor.other.TouchImageView
+    <!--<com.github.aakumykov.yandex_disk_monitor.other.TouchImageView
         android:id="@+id/imageView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:adjustViewBounds="true"
-        android:contentDescription="@string/description_photo_preview"
         android:scaleType="centerInside"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:srcCompat="@drawable/ic_image_placeholder" />
+        android:contentDescription="@string/description_photo"
+        tools:srcCompat="@drawable/ic_image_placeholder" />-->
+
+    <com.github.chrisbanes.photoview.PhotoView
+        android:id="@+id/imageView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@drawable/ic_image_placeholder"
+        android:adjustViewBounds="true"
+        android:scaleType="centerInside"
+        android:contentDescription="@string/description_photo"
+        />
 
     <include
         layout="@layout/view_holder_error_message"
