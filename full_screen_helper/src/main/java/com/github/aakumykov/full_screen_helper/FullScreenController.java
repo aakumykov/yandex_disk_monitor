@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.utils.full_screen;
+package com.github.aakumykov.full_screen_helper;
 
 import android.util.Log;
 import android.view.View;
@@ -15,17 +15,13 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-public class FullScreenManager implements View.OnApplyWindowInsetsListener {
+
+public class FullScreenController implements View.OnApplyWindowInsetsListener {
 
     //
     // Log tag.
     //
-    private static final String TAG = FullScreenManager.class.getSimpleName();
-
-    //
-    // Хранилище экзампляра класса Singleton-а.
-    //
-    private static FullScreenManager sOurInstance;
+    private static final String TAG = FullScreenController.class.getSimpleName();
 
     //
     // Controller to change Window insets and hide toolbars.
@@ -39,6 +35,7 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
     // По умолчанию окно приложения вписано в системные панели.
     //
     private boolean mIsFittedSystemBars = true;
+    private boolean mIsFullScreen = false;
 
 
     //
@@ -47,19 +44,8 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
     private final Window mWindow;
 
 
-    private final MutableLiveData<ScreenParams> mScreenParamsMutableLiveData =
+    private final MutableLiveData<FullScreenState> mScreenParamsMutableLiveData =
             new MutableLiveData<>();
-
-
-    private boolean mIsFullScreen = false;
-
-
-
-    public static FullScreenManager getInstance(@NonNull FragmentActivity fragmentActivity) {
-        if (null == sOurInstance)
-            sOurInstance = new FullScreenManager(fragmentActivity);
-        return sOurInstance;
-    }
 
 
     /**
@@ -68,11 +54,12 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
      *                         AppCompatActivity. Нужен именно этот класс, потому
      *                         что его возвращает метод {@link androidx.fragment.app.Fragment#requireActivity()} во фрагменте.
      */
-    private FullScreenManager(@NonNull FragmentActivity fragmentActivity) {
+    public FullScreenController(@NonNull FragmentActivity fragmentActivity) {
         mWindow = fragmentActivity.getWindow();
         final View decorView = mWindow.getDecorView();
         decorView.setOnApplyWindowInsetsListener(this);
         mWindowInsetsControllerCompat = WindowCompat.getInsetsController(mWindow, decorView);
+        mWindowInsetsControllerCompat.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
 
 
@@ -80,7 +67,6 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
     public WindowInsets onApplyWindowInsets(@NonNull View v, @NonNull WindowInsets windowInsets) {
 
         final WindowInsetsCompat windowInsetsCompat = WindowInsetsCompat.toWindowInsetsCompat(windowInsets);
-
         final Insets insets = windowInsetsCompat.getInsets(systemBarsMask());
         final boolean statusBarVisible = windowInsetsCompat.isVisible(statusBarMask());
         final boolean navBarVisible = windowInsetsCompat.isVisible(navigationBarMask());
@@ -88,47 +74,72 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
         /* Здесь нужно использовать setValue(), при использовании postValue()
            панель инструментов дёргается при смене фрагмента. Вероятно, это происходит
            из-за задержки, так как postValue() выполняется асинхронно, с задержкой.*/
-        mScreenParamsMutableLiveData.setValue(new ScreenParams(
+        mScreenParamsMutableLiveData.setValue(new FullScreenState(
                 mIsFittedSystemBars,
-                insets,
+                mIsFullScreen,
                 statusBarVisible,
-                navBarVisible
+                navBarVisible,
+                insets
         ));
-
-        // FIXME: а как же панель навигации?
-        mIsFullScreen = !statusBarVisible;
 
         return v.onApplyWindowInsets(windowInsets);
     }
 
 
+    public LiveData<FullScreenState> getFullScreenState() {
+        return mScreenParamsMutableLiveData;
+    }
+
+
     public void toggleFitSystemBars() {
-        if (mIsFittedSystemBars)
-            unfitFromSystemBars();
+        setFitToSystemBars(!mIsFittedSystemBars);
+    }
+
+    public void setFitToSystemBars(boolean isFitting) {
+        if (insetsControllerNotReady()) return;
+        WindowCompat.setDecorFitsSystemWindows(mWindow, isFitting);
+        mIsFittedSystemBars = isFitting;
+    }
+
+
+    public void toggleFullScreen() {
+        setFullScreen(!mIsFullScreen);
+    }
+
+    public void setFullScreen(boolean shouldBeFullScreen) {
+        if (null == mWindowInsetsControllerCompat)
+            return;
+
+        if (shouldBeFullScreen)
+            mWindowInsetsControllerCompat.hide(systemBarsMask());
         else
-            fitToSystemBars();
+            mWindowInsetsControllerCompat.show(systemBarsMask());
+
+        // По идее, этот флаг должен устанавливаться в методе onApplyWindowInsets(), но тот
+        // вызывается лишь единожды.
+        mIsFullScreen = shouldBeFullScreen;
     }
 
 
-    /**
-     * Расширяет окно так, что оно "заходит" под системные панели.
-     */
-    public void unfitFromSystemBars() {
-        if (insetsControllerNotReady()) return;
-        WindowCompat.setDecorFitsSystemWindows(mWindow, false);
-        mIsFittedSystemBars = false;
+    public boolean isFullScreen() {
+        return mIsFullScreen;
+    }
+
+    public boolean isFitsSystemBars() {
+        return mIsFittedSystemBars;
     }
 
 
-    /**
-     * Вписывает окно в системные панели.
-     */
-    public void fitToSystemBars() {
-        if (insetsControllerNotReady()) return;
-        WindowCompat.setDecorFitsSystemWindows(mWindow, true);
-        mIsFittedSystemBars = true;
+
+    public void setLightSystemBars() {
+        if (null != mWindowInsetsControllerCompat)
+            mWindowInsetsControllerCompat.setAppearanceLightStatusBars(true);
     }
 
+    public void setDarkSystemBars() {
+        if (null != mWindowInsetsControllerCompat)
+            mWindowInsetsControllerCompat.setAppearanceLightStatusBars(false);
+    }
 
 
     private int systemBarsMask() {
@@ -149,32 +160,5 @@ public class FullScreenManager implements View.OnApplyWindowInsetsListener {
             Log.e(TAG, "WindowInsetsCompat is null");
             return true; }
         return false;
-    }
-
-
-    public LiveData<ScreenParams> getScreenParams() {
-        return mScreenParamsMutableLiveData;
-    }
-
-
-    public void toggleFullScreen() {
-        if (mIsFullScreen)
-            exitFullScreen();
-        else
-            enterFullScreen();
-    }
-
-    public void enterFullScreen() {
-        if (null != mWindowInsetsControllerCompat)
-            mWindowInsetsControllerCompat.hide(systemBarsMask());
-    }
-
-    public void exitFullScreen() {
-        if (null != mWindowInsetsControllerCompat)
-            mWindowInsetsControllerCompat.show(systemBarsMask());
-    }
-
-    public boolean isFullScreen() {
-        return mIsFullScreen;
     }
 }

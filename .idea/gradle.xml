@@ -12,6 +12,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/full_screen_helper" />
             <option value="$PROJECT_DIR$/panorama_viewer" />
             <option value="$PROJECT_DIR$/rx_file_downloader" />
             <option value="$PROJECT_DIR$/yandex_auth_helper" />

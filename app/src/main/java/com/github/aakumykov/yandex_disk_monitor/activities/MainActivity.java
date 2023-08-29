@@ -20,6 +20,10 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.github.aakumykov.full_screen_helper.FullScreenController;
+import com.github.aakumykov.full_screen_helper.FullScreenHelper;
+import com.github.aakumykov.full_screen_helper.FullScreenState;
+import com.github.aakumykov.full_screen_helper.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.panorama_fragment.start_screen.PanoramaViewerActivity;
 import com.github.aakumykov.simple_audio_recorder.AudioRecorder;
 import com.github.aakumykov.simple_audio_recorder.SimpleAudioRecorder;
@@ -48,11 +52,11 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.UnfittedFromSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
@@ -60,10 +64,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.FullScreenManager;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ScreenParams;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ToolbarShowHideHelper;
-import com.github.aakumykov.yandex_disk_monitor.utils.full_screen.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
@@ -87,6 +87,7 @@ public class MainActivity extends BasicActivity
 {
     private static final String TAG = MainActivity.class.getSimpleName();
     private static final String KEY_IS_FULL_SCREEN = "IS_FULL_SCREEN";
+    private static final String KEY_FITS_SYSTEM_BARS = "FITS_SYSTEM_BARS";
     private ActivityMainBinding mBinding;
 
     private Toolbar mDefaultToolbar;
@@ -111,8 +112,9 @@ public class MainActivity extends BasicActivity
 
     private boolean mPermissionDialogIsShown = false;
 
-    private FullScreenManager mFullScreenManager;
-    private ToolbarShowHideHelper mToolbarShowHideHelper;
+    private FullScreenHelper mFullScreenHelper;
+    private FullScreenController mFullScreenController;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -120,8 +122,6 @@ public class MainActivity extends BasicActivity
 
         first_prepareItemEventsDispatcher();
         second_prepareLayout();
-
-        restoreFullScreenState(savedInstanceState);
 
         prepareToolbar();
         prepareViewModels();
@@ -131,6 +131,8 @@ public class MainActivity extends BasicActivity
         prepareAppPreferences();
 
         prepareFullScreenHelper();
+
+        mFullScreenHelper.onCreate(savedInstanceState);
 
         mRecorderViewController = new RecorderViewController(mBinding.recorderView);
         mScreenOrientationLocker = new ScreenOrientationLocker(this);
@@ -144,17 +146,13 @@ public class MainActivity extends BasicActivity
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putBoolean(KEY_IS_FULL_SCREEN, mFullScreenManager.isFullScreen());
-    }
-
-    private void restoreFullScreenState(Bundle savedInstanceState) {
-        if (savedInstanceState.getBoolean(KEY_IS_FULL_SCREEN, false))
-            mFullScreenManager.enterFullScreen();
+        mFullScreenHelper.onSaveInstanceState(outState);
     }
 
     private void prepareFullScreenHelper() {
-        mFullScreenManager = FullScreenManager.getInstance(this);
-        mFullScreenManager.getScreenParams().observe(this, this::onScreenParamsChanged);
+        mFullScreenController = new FullScreenController(this);
+        mFullScreenController.getFullScreenState().observe(this, this::onFullScreenStateChanged);
+        mFullScreenHelper = new FullScreenHelper(KEY_IS_FULL_SCREEN, KEY_FITS_SYSTEM_BARS, mFullScreenController);
     }
 
     private void prepareToolbar() {
@@ -386,16 +384,16 @@ public class MainActivity extends BasicActivity
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
-                updateFullScreenState();
+                updateFitScreenState();
             }
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void updateFullScreenState() {
-        if (!(mCurrentFragment instanceof FullScreenableFragment))
-            mFullScreenManager.exitFullScreen();
+    private void updateFitScreenState() {
+        final boolean isFitsSystemBars = !(mCurrentFragment instanceof UnfittedFromSystemBars);
+        mFullScreenController.setFitToSystemBars(isFitsSystemBars);
     }
 
 
@@ -520,8 +518,8 @@ public class MainActivity extends BasicActivity
 
 
     private void onNewGlobalAction(GlobalAction globalAction) {
-        if (GlobalAction.TOGGLE_FIT_SYSTEM_BARS.equals(globalAction))
-            mFullScreenManager.toggleFitSystemBars();
+        if (GlobalAction.TOGGLE_FULL_SCREEN.equals(globalAction))
+            mFullScreenController.toggleFullScreen();
     }
 
 
@@ -643,17 +641,17 @@ public class MainActivity extends BasicActivity
     void askForNotificationPermission() {}
 
 
-    private void onScreenParamsChanged(ScreenParams screenParams) {
+    private void onFullScreenStateChanged(FullScreenState fullScreenState) {
 
-        if (screenParams.activityFitsSystemWindows)
+        if (fullScreenState.isFitsSystemWindows)
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);
         else
-            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, screenParams.insets);
+            ViewMarginsAdjustmentHelper.adjustTopMarginToInsets(mCurrentToolbar, fullScreenState.insets, 0);
 
-        if (screenParams.statusBarVisible)
-            showToolbar();
-        else
+        if (fullScreenState.isFullScreen)
             hideToolbar();
+        else
+            showToolbar();
     }
 
     private void showToolbar() {
