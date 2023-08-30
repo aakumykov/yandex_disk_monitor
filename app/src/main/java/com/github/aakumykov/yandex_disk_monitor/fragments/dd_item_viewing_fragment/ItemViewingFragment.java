@@ -29,11 +29,11 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPl
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.UnfittedFromSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
@@ -59,7 +59,7 @@ public class ItemViewingFragment extends BasicFragment
         HasToolbar,
         HasTransparentToolbar,
         NotFitsSystemBars,
-        UnfittedFromSystemBars
+        FullScreenableFragment
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";

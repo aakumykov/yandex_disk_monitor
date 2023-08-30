@@ -52,11 +52,12 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
-import com.github.aakumykov.yandex_disk_monitor.interfaces.UnfittedFromSystemBars;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
@@ -384,16 +385,18 @@ public class MainActivity extends BasicActivity
                 updatePageTitle(f);
                 updateMenu();
                 updateHomeButton(fm);
-                updateFitScreenState();
+                updateFitAndFullScreenState();
             }
         };
 
         mFragmentManager.registerFragmentLifecycleCallbacks(mFragmentLifecycleCallback, false);
     }
 
-    private void updateFitScreenState() {
-        final boolean isFitsSystemBars = !(mCurrentFragment instanceof UnfittedFromSystemBars);
-        mFullScreenController.setFitToSystemBars(isFitsSystemBars);
+    private void updateFitAndFullScreenState() {
+        mFullScreenController.setFitToSystemBars(!(mCurrentFragment instanceof NotFitsSystemBars));
+
+        if (!(mCurrentFragment instanceof FullScreenableFragment))
+            mFullScreenController.setFullScreen(false);
     }
 
 
