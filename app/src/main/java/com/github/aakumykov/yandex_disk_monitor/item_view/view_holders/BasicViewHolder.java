@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -36,6 +37,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
 
         mRootView = itemView.findViewById(R.id.rootView);
+        Log.d(TAG, "BasicViewHolder: ");
     }
 
     @Nullable

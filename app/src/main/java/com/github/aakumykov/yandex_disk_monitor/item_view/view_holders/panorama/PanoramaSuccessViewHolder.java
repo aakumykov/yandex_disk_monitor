@@ -1,17 +1,27 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.panorama;
 
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 
+import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.PreviewViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
-public class PanoramaSuccessViewHolder extends BasicViewHolder {
+public class PanoramaSuccessViewHolder extends PreviewViewHolder {
+
+    private ImageView mPreviewView;
 
     public PanoramaSuccessViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
         super(itemView, itemClickCallback);
+        mPreviewView = itemView.findViewById(R.id.previewView);
+    }
+
+    @Override
+    public ImageView getPreviewView() {
+        return mPreviewView;
     }
 
     @Override

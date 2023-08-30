@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/previewView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:contentDescription="@string/description_panorama_preview"
         android:scaleType="centerCrop"
         app:layout_constraintBottom_toBottomOf="parent"

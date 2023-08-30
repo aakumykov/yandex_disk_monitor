@@ -214,11 +214,11 @@ public class ItemViewHolderFactory {
     }
 
     private BasicViewHolder panoSuccessVH(ViewGroup parent) {
-        return new PanoramaSuccessViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new PanoramaSuccessViewHolder(inflateLayout(R.layout.view_holder_panorama, parent), mItemClickCallback);
     }
 
     private BasicViewHolder panoErrorVH(ViewGroup parent) {
-        return new PanoramaErrorViewHolder(inflateLayout(R.layout.item_view_idle, parent), mItemClickCallback);
+        return new PanoramaErrorViewHolder(inflateLayout(R.layout.view_holder_error, parent), mItemClickCallback);
     }
 
 
