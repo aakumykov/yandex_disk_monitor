@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
 
-import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -37,7 +36,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
 
         mRootView = itemView.findViewById(R.id.rootView);
-        Log.d(TAG, "BasicViewHolder: ");
     }
 
     @Nullable
@@ -58,6 +56,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     @CallSuper
     public void fillAfterBinding(@NonNull CloudItem cloudItem) {
+//        Log.d(TAG, "fillAfterBinding()");
 
         mCurrentItem = cloudItem;
 

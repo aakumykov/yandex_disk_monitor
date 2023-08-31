@@ -187,7 +187,7 @@ public class ItemViewingFragment extends BasicFragment
         mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
 
-//        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
+        mItemViewingViewModel.getSoundFileState().observe(getViewLifecycleOwner(), mCommentPlayerGUI::onSoundStateChanged);
 
         // TODO: обратная сортировка
         mAllItemsLiveData = mItemViewingViewModel.getAllItemsList();
@@ -404,6 +404,8 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
+//        Log.d(TAG, "onFirstPageAttached()");
+//        showToast("onFirstPageAttached()");
         page.viewHolder.prepareOnPageChange();
     }
 
@@ -411,6 +413,8 @@ public class ItemViewingFragment extends BasicFragment
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage
     ) {
+//        Log.d(TAG, "onPageChanged()");
+//        showToast("onPageChanged()");
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
     }
