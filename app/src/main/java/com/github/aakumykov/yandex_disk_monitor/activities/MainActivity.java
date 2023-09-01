@@ -350,7 +350,7 @@ public class MainActivity extends BasicActivity
         mNavigationViewModel.getNavigationEvents().observe(this, this::onNewNavigationEvent);
 
         mGlobalActionsViewModel = DaggerViewModelsHelper.get(this, GlobalActionsViewModel.class);
-        mGlobalActionsViewModel.getGlobalActions().observe(this, this::onNewGlobalAction);
+//        mGlobalActionsViewModel.getGlobalActions().observe(this, this::onNewGlobalAction);
     }
 
     private void prepareFragments(@Nullable Bundle savedInstanceState) {
