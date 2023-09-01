@@ -33,7 +33,6 @@ import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.RecorderViewController;
 import com.github.aakumykov.yandex_disk_monitor.RecordingEvent;
-import com.github.aakumykov.yandex_disk_monitor.SoundFileStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.SoundStateChanger;
 import com.github.aakumykov.yandex_disk_monitor.TempFileCreator2;
 import com.github.aakumykov.yandex_disk_monitor.TempFileNameGenerator;
@@ -60,6 +59,7 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar
 import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.CheckForUpdatesSchedulingHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -415,8 +415,8 @@ public class MainActivity extends BasicActivity
     private void prepareCommentRecorder() {
         final AudioRecorder audioRecorder = new SimpleAudioRecorder();
 
-        final SoundFileStateDAO soundFileStateDAO = App.getAppDatabase(this).getSoundFileStateDAO();
-        final SoundStateChanger soundStateChanger = new SoundStateChanger(soundFileStateDAO);
+        final SoundFileDAO soundFileDAO = App.getAppDatabase(this).getSoundFileDAO();
+        final SoundStateChanger soundStateChanger = new SoundStateChanger(soundFileDAO);
 
 //        final File soundDir = new File(getCacheDir(), DirsConfig.SOUND_DIR_NAME);
 //        final FileNameGenerator soundLocalFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);

@@ -4,6 +4,7 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
@@ -22,7 +23,13 @@ public class CommentPlayerGUI {
     }
 
 
-    public void onSoundStateChanged(@NonNull SoundFileState soundFileState) {
+    public void onSoundStateChanged(@Nullable SoundFileState soundFileState) {
+
+        if (null == soundFileState) {
+            hidePrimaryPlayerButton();
+            hideSecondaryPlayerButton();
+            return;
+        }
 
         boolean primaryButtonVisible = true;
         boolean secondaryButtonVisible = false;
@@ -138,4 +145,14 @@ public class CommentPlayerGUI {
                 .start();
     }
 
+
+    public void show() {
+        showPrimaryPlayerButton();
+        showSecondaryPlayerButton();
+    }
+
+    public void hide() {
+        hidePrimaryPlayerButton();
+        hideSecondaryPlayerButton();
+    }
 }

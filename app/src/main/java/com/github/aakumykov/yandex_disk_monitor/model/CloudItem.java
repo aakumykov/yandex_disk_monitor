@@ -467,4 +467,9 @@ public class CloudItem {
     public boolean isImageFailed() {
         return getImageErrorCount() >= ErrorCountConfig.IMAGE_ERROR_LIMIT;
     }
+
+    public boolean hasAudioComment() {
+        return SoundFileState.EXISTS_LOCALLY.equals(mSoundFileState) ||
+                SoundFileState.EXISTS_REMOTELY.equals(mSoundFileState);
+    }
 }

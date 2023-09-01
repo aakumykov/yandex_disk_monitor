@@ -4,7 +4,6 @@ import androidx.room.AutoMigration;
 import androidx.room.Database;
 import androidx.room.RoomDatabase;
 
-import com.github.aakumykov.yandex_disk_monitor.SoundFileStateDAO;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 @Database(
@@ -25,7 +24,7 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract CloudItemRecorderDAO getCloutItemRecorderDAO();
 
-    public abstract SoundFileStateDAO getSoundFileStateDAO();
+    public abstract SoundFileDAO getSoundFileDAO();
 
     public abstract CloudItemResettingDAO getCloudItemResettingDAO();
 

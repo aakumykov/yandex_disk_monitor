@@ -4,6 +4,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundDownloadingStarter;
 
@@ -13,18 +14,18 @@ public class SoundDownloader {
 
     private final SoundCheckerStarter mSoundCheckerStarter;
     private final SoundDownloadingStarter mSoundDownloadingStarter;
-    private final SoundFileStateDAO mSoundFileStateDAO;
+    private final SoundFileDAO mSoundFileDAO;
     @Nullable
     private LiveData<SoundFileInfo> mSoundFileInfoLiveData;
 
     @Inject
     public SoundDownloader(SoundCheckerStarter soundCheckerStarter,
                            SoundDownloadingStarter soundDownloadingStarter,
-                           SoundFileStateDAO soundFileStateDAO
+                           SoundFileDAO soundFileDAO
     ) {
         mSoundCheckerStarter = soundCheckerStarter;
         mSoundDownloadingStarter = soundDownloadingStarter;
-        mSoundFileStateDAO = soundFileStateDAO;
+        mSoundFileDAO = soundFileDAO;
     }
 
 
@@ -33,7 +34,7 @@ public class SoundDownloader {
     }
 
     private void subscribeToSoundFileInfo(final String cloudItemId) {
-        mSoundFileInfoLiveData = mSoundFileStateDAO.getSoundFileInfoAsLiveData(cloudItemId);
+        mSoundFileInfoLiveData = mSoundFileDAO.getSoundFileInfoAsLiveData(cloudItemId);
         mSoundFileInfoLiveData.observeForever(this::onSoundFileInfoChanged);
     }
 

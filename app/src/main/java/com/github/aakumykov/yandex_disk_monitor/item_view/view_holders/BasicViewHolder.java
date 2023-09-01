@@ -18,6 +18,7 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
     private static final String TAG = BasicViewHolder.class.getSimpleName();
 
+    // TODO: переделать в метод rootView()
     private final View mRootView;
     private final TextView mFileNameView;
     private final TextView mErrorMessageView;
@@ -45,10 +46,17 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
 
         mRootView.setOnClickListener(v -> mItemClickCallback.onRootViewClicked(mCurrentItem));
 
+        storeViewHolderAndItemInItemView(cloudItem);
+
+
         displayFileName(cloudItem);
 
-        storeViewHolderAndItemInItemView(cloudItem);
+//        displayCommentPlayerIfCommentExists();
     }
+
+//    private void displayCommentPlayerIfCommentExists() {
+//
+//    }
 
 
     private void displayFileName(CloudItem cloudItem) {

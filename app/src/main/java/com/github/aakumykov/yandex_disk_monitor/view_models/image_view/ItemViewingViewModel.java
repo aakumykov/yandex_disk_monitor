@@ -49,9 +49,9 @@ public class ItemViewingViewModel extends ViewModel {
         mCloudItemRepository.resetItemState(cloudItem);
     }
 
-    public LiveData<SoundFileState> getSoundFileState() {
-        return mSoundFileStateMutableLiveData;
-//        return mCloudItemRepository.getSoundFileState(mCurrentItem.id);
+    public LiveData<SoundFileState> getSoundFileState(@NonNull final String itemId) {
+        LiveData<SoundFileState> ld =  mCloudItemRepository.getSoundFileState(itemId);
+        return ld;
     }
 
     public void setCurrentItem(@NonNull CloudItem cloudItem) {

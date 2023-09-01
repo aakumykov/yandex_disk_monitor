@@ -24,6 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.repository.room.AppDatabase;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemProbeBrakesDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemResettingDAO;
 import com.github.aakumykov.yandex_disk_monitor.repository.room.CloudItemsDAO;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
 import java.io.File;
@@ -39,6 +40,7 @@ public class CloudItemRepository {
     private final CloudItemsDAO mItemsDAO;
     private final CloudItemResettingDAO mItemResettingDAO;
     private final CloudItemProbeBrakesDAO mCloudItemProbeBrakesDAO;
+    private final SoundFileDAO mSoundFileDAO;
 
     public static synchronized CloudItemRepository getInstance(@NonNull Context context) {
         if (null == sOurInstance) {
@@ -51,7 +53,9 @@ public class CloudItemRepository {
                 sOurInstance = new CloudItemRepository(
                         appDatabase.getCloudItemsDAO(),
                         appDatabase.getCloudItemResettingDAO(),
-                        appDatabase.getCloudItemProbeBrakesDAO());
+                        appDatabase.getCloudItemProbeBrakesDAO(),
+                        appDatabase.getSoundFileDAO()
+                );
         }
 
         return sOurInstance;
@@ -59,10 +63,12 @@ public class CloudItemRepository {
 
     private CloudItemRepository(CloudItemsDAO cloudItemsDAO,
                                 CloudItemResettingDAO cloudItemResettingDAO,
-                                CloudItemProbeBrakesDAO cloudItemProbeBrakesDAO) {
+                                CloudItemProbeBrakesDAO cloudItemProbeBrakesDAO,
+                                SoundFileDAO soundFileDAO) {
         mItemsDAO = cloudItemsDAO;
         mItemResettingDAO = cloudItemResettingDAO;
         mCloudItemProbeBrakesDAO = cloudItemProbeBrakesDAO;
+        mSoundFileDAO = soundFileDAO;
     }
 
 
@@ -412,5 +418,9 @@ public class CloudItemRepository {
     @Nullable
     public String getVideoDownloadingWorkId(@NonNull String itemId) {
         return mItemsDAO.getVideoDownloadingWorkId(itemId);
+    }
+
+    public LiveData<SoundFileState> getSoundFileState(String itemId) {
+        return mSoundFileDAO.getSoundFileState(itemId);
     }
 }

@@ -2,21 +2,22 @@ package com.github.aakumykov.yandex_disk_monitor;
 
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 
 public class SoundStateChanger {
 
-    private final SoundFileStateDAO mSoundFileStateDAO;
+    private final SoundFileDAO mSoundFileDAO;
 
-    public SoundStateChanger(SoundFileStateDAO soundFileStateDAO) {
-        mSoundFileStateDAO = soundFileStateDAO;
+    public SoundStateChanger(SoundFileDAO soundFileDAO) {
+        mSoundFileDAO = soundFileDAO;
     }
 
     public void setState(CloudItem cloudItem, SoundFileState soundFileState) {
-        mSoundFileStateDAO.updateSoundFileState(cloudItem.id, soundFileState);
+        mSoundFileDAO.updateSoundFileState(cloudItem.id, soundFileState);
     }
 
     public void setErrorState(CloudItem cloudItem, Throwable error) {
-        mSoundFileStateDAO.setSoundFileError(cloudItem.id, ExceptionUtils.getErrorMessage(error));
+        mSoundFileDAO.setSoundFileError(cloudItem.id, ExceptionUtils.getErrorMessage(error));
     }
 }
