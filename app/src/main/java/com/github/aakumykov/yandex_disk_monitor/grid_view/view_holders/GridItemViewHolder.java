@@ -20,6 +20,7 @@ import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.model.SoundFileInfo;
 import com.github.aakumykov.yandex_disk_monitor.other.SoundStateHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DialogHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
@@ -27,6 +28,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.DownloadLinkI
 import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.ImageInfoHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.info_helpers.PreviewInfoHelper;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.PreviewDownloadStarter;
+import com.github.aakumykov.yandex_disk_monitor.worker_starters.SoundCheckerStarter;
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
@@ -39,6 +41,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
     private static final String TAG = GridItemViewHolder.class.getSimpleName();
 
     private final PreviewDownloadStarter mPreviewDownloadStarter;
+    private final SoundCheckerStarter mSoundCheckerStarter;
 
     private final ImageView imageStateView;
     private final ImageView videoStateView;
@@ -52,10 +55,12 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
     @Nullable private CloudItem mCurrentItem;
 
 
-    public GridItemViewHolder(@NonNull View itemView, PreviewDownloadStarter previewDownloadStarter) {
+    public GridItemViewHolder(@NonNull View itemView, PreviewDownloadStarter previewDownloadStarter,
+                              SoundCheckerStarter soundCheckerStarter) {
         super(itemView);
 
         mPreviewDownloadStarter = previewDownloadStarter;
+        mSoundCheckerStarter = soundCheckerStarter;
 
         this.imageStateView = itemView.findViewById(R.id.imageStateView);
         this.videoStateView = itemView.findViewById(R.id.videoStateView);
@@ -136,12 +141,19 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
     private void displayAsFile(CloudItem cloudItem) {
         startDownloadingPreview();
+        startCheckingSoundExists();
 
         showState(cloudItem);
         displayPreview(cloudItem);
         toggleVideoWatermark(cloudItem);
     }
 
+    private void startCheckingSoundExists() {
+        if (null != mCurrentItem) {
+            if (SoundFileState.UNKNOWN.equals(mCurrentItem.getSoundFileState()))
+                mSoundCheckerStarter.checkSoundExists(new SoundFileInfo(mCurrentItem));
+        }
+    }
 
 
     private void startDownloadingPreview() {
