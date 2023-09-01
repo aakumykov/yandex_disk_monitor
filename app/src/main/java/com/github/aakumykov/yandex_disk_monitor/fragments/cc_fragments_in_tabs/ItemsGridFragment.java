@@ -174,12 +174,15 @@ public abstract class ItemsGridFragment extends BasicFragment
     }
 
     private void onListStateChanged(ListState listState) {
+
         switch (listState.mode) {
             case IDLE:
+                hideError();
                 setRefreshing(false);
                 break;
 
             case PROGRESS:
+                hideError();
                 setRefreshing(true);
                 break;
 
@@ -187,10 +190,13 @@ public abstract class ItemsGridFragment extends BasicFragment
                 setRefreshing(false);
 
                 final ErrorListState errorListState = (ErrorListState) listState;
-                showErrorSnackbar(mBinding.getRoot(),
+
+                showError(getString(R.string.ERROR_refreshing_list, errorListState.getMessage()));
+
+                /*showErrorSnackbar(mBinding.getRoot(),
                         errorListState.getMessage(),
                         getString(R.string.SNACKBAR_action_retry),
-                        () -> mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH));
+                        () -> mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH));*/
                 break;
 
             default:
@@ -262,12 +268,12 @@ public abstract class ItemsGridFragment extends BasicFragment
     }
 
     protected void showError(String errorMsg) {
-        mBinding.errorView.setText(errorMsg);
-        mBinding.errorView.setVisibility(View.VISIBLE);
+        mBinding.errorViewInclude.errorMessageView.setText(errorMsg);
+        mBinding.errorViewInclude.errorMessageView.setVisibility(View.VISIBLE);
     }
 
     protected void hideError() {
-        mBinding.errorView.setText("");
-        mBinding.errorView.setVisibility(View.GONE);
+        mBinding.errorViewInclude.errorMessageView.setText("");
+        mBinding.errorViewInclude.errorMessageView.setVisibility(View.GONE);
     }
 }

@@ -19,5 +19,8 @@
 
     <dimen name="video_central_icon_size">96dp</dimen>
 
+    <dimen name="error_message_padding_horizontal">22dp</dimen>
+    <dimen name="error_message_padding_vertical">16dp</dimen>
+
     <item name="icon_outline_width" type="dimen" format="float">0.5</item>
 </resources>

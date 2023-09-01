@@ -48,7 +48,8 @@
 
     <color name="progress_message_bg">#80FFFFFF</color>
     <color name="transparent_white_bg">#80FFFFFF</color>
+
     <color name="view_holder_error_message_fg">@color/error</color>
-    <color name="view_holder_error_message_bg">#B3FFFFFF</color>
+    <color name="view_holder_error_message_bg">#FFEBEE</color>
 
 </resources>
