@@ -62,8 +62,11 @@ public abstract class PreviewViewHolder extends BasicViewHolder {
     }
 
     private void showPreviewError(String errorMsg) {
+        // TODO: сделать логичнее
         getPreviewView().setImageResource(R.drawable.ic_image_error);
         showView(getPreviewView());
-        errorMessageView().setText(errorMsg);
+
+        // TODO: сделать логичнее
+        showErrorMessage(errorMsg);
     }
 }

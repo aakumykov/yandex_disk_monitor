@@ -21,10 +21,8 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
     private final View mRootView;
     private final TextView mFileNameView;
     private final TextView mErrorMessageView;
-
-    protected final ItemClickCallback mItemClickCallback;
-
     private CloudItem mCurrentItem;
+    protected final ItemClickCallback mItemClickCallback;
 
 
     public BasicViewHolder(@NonNull View itemView, @NonNull ItemClickCallback itemClickCallback) {
@@ -36,21 +34,6 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
         mErrorMessageView = itemView.findViewById(R.id.errorMessageView);
 
         mRootView = itemView.findViewById(R.id.rootView);
-    }
-
-    @Nullable
-    protected TextView errorMessageView() {
-        return mErrorMessageView;
-    }
-
-
-    protected void showErrorMessage(String errorMsg) {
-        mErrorMessageView.setText(errorMsg);
-        showView(mErrorMessageView);
-    }
-    protected void hideErrorMessage() {
-        mErrorMessageView.setText("");
-        hideView(mErrorMessageView);
     }
 
 
@@ -89,31 +72,47 @@ public abstract class BasicViewHolder extends RecyclerView.ViewHolder {
     }
 
 
+    @Nullable
+    protected TextView errorMessageView() {
+        return mErrorMessageView;
+    }
+
+
     protected String getString(@StringRes int strRes) {
         return itemView.getResources().getString(strRes);
     }
-
     protected String getString(@StringRes int strRes, Object... formatArguments) {
         return itemView.getResources().getString(strRes, formatArguments);
     }
 
+
     protected void showToast(@StringRes int strRes) {
         showToast(getString(strRes));
     }
-
     protected void showToast(String text) {
         Toast.makeText(itemView.getContext(), text, Toast.LENGTH_SHORT).show();
     }
 
-    protected void hideView(@Nullable View view) {
-        if (null != view)
-            view.setVisibility(View.GONE);
+    // TODO: сделать логичнее
+    protected void showErrorMessage(String errorMsg) {
+        mErrorMessageView.setText(errorMsg);
+        showView(mErrorMessageView);
     }
+    protected void hideErrorMessage() {
+        mErrorMessageView.setText("");
+        hideView(mErrorMessageView);
+    }
+
 
     protected void showView(@Nullable View view) {
         if (null != view)
             view.setVisibility(View.VISIBLE);
     }
+    protected void hideView(@Nullable View view) {
+        if (null != view)
+            view.setVisibility(View.GONE);
+    }
+
 
     public abstract void prepareOnPageChange();
     public abstract void releaseOnPageChange();
