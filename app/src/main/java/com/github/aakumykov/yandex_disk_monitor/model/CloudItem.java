@@ -469,7 +469,8 @@ public class CloudItem {
     }
 
     public boolean hasAudioComment() {
-        return SoundFileState.EXISTS_LOCALLY.equals(mSoundFileState) ||
+        return SoundFileState.EXISTS_BOTH.equals(mSoundFileState) ||
+                SoundFileState.EXISTS_LOCALLY.equals(mSoundFileState) ||
                 SoundFileState.EXISTS_REMOTELY.equals(mSoundFileState);
     }
 }
