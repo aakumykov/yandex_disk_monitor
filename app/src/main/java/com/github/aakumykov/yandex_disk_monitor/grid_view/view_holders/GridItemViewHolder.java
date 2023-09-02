@@ -114,7 +114,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
 
         mCurrentItem = cloudItem;
 
-        titleView.setText(cloudItem.name);
+        displayName(cloudItem.name);
 
         if (cloudItem.isDir)
             displayAsDir();
@@ -131,6 +131,10 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         mCurrentItem = null;
     }
 
+
+    private void displayName(String name) {
+        titleView.setText(name);
+    }
 
     private void displayAsDir() {
         adjustLayoutForDir();
@@ -239,7 +243,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         else
             hideVideoState();
 
-        displaySoundState(soundFileState);
+        displaySoundFileState(soundFileState);
     }
 
     private void displayLinkState(OpState downloadLinkState) {
@@ -328,7 +332,7 @@ public class GridItemViewHolder extends RecyclerView.ViewHolder {
         hide(this.videoStateView);
     }
 
-    private void displaySoundState(SoundFileState soundFileState) {
+    private void displaySoundFileState(SoundFileState soundFileState) {
         SoundStateHelper.displaySoundState(soundFileState, soundStateView);
     }
 
