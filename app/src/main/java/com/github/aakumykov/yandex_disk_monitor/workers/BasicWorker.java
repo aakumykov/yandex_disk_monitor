@@ -21,4 +21,10 @@ public abstract class BasicWorker extends Worker {
         final Data inputData = getInputData();
         return inputData.getString(WorkerDataConfig.ITEM_ID);
     }
+
+    protected Data stringData(@NonNull final String key, String s) {
+        return new Data.Builder()
+                .putString(key, s)
+                .build();
+    }
 }

@@ -65,6 +65,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
+import com.github.aakumykov.yandex_disk_monitor.utils.YandexDiskShareInfoHelperStarter;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
@@ -535,6 +536,10 @@ public class MainActivity extends BasicActivity
                     @Override
                     public void onYandexAuthSuccess(@NonNull String authToken) {
                         mAppPreferences.setYandexAuthToken(authToken);
+
+                        // Временное решение
+                        new YandexDiskShareInfoHelperStarter(MainActivity.this, MainActivity.this)
+                                .startGettingShareInfo();
                     }
 
                     @Override

@@ -164,5 +164,7 @@
     <string name="DIALOG_TITLE_image_error">Ошибка изображения</string>
     <string name="description_photo">Фотография</string>
     <string name="ERROR_refreshing_list">Ошибка обновления списка: %1$s</string>
+    <string name="ERROR_getting_share_info_cancelled">Получение share-info отменено</string>
+    <string name="ERROR_getting_share_info_error">Ошибка получения share-info:\n%1$s</string>
 
 </resources>
