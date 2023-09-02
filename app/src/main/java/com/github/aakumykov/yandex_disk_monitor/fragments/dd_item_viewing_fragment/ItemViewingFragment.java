@@ -433,7 +433,11 @@ public class ItemViewingFragment extends BasicFragment
         if (null != mSoundFileStateLiveData)
             mSoundFileStateLiveData.removeObserver(mCommentPlayerGUI::onSoundStateChanged);
 
-        mItemViewingViewModel.getSoundFileState(cloudItem.id).observe(getViewLifecycleOwner(),
-                mCommentPlayerGUI::onSoundStateChanged);
+        mItemViewingViewModel.getSoundFileState(cloudItem.id).observe(getViewLifecycleOwner(), new Observer<SoundFileState>() {
+            @Override
+            public void onChanged(SoundFileState soundFileState) {
+                mCommentPlayerGUI.onSoundStateChanged(soundFileState);
+            }
+        });
     }
 }
