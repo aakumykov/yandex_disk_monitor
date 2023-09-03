@@ -45,6 +45,7 @@ import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.NewItemsConstants;
 import com.github.aakumykov.yandex_disk_monitor.config.TempFileConfig;
 import com.github.aakumykov.yandex_disk_monitor.databinding.ActivityMainBinding;
+import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.TabbedFragment;
@@ -67,7 +68,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.YandexDiskShareInfoHelperStarter;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
-import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
@@ -521,9 +521,9 @@ public class MainActivity extends BasicActivity
     }
 
 
-    private void onNewGlobalAction(GlobalAction globalAction) {
-        if (GlobalAction.TOGGLE_FULL_SCREEN.equals(globalAction))
-            mFullScreenController.toggleFullScreen();
+    @Subscribe
+    public void onFullScreenToggleEvent(FullScreenToggleEvent event) {
+        mFullScreenController.toggleFullScreen();
     }
 
 

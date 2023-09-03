@@ -30,6 +30,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
+import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
@@ -45,10 +46,11 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 import com.google.android.exoplayer2.ExoPlayer;
+
+import org.greenrobot.eventbus.EventBus;
 
 import java.util.List;
 
@@ -255,7 +257,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void requestToggleFullScreen() {
-        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.TOGGLE_FULL_SCREEN);
+        EventBus.getDefault().post(new FullScreenToggleEvent());
     }
 
     @Override
