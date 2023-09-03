@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview;
 
+import android.util.Log;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
+    private static final String TAG = PagerAdapter.class.getSimpleName();
     private final ItemViewHolderFactory mItemViewHolderFactory;
     private final ItemViewTypeDetector mItemViewTypeDetector;
 
@@ -35,6 +37,7 @@ public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {
 
     @Override
     public void onBindViewHolder(@NonNull BasicViewHolder holder, int position) {
+        Log.d(TAG, "onBindViewHolder()");
         holder.fillAfterBinding(getItem(position));
     }
 
