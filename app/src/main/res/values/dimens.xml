@@ -22,5 +22,7 @@
     <dimen name="error_message_padding_horizontal">22dp</dimen>
     <dimen name="error_message_padding_vertical">16dp</dimen>
 
+    <dimen name="comment_player_button_initial_scale">1.0</dimen>
+
     <item name="icon_outline_width" type="dimen" format="float">0.5</item>
 </resources>

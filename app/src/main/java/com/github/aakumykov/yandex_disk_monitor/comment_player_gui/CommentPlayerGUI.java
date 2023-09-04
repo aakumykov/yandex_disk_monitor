@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_gui;
 
-import android.util.Log;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
 
@@ -8,6 +7,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
+import com.github.aakumykov.yandex_disk_monitor.config.AnimationConfig;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;
 
@@ -118,19 +118,21 @@ public class CommentPlayerGUI {
 
 
     private void showPrimaryPlayerButton() {
-        Log.d(TAG, "showPrimaryPlayerButton()");
         mPrimaryPlayerButton.animate()
                 .setInterpolator(new AccelerateDecelerateInterpolator())
-                .scaleX(1f).scaleY(1f)
-                .setDuration(200)
+//                .scaleX(1f)
+//                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(AnimationConfig.COMMENT_PLAYER_BUTTON_SHOW_DURATION)
                 .start();
     }
 
     private void hidePrimaryPlayerButton() {
-        Log.d(TAG, "hidePrimaryPlayerButton()");
         mPrimaryPlayerButton.animate()
-                .scaleX(0f).scaleY(0f)
-                .setDuration(400)
+//                .scaleX(0f)
+//                .scaleY(0f)
+                .alpha(0f)
+                .setDuration(AnimationConfig.COMMENT_PLAYER_BUTTON_HIDE_DURATION)
                 .start();
     }
 
