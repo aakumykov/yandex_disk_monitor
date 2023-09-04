@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_gui;
 
+import android.util.Log;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
 
@@ -14,6 +15,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 
 public class CommentPlayerGUI {
 
+    private static final String TAG = CommentPlayerGUI.class.getSimpleName();
     private final ImageView mPrimaryPlayerButton;
     private final ImageView mSecondaryPlayerButton;
 
@@ -116,6 +118,7 @@ public class CommentPlayerGUI {
 
 
     private void showPrimaryPlayerButton() {
+        Log.d(TAG, "showPrimaryPlayerButton()");
         mPrimaryPlayerButton.animate()
                 .setInterpolator(new AccelerateDecelerateInterpolator())
                 .scaleX(1f).scaleY(1f)
@@ -124,6 +127,7 @@ public class CommentPlayerGUI {
     }
 
     private void hidePrimaryPlayerButton() {
+        Log.d(TAG, "hidePrimaryPlayerButton()");
         mPrimaryPlayerButton.animate()
                 .scaleX(0f).scaleY(0f)
                 .setDuration(400)
