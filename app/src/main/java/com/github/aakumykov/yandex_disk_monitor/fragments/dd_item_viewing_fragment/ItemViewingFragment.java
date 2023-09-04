@@ -87,7 +87,7 @@ public class ItemViewingFragment extends BasicFragment
     private Observer<List<CloudItem>> mAllItemsObserver;
 
     @Nullable private LiveData<SoundFileState> mSoundFileStateLiveData;
-
+    private Observer<? super SoundFileState> mSoundFileStateObserver;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -428,28 +428,34 @@ public class ItemViewingFragment extends BasicFragment
 
     private void processNewCloudItem(final CloudItem cloudItem) {
 
+        if (null == mSoundFileStateObserver)
+            mSoundFileStateObserver = new Observer<SoundFileState>() {
+                @Override
+                public void onChanged(SoundFileState soundFileState) {
+                    mCommentPlayerGUI.onSoundStateChanged(soundFileState);
+                }
+            };
+
+
         if (null != mSoundFileStateLiveData) {
-            mSoundFileStateLiveData.removeObserver(mCommentPlayerGUI::onSoundStateChanged);
+            mSoundFileStateLiveData.removeObserver(mSoundFileStateObserver);
             mSoundFileStateLiveData = null;
         }
 
+
+        // FIXME: не факт, что это нужно
         if (cloudItem.hasAudioComment()) {
-            Log.d(TAG, "hasAudioComment: "+cloudItem.name);
+            Log.d(TAG, "has audio comment: "+cloudItem.name);
             mCommentPlayerGUI.show();
         }
         else {
-            Log.d(TAG, "hasNOTAudioComment: "+cloudItem.name);
+            Log.d(TAG, "has not audio comment: "+cloudItem.name);
             mCommentPlayerGUI.hide();
             return;
         }
 
-        mSoundFileStateLiveData = mItemViewingViewModel.getSoundFileState(cloudItem.id);
 
-        mSoundFileStateLiveData.observe(getViewLifecycleOwner(), new Observer<SoundFileState>() {
-            @Override
-            public void onChanged(SoundFileState soundFileState) {
-                mCommentPlayerGUI.onSoundStateChanged(soundFileState);
-            }
-        });
+        mSoundFileStateLiveData = mItemViewingViewModel.getSoundFileState(cloudItem.id);
+        mSoundFileStateLiveData.observe(getViewLifecycleOwner(), mSoundFileStateObserver);
     }
 }
