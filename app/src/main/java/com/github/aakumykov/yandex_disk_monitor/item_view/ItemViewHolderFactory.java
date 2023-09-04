@@ -175,7 +175,12 @@ public class ItemViewHolderFactory {
     }
 
     private BasicViewHolder imageSuccessVH(ViewGroup parent) {
-        return new ImageSuccessViewHolder(inflateLayout(R.layout.view_holder_image_success, parent), mItemClickCallback);
+        return new ImageSuccessViewHolder(
+                inflateLayout(R.layout.view_holder_image_success, parent),
+                mItemClickCallback,
+                mCommentPlayer,
+                mCommentPlayerGUI,
+                mCommentPlayerSubscriptionHelper);
     }
 
     private BasicViewHolder imageErrorVH(ViewGroup parent) {

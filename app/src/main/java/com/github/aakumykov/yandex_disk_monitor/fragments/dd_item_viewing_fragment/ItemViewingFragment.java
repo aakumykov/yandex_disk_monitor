@@ -24,7 +24,7 @@ import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
+import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
@@ -177,9 +177,9 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareCommentPlayerGUI() {
-        mBinding.primaryPlayerButton.setOnClickListener(v -> playPauseCommentPlayer());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> stopCommentPlayer());
-        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
+//        mBinding.primaryPlayerButton.setOnClickListener(v -> playPauseCommentPlayer());
+//        mBinding.secondaryPlayerButton.setOnClickListener(v -> stopCommentPlayer());
+//        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
     }
 
     private void prepareItemVideoPlayer() {

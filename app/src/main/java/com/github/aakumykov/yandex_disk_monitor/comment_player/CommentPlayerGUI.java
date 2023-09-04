@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.comment_player_gui;
+package com.github.aakumykov.yandex_disk_monitor.comment_player;
 
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
