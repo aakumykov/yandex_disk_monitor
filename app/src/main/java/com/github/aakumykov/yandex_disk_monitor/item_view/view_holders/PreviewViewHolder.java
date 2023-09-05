@@ -46,6 +46,7 @@ public abstract class PreviewViewHolder extends BasicViewHolder {
         }
         else {
             Picasso.get().load(new File(previewFilePath))
+                    .noFade()
                     .into(getPreviewView(), new Callback() {
                         @Override
                         public void onSuccess() {
