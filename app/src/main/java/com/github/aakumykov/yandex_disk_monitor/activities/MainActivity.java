@@ -147,7 +147,10 @@ public class MainActivity extends BasicActivity
         outState.putBoolean(KEY_IS_FULL_SCREEN, mFullScreenManager.isFullScreen());
     }
 
-    private void restoreFullScreenState(Bundle savedInstanceState) {
+    private void restoreFullScreenState(@Nullable Bundle savedInstanceState) {
+        if (null == savedInstanceState)
+            return;
+
         if (savedInstanceState.getBoolean(KEY_IS_FULL_SCREEN, false))
             mFullScreenManager.enterFullScreen();
     }
