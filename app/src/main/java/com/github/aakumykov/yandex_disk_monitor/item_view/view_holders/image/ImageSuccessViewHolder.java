@@ -75,7 +75,7 @@ public class ImageSuccessViewHolder extends PreviewViewHolder {
         else {
 
             Picasso.get().load(new File(imageFilePath))
-                    .placeholder(R.drawable.ic_image_placeholder)
+                    .noFade()
                     .into(mImageView, new Callback() {
                         @Override
                         public void onSuccess() {}
