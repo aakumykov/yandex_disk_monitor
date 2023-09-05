@@ -1,10 +1,10 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview;
 
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewType;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.ItemViewType;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class ItemViewTypeDetector {

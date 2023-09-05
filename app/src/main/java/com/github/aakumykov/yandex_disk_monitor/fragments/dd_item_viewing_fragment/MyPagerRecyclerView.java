@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class MyPagerRecyclerView extends PagerRecyclerView<CloudItem, BasicViewHolder> {

@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders;
 
 import android.view.View;
 import android.widget.Button;
@@ -9,7 +9,7 @@ import androidx.annotation.StringRes;
 
 import com.github.aakumykov.yandex_disk_monitor.ItemType;
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils;

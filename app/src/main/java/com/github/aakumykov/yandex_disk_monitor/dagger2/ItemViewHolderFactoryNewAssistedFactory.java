@@ -4,8 +4,8 @@ import android.content.Context;
 
 import androidx.lifecycle.LifecycleOwner;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.ItemViewHolderFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview.ItemClickCallback;
 
 import dagger.assisted.AssistedFactory;
 

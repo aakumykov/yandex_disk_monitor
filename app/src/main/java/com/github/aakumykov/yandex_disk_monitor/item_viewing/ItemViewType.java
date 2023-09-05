@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing;
 
 public enum ItemViewType {
 

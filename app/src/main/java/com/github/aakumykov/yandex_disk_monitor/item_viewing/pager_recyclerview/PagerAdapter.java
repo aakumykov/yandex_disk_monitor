@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview;
 
 import android.view.ViewGroup;
 
@@ -6,8 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.BasicViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.ItemViewHolderFactory;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.BasicViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
 public class PagerAdapter extends ListAdapter<CloudItem, BasicViewHolder> {

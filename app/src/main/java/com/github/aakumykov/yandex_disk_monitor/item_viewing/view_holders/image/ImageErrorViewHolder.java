@@ -1,11 +1,11 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.image;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.image;
 
 import android.view.View;
 
 import androidx.annotation.NonNull;
 
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.ErrorViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.ErrorViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 

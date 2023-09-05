@@ -1,4 +1,4 @@
-package com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.video;
+package com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.video;
 
 import android.view.View;
 import android.widget.ImageView;
@@ -6,8 +6,8 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.R;
-import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
-import com.github.aakumykov.yandex_disk_monitor.item_view.view_holders.PreviewViewHolder;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.pager_recyclerview.ItemClickCallback;
+import com.github.aakumykov.yandex_disk_monitor.item_viewing.view_holders.PreviewViewHolder;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
 public class VideoIdleViewHolder extends PreviewViewHolder {
