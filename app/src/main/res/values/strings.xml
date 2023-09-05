@@ -166,5 +166,6 @@
     <string name="ERROR_refreshing_list">Ошибка обновления списка: %1$s</string>
     <string name="ERROR_getting_share_info_cancelled">Получение share-info отменено</string>
     <string name="ERROR_getting_share_info_error">Ошибка получения share-info:\n%1$s</string>
+    <string name="FAB_older_items">Раньше</string>
 
 </resources>

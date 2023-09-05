@@ -29,7 +29,7 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/loadMoreButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -38,6 +38,8 @@
         android:clickable="true"
         android:contentDescription="@string/description_load_more_button"
         android:focusable="true"
+        android:text="@string/FAB_older_items"
+        app:icon="@drawable/ic_load_more"
         app:fabSize="normal"
         app:layout_anchor="@id/viewPager"
         app:layout_anchorGravity="bottom|end"
