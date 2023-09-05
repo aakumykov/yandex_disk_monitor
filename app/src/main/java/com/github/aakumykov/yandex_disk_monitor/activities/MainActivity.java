@@ -132,6 +132,8 @@ public class MainActivity extends BasicActivity
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
+        TEMP_requestYandexShareInfo();
+
         prepareFullScreenHelper();
 
         mFullScreenHelper.onCreate(savedInstanceState);
@@ -143,6 +145,11 @@ public class MainActivity extends BasicActivity
 
         // FIXME: немного нелогичные название и функция
         processInputIntent(getIntent(), savedInstanceState);
+    }
+
+    private void TEMP_requestYandexShareInfo() {
+        new YandexDiskShareInfoHelperStarter(MainActivity.this, MainActivity.this)
+                .startGettingShareInfo();
     }
 
     @Override
@@ -536,10 +543,6 @@ public class MainActivity extends BasicActivity
                     @Override
                     public void onYandexAuthSuccess(@NonNull String authToken) {
                         mAppPreferences.setYandexAuthToken(authToken);
-
-                        // Временное решение
-                        new YandexDiskShareInfoHelperStarter(MainActivity.this, MainActivity.this)
-                                .startGettingShareInfo();
                     }
 
                     @Override
