@@ -5,10 +5,41 @@ import com.github.aakumykov.yandex_disk_monitor.R
 
 class PlayerGUI(private val playerView: PlayerView) {
 
+    fun showWaiting() {
+        hideStopButton()
+        setPlayPauseIcon(R.drawable.ic_player_waiting)
+        showPlayPauseButton()
+    }
+
+    fun showStopped() {
+        hideStopButton()
+        setPlayPauseIcon(R.drawable.ic_player_play)
+        showPlayPauseButton()
+    }
+
+    fun showPlaying() {
+        showStopButton()
+        setPlayPauseIcon(R.drawable.ic_player_pause)
+        showPlayPauseButton()
+    }
+
+    fun showPaused() {
+        showStopButton()
+        setPlayPauseIcon(R.drawable.ic_player_resume)
+        showPlayPauseButton()
+    }
+
+    fun showError(errorMessage: String) {
+        hideStopButton()
+        setPlayPauseIcon(R.drawable.ic_player_error)
+        showPlayPauseButton()
+    }
+
     fun hide() {
         hidePlayPauseButton();
         hideStopButton();
     }
+
 
     private fun hidePlayPauseButton() {
         hideView(playerView.getPlayPauseButton())
@@ -26,12 +57,6 @@ class PlayerGUI(private val playerView: PlayerView) {
         hideView(playerView.getStopButton())
     }
 
-    fun showWaiting() {
-        hideStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_waiting)
-        showPlayPauseButton()
-    }
-
     private fun showPlayPauseButton() {
         showView(playerView.getPlayPauseButton())
     }
@@ -40,31 +65,7 @@ class PlayerGUI(private val playerView: PlayerView) {
         playerView.getPlayPauseButton().setImageResource(drawableRes)
     }
 
-    fun showStopped() {
-        hideStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_play)
-        showPlayPauseButton()
-    }
-
-    fun showPlaying() {
-        showStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_pause)
-        showPlayPauseButton()
-    }
-
     private fun showStopButton() {
         showView(playerView.getStopButton())
-    }
-
-    fun showPaused() {
-        showStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_resume)
-        showPlayPauseButton()
-    }
-
-    fun showError(errorMessage: String) {
-        hideStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_error)
-        showPlayPauseButton()
     }
 }

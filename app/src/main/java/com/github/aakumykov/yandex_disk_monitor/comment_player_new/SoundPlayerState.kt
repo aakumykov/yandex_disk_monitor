@@ -1,7 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 enum class SoundPlayerState {
-    UNKNOWN,
+    INACTIVE,
     IDLE,
     WAITING,
     PLAYING,

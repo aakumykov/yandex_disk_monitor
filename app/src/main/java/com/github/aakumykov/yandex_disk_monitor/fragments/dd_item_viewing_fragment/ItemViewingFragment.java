@@ -446,6 +446,7 @@ public class ItemViewingFragment extends BasicFragment
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
 //        processNewCloudItem(page.listItem);
+        mCommentPlayerNew.activate(page.listItem.hasAudioComment());
     }
 
     @Override
@@ -457,6 +458,7 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
 //        processNewCloudItem(newPage.listItem);
+        mCommentPlayerNew.activate(newPage.listItem.hasAudioComment());
     }
 
     private void processNewCloudItem(final CloudItem cloudItem) {

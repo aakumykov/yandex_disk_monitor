@@ -9,21 +9,14 @@ class CommentPlayerNew(
     private val playerGUI: PlayerGUI,
     lifecycleOwner: LifecycleOwner
 ) {
+
     init {
         soundPlayer.getState().observe(lifecycleOwner, this::onSoundPlayerStateChanged)
     }
 
-    private fun onSoundPlayerStateChanged(soundPlayerState: SoundPlayerState) {
-        when (soundPlayerState) {
-            SoundPlayerState.UNKNOWN -> playerGUI.hide()
-            SoundPlayerState.WAITING -> playerGUI.showWaiting()
-            SoundPlayerState.IDLE -> playerGUI.showStopped()
-            SoundPlayerState.PLAYING -> playerGUI.showPlaying()
-            SoundPlayerState.PAUSED -> playerGUI.showPaused()
-            SoundPlayerState.STOPPED -> playerGUI.showStopped()
-            SoundPlayerState.ERROR -> playerGUI.showError(soundPlayer.getErrorMessage())
-//            else -> EnumUtils.throwUnknownValue(soundPlayerState)
-        }
+
+    fun prepare(cloudItem: CloudItem) {
+        soundPlayer.prepare(soundRepository.hasSoundFor(cloudItem))
     }
 
     fun play(cloudItem: CloudItem) {
@@ -41,4 +34,26 @@ class CommentPlayerNew(
     fun stop() {
         soundPlayer.stop()
     }
+
+
+    private fun onSoundPlayerStateChanged(soundPlayerState: SoundPlayerState) {
+        when (soundPlayerState) {
+            SoundPlayerState.INACTIVE -> playerGUI.hide()
+            SoundPlayerState.WAITING -> playerGUI.showWaiting()
+            SoundPlayerState.IDLE -> playerGUI.showStopped()
+            SoundPlayerState.PLAYING -> playerGUI.showPlaying()
+            SoundPlayerState.PAUSED -> playerGUI.showPaused()
+            SoundPlayerState.STOPPED -> playerGUI.showStopped()
+            SoundPlayerState.ERROR -> playerGUI.showError(soundPlayer.getErrorMessage())
+//            else -> EnumUtils.throwUnknownValue(soundPlayerState)
+        }
+    }
+
+    fun activate(makeActive: Boolean) {
+        if (makeActive)
+            playerGUI.showStopped()
+        else
+            playerGUI.hide()
+    }
+
 }

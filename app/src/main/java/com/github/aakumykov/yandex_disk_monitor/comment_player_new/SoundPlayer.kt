@@ -11,7 +11,7 @@ import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 
 class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCallback {
 
-    private val state: MutableLiveData<SoundPlayerState> = MutableLiveData(SoundPlayerState.UNKNOWN)
+    private val state: MutableLiveData<SoundPlayerState> = MutableLiveData(SoundPlayerState.INACTIVE)
     private var lastError: Throwable? = null
 
     init {
@@ -68,5 +68,12 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
 
     fun getErrorMessage(): String {
         return ExceptionUtils.getErrorMessage(lastError)
+    }
+
+    fun prepare(soundExists: Boolean) {
+        if (soundExists)
+            publishState(SoundPlayerState.IDLE)
+        else
+            publishState(SoundPlayerState.INACTIVE)
     }
 }
