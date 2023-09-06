@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import androidx.lifecycle.LifecycleOwner
+import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 
 class CommentPlayerNew(
@@ -14,10 +15,6 @@ class CommentPlayerNew(
         soundPlayer.getState().observe(lifecycleOwner, this::onSoundPlayerStateChanged)
     }
 
-
-    fun prepare(cloudItem: CloudItem) {
-        soundPlayer.prepare(soundRepository.hasSoundFor(cloudItem))
-    }
 
     fun play(cloudItem: CloudItem) {
         soundPlayer.play(soundRepository.getSoundFor(cloudItem))
@@ -36,16 +33,15 @@ class CommentPlayerNew(
     }
 
 
-    private fun onSoundPlayerStateChanged(soundPlayerState: SoundPlayerState) {
+    private fun onSoundPlayerStateChanged(soundPlayerState: PlayerState) {
         when (soundPlayerState) {
-            SoundPlayerState.INACTIVE -> playerGUI.hide()
-            SoundPlayerState.WAITING -> playerGUI.showWaiting()
-            SoundPlayerState.IDLE -> playerGUI.showStopped()
-            SoundPlayerState.PLAYING -> playerGUI.showPlaying()
-            SoundPlayerState.PAUSED -> playerGUI.showPaused()
-            SoundPlayerState.STOPPED -> playerGUI.showStopped()
-            SoundPlayerState.ERROR -> playerGUI.showError(soundPlayer.getErrorMessage())
-//            else -> EnumUtils.throwUnknownValue(soundPlayerState)
+            PlayerState.IDLE -> playerGUI.hide()
+            PlayerState.WAITING -> playerGUI.showWaiting()
+            PlayerState.PLAYING -> playerGUI.showPlaying()
+            PlayerState.PAUSED -> playerGUI.showPaused()
+            PlayerState.RESUMED -> playerGUI.showPlaying()
+            PlayerState.STOPPED -> playerGUI.showStopped()
+            PlayerState.ERROR -> playerGUI.showError(soundPlayer.getErrorMessage())
         }
     }
 

@@ -6,12 +6,11 @@ import com.github.aakumykov.custom_exo_player.CustomExoPlayer
 import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.sound_player_api.SoundPlayerCallback
-import com.github.aakumykov.yandex_disk_monitor.utils.EnumUtils
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 
 class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCallback {
 
-    private val state: MutableLiveData<SoundPlayerState> = MutableLiveData(SoundPlayerState.INACTIVE)
+    private val state: MutableLiveData<PlayerState> = MutableLiveData(PlayerState.IDLE)
     private var lastError: Throwable? = null
 
     init {
@@ -25,7 +24,7 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
         }
         else {
             setError(IllegalArgumentException("File is null"))
-            publishState(SoundPlayerState.ERROR)
+            publishState(PlayerState.ERROR)
         }
     }
 
@@ -41,25 +40,16 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
         customExoPlayer.stop()
     }
 
-    fun getState(): LiveData<SoundPlayerState> = state
+    fun getState(): LiveData<PlayerState> = state
 
 
     override fun onPlayerStateChanged(playerState: PlayerState) {
-        when (playerState) {
-            PlayerState.IDLE -> publishState(SoundPlayerState.IDLE)
-            PlayerState.WAITING -> publishState(SoundPlayerState.WAITING)
-            PlayerState.PLAYING -> publishState(SoundPlayerState.PLAYING)
-            PlayerState.PAUSED -> publishState(SoundPlayerState.PAUSED)
-            PlayerState.RESUMED -> publishState(SoundPlayerState.PLAYING)
-            PlayerState.STOPPED -> publishState(SoundPlayerState.STOPPED)
-            PlayerState.ERROR -> publishState(SoundPlayerState.ERROR)
-            else -> EnumUtils.throwUnknownValue(playerState)
-        }
+        publishState(playerState)
     }
 
 
-    private fun publishState(soundPlayerState: SoundPlayerState) {
-        state.value = soundPlayerState
+    private fun publishState(playerState: PlayerState) {
+        state.value = playerState
     }
 
     private fun setError(throwable: Throwable) {
@@ -68,12 +58,5 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
 
     fun getErrorMessage(): String {
         return ExceptionUtils.getErrorMessage(lastError)
-    }
-
-    fun prepare(soundExists: Boolean) {
-        if (soundExists)
-            publishState(SoundPlayerState.IDLE)
-        else
-            publishState(SoundPlayerState.INACTIVE)
     }
 }

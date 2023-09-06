@@ -41,31 +41,35 @@ class PlayerGUI(private val playerView: PlayerView) {
     }
 
 
+
+    private fun showPlayPauseButton() {
+        showView(playerView.getPlayPauseButton())
+    }
+
     private fun hidePlayPauseButton() {
         hideView(playerView.getPlayPauseButton())
     }
 
-    private fun hideView(view: View?) {
-        view?.visibility = View.GONE
-    }
 
-    private fun showView(view: View?) {
-        view?.visibility = View.VISIBLE
+    private fun showStopButton() {
+        showView(playerView.getStopButton())
     }
 
     private fun hideStopButton() {
         hideView(playerView.getStopButton())
     }
 
-    private fun showPlayPauseButton() {
-        showView(playerView.getPlayPauseButton())
+
+    private fun showView(view: View?) {
+        view?.visibility = View.VISIBLE
     }
+
+    private fun hideView(view: View?) {
+        view?.visibility = View.GONE
+    }
+
 
     private fun setPlayPauseIcon(drawableRes: Int) {
-        playerView.getPlayPauseButton().setImageResource(drawableRes)
-    }
-
-    private fun showStopButton() {
-        showView(playerView.getStopButton())
+//        playerView.getPlayPauseButton().setImageResource(drawableRes)
     }
 }

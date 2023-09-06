@@ -26,8 +26,6 @@ import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
 import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
-import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_gui.CommentPlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
@@ -62,7 +60,6 @@ import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
-import com.google.android.exoplayer2.ExoPlayer;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -84,9 +81,6 @@ public class ItemViewingFragment extends BasicFragment
 
     private ItemViewingViewModel mItemViewingViewModel;
     private GlobalActionsViewModel mGlobalActionsViewModel;
-
-    @Nullable CommentPlayer mCommentPlayer;
-    private CommentPlayerGUI mCommentPlayerGUI;
 
     CommentPlayerNew mCommentPlayerNew;
 
@@ -210,12 +204,6 @@ public class ItemViewingFragment extends BasicFragment
         pagerRecyclerView.setLayoutManager(mLayoutManager);
     }
 
-    private void prepareCommentPlayerGUI() {
-        mBinding.primaryPlayerButton.setOnClickListener(v -> playPauseCommentPlayer());
-        mBinding.secondaryPlayerButton.setOnClickListener(v -> stopCommentPlayer());
-        mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
-    }
-
     private void prepareItemVideoPlayer() {
         mItemVideoPlayer = App.getAppComponentStatic().getItemVideoPlayer();
         getLifecycle().addObserver(mItemVideoPlayer);
@@ -301,29 +289,17 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
-        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+//        mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-        releaseCommentPlayer();
+//        releaseCommentPlayer();
     }
 
     private void releaseCommentPlayer() {
-        mCommentPlayer = null;
+//        mCommentPlayer = null;
     }
-
-
-    private void playPauseCommentPlayer() {
-        if (null != mCommentPlayer)
-            mCommentPlayer.playOrPause(mItemViewingViewModel.getCurrentItem());
-    }
-
-    private void stopCommentPlayer() {
-        if (null != mCommentPlayer)
-            mCommentPlayer.stop();
-    }
-
 
 
     private DiffUtil.ItemCallback<CloudItem> diffUtilCallback() {
@@ -361,23 +337,6 @@ public class ItemViewingFragment extends BasicFragment
             }
         };
     }
-
-    private LinearLayoutManager linearLayoutManager() {
-        return new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
-    }
-
-    private ExoPlayer exoPlayer() {
-        return new ExoPlayer.Builder(requireContext()).build();
-    }
-
-
-    /*private void releasePagerPages() {
-        if (null != mOldPage)
-            mOldPage.viewHolder.release();
-
-        if (null != mNewPage)
-            mNewPage.viewHolder.release();
-    }*/
 
 
     private int positionOfItemWithId(List<CloudItem> list, @NonNull String itemId) {
@@ -461,38 +420,6 @@ public class ItemViewingFragment extends BasicFragment
         mCommentPlayerNew.activate(newPage.listItem.hasAudioComment());
     }
 
-    private void processNewCloudItem(final CloudItem cloudItem) {
-
-        if (null == mSoundFileStateObserver)
-            mSoundFileStateObserver = new Observer<SoundFileState>() {
-                @Override
-                public void onChanged(SoundFileState soundFileState) {
-                    mCommentPlayerGUI.onSoundStateChanged(soundFileState);
-                }
-            };
-
-
-        if (null != mSoundFileStateLiveData) {
-            mSoundFileStateLiveData.removeObserver(mSoundFileStateObserver);
-            mSoundFileStateLiveData = null;
-        }
-
-
-        // FIXME: не факт, что это нужно
-        if (cloudItem.hasAudioComment()) {
-            Log.d(TAG, "has audio comment: "+cloudItem.name);
-            mCommentPlayerGUI.show();
-        }
-        else {
-            Log.d(TAG, "has not audio comment: "+cloudItem.name);
-            mCommentPlayerGUI.hide();
-            return;
-        }
-
-
-        mSoundFileStateLiveData = mItemViewingViewModel.getSoundFileState(cloudItem.id);
-        mSoundFileStateLiveData.observe(getViewLifecycleOwner(), mSoundFileStateObserver);
-    }
 
     @NonNull @Override
     public ImageView getPlayPauseButton() {
