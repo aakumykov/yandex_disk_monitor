@@ -48,6 +48,7 @@ dependencies {
     implementation project(path: ':yandex_disk_utils')
     implementation project(path: ':panorama_viewer')
     implementation project(path: ':full_screen_helper')
+    implementation project(path: ':comment_player')
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
 
