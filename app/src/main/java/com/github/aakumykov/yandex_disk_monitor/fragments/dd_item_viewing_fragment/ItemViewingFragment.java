@@ -402,10 +402,11 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
         Log.d(TAG, "onFirstPageAttached(), "+page.listItem.name);
+
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
-//        processNewCloudItem(page.listItem);
-        mCommentPlayerNew.activate(page.listItem.hasAudioComment());
+
+        mCommentPlayerNew.setCloudItem(page.listItem);
     }
 
     @Override
@@ -413,11 +414,12 @@ public class ItemViewingFragment extends BasicFragment
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage
     ) {
         Log.d(TAG, "onPageChanged(), "+oldPage.listItem.name+" --> "+newPage.listItem.name);
+
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
-//        processNewCloudItem(newPage.listItem);
-        mCommentPlayerNew.activate(newPage.listItem.hasAudioComment());
+
+        mCommentPlayerNew.setCloudItem(newPage.listItem);
     }
 
 

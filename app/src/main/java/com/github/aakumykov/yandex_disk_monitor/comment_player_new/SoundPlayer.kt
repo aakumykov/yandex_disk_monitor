@@ -59,4 +59,12 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
     fun getErrorMessage(): String {
         return ExceptionUtils.getErrorMessage(lastError)
     }
+
+    fun isPlaying(): Boolean {
+        return customExoPlayer.isPlaying
+    }
+
+    fun isPaused(): Boolean {
+        return customExoPlayer.isPaused
+    }
 }

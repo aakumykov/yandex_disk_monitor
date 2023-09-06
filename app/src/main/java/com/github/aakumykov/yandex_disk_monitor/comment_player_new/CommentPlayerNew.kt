@@ -4,31 +4,42 @@ import androidx.lifecycle.LifecycleOwner
 import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 
-class CommentPlayerNew(
+class CommentPlayerNew (
     private val soundPlayer: SoundPlayer,
     private val soundRepository: SoundRepository,
     private val playerGUI: PlayerGUI,
     lifecycleOwner: LifecycleOwner
-) {
+) : PlayerGUI.ClickListener {
+
+    private var currentItem: CloudItem? = null
 
     init {
         soundPlayer.getState().observe(lifecycleOwner, this::onSoundPlayerStateChanged)
+        playerGUI.setClickListener(this);
     }
 
 
-    fun play(cloudItem: CloudItem) {
-        soundPlayer.play(soundRepository.getSoundFor(cloudItem))
+    // TODO: переименовать в prepare()...
+    fun setCloudItem(cloudItem: CloudItem) {
+        currentItem = cloudItem
+
+        toggleGUIvisibility(currentItem?.hasAudioComment() ?: false)
     }
 
-    fun pause() {
-        soundPlayer.pause()
+    override fun onPlayPauseButtonClicked() {
+        if (soundPlayer.isPaused())
+            soundPlayer.resume()
+        else if (soundPlayer.isPlaying())
+            soundPlayer.pause()
+        else {
+            if (null != currentItem) {
+                // TODO: должен ли репозиторий возвращать SoundFile или просто File?
+                soundPlayer.play(soundRepository.getSoundFor(currentItem!!))
+            }
+        }
     }
 
-    fun resume() {
-        soundPlayer.resume()
-    }
-
-    fun stop() {
+    override fun onStopButtonClicked() {
         soundPlayer.stop()
     }
 
@@ -45,11 +56,10 @@ class CommentPlayerNew(
         }
     }
 
-    fun activate(makeActive: Boolean) {
-        if (makeActive)
+    private fun toggleGUIvisibility(isVisible: Boolean) {
+        if (isVisible)
             playerGUI.showStopped()
         else
             playerGUI.hide()
     }
-
 }
