@@ -168,5 +168,6 @@
     <string name="ERROR_getting_share_info_error">Ошибка получения share-info:\n%1$s</string>
     <string name="FAB_older_items">Раньше</string>
     <string name="AUDIO_RECORDING_DIALOG_ok">Хорошо</string>
+    <string name="ERROR_comment_player">Ошибка плеера</string>
 
 </resources>

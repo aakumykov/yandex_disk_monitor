@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
+import com.github.aakumykov.sound_player_api.PlayerState;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
 import com.github.aakumykov.yandex_disk_monitor.R;
@@ -49,6 +50,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils;
 import com.google.android.exoplayer2.ExoPlayer;
 
 import org.greenrobot.eventbus.EventBus;
@@ -178,6 +180,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareCommentPlayerGUI() {
+        // FIXME: эти коллбеки долен устанавливать сам CommentPlayerGUI
         mBinding.primaryPlayerButton.setOnClickListener(v -> playPauseCommentPlayer());
         mBinding.secondaryPlayerButton.setOnClickListener(v -> stopCommentPlayer());
         mCommentPlayerGUI = new CommentPlayerGUI(mBinding.primaryPlayerButton, mBinding.secondaryPlayerButton);
@@ -269,6 +272,20 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onServiceConnected(ComponentName name, IBinder binder) {
         mCommentPlayer = CommentPlayerService.getFromBinder(binder).getCommentPlayer();
+        mCommentPlayer.getPlayerState().observe(getViewLifecycleOwner(), this::onCommentPlayerStateChanged);
+    }
+
+    private void onCommentPlayerStateChanged(PlayerState playerState) {
+        switch (playerState) {
+            case ERROR:
+                String errorMsg = (null != mCommentPlayer) ?
+                        ExceptionUtils.getErrorMessage(mCommentPlayer.getError()) :
+                        getString(R.string.ERROR_comment_player);
+                showToast(errorMsg);
+                break;
+            default:
+                break;
+        }
     }
 
     @Override
@@ -409,7 +426,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-        Log.d(TAG, "onFirstPageAttached(), "+page.listItem.name);
+//        Log.d(TAG, "onFirstPageAttached(), "+page.listItem.name);
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
         processNewCloudItem(page.listItem);
@@ -419,7 +436,7 @@ public class ItemViewingFragment extends BasicFragment
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage
     ) {
-        Log.d(TAG, "onPageChanged(), "+oldPage.listItem.name+" --> "+newPage.listItem.name);
+//        Log.d(TAG, "onPageChanged(), "+oldPage.listItem.name+" --> "+newPage.listItem.name);
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
