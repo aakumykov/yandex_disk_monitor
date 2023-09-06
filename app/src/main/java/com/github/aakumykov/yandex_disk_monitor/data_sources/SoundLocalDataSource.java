@@ -8,6 +8,9 @@ import androidx.annotation.NonNull;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.FilesystemConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -57,7 +60,11 @@ public class SoundLocalDataSource {
 //        }
     }
 
-    private String fileNameForId(String cloudItemId) {
+    public static String fileNameForId(String cloudItemId) {
         return cloudItemId + FilesystemConfig.EXTENSION_SEPERATOR + RecorderConfig.FILE_EXTENSION;
+    }
+
+    public boolean hasFileFor(@NotNull CloudItem cloudItem) {
+        return false;
     }
 }

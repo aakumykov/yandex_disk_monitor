@@ -57,7 +57,7 @@ public class ItemVideoPlayer implements Player.Listener, DefaultLifecycleObserve
         mCurrentItem = cloudItem;
 
         try {
-            File videoFile = mVideoLocalDataSource.getFile(cloudItem);
+            File videoFile = mVideoLocalDataSource.getFileFor(cloudItem);
             mExoPlayer.setPlayWhenReady(true);
             mExoPlayer.setMediaItem(createMediaItem(cloudItem, videoFile));
             mExoPlayer.prepare();

@@ -6,32 +6,40 @@ import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_gener
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.utils.DirHelper;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
-public abstract class AbstractFileDataSource implements FileDataSource {
+public abstract class AbstractFileLocalDataSource implements FileDataSource {
 
     protected final File mBaseDir;
     private final FileNameGenerator mFileNameGenerator;
 
-    public AbstractFileDataSource(File baseDir, FileNameGenerator fileNameGenerator) {
+    public AbstractFileLocalDataSource(File baseDir, FileNameGenerator fileNameGenerator) {
         mBaseDir = baseDir;
         mFileNameGenerator = fileNameGenerator;
     }
 
 
     @Override
-    public void putFile(@NonNull File sourceFile, @NonNull CloudItem targetCloudItem) throws IOException {
+    public boolean hasFileFor(@NotNull CloudItem cloudItem) {
+        return fileFor(cloudItem).exists();
+    }
+
+    @Override
+    public File putFile(@NonNull File sourceFile, @NonNull CloudItem targetCloudItem) throws IOException {
         DirHelper.createIfNotExists(mBaseDir);
         final File targetFile = fileFor(targetCloudItem);
         if (!sourceFile.renameTo(targetFile))
             throw new IOException("Error renaming file from '"+
                     fullFilePathForLog(sourceFile)+"' to '"+ fullFilePathForLog(targetFile)+"'");
+        return targetFile;
     }
 
     @Override
-    public File getFile(@NonNull CloudItem targetCloudItem) throws FileNotFoundException {
+    public File getFileFor(@NonNull CloudItem targetCloudItem) throws FileNotFoundException {
         final File file = fileFor(targetCloudItem);
         if (file.exists())
             return file;
@@ -47,7 +55,7 @@ public abstract class AbstractFileDataSource implements FileDataSource {
     }
 
 
-    private File fileFor(CloudItem cloudItem) {
+    protected File fileFor(CloudItem cloudItem) {
         return new File(mBaseDir, mFileNameGenerator.fileNameFor(cloudItem));
     }
 

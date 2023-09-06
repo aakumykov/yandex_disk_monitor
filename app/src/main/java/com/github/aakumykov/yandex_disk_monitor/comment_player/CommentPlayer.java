@@ -125,7 +125,7 @@ public class CommentPlayer {
     private void play(@NonNull CloudItem cloudItem) {
         try {
             mCurrentItem = cloudItem;
-            final File file = mSoundLocalDataSource.getFile(cloudItem);
+            final File file = mSoundLocalDataSource.getFileFor(cloudItem);
             final SoundFile soundFile = new SoundFile(cloudItem.id, cloudItem.name, file);
             mSoundPlayer.play(soundFile);
         }

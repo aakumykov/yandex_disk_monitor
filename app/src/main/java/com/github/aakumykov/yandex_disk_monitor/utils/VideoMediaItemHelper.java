@@ -30,7 +30,7 @@ public class VideoMediaItemHelper {
                 .build();
 
         return new MediaItem.Builder()
-                .setUri(Uri.fromFile(mVideoLocalDataSource.getFile(cloudItem)))
+                .setUri(Uri.fromFile(mVideoLocalDataSource.getFileFor(cloudItem)))
                 .setMediaMetadata(mediaMetadata)
                 .build();
     }

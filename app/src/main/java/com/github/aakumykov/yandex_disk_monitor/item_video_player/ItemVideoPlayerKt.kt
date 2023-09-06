@@ -6,7 +6,11 @@ import androidx.lifecycle.MutableLiveData
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
-import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.ExoPlayer
+import com.google.android.exoplayer2.MediaItem
+import com.google.android.exoplayer2.MediaMetadata
+import com.google.android.exoplayer2.PlaybackException
+import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ui.StyledPlayerView
 import java.io.File
 import java.io.FileNotFoundException
@@ -28,7 +32,7 @@ class ItemVideoPlayerKt(
     fun play(cloudItem: CloudItem) {
         _currentItem = cloudItem
         try {
-            val videoFile: File = videoLocalDataSource.getFile(cloudItem)
+            val videoFile: File = videoLocalDataSource.getFileFor(cloudItem)
             exoPlayer.playWhenReady = true
             exoPlayer.setMediaItem(createMediaItem(cloudItem, videoFile))
         } catch (e: FileNotFoundException) {

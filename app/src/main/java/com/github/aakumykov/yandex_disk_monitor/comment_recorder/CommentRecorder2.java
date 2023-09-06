@@ -78,7 +78,7 @@ public class CommentRecorder2 {
         try {
             mSoundLocalDataSource2.putFile(mTempRecordingFile, mCloudItem);
             mSoundStateChanger.setState(mCloudItem, SoundFileState.EXISTS_LOCALLY);
-            mSoundUploadingStarter.uploadSoundForItem(mSoundLocalDataSource2.getFile(mCloudItem), mCloudItem);
+            mSoundUploadingStarter.uploadSoundForItem(mSoundLocalDataSource2.getFileFor(mCloudItem), mCloudItem);
 
             mEventBus.postSticky(new RecordingEvent.Stopped(mCloudItem));
         }

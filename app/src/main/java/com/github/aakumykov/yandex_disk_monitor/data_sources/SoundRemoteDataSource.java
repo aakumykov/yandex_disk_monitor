@@ -8,10 +8,13 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.FilesystemConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 import com.gitlab.aakumykov.yandex_disk_utils.file_checker.YandexDiskFileChecker;
 import com.gitlab.aakumykov.yandex_disk_utils.file_downloader.YandexDiskFileDownloader;
 import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,6 +49,9 @@ public class SoundRemoteDataSource {
         return fileExists(mResourceKey, filePath);
     }
 
+    public boolean hasFileFor(@NotNull CloudItem cloudItem) throws BadResponseException, IOException {
+        return fileExists(cloudItem.id);
+    }
 
     public File getSoundFile(@NonNull String cloudItemId, @NonNull File targetFile) throws BadResponseException, IOException {
 
@@ -98,5 +104,4 @@ public class SoundRemoteDataSource {
     private boolean fileExists(String resourceKey, String remoteSoundFilePath) throws IOException, BadResponseException {
         return mYandexDiskFileChecker.fileExists(resourceKey, remoteSoundFilePath);
     }
-
 }
