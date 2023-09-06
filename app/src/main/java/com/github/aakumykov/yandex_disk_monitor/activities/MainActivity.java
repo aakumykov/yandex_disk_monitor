@@ -1,6 +1,7 @@
 package com.github.aakumykov.yandex_disk_monitor.activities;
 
 import android.Manifest;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -636,8 +637,14 @@ public class MainActivity extends BasicActivity
 
     private void showAudioRecordingRepeatHint() {
         new AlertDialog.Builder(this)
-                .setTitle(R.string.AUDIO_RECORDING_repeat_recording_for_the_first_time_hint)
+                .setTitle(R.string.AUDIO_RECORDING_DIALOG_repeat_recording_for_the_first_time_hint)
                 .setMessage("")
+                .setPositiveButton(R.string.AUDIO_RECORDING_DIALOG_ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+//                        dialog.dismiss();
+                    }
+                })
                 .create()
                 .show();
     }
