@@ -7,6 +7,7 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 class CommentPlayerNew (
     private val soundPlayer: SoundPlayer,
     private val soundRepository: SoundRepository,
+    private val soundRepositoryRx: SoundRepositoryRx,
     private val playerGUI: PlayerGUI,
     lifecycleOwner: LifecycleOwner
 ) : PlayerGUI.ClickListener {
@@ -18,8 +19,7 @@ class CommentPlayerNew (
         playerGUI.setClickListener(this);
     }
 
-
-    // TODO: переименовать в prepare()...
+    // TODO: переименовать в prepareForItem()...
     fun setCloudItem(cloudItem: CloudItem) {
         currentItem = cloudItem
 
@@ -33,8 +33,12 @@ class CommentPlayerNew (
             soundPlayer.pause()
         else {
             if (null != currentItem) {
-                // TODO: должен ли репозиторий возвращать SoundFile или просто File?
+                // TODO: должен репозиторий возвращать SoundFile или просто File?
                 soundPlayer.play(soundRepository.getSoundFor(currentItem!!))
+//                soundRepositoryRx.getSoundFor(currentItem!!)
+//                .subscribeOn(Schedulers.io())
+//                .observeOn(AndroidSchedulers.mainThread())
+
             }
         }
     }
