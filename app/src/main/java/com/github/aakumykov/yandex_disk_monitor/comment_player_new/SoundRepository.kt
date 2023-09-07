@@ -24,8 +24,9 @@ class SoundRepository(
     fun getSoundFor(cloudItem: CloudItem): SoundItem? {
 
         val file: File? =
-            if (soundLocalDataSource.hasFileFor(cloudItem))
+            if (soundLocalDataSource.hasFileFor(cloudItem)) {
                 soundLocalDataSource.getFileFor(cloudItem)
+            }
             else if (soundRemoteDataSource.hasFileFor(cloudItem)) {
                 val tempFile = tempFileHelper.tempFileFor(cloudItem)
                 soundRemoteDataSource.getSoundFile(cloudItem.id, tempFile)

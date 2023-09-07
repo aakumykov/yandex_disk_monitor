@@ -31,6 +31,7 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepository;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepositoryRx;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.TempFileHelper;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
@@ -136,10 +137,15 @@ public class ItemViewingFragment extends BasicFragment
         TempFileHelper tempFileHelper = new TempFileHelper(requireContext().getCacheDir(), soundFileNameGenerator);
 
         SoundRepository soundRepository = new SoundRepository(soundLocalDataSource2, soundRemoteDataSource, tempFileHelper);
+        SoundRepositoryRx soundRepositoryRx = new SoundRepositoryRx(soundRepository);
 
         PlayerGUI playerGUI = new PlayerGUI(this);
 
-        mCommentPlayerNew = new CommentPlayerNew(soundPlayer, soundRepository, playerGUI, getViewLifecycleOwner());
+        mCommentPlayerNew = new CommentPlayerNew(
+                soundPlayer,
+                soundRepositoryRx,
+                playerGUI,
+                getViewLifecycleOwner());
     }
 
     @Override

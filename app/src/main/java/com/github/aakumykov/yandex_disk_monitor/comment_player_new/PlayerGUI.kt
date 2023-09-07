@@ -72,7 +72,8 @@ class PlayerGUI(private val playerView: PlayerView) {
     }
 
     private fun hideStopButton() {
-        hideView(playerView.getStopButton())
+//        hideView(playerView.getStopButton())
+        showView(playerView.getStopButton())
     }
 
 
