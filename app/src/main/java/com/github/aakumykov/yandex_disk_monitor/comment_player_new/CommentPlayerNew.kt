@@ -1,8 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import android.util.Log
-import androidx.lifecycle.LifecycleOwner
-import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
@@ -13,15 +11,13 @@ import io.reactivex.schedulers.Schedulers
 class CommentPlayerNew (
     private val soundPlayer: SoundPlayer,
     private val soundRepositoryRx: SoundRepositoryRx,
-    private val playerGUI: PlayerGUI,
-    lifecycleOwner: LifecycleOwner
+    private val playerGUI: PlayerGUI
 ) : PlayerGUI.ClickListener {
 
     private val TAG = CommentPlayerNew::class.java.simpleName
     private var currentItem: CloudItem? = null
 
     init {
-        soundPlayer.getState().observe(lifecycleOwner, this::onSoundPlayerStateChanged)
         playerGUI.setClickListener(this);
     }
 
@@ -33,6 +29,7 @@ class CommentPlayerNew (
     }
 
     override fun onPlayPauseButtonClicked() {
+
         if (soundPlayer.isPaused())
             soundPlayer.resume()
         else if (soundPlayer.isPlaying())
@@ -41,8 +38,7 @@ class CommentPlayerNew (
             if (null != currentItem) {
                 // TODO: должен репозиторий возвращать SoundFile или просто File?
 
-//                soundPlayer.play(soundRepository.getSoundFor(currentItem!!))
-
+                // TODO: инкапсулировать подписку в плеер?
                 soundRepositoryRx.getSoundFor(currentItem!!)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
@@ -55,7 +51,7 @@ class CommentPlayerNew (
                             // TODO: как показывать ошибку?
                             val errorMsg = ExceptionUtils.getErrorMessage(e);
                             Log.e(TAG, errorMsg, e)
-                            playerGUI.showError(errorMsg)
+                            playerGUI.showAsError(errorMsg)
                         }
                     })
             }
@@ -66,23 +62,10 @@ class CommentPlayerNew (
         soundPlayer.stop()
     }
 
-
-    private fun onSoundPlayerStateChanged(soundPlayerState: PlayerState) {
-        when (soundPlayerState) {
-            PlayerState.IDLE -> playerGUI.hide()
-            PlayerState.WAITING -> playerGUI.showWaiting()
-            PlayerState.PLAYING -> playerGUI.showPlaying()
-            PlayerState.PAUSED -> playerGUI.showPaused()
-            PlayerState.RESUMED -> playerGUI.showPlaying()
-            PlayerState.STOPPED -> playerGUI.showStopped()
-            PlayerState.ERROR -> playerGUI.showError(soundPlayer.getErrorMessage())
-        }
-    }
-
     private fun toggleGUIvisibility(isVisible: Boolean) {
         if (isVisible)
-            playerGUI.showStopped()
+            playerGUI.showAsStopped()
         else
-            playerGUI.hide()
+            playerGUI.hideCompletely()
     }
 }

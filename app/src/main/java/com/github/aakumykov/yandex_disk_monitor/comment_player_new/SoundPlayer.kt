@@ -1,16 +1,17 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import com.github.aakumykov.custom_exo_player.CustomExoPlayer
 import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.sound_player_api.SoundPlayerCallback
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStatePublisher
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 
-class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCallback {
-
-    private val state: MutableLiveData<PlayerState> = MutableLiveData(PlayerState.IDLE)
+class SoundPlayer(private val customExoPlayer: CustomExoPlayer,
+                  private val soundStatePublisher: SoundStatePublisher
+                  ) : SoundPlayerCallback
+{
     private var lastError: Throwable? = null
 
     init {
@@ -23,8 +24,8 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
             customExoPlayer.play(soundItem)
         }
         else {
-            setError(IllegalArgumentException("File is null"))
-            publishState(PlayerState.ERROR)
+            setError(IllegalArgumentException("SoundItem is null"))
+            onPlayerStateChanged(PlayerState.ERROR)
         }
     }
 
@@ -40,16 +41,17 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer) : SoundPlayerCal
         customExoPlayer.stop()
     }
 
-    fun getState(): LiveData<PlayerState> = state
-
 
     override fun onPlayerStateChanged(playerState: PlayerState) {
-        publishState(playerState)
-    }
-
-
-    private fun publishState(playerState: PlayerState) {
-        state.value = playerState
+        when (playerState) {
+            PlayerState.IDLE -> soundStatePublisher.publishState(SoundFileState.STOPPED)
+            PlayerState.WAITING -> soundStatePublisher.publishState(SoundFileState.UNKNOWN)
+            PlayerState.PLAYING -> soundStatePublisher.publishState(SoundFileState.PLAYING)
+            PlayerState.PAUSED -> soundStatePublisher.publishState(SoundFileState.PAUSED)
+            PlayerState.RESUMED -> soundStatePublisher.publishState(SoundFileState.PLAYING)
+            PlayerState.STOPPED -> soundStatePublisher.publishState(SoundFileState.STOPPED)
+            PlayerState.ERROR -> soundStatePublisher.publishState(SoundFileState.PLAYING_ERROR)
+        }
     }
 
     private fun setError(throwable: Throwable) {

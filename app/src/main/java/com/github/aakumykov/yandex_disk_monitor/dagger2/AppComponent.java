@@ -6,6 +6,7 @@ import com.github.aakumykov.yandex_disk_monitor.ItemEventsDispatcher;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.RAMSoundStateManager;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.AppModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.CloudAdaptersModule;
@@ -20,6 +21,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.InputEventsDispa
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.RepositoryModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundPlayerModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundRecorderModule;
+import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.SoundStateModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.UpdatesFetcherModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.ViewModelsModule;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.modules.WorkManagerModule;
@@ -45,6 +47,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import dagger.Component;
 
+// FIXME: все объекты вряд ли должны быть Singleton-ами уровня приложения
 @AppScope
 @Component(
         modules = {
@@ -65,7 +68,8 @@ import dagger.Component;
         DirsModule.class,
         FileNameGeneratorsModule.class,
         ExoPlayerModule.class,
-        FileDownloaderModule.class
+        FileDownloaderModule.class,
+        SoundStateModule.class
 })
 public interface AppComponent {
 
@@ -99,4 +103,6 @@ public interface AppComponent {
     ItemVideoPlayer getItemVideoPlayer();
 
     FileDownloader getFileDownloader();
+
+    RAMSoundStateManager getRAMSoundStateManager();
 }

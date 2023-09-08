@@ -2,46 +2,67 @@ package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import android.view.View
 import android.widget.Toast
+import androidx.lifecycle.LifecycleOwner
 import com.github.aakumykov.yandex_disk_monitor.R
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStateProvider
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 
-class PlayerGUI(private val playerView: PlayerView) {
+class PlayerGUI(private val playerView: PlayerView,
+                private val lifecycleOwner: LifecycleOwner,
+                private val soundStateProvider: SoundStateProvider) {
 
     private var clickListener: ClickListener? = null
 
     init {
+        soundStateProvider.getSoundState().observe(lifecycleOwner, this::onSoundStateChanged)
+
         playerView.getPlayPauseButton().setOnClickListener {
             clickListener?.onPlayPauseButtonClicked()
         }
+
         playerView.getStopButton().setOnClickListener {
             clickListener?.onStopButtonClicked()
         }
     }
 
-    fun showWaiting() {
+    private fun onSoundStateChanged(soundFileState: SoundFileState) {
+        when (soundFileState) {
+            SoundFileState.UNKNOWN -> showAsStopped()
+            SoundFileState.DOWNLOADING_NOW -> showAsWaiting()
+            SoundFileState.DOWNLOADING_ERROR -> showAsError("Downloading error")
+            SoundFileState.STOPPED -> showAsStopped()
+            SoundFileState.PLAYING -> showAsPlaying()
+            SoundFileState.PAUSED -> showAsPaused()
+            SoundFileState.PLAYING_ERROR -> showAsError("Playing error")
+            else -> hideCompletely()
+        }
+    }
+
+    fun showAsWaiting() {
         hideStopButton()
         setPlayPauseIcon(R.drawable.ic_player_waiting)
         showPlayPauseButton()
     }
 
-    fun showStopped() {
+    fun showAsStopped() {
         hideStopButton()
         setPlayPauseIcon(R.drawable.ic_player_play)
         showPlayPauseButton()
     }
 
-    fun showPlaying() {
+    fun showAsPlaying() {
         showStopButton()
         setPlayPauseIcon(R.drawable.ic_player_pause)
         showPlayPauseButton()
     }
 
-    fun showPaused() {
+    fun showAsPaused() {
         showStopButton()
         setPlayPauseIcon(R.drawable.ic_player_resume)
         showPlayPauseButton()
     }
 
-    fun showError(errorMessage: String) {
+    fun showAsError(errorMessage: String) {
         hideStopButton()
         setPlayPauseIcon(R.drawable.ic_player_error)
         showPlayPauseButton()
@@ -51,7 +72,7 @@ class PlayerGUI(private val playerView: PlayerView) {
             Toast.LENGTH_SHORT).show();
     }
 
-    fun hide() {
+    fun hideCompletely() {
         hidePlayPauseButton();
         hideStopButton();
     }
