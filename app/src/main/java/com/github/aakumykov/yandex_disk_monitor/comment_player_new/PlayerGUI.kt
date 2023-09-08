@@ -37,7 +37,9 @@ class PlayerGUI(private val playerView: PlayerView,
             SoundFileState.DOWNLOADING_NOW -> showAsDownloading()
             SoundFileState.UPLOADING_NOW -> showAsUploading()
 
-            SoundFileState.CHECKING_ERROR,
+            SoundFileState.CHECKING_NOW -> showAsCheckingNow()
+            SoundFileState.CHECKING_ERROR -> showAsCheckingError()
+
             SoundFileState.DOWNLOADING_ERROR,
             SoundFileState.UPLOADING_ERROR,
             SoundFileState.PLAYING_ERROR -> showAsError()
@@ -53,6 +55,17 @@ class PlayerGUI(private val playerView: PlayerView,
 
             else -> hideGUICompletely()
         }
+    }
+
+    private fun showAsCheckingNow() {
+        showPlayPauseButton(R.drawable.ic_image_view_player_unknown)
+        hideStopButton()
+    }
+
+    // FIXME: более адекватную икноку
+    private fun showAsCheckingError() {
+        showPlayPauseButton(R.drawable.ic_image_view_player_unknown)
+        hideStopButton()
     }
 
     private fun showAsDownloading() {
