@@ -3,6 +3,7 @@ package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import com.github.aakumykov.yandex_disk_monitor.R
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStateProvider
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
@@ -11,10 +12,11 @@ class PlayerGUI(private val playerView: PlayerView,
                 private val lifecycleOwner: LifecycleOwner,
                 private val soundStateProvider: SoundStateProvider) {
 
+    private var playerState: LiveData<SoundFileState>? = null
     private var clickListener: ClickListener? = null
 
     init {
-        soundStateProvider.getSoundState().observe(lifecycleOwner, this::onSoundStateChanged)
+//        subscribeToPlayerState()
 
         playerView.getPlayPauseButton().setOnClickListener {
             clickListener?.onPlayPauseButtonClicked()
@@ -93,8 +95,7 @@ class PlayerGUI(private val playerView: PlayerView,
     }
 
     private fun hideStopButton() {
-//        hideView(playerView.getStopButton())
-        showView(playerView.getStopButton())
+        hideView(playerView.getStopButton())
     }
 
 
@@ -113,6 +114,17 @@ class PlayerGUI(private val playerView: PlayerView,
 
     fun setClickListener(clickListener: ClickListener?) {
         this.clickListener = clickListener
+    }
+
+    fun prepare() {
+        subscribeToPlayerState()
+    }
+
+    private fun subscribeToPlayerState() {
+        if (null == this.playerState) {
+            this.playerState = soundStateProvider.getSoundState();
+            this.playerState!!.observe(lifecycleOwner, this::onSoundStateChanged)
+        }
     }
 
     interface ClickListener {

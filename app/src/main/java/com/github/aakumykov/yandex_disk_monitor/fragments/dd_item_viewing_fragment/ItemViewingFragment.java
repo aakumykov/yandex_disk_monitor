@@ -422,6 +422,7 @@ public class ItemViewingFragment extends BasicFragment
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
 
+        mCommentPlayerNew.prepare();
         mCommentPlayerNew.setCloudItem(page.listItem);
     }
 
@@ -435,6 +436,7 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
 
+        mCommentPlayerNew.prepare();
         mCommentPlayerNew.setCloudItem(newPage.listItem);
     }
 

@@ -18,7 +18,11 @@ class CommentPlayerNew (
     private var currentItem: CloudItem? = null
 
     init {
-        playerGUI.setClickListener(this);
+        playerGUI.setClickListener(this)
+    }
+
+    fun prepare() {
+        playerGUI.prepare()
     }
 
     // TODO: переименовать в prepareForItem()...
