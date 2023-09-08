@@ -31,7 +31,7 @@ class SoundStateManager constructor(private val soundStateDAO: SoundFileDAO) {
         return mediatorLiveData
     }
 
-    fun setSoundState(state: SoundFileState) {
+    fun publishSoundState(state: SoundFileState) {
         soundStateDAO.updateSoundFileState(currentItem!!.id, state)
     }
 }
