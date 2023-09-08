@@ -2,9 +2,11 @@ package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 import java.io.File
 
 class SoundRepository(
@@ -30,8 +32,18 @@ class SoundRepository(
             }
             else if (soundRemoteDataSource.hasFileFor(cloudItem)) {
                 val tempFile = tempFileHelper.tempFileFor(cloudItem)
-                soundRemoteDataSource.getSoundFile(cloudItem.id, tempFile)
-                soundLocalDataSource.putFile(tempFile, cloudItem)
+                try {
+                    soundStateManager.setSoundState(SoundFileState.DOWNLOADING_NOW)
+                    soundRemoteDataSource.getSoundFile(cloudItem.id, tempFile)
+
+                    val file = soundLocalDataSource.putFile(tempFile, cloudItem)
+                    soundStateManager.setSoundState(SoundFileState.EXISTS_LOCALLY)
+                    file
+
+                } catch (e: java.lang.Exception) {
+                    soundStateManager.setErrorSoundState(ExceptionUtils.getErrorMessage(e))
+                    return null
+                }
             }
         else
             return null
