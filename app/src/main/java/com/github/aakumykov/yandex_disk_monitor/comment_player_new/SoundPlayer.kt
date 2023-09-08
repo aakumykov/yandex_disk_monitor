@@ -4,6 +4,7 @@ import com.github.aakumykov.custom_exo_player.CustomExoPlayer
 import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.sound_player_api.SoundPlayerCallback
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 
 class SoundPlayer(private val customExoPlayer: CustomExoPlayer,
@@ -41,15 +42,15 @@ class SoundPlayer(private val customExoPlayer: CustomExoPlayer,
 
 
     override fun onPlayerStateChanged(playerState: PlayerState) {
-        /*when (playerState) {
-            PlayerState.IDLE -> soundStatePublisher.publishState(SoundFileState.STOPPED)
-            PlayerState.WAITING -> soundStatePublisher.publishState(SoundFileState.UNKNOWN)
-            PlayerState.PLAYING -> soundStatePublisher.publishState(SoundFileState.PLAYING)
-            PlayerState.PAUSED -> soundStatePublisher.publishState(SoundFileState.PAUSED)
-            PlayerState.RESUMED -> soundStatePublisher.publishState(SoundFileState.PLAYING)
-            PlayerState.STOPPED -> soundStatePublisher.publishState(SoundFileState.STOPPED)
-            PlayerState.ERROR -> soundStatePublisher.publishState(SoundFileState.PLAYING_ERROR)
-        }*/
+        when (playerState) {
+            PlayerState.IDLE -> soundStateManager.setSoundState(SoundFileState.STOPPED)
+            PlayerState.WAITING -> soundStateManager.setSoundState(SoundFileState.UNKNOWN)
+            PlayerState.PLAYING -> soundStateManager.setSoundState(SoundFileState.PLAYING)
+            PlayerState.PAUSED -> soundStateManager.setSoundState(SoundFileState.PAUSED)
+            PlayerState.RESUMED -> soundStateManager.setSoundState(SoundFileState.PLAYING)
+            PlayerState.STOPPED -> soundStateManager.setSoundState(SoundFileState.STOPPED)
+            PlayerState.ERROR -> soundStateManager.setSoundState(SoundFileState.PLAYING_ERROR)
+        }
     }
 
     private fun setError(throwable: Throwable) {

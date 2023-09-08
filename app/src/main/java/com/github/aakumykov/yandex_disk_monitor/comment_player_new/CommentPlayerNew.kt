@@ -30,7 +30,7 @@ class CommentPlayerNew (
 
     override fun onPlayPauseButtonClicked() {
 
-        soundRepositoryRx.getSoundFor(currentItem!!)
+        /*soundRepositoryRx.getSoundFor(currentItem!!)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe(object: DisposableSingleObserver<SoundItem>() {
@@ -43,16 +43,15 @@ class CommentPlayerNew (
                     val errorMsg = ExceptionUtils.getErrorMessage(e);
                     Log.e(TAG, errorMsg, e)
                 }
-            })
+            })*/
 
-        /*if (soundPlayer.isPaused())
+        if (soundPlayer.isPaused())
             soundPlayer.resume()
         else if (soundPlayer.isPlaying())
             soundPlayer.pause()
         else {
             if (null != currentItem) {
                 // TODO: должен репозиторий возвращать SoundFile или просто File?
-
                 // TODO: инкапсулировать подписку в плеер?
                 soundRepositoryRx.getSoundFor(currentItem!!)
                     .subscribeOn(Schedulers.io())
@@ -66,11 +65,10 @@ class CommentPlayerNew (
                         override fun onError(e: Throwable) {
                             val errorMsg = ExceptionUtils.getErrorMessage(e);
                             Log.e(TAG, errorMsg, e)
-                            playerGUI.showAsError()
                         }
                     })
             }
-        }*/
+        }
     }
 
     override fun onStopButtonClicked() {
