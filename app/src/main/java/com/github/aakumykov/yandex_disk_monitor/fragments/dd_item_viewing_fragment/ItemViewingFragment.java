@@ -32,10 +32,8 @@ import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepository;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepositoryRx;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundStateManager;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.TempFileHelper;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.RAMSoundStateManager;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStateProvider;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStatePublisher;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
@@ -131,10 +129,9 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareCommentPlayerNew() {
 
-        RAMSoundStateManager soundStateManager = App.getAppComponentStatic().getRAMSoundStateManager();
+        SoundStateManager soundStateManager = new SoundStateManager(App.getAppDatabase(requireActivity().getApplicationContext()).getSoundFileDAO());
 
-        SoundPlayer soundPlayer = new SoundPlayer(new CustomExoPlayer(requireContext()),
-                (SoundStatePublisher) soundStateManager);
+        SoundPlayer soundPlayer = new SoundPlayer(new CustomExoPlayer(requireContext()), soundStateManager);
 
         SoundLocalDataSource2 soundLocalDataSource2 = App.getAppComponentStatic().getSoundLocalDataSource2();
         SoundRemoteDataSource soundRemoteDataSource = App.getAppComponentStatic().getSoundRemoteDataSource();
@@ -145,17 +142,17 @@ public class ItemViewingFragment extends BasicFragment
         SoundRepository soundRepository = new SoundRepository(
                 soundLocalDataSource2,
                 soundRemoteDataSource,
-                (SoundStatePublisher) soundStateManager,
+                soundStateManager,
                 tempFileHelper);
 
         SoundRepositoryRx soundRepositoryRx = new SoundRepositoryRx(soundRepository);
 
         PlayerGUI playerGUI = new PlayerGUI(
                 this,
-                this,
-                (SoundStateProvider) soundStateManager);
+                getViewLifecycleOwner(),
+                soundStateManager);
 
-        mCommentPlayerNew = new CommentPlayerNew(soundPlayer, soundRepositoryRx, playerGUI);
+        mCommentPlayerNew = new CommentPlayerNew(soundPlayer, soundRepositoryRx, soundStateManager, playerGUI);
     }
 
     @Override
@@ -422,7 +419,6 @@ public class ItemViewingFragment extends BasicFragment
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
 
-        mCommentPlayerNew.prepare();
         mCommentPlayerNew.setCloudItem(page.listItem);
     }
 
@@ -436,7 +432,6 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
 
-        mCommentPlayerNew.prepare();
         mCommentPlayerNew.setCloudItem(newPage.listItem);
     }
 

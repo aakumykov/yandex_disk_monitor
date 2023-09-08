@@ -1,0 +1,37 @@
+package com.github.aakumykov.yandex_disk_monitor.comment_player_new
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
+import androidx.lifecycle.Observer
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
+import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
+import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO
+
+class SoundStateManager constructor(private val soundStateDAO: SoundFileDAO) {
+
+    private val mediatorLiveData: MediatorLiveData<SoundFileState> = MediatorLiveData()
+    private var currentSourceLiveData: LiveData<SoundFileState>? = null
+    private var currentItem: CloudItem? = null
+
+    fun setCloudItem(cloudItem: CloudItem) {
+
+        currentItem = cloudItem
+
+        if (null != currentSourceLiveData)
+            mediatorLiveData.removeSource(currentSourceLiveData!!)
+
+        currentSourceLiveData = soundStateDAO.getSoundFileState(cloudItem.id)
+
+        mediatorLiveData.addSource(currentSourceLiveData!!, Observer {
+            mediatorLiveData.value = it
+        })
+    }
+
+    fun getSoundState(): LiveData<SoundFileState> {
+        return mediatorLiveData
+    }
+
+    fun publishSoundState(state: SoundFileState) {
+        soundStateDAO.updateSoundFileState(currentItem!!.id, state)
+    }
+}

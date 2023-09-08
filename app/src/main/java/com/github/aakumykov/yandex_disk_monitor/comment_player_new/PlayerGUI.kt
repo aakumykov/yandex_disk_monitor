@@ -1,23 +1,20 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import android.view.View
-import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import com.github.aakumykov.yandex_disk_monitor.R
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.sound_state.SoundStateProvider
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 
 class PlayerGUI(private val playerView: PlayerView,
-                private val lifecycleOwner: LifecycleOwner,
-                private val soundStateProvider: SoundStateProvider) {
+                private var lifecycleOwner: LifecycleOwner,
+                private var soundStateManager: SoundStateManager
+) {
 
-    private var playerState: LiveData<SoundFileState>? = null
     private var clickListener: ClickListener? = null
 
     init {
-//        subscribeToPlayerState()
-
         playerView.getPlayPauseButton().setOnClickListener {
             clickListener?.onPlayPauseButtonClicked()
         }
@@ -27,65 +24,96 @@ class PlayerGUI(private val playerView: PlayerView,
         }
     }
 
+    fun prepare() {
+        soundStateManager.getSoundState().observe(lifecycleOwner, Observer(){
+            onSoundStateChanged(it)
+        })
+    }
+
     private fun onSoundStateChanged(soundFileState: SoundFileState) {
         when (soundFileState) {
-            SoundFileState.UNKNOWN -> showAsStopped()
-            SoundFileState.DOWNLOADING_NOW -> showAsWaiting()
-            SoundFileState.DOWNLOADING_ERROR -> showAsError("Downloading error")
-            SoundFileState.STOPPED -> showAsStopped()
+            SoundFileState.UNKNOWN -> showAsUnknown()
+
+            SoundFileState.DOWNLOADING_NOW -> showAsDownloading()
+            SoundFileState.UPLOADING_NOW -> showAsUploading()
+
+            SoundFileState.CHECKING_ERROR,
+            SoundFileState.DOWNLOADING_ERROR,
+            SoundFileState.UPLOADING_ERROR,
+            SoundFileState.PLAYING_ERROR -> showAsError()
+
             SoundFileState.PLAYING -> showAsPlaying()
             SoundFileState.PAUSED -> showAsPaused()
-            SoundFileState.PLAYING_ERROR -> showAsError("Playing error")
-            else -> hideCompletely()
+
+            SoundFileState.STOPPED,
+            SoundFileState.EXISTS_BOTH,
+            SoundFileState.EXISTS_LOCALLY -> showAsStopped()
+
+            SoundFileState.EXISTS_REMOTELY -> showAsRemote()
+
+            else -> hideGUICompletely()
         }
     }
 
-    fun showAsWaiting() {
+    private fun showAsDownloading() {
+        showPlayPauseButton(R.drawable.ic_image_view_sound_state_downloading)
         hideStopButton()
+    }
+
+    private fun showAsUnknown() {
+        showPlayPauseButton(R.drawable.ic_image_view_player_unknown)
+        hideStopButton()
+    }
+
+    private fun showAsUploading() {
+        showPlayPauseButton(R.drawable.ic_image_view_sound_state_uploading)
+        hideStopButton()
+    }
+
+    private fun showAsRemote() {
+        showPlayPauseButton(R.drawable.ic_image_view_sound_state_exists_remotely)
+        hideStopButton()
+    }
+
+    /*fun showAsWaiting() {
         setPlayPauseIcon(R.drawable.ic_player_waiting)
-        showPlayPauseButton()
-    }
-
-    fun showAsStopped() {
         hideStopButton()
+    }*/
+
+    private fun showAsStopped() {
         setPlayPauseIcon(R.drawable.ic_player_play)
-        showPlayPauseButton()
-    }
-
-    fun showAsPlaying() {
-        showStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_pause)
-        showPlayPauseButton()
-    }
-
-    fun showAsPaused() {
-        showStopButton()
-        setPlayPauseIcon(R.drawable.ic_player_resume)
-        showPlayPauseButton()
-    }
-
-    fun showAsError(errorMessage: String) {
         hideStopButton()
+    }
+
+    private fun showAsPlaying() {
+        setPlayPauseIcon(R.drawable.ic_player_pause)
+        showStopButton()
+    }
+
+    private fun showAsPaused() {
+        setPlayPauseIcon(R.drawable.ic_player_resume)
+        showStopButton()
+    }
+
+    private fun showAsError() {
         setPlayPauseIcon(R.drawable.ic_player_error)
-        showPlayPauseButton()
-
-        Toast.makeText(playerView.getStopButton().context,
-            errorMessage,
-            Toast.LENGTH_SHORT).show();
+        hideStopButton()
     }
 
-    fun hideCompletely() {
-        hidePlayPauseButton();
-        hideStopButton();
+    private fun hideGUICompletely() {
+        hidePlayPauseButton()
+        hideStopButton()
     }
 
 
 
-    private fun showPlayPauseButton() {
+    private fun showPlayPauseButton(@DrawableRes drawableRes: Int) {
+        playerView.getPlayPauseButton().setImageResource(drawableRes)
         showView(playerView.getPlayPauseButton())
     }
 
     private fun hidePlayPauseButton() {
+        playerView.getPlayPauseButton().setImageResource(0)
         hideView(playerView.getPlayPauseButton())
     }
 
@@ -116,16 +144,12 @@ class PlayerGUI(private val playerView: PlayerView,
         this.clickListener = clickListener
     }
 
-    fun prepare() {
-        subscribeToPlayerState()
-    }
-
-    private fun subscribeToPlayerState() {
+    /*private fun subscribeToPlayerState() {
         if (null == this.playerState) {
-            this.playerState = soundStateProvider.getSoundState();
+            this.playerState = soundStateProvider.getSoundStateFor()
             this.playerState!!.observe(lifecycleOwner, this::onSoundStateChanged)
         }
-    }
+    }*/
 
     interface ClickListener {
         fun onPlayPauseButtonClicked()
