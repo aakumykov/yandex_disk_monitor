@@ -7,10 +7,10 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile
 import java.io.File
 
+// FIXME: передавать SoundStatePublisher
 class SoundRepository(
     private val soundLocalDataSource: SoundLocalDataSource2,
     private val soundRemoteDataSource: SoundRemoteDataSource,
-    private val soundStateManager: SoundStateManager,
     private val tempFileHelper: TempFileHelper
 ) {
 

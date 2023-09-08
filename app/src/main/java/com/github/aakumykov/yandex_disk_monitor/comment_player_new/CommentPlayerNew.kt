@@ -1,7 +1,12 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
 import android.util.Log
+import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
+import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
+import io.reactivex.android.schedulers.AndroidSchedulers
+import io.reactivex.observers.DisposableSingleObserver
+import io.reactivex.schedulers.Schedulers
 
 class CommentPlayerNew (
     private val soundPlayer: SoundPlayer,
@@ -25,7 +30,22 @@ class CommentPlayerNew (
 
     override fun onPlayPauseButtonClicked() {
 
-        Log.d(TAG, "onPlayPauseButtonClicked: ")
+//        Log.d(TAG, "onPlayPauseButtonClicked: ")
+
+        soundRepositoryRx.getSoundFor(currentItem!!)
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribe(object: DisposableSingleObserver<SoundItem>() {
+                override fun onSuccess(soundItem: SoundItem) {
+                    soundPlayer.play(soundItem)
+                }
+
+                // FIXME: как показывать ошибку?
+                override fun onError(e: Throwable) {
+                    val errorMsg = ExceptionUtils.getErrorMessage(e);
+                    Log.e(TAG, errorMsg, e)
+                }
+            })
 
         /*if (soundPlayer.isPaused())
             soundPlayer.resume()

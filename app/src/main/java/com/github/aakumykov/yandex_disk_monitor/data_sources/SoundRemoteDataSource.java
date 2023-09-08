@@ -5,9 +5,11 @@ import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
 import androidx.annotation.NonNull;
 
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundStateManager;
 import com.github.aakumykov.yandex_disk_monitor.config.DirsConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.FilesystemConfig;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
+import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.gitlab.aakumykov.yandex_disk_utils.exceptions.BadResponseException;
 import com.gitlab.aakumykov.yandex_disk_utils.file_checker.YandexDiskFileChecker;
@@ -26,15 +28,18 @@ public class SoundRemoteDataSource {
     private final YandexDiskFileChecker mYandexDiskFileChecker;
     private final YandexDiskFileDownloader mYandexDiskFileDownloader;
     private final YandexDiskFileUploader mYandexDiskFileUploader;
-
+    private final SoundStateManager mSoundStateManager;
 
     public SoundRemoteDataSource(AppPreferences appPreferences,
                                  YandexDiskFileChecker yandexDiskFileChecker,
                                  YandexDiskFileDownloader yandexDiskFileDownloader,
-                                 YandexDiskFileUploader yandexDiskFileUploader) {
+                                 YandexDiskFileUploader yandexDiskFileUploader,
+                                 SoundStateManager soundStateManager
+    ) {
         mYandexDiskFileUploader = yandexDiskFileUploader;
         mYandexDiskFileDownloader = yandexDiskFileDownloader;
         mYandexDiskFileChecker = yandexDiskFileChecker;
+        mSoundStateManager = soundStateManager;
 
         mResourceKey = appPreferences.getResourceKey();
         checkNotNull(mResourceKey);
@@ -59,6 +64,8 @@ public class SoundRemoteDataSource {
 
         checkNotNull(targetFile);
         checkNotNull(filePath);
+
+        mSoundStateManager.setSoundState(SoundFileState.DOWNLOADING_NOW);
 
         mYandexDiskFileDownloader.downloadFile(
                     mResourceKey,

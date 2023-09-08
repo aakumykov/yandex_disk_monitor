@@ -4,7 +4,6 @@ import android.content.ComponentName;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -414,7 +413,7 @@ public class ItemViewingFragment extends BasicFragment
 
     @Override
     public void onFirstPageAttached(PagerRecyclerView.Page<CloudItem, BasicViewHolder> page) {
-        Log.d(TAG, "onFirstPageAttached(), "+page.listItem.name);
+//        Log.d(TAG, "onFirstPageAttached(), "+page.listItem.name);
 
         page.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(page.listItem);
@@ -426,7 +425,7 @@ public class ItemViewingFragment extends BasicFragment
     public void onPageChanged(PagerRecyclerView.Page<CloudItem, BasicViewHolder> oldPage,
                               PagerRecyclerView.Page<CloudItem, BasicViewHolder> newPage
     ) {
-        Log.d(TAG, "onPageChanged(), "+oldPage.listItem.name+" --> "+newPage.listItem.name);
+//        Log.d(TAG, "onPageChanged(), "+oldPage.listItem.name+" --> "+newPage.listItem.name);
 
         oldPage.viewHolder.releaseOnPageChange(); // FIXME: придумать бы менее жёсткое название...
         newPage.viewHolder.prepareOnPageChange();
