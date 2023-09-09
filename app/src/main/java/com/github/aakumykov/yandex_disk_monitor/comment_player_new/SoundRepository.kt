@@ -8,8 +8,9 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.github.aakumykov.yandex_disk_monitor.other.SoundFile
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 import java.io.File
+import javax.inject.Inject
 
-class SoundRepository(
+class SoundRepository @Inject constructor(
     private val soundLocalDataSource: SoundLocalDataSource2,
     private val soundRemoteDataSource: SoundRemoteDataSource,
     private val soundStateManager: SoundStateManager,

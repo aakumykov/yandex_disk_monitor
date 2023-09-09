@@ -6,10 +6,12 @@ import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.sound_player_api.SoundPlayerCallback
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
+import javax.inject.Inject
 
-class SoundPlayer(private val customExoPlayer: CustomExoPlayer,
-                  private val soundStateManager: SoundStateManager
-                  ) : SoundPlayerCallback
+class SoundPlayer @Inject constructor(
+    private val customExoPlayer: CustomExoPlayer,
+    private val soundStateManager: SoundStateManager
+) : SoundPlayerCallback
 {
     private var lastError: Throwable? = null
 

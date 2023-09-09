@@ -4,15 +4,17 @@ import android.util.Log
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.observers.DisposableSingleObserver
 import io.reactivex.schedulers.Schedulers
 
-class CommentPlayerNew (
+class CommentPlayerNew @AssistedInject constructor(
     private val soundPlayer: SoundPlayer,
     private val soundRepositoryRx: SoundRepositoryRx,
     private val soundStateManager: SoundStateManager,
-    private val playerGUI: PlayerGUI
+    @Assisted private val playerGUI: PlayerGUI
 ) : PlayerGUI.ClickListener
 {
     private var currentItem: CloudItem? = null

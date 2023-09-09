@@ -6,10 +6,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.github.aakumykov.yandex_disk_monitor.R
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
-class PlayerGUI(private val playerView: PlayerView,
-                private var lifecycleOwner: LifecycleOwner,
-                private var soundStateManager: SoundStateManager
+class PlayerGUI @AssistedInject constructor(
+    @Assisted private val playerView: PlayerView,
+    @Assisted private var lifecycleOwner: LifecycleOwner,
+    private var soundStateManager: SoundStateManager
 ) {
 
     private var clickListener: ClickListener? = null

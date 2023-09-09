@@ -6,8 +6,9 @@ import androidx.lifecycle.Observer
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem
 import com.github.aakumykov.yandex_disk_monitor.repository.room.SoundFileDAO
+import javax.inject.Inject
 
-class SoundStateManager constructor(private val soundStateDAO: SoundFileDAO) {
+class SoundStateManager @Inject constructor(private val soundStateDAO: SoundFileDAO) {
 
     private val mediatorLiveData: MediatorLiveData<SoundFileState> = MediatorLiveData()
     private var currentSourceLiveData: LiveData<SoundFileState>? = null

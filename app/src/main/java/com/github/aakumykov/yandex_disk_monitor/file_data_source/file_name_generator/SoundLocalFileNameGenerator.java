@@ -2,12 +2,16 @@ package com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_gene
 
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedInject;
+
 public class SoundLocalFileNameGenerator implements FileNameGenerator {
 
-    private final String mFileExtension;
+    private final String mSoundFileExtension;
 
-    public SoundLocalFileNameGenerator(String fileExtension) {
-        mFileExtension = fileExtension;
+    @AssistedInject
+    public SoundLocalFileNameGenerator(@Assisted String soundFileExtension) {
+        mSoundFileExtension = soundFileExtension;
     }
 
     @Override
@@ -17,6 +21,6 @@ public class SoundLocalFileNameGenerator implements FileNameGenerator {
 
     @Override
     public String fileNameFromId(String itemId) {
-        return itemId + "." + mFileExtension;
+        return itemId + "." + mSoundFileExtension;
     }
 }

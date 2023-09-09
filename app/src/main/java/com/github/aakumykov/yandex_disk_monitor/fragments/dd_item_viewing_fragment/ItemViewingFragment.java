@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.aakumykov.custom_exo_player.CustomExoPlayer;
 import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
@@ -29,20 +28,14 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundPlayer;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepository;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundRepositoryRx;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.SoundStateManager;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.TempFileHelper;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
 import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
-import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
-import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
@@ -129,30 +122,12 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareCommentPlayerNew() {
 
-        SoundStateManager soundStateManager = new SoundStateManager(App.getAppDatabase(requireActivity().getApplicationContext()).getSoundFileDAO());
-
-        SoundPlayer soundPlayer = new SoundPlayer(new CustomExoPlayer(requireContext()), soundStateManager);
-
-        SoundLocalDataSource2 soundLocalDataSource2 = App.getAppComponentStatic().getSoundLocalDataSource2();
-        SoundRemoteDataSource soundRemoteDataSource = App.getAppComponentStatic().getSoundRemoteDataSource();
-
         FileNameGenerator soundFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
         TempFileHelper tempFileHelper = new TempFileHelper(requireContext().getCacheDir(), soundFileNameGenerator);
 
-        SoundRepository soundRepository = new SoundRepository(
-                soundLocalDataSource2,
-                soundRemoteDataSource,
-                soundStateManager,
-                tempFileHelper);
+        PlayerGUI playerGUI = App.getAppComponentStatic().getPlayerGUI(this, getViewLifecycleOwner());
 
-        SoundRepositoryRx soundRepositoryRx = new SoundRepositoryRx(soundRepository);
-
-        PlayerGUI playerGUI = new PlayerGUI(
-                this,
-                getViewLifecycleOwner(),
-                soundStateManager);
-
-        mCommentPlayerNew = new CommentPlayerNew(soundPlayer, soundRepositoryRx, soundStateManager, playerGUI);
+        mCommentPlayerNew = App.getAppComponentStatic().getCommentPlayerNew(playerGUI);
     }
 
     @Override

@@ -9,10 +9,15 @@ import dagger.Module;
 import dagger.Provides;
 
 @Module
-public class SoundPlayerModule {
+public class CustomExoPlayerModule {
 
     @Provides
     SoundPlayer provideSoundPlayer(Context context) {
+        return new CustomExoPlayer(context);
+    }
+
+    @Provides
+    CustomExoPlayer provideCustomExoPlayer(Context context) {
         return new CustomExoPlayer(context);
     }
 }
