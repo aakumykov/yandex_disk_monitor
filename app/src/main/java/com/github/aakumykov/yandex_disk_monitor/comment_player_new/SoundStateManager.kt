@@ -1,6 +1,5 @@
 package com.github.aakumykov.yandex_disk_monitor.comment_player_new
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.Observer
@@ -17,9 +16,6 @@ class SoundStateManager @Inject constructor(private val soundStateDAO: SoundFile
     private var currentSourceLiveData: LiveData<SoundFileState>? = null
     private var currentItem: CloudItem? = null
 
-    init {
-        Log.d("TAG", ": ")
-    }
 
     fun setCloudItem(cloudItem: CloudItem) {
 
