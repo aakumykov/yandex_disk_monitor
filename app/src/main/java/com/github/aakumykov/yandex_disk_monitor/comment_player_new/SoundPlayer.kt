@@ -4,10 +4,12 @@ import com.github.aakumykov.custom_exo_player.CustomExoPlayer
 import com.github.aakumykov.sound_player_api.PlayerState
 import com.github.aakumykov.sound_player_api.SoundItem
 import com.github.aakumykov.sound_player_api.SoundPlayerCallback
+import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope
 import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState
 import com.gitlab.aakumykov.exception_utils_module.ExceptionUtils
 import javax.inject.Inject
 
+@AppScope
 class SoundPlayer @Inject constructor(
     private val customExoPlayer: CustomExoPlayer,
     private val soundStateManager: SoundStateManager
