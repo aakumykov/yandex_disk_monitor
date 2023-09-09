@@ -79,43 +79,45 @@ import dagger.Component;
 })
 public abstract class AppComponent {
 
-    abstract ViewModelsFactory getViewModelsFactory();
-    abstract AppPreferences getAppPreferences();
-    abstract ObservableAppPreferences getObservableAppPreferences();
-    abstract SoundLocalDataSource getSoundLocalDataSource();
+    public abstract ViewModelsFactory getViewModelsFactory();
+    public abstract AppPreferences getAppPreferences();
+    public abstract ObservableAppPreferences getObservableAppPreferences();
+    public abstract SoundLocalDataSource getSoundLocalDataSource();
     public abstract SoundLocalDataSource2 getSoundLocalDataSource2();
     public abstract SoundRemoteDataSource getSoundRemoteDataSource();
-    abstract VideoLocalDataSource getVideoLocalDataSource();
-    abstract CloudItemRepository getCloudItemRepository();
-    abstract AudioRecorder getAudioRecorder();
-    abstract ItemEventsDispatcher getInputEventsDispatcher();
-    abstract EventBus getEventBus();
-    abstract SoundUploadingStarter getSoundUploadingStarter();
-    abstract SoundDownloadingStarter getSoundDownloadingStarter();
-    abstract PreviewDownloadStarter getPreviewDownloadingStarter();
-    abstract DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
-    abstract SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
-    abstract SoundCheckerStarter getSoundCheckerStarter();
+    public abstract VideoLocalDataSource getVideoLocalDataSource();
+    public abstract CloudItemRepository getCloudItemRepository();
+    public abstract AudioRecorder getAudioRecorder();
+    public abstract ItemEventsDispatcher getInputEventsDispatcher();
+    public abstract EventBus getEventBus();
+    public abstract SoundUploadingStarter getSoundUploadingStarter();
+    public abstract SoundDownloadingStarter getSoundDownloadingStarter();
+    public abstract PreviewDownloadStarter getPreviewDownloadingStarter();
+    public abstract DownloadLinkLoadingStarter getDownloadLinkLoadingStarter();
+    public abstract SoundLocalFileNameGenerator getSoundLocalFileNameGenerator();
+    public abstract SoundCheckerStarter getSoundCheckerStarter();
 
-    abstract CommentPlayer getCommentPlayer();
+    public abstract CommentPlayer getCommentPlayer();
 
-    abstract UpdatesFetcher getUpdatesFetcher();
+    public abstract UpdatesFetcher getUpdatesFetcher();
 
     // TODO: перенести в подкомпонент
-    abstract NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
+    public abstract NewItemsCloudFetcherFactory getNewItemsCloudFetcherFactory();
 
     public abstract ItemViewHolderFactoryNewAssistedFactory getItemViewHolderFactoryNewAssistedFactory();
 
     public abstract ItemVideoPlayer getItemVideoPlayer();
 
-    abstract FileDownloader getFileDownloader();
+    public abstract FileDownloader getFileDownloader();
 
+    // Этот метод не делать public
     abstract PlayerGUIAssistedFactory getPlayerGUIAssistedFactory();
 
     public PlayerGUI getPlayerGUI(PlayerView playerView, LifecycleOwner lifecycleOwner) {
         return getPlayerGUIAssistedFactory().create(playerView, lifecycleOwner);
     }
 
+    // Этот метод не делать public
     abstract CommentPlayerNewAssistedFactory getCommentPlayerNewAssistedFactory();
 
     public CommentPlayerNew getCommentPlayerNew(PlayerGUI playerGUI) {

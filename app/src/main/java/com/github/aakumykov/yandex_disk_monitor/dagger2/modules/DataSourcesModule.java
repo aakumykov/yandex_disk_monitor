@@ -8,8 +8,7 @@ import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundLocalDataSourc
 import com.github.aakumykov.yandex_disk_monitor.data_sources.SoundRemoteDataSource;
 import com.github.aakumykov.yandex_disk_monitor.data_sources.VideoLocalDataSource;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.SoundLocalDataSource2;
-import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.VideoLocalFileNameGenerator;
+import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
 import com.gitlab.aakumykov.yandex_disk_utils.file_checker.YandexDiskFileChecker;
 import com.gitlab.aakumykov.yandex_disk_utils.file_downloader.YandexDiskFileDownloader;
 import com.gitlab.aakumykov.yandex_disk_utils.file_uploader.YandexDiskFileUploader;
@@ -43,14 +42,14 @@ public class DataSourcesModule {
     @AppScope
     @Provides
     SoundLocalDataSource2 provideSoundLocalDataSource2(@Named("sound_dir") File soundCacheDir,
-                                                       SoundLocalFileNameGenerator soundLocalFileNameGenerator) {
-        return new SoundLocalDataSource2(soundCacheDir, soundLocalFileNameGenerator);
+                                                       @Named("sound_local") FileNameGenerator soundLocalFile) {
+        return new SoundLocalDataSource2(soundCacheDir, soundLocalFile);
     }
 
     @AppScope
     @Provides
     VideoLocalDataSource provideVideoLocalDataSource(@Named("video_dir") File videoCacheDir,
-                                                     VideoLocalFileNameGenerator videoLocalFileNameGenerator) {
-        return new VideoLocalDataSource(videoCacheDir, videoLocalFileNameGenerator);
+                                                     @Named("video_local") FileNameGenerator fileNameGenerator) {
+        return new VideoLocalDataSource(videoCacheDir, fileNameGenerator);
     }
 }
