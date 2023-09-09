@@ -68,7 +68,8 @@ public class ItemViewingFragment extends BasicFragment
         HasToolbar,
         HasTransparentToolbar,
         NotFitsSystemBars,
-        FullScreenableFragment, PlayerView {
+        FullScreenableFragment, PlayerView
+{
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
 
@@ -407,6 +408,7 @@ public class ItemViewingFragment extends BasicFragment
         newPage.viewHolder.prepareOnPageChange();
         mItemViewingViewModel.setCurrentItem(newPage.listItem);
 
+        mCommentPlayerNew.onStopButtonClicked();
         mCommentPlayerNew.setCloudItem(newPage.listItem);
     }
 
