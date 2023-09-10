@@ -168,5 +168,8 @@
     <string name="ERROR_getting_share_info_error">Ошибка получения share-info:\n%1$s</string>
     <string name="FAB_older_items">Раньше</string>
     <string name="AUDIO_RECORDING_DIALOG_ok">Хорошо</string>
+    <string name="DIALOG_resource_url_change_confirmation_title">Вы собираетесь изменить наблюдаемый ресурс</string>
+    <string name="DIALOG_resource_url_change_confirmation_no">НЕТ (рекомендуется)</string>
+    <string name="DIALOG_resource_url_change_confirmation_yes">Да</string>
 
 </resources>

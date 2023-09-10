@@ -197,8 +197,15 @@ public class MainActivity extends BasicActivity
             Log.d(TAG, "Current and new resource keys are the same.");
             return; }
 
-        mAppPreferences.setResourceKey(newResourceKey);
-        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.DIALOG_resource_url_change_confirmation_title)
+                .setPositiveButton(R.string.DIALOG_resource_url_change_confirmation_yes, (dialog, which) -> {
+                    mAppPreferences.setResourceKey(newResourceKey);
+                    mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH);
+                })
+                .setNegativeButton(R.string.DIALOG_resource_url_change_confirmation_no, (dialog, which) -> {})
+                .create()
+                .show();
     }
 
     private void prepareAppPreferences() {
