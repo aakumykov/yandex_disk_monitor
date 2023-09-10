@@ -42,7 +42,6 @@ import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasTransparentToolbar;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.NotFitsSystemBars;
-import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.item_view.ItemViewHolderFactory;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemClickCallback;
 import com.github.aakumykov.yandex_disk_monitor.item_view.pager_recyclerview.ItemViewTypeDetector;
@@ -78,7 +77,6 @@ public class ItemViewingFragment extends BasicFragment
     @Nullable private String mStartingItemId;
 
     private CommentPlayerNew mCommentPlayerNew;
-    private ItemVideoPlayer mItemVideoPlayer;
 
     private ItemViewingViewModel mItemViewingViewModel;
 
@@ -188,8 +186,7 @@ public class ItemViewingFragment extends BasicFragment
     }
 
     private void prepareItemVideoPlayer() {
-        mItemVideoPlayer = App.getAppComponentStatic().getItemVideoPlayer();
-        getLifecycle().addObserver(mItemVideoPlayer);
+        getLifecycle().addObserver(App.getAppComponentStatic().getItemVideoPlayer());
     }
 
 
