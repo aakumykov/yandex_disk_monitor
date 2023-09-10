@@ -1,10 +1,13 @@
 package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 
+import static com.github.aakumykov.argument_utils.ArgumentUtils.checkNotNull;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
@@ -61,6 +64,13 @@ public class SharedAppPreferences implements AppPreferences {
         final String debugResourceKey = mResources.getString(R.string.PREF_DEFAULT_resource_key);
         final String keyOfResourceKey = string(R.string.PREF_KEY_resource_key);
         return mSharedPreferences.getString(keyOfResourceKey, debugResourceKey);
+    }
+
+    @Override
+    public void setResourceKey(@NonNull String resourceKey) {
+        checkNotNull(resourceKey);
+        final String keyOfResourceKey = string(R.string.PREF_KEY_resource_key);
+        mSharedPreferences.edit().putString(keyOfResourceKey, resourceKey).apply();
     }
 
     @Override

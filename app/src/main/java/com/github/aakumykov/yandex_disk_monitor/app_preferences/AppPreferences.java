@@ -1,5 +1,6 @@
 package com.github.aakumykov.yandex_disk_monitor.app_preferences;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
@@ -12,6 +13,7 @@ public interface AppPreferences {
     long getNewItemsMaxAge();
 
     @Nullable String getResourceKey();
+    void setResourceKey(@NonNull String resourceKey);
 
     boolean getPreparationIsDone();
     void setPreparationIsDone(boolean value);
