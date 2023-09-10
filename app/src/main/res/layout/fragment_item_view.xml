@@ -21,7 +21,37 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ImageButton
+    <ImageView
+        android:id="@+id/primaryPlayerButton"
+        android:layout_width="@dimen/sound_player_primary_button_size"
+        android:layout_height="@dimen/sound_player_primary_button_size"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/sound_view_background"
+        android:contentDescription="@string/description_primary_sound_button"
+        android:padding="3dp"
+        android:scaleX="@dimen/comment_player_button_initial_scale"
+        android:scaleY="@dimen/comment_player_button_initial_scale"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_image_view_player_unknown"
+        tools:ignore="ImageContrastCheck" />
+
+    <ImageView
+        android:id="@+id/secondaryPlayerButton"
+        android:layout_width="@dimen/sound_player_secondary_button_size"
+        android:layout_height="@dimen/sound_player_secondary_button_size"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/sound_view_background"
+        android:contentDescription="@string/description_secondary_sound_button"
+        android:padding="3dp"
+        app:layout_constraintEnd_toEndOf="@+id/primaryPlayerButton"
+        app:layout_constraintStart_toStartOf="@+id/primaryPlayerButton"
+        app:layout_constraintTop_toBottomOf="@+id/primaryPlayerButton"
+        app:srcCompat="@drawable/ic_image_view_player_stop"
+        tools:ignore="ImageContrastCheck" />
+
+    <!--<ImageButton
         android:id="@+id/primaryPlayerButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -51,6 +81,6 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/primaryPlayerButton"
         app:srcCompat="@drawable/ic_image_view_player_stop"
-        tools:visibility="visible" />
+        tools:visibility="visible" />-->
 
 </androidx.constraintlayout.widget.ConstraintLayout>
