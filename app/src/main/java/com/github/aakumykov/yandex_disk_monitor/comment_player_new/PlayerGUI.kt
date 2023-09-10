@@ -154,6 +154,7 @@ class PlayerGUI @AssistedInject constructor(
 
     private fun setPlayPauseIcon(drawableRes: Int) {
         playerView.getPlayPauseButton().setImageResource(drawableRes)
+        showView(playerView.getPlayPauseButton())
     }
 
     fun setClickListener(clickListener: ClickListener?) {
