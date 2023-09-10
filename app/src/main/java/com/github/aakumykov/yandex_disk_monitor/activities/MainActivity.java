@@ -53,6 +53,7 @@ import com.github.aakumykov.yandex_disk_monitor.fragments.bb_main_activity_tabs.
 import com.github.aakumykov.yandex_disk_monitor.fragments.cc_fragments_in_tabs.NewItemsWithIdFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.dd_item_viewing_fragment.ItemViewingFragment;
 import com.github.aakumykov.yandex_disk_monitor.fragments.ss_settings.SettingsFragment;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenStateConsumer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomTitle;
@@ -660,6 +661,9 @@ public class MainActivity extends BasicActivity
 
 
     private void onFullScreenStateChanged(FullScreenState fullScreenState) {
+
+        if (mCurrentFragment instanceof FullScreenStateConsumer)
+            ((FullScreenStateConsumer) mCurrentFragment).onNewFullScreenState(fullScreenState);
 
         if (fullScreenState.isFitsSystemWindows)
             ViewMarginsAdjustmentHelper.adjustTopMarginTo(mCurrentToolbar, 0);

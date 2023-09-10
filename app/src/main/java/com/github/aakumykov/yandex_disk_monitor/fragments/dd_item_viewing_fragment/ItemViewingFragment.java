@@ -20,6 +20,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.github.aakumykov.full_screen_helper.FullScreenState;
+import com.github.aakumykov.full_screen_helper.ViewMarginsAdjustmentHelper;
 import com.github.aakumykov.pager_recyclerview.PagerRecyclerView;
 import com.github.aakumykov.yandex_disk_monitor.App;
 import com.github.aakumykov.yandex_disk_monitor.BuildConfig;
@@ -33,6 +35,7 @@ import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
+import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenStateConsumer;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
@@ -61,7 +64,9 @@ public class ItemViewingFragment extends BasicFragment
         HasToolbar,
         HasTransparentToolbar,
         NotFitsSystemBars,
-        FullScreenableFragment, PlayerView
+        FullScreenableFragment,
+        FullScreenStateConsumer,
+        PlayerView
 {
     private static final String TAG = ItemViewingFragment.class.getSimpleName();
     public static final String ITEM_ID = "ITEM_ID";
@@ -408,5 +413,11 @@ public class ItemViewingFragment extends BasicFragment
 
     private void onFragmentClosed() {
         mCommentPlayerNew.onStopButtonClicked();
+    }
+
+    @Override
+    public void onNewFullScreenState(FullScreenState fullScreenState) {
+        ViewMarginsAdjustmentHelper.adjustRightMarginTo(mBinding.primaryPlayerButton,
+                fullScreenState.insets.right);
     }
 }
