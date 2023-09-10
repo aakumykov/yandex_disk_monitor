@@ -34,7 +34,6 @@ import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
@@ -53,7 +52,6 @@ import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
 import com.github.aakumykov.yandex_disk_monitor.other.CustomMenuAction;
 import com.github.aakumykov.yandex_disk_monitor.utils.BundleHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.DaggerViewModelsHelper;
-import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.image_view.ItemViewingViewModel;
 
 import org.greenrobot.eventbus.EventBus;
@@ -74,24 +72,21 @@ public class ItemViewingFragment extends BasicFragment
     public static final String ITEM_ID = "ITEM_ID";
 
     private FragmentItemViewBinding mBinding;
-
-    private ItemViewingViewModel mItemViewingViewModel;
-    private GlobalActionsViewModel mGlobalActionsViewModel;
-
-    CommentPlayerNew mCommentPlayerNew;
-
-    private ItemVideoPlayer mItemVideoPlayer;
+    private PagerAdapter mPagerAdapter;
+    private LinearLayoutManager mLayoutManager;
 
     @Nullable private String mStartingItemId;
 
-    private PagerAdapter mPagerAdapter;
-    private LinearLayoutManager mLayoutManager;
+    private CommentPlayerNew mCommentPlayerNew;
+    private ItemVideoPlayer mItemVideoPlayer;
+
+    private ItemViewingViewModel mItemViewingViewModel;
 
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    @Nullable private LiveData<SoundFileState> mSoundFileStateLiveData;
-    private Observer<? super SoundFileState> mSoundFileStateObserver;
+    private LiveData<Boolean> mFragmentClosedSingleLiveEvent;
+    private Observer<? super Boolean> mFragmentClosedObserver;
 
 
     public static ItemViewingFragment create(String itemId) {
@@ -112,6 +107,7 @@ public class ItemViewingFragment extends BasicFragment
 //        prepareCommentPlayerGUI();
         prepareItemVideoPlayer();
         prepareViewModel();
+        prepareLiveData();
 
         // prepareRecyclerView() вызывать непосредственно перед методом startWork(),
         // так как раньше подготавливаются компоненты для него.
@@ -134,20 +130,23 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onStart() {
         super.onStart();
+
         requireContext().startService(CommentPlayerService.intent(requireContext()));
         requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
 
         mAllItemsLiveData.observe(getViewLifecycleOwner(), mAllItemsObserver);
+        mFragmentClosedSingleLiveEvent.observe(getViewLifecycleOwner(), mFragmentClosedObserver);
     }
 
     @Override
     public void onStop() {
         super.onStop();
-        releaseCommentPlayer();
+
         requireContext().stopService(CommentPlayerService.intent(requireContext()));
         requireContext().unbindService(this);
 
         mAllItemsLiveData.removeObserver(mAllItemsObserver);
+        mFragmentClosedSingleLiveEvent.removeObserver(mFragmentClosedObserver);
     }
 
     @Override
@@ -200,16 +199,24 @@ public class ItemViewingFragment extends BasicFragment
 
 
     private void prepareViewModel() {
-
         mItemViewingViewModel = DaggerViewModelsHelper.get(this, ItemViewingViewModel.class);
-        mGlobalActionsViewModel = DaggerViewModelsHelper.get(requireActivity(), GlobalActionsViewModel.class);
+    }
 
+    private void prepareLiveData() {
         // TODO: обратная сортировка
         mAllItemsLiveData = mItemViewingViewModel.getAllItemsList();
         mAllItemsObserver = new Observer<List<CloudItem>>() {
             @Override
             public void onChanged(List<CloudItem> list) {
                 onListChanged(list);
+            }
+        };
+
+        mFragmentClosedSingleLiveEvent = mItemViewingViewModel.getFragmentCloseEvent();
+        mFragmentClosedObserver = new Observer<Boolean>() {
+            @Override
+            public void onChanged(Boolean b) {
+                onFragmentClosed();
             }
         };
     }
@@ -284,10 +291,6 @@ public class ItemViewingFragment extends BasicFragment
     @Override
     public void onServiceDisconnected(ComponentName name) {
 //        releaseCommentPlayer();
-    }
-
-    private void releaseCommentPlayer() {
-//        mCommentPlayer = null;
     }
 
 
@@ -421,5 +424,10 @@ public class ItemViewingFragment extends BasicFragment
     @NonNull @Override
     public ImageView getStopButton() {
         return mBinding.secondaryPlayerButton;
+    }
+
+
+    private void onFragmentClosed() {
+        mCommentPlayerNew.onStopButtonClicked();
     }
 }

@@ -5,13 +5,12 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
-import com.github.aakumykov.yandex_disk_monitor.enums.SoundFileState;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
+import com.github.aakumykov.yandex_disk_monitor.other.SingleLiveEvent;
 import com.github.aakumykov.yandex_disk_monitor.repository.cloud_item_repository.CloudItemRepository;
 import com.github.aakumykov.yandex_disk_monitor.worker_starters.VideoDownloadingStarter;
 
@@ -22,7 +21,7 @@ public class ItemViewingViewModel extends ViewModel {
     private static final String TAG = ItemViewingViewModel.class.getSimpleName();
     private final CloudItemRepository mCloudItemRepository;
     // TODO: вынести во ViewHolder и это
-    private final MutableLiveData<SoundFileState> mSoundFileStateMutableLiveData = new MutableLiveData<>();
+    private final SingleLiveEvent<Boolean> mFragmentCloseEvent = new SingleLiveEvent<>();
     private final ItemVideoPlayer mItemVideoPlayer;
     private final VideoDownloadingStarter mVideoDownloadingStarter;
 
@@ -42,6 +41,7 @@ public class ItemViewingViewModel extends ViewModel {
         super.onCleared();
         mItemVideoPlayer.stopAndRelease();
         mVideoDownloadingStarter.stopAllWork();
+        mFragmentCloseEvent.setValue(true);
     }
 
 
@@ -49,9 +49,8 @@ public class ItemViewingViewModel extends ViewModel {
         mCloudItemRepository.resetItemState(cloudItem);
     }
 
-    public LiveData<SoundFileState> getSoundFileState(@NonNull final String itemId) {
-        LiveData<SoundFileState> ld =  mCloudItemRepository.getSoundFileState(itemId);
-        return ld;
+    public LiveData<Boolean> getFragmentCloseEvent() {
+        return mFragmentCloseEvent;
     }
 
     public void setCurrentItem(@NonNull CloudItem cloudItem) {
