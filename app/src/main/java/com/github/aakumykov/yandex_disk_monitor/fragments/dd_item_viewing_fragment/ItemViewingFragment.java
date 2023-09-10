@@ -85,9 +85,6 @@ public class ItemViewingFragment extends BasicFragment
     private LiveData<List<CloudItem>> mAllItemsLiveData;
     private Observer<List<CloudItem>> mAllItemsObserver;
 
-    private LiveData<Boolean> mFragmentClosedSingleLiveEvent;
-    private Observer<? super Boolean> mFragmentClosedObserver;
-
 
     public static ItemViewingFragment create(String itemId) {
         ItemViewingFragment fragment = new ItemViewingFragment();
@@ -135,7 +132,6 @@ public class ItemViewingFragment extends BasicFragment
         requireContext().bindService(CommentPlayerService.intent(requireContext()), this, 0);
 
         mAllItemsLiveData.observe(getViewLifecycleOwner(), mAllItemsObserver);
-        mFragmentClosedSingleLiveEvent.observe(getViewLifecycleOwner(), mFragmentClosedObserver);
     }
 
     @Override
@@ -146,7 +142,6 @@ public class ItemViewingFragment extends BasicFragment
         requireContext().unbindService(this);
 
         mAllItemsLiveData.removeObserver(mAllItemsObserver);
-        mFragmentClosedSingleLiveEvent.removeObserver(mFragmentClosedObserver);
     }
 
     @Override
@@ -209,14 +204,6 @@ public class ItemViewingFragment extends BasicFragment
             @Override
             public void onChanged(List<CloudItem> list) {
                 onListChanged(list);
-            }
-        };
-
-        mFragmentClosedSingleLiveEvent = mItemViewingViewModel.getFragmentCloseEvent();
-        mFragmentClosedObserver = new Observer<Boolean>() {
-            @Override
-            public void onChanged(Boolean b) {
-                onFragmentClosed();
             }
         };
     }
