@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -136,7 +137,9 @@ public class MainActivity extends BasicActivity
         prepareYandexAuthHelper();
         prepareAppPreferences();
 
-        TEMP_requestYandexShareInfo();
+        final String currentResourceKey = mAppPreferences.getResourceKey();
+        if (!TextUtils.isEmpty(currentResourceKey))
+            TEMP_requestYandexShareInfo();
 
         prepareFullScreenHelper();
 
@@ -190,8 +193,15 @@ public class MainActivity extends BasicActivity
     }
 
     private void processNewYandexDiskURL(Uri intentData) {
-        final String newResourceKey = intentData.toString();
+
         final String currentResourceKey = mAppPreferences.getResourceKey();
+        final String newResourceKey = intentData.toString();
+
+        if (TextUtils.isEmpty(currentResourceKey)) {
+            mAppPreferences.setResourceKey(newResourceKey);
+            TEMP_requestYandexShareInfo();
+            return;
+        }
 
         if (null != currentResourceKey && currentResourceKey.equals(newResourceKey)) {
             Log.d(TAG, "Current and new resource keys are the same.");
