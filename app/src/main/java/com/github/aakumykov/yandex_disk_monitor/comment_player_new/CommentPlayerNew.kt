@@ -14,7 +14,8 @@ class CommentPlayerNew @AssistedInject constructor(
     private val soundPlayer: SoundPlayer,
     private val soundRepositoryRx: SoundRepositoryRx,
     private val soundStateManager: SoundStateManager,
-    @Assisted private val playerGUI: PlayerGUI
+    @Assisted private val playerGUI: PlayerGUI,
+    @Assisted private var commentPlayerStopController: CommentPlayerStopController
 ) : PlayerGUI.ClickListener
 {
     private var currentItem: CloudItem? = null
@@ -22,6 +23,10 @@ class CommentPlayerNew @AssistedInject constructor(
 
     init {
         playerGUI.setClickListener(this)
+        // observeForever(), потому что класс пересоздаётся.
+        commentPlayerStopController.getStopEvent().observeForever {
+            onStopButtonClicked()
+        }
     }
 
     fun setCloudItem(cloudItem: CloudItem) {

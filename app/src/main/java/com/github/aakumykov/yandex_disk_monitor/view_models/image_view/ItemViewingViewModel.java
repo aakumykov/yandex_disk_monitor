@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerStopController;
 import com.github.aakumykov.yandex_disk_monitor.config.ListSortingConfig;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
 import com.github.aakumykov.yandex_disk_monitor.model.CloudItem;
@@ -25,13 +26,17 @@ public class ItemViewingViewModel extends ViewModel {
 
     @Nullable private CloudItem mCurrentItem;
 
+    private CommentPlayerStopController mCommentPlayerStopController;
+
 
     public ItemViewingViewModel(CloudItemRepository cloudItemRepository,
                                 ItemVideoPlayer itemVideoPlayer,
-                                VideoDownloadingStarter videoDownloadingStarter) {
+                                VideoDownloadingStarter videoDownloadingStarter,
+                                CommentPlayerStopController commentPlayerStopController) {
         mCloudItemRepository = cloudItemRepository;
         mItemVideoPlayer = itemVideoPlayer;
         mVideoDownloadingStarter = videoDownloadingStarter;
+        mCommentPlayerStopController = commentPlayerStopController;
     }
 
     @Override
@@ -39,7 +44,7 @@ public class ItemViewingViewModel extends ViewModel {
         super.onCleared();
         mItemVideoPlayer.stopAndRelease();
         mVideoDownloadingStarter.stopAllWork();
-
+        mCommentPlayerStopController.sendStopEvent();
     }
 
 
@@ -79,5 +84,9 @@ public class ItemViewingViewModel extends ViewModel {
 
     public void probeBrakeImage() {
         mCloudItemRepository.probeBreakImage(mCurrentItem);
+    }
+
+    public CommentPlayerStopController getCommentPlayerStopController() {
+        return mCommentPlayerStopController;
     }
 }

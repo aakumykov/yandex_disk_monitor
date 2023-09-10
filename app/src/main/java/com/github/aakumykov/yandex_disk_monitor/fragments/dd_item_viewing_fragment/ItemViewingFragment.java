@@ -28,15 +28,11 @@ import com.github.aakumykov.yandex_disk_monitor.basics.BasicFragment;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
-import com.github.aakumykov.yandex_disk_monitor.comment_player_new.TempFileHelper;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_service.CommentPlayerService;
-import com.github.aakumykov.yandex_disk_monitor.config.RecorderConfig;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.AppComponent;
 import com.github.aakumykov.yandex_disk_monitor.databinding.FragmentItemViewBinding;
 import com.github.aakumykov.yandex_disk_monitor.enums.OpState;
 import com.github.aakumykov.yandex_disk_monitor.event_bus.FullScreenToggleEvent;
-import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.FileNameGenerator;
-import com.github.aakumykov.yandex_disk_monitor.file_data_source.file_name_generator.SoundLocalFileNameGenerator;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.FullScreenableFragment;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasCustomActions;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.HasToolbar;
@@ -97,12 +93,11 @@ public class ItemViewingFragment extends BasicFragment
 
         mBinding = FragmentItemViewBinding.inflate(inflater, container, false);
 
-        prepareCommentPlayerNew();
-
-//        prepareCommentPlayerGUI();
         prepareItemVideoPlayer();
         prepareViewModel();
         prepareLiveData();
+
+        prepareCommentPlayerNew(); // Нужно вызывать после подготовки ViewModel, так как получает из неё объект.
 
         // prepareRecyclerView() вызывать непосредственно перед методом startWork(),
         // так как раньше подготавливаются компоненты для него.
@@ -114,12 +109,12 @@ public class ItemViewingFragment extends BasicFragment
 
     private void prepareCommentPlayerNew() {
 
-        FileNameGenerator soundFileNameGenerator = new SoundLocalFileNameGenerator(RecorderConfig.FILE_EXTENSION);
-        TempFileHelper tempFileHelper = new TempFileHelper(requireContext().getCacheDir(), soundFileNameGenerator);
-
         PlayerGUI playerGUI = App.getAppComponentStatic().getPlayerGUI(this, getViewLifecycleOwner());
 
-        mCommentPlayerNew = App.getAppComponentStatic().getCommentPlayerNew(playerGUI);
+        mCommentPlayerNew = App.getAppComponentStatic().getCommentPlayerNew(
+                playerGUI,
+                mItemViewingViewModel.getCommentPlayerStopController()
+        );
     }
 
     @Override

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel;
 import com.github.aakumykov.yandex_disk_monitor.SoundDownloader;
 import com.github.aakumykov.yandex_disk_monitor.app_preferences.AppPreferences;
 import com.github.aakumykov.yandex_disk_monitor.audio_comment_recorder.recorder_view_model2.RecorderViewModel;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerStopController;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.ViewModelKey;
 import com.github.aakumykov.yandex_disk_monitor.interfaces.TimeRepository;
 import com.github.aakumykov.yandex_disk_monitor.item_video_player.ItemVideoPlayer;
@@ -93,8 +94,12 @@ public class ViewModelsModule {
     @IntoMap
     @ViewModelKey(ItemViewingViewModel.class)
     ViewModel provideItemViewingViewModel(CloudItemRepository cloudItemRepository,
-                                          ItemVideoPlayer itemVideoPlayer, VideoDownloadingStarter videoDownloadingStarter) {
-        return new ItemViewingViewModel(cloudItemRepository, itemVideoPlayer, videoDownloadingStarter);
+                                          ItemVideoPlayer itemVideoPlayer,
+                                          VideoDownloadingStarter videoDownloadingStarter,
+                                          CommentPlayerStopController commentPlayerStopController
+    ) {
+        return new ItemViewingViewModel(cloudItemRepository, itemVideoPlayer,
+                videoDownloadingStarter, commentPlayerStopController);
     }
 
     // RecorderViewModel

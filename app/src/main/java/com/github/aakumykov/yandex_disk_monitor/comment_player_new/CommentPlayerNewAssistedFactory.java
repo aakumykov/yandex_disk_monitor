@@ -4,5 +4,5 @@ import dagger.assisted.AssistedFactory;
 
 @AssistedFactory
 public interface CommentPlayerNewAssistedFactory {
-    CommentPlayerNew create(PlayerGUI playerGUI);
+    CommentPlayerNew create(PlayerGUI playerGUI, CommentPlayerStopController commentPlayerStopController);
 }

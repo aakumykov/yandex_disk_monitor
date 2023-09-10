@@ -10,6 +10,7 @@ import com.github.aakumykov.yandex_disk_monitor.app_preferences.ObservableAppPre
 import com.github.aakumykov.yandex_disk_monitor.comment_player.CommentPlayer;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerNew;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerNewAssistedFactory;
+import com.github.aakumykov.yandex_disk_monitor.comment_player_new.CommentPlayerStopController;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerGUI;
 import com.github.aakumykov.yandex_disk_monitor.comment_player_new.PlayerView;
 import com.github.aakumykov.yandex_disk_monitor.dagger2.annotations.AppScope;
@@ -120,7 +121,8 @@ public abstract class AppComponent {
     // Этот метод не делать public
     abstract CommentPlayerNewAssistedFactory getCommentPlayerNewAssistedFactory();
 
-    public CommentPlayerNew getCommentPlayerNew(PlayerGUI playerGUI) {
-        return getCommentPlayerNewAssistedFactory().create(playerGUI);
+    public CommentPlayerNew getCommentPlayerNew(PlayerGUI playerGUI,
+                                                CommentPlayerStopController commentPlayerStopController) {
+        return getCommentPlayerNewAssistedFactory().create(playerGUI, commentPlayerStopController);
     }
 }
