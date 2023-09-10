@@ -70,6 +70,7 @@ import com.github.aakumykov.yandex_disk_monitor.utils.MenuHelper;
 import com.github.aakumykov.yandex_disk_monitor.utils.ScreenOrientationLocker;
 import com.github.aakumykov.yandex_disk_monitor.utils.YandexDiskShareInfoHelperStarter;
 import com.github.aakumykov.yandex_disk_monitor.view_models.PageTitleViewModel;
+import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalAction;
 import com.github.aakumykov.yandex_disk_monitor.view_models.global_actions.GlobalActionsViewModel;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationDirection;
 import com.github.aakumykov.yandex_disk_monitor.view_models.navigation.NavigationViewModel;
@@ -124,6 +125,7 @@ public class MainActivity extends BasicActivity
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+
         first_prepareItemEventsDispatcher();
         second_prepareLayout();
 
@@ -149,15 +151,22 @@ public class MainActivity extends BasicActivity
         processInputIntent(getIntent(), savedInstanceState);
     }
 
-    private void TEMP_requestYandexShareInfo() {
-        new YandexDiskShareInfoHelperStarter(MainActivity.this, MainActivity.this)
-                .startGettingShareInfo();
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        processInputIntent(intent, null);
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         mFullScreenHelper.onSaveInstanceState(outState);
+    }
+
+
+    private void TEMP_requestYandexShareInfo() {
+        new YandexDiskShareInfoHelperStarter(MainActivity.this, MainActivity.this)
+                .startGettingShareInfo();
     }
 
     private void prepareFullScreenHelper() {
@@ -171,15 +180,25 @@ public class MainActivity extends BasicActivity
         mCurrentToolbar = mDefaultToolbar;
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        processInputIntent(intent, null);
-    }
-
     private void processInputIntent(Intent intent, @Nullable Bundle savedInstanceState) {
+
+        if (Intent.ACTION_VIEW.equals(intent.getAction()))
+            processNewYandexDiskURL(intent.getData());
+
         final String newItemsId = intent.getStringExtra(NewItemsConstants.KEY_NEW_ITEMS_ID);
         loadInitialFragment(savedInstanceState, newItemsId);
+    }
+
+    private void processNewYandexDiskURL(Uri intentData) {
+        final String newResourceKey = intentData.toString();
+        final String currentResourceKey = mAppPreferences.getResourceKey();
+
+        if (null != currentResourceKey && currentResourceKey.equals(newResourceKey)) {
+            Log.d(TAG, "Current and new resource keys are the same.");
+            return; }
+
+        mAppPreferences.setResourceKey(newResourceKey);
+        mGlobalActionsViewModel.sendGlobalAction(GlobalAction.REFRESH);
     }
 
     private void prepareAppPreferences() {
